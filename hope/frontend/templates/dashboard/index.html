@@ -160,6 +160,11 @@
 
     $('#form_restart_btn').click(function() {
       document.getElementById("hope_form").reset();
+
+      $('#submit_btn').addClass('disabled');
+      $('#seq_next_btn').addClass('disabled');
+      $('#wildtype_next_btn').addClass('disabled');
+
       $('#acc_sequence').collapse('show');
       $('#acc_mutation').collapse('hide');
     });
