@@ -1,0 +1,49 @@
+import logging
+
+from suds.client import Client
+from suds.sudsobject import asdict, Object
+from suds.sax.text import Text
+
+
+__all__ = ['run']
+
+
+# By default the suds logger outputs debug messages, which floods the console.
+logging.getLogger('suds').setLevel(logging.INFO)
+_log = logging.getLogger(__name__)
+
+
+# http://stackoverflow.com/questions/2412486/serializing-a-suds-object-in-python
+def recursive_asdict(d):
+    """Convert Suds object into serializable format."""
+    out = {}
+    for k, v in asdict(d).iteritems():
+        if hasattr(v, '__keylist__'):
+            out[k] = recursive_asdict(v)
+        elif isinstance(v, list):
+            out[k] = []
+            for item in v:
+                if hasattr(item, '__keylist__'):
+                    out[k].append(recursive_asdict(item))
+                else:
+                    out[k].append(item)
+        else:
+            out[k] = v
+    return out
+
+
+def run(url, timeout, method, params):
+    client = Client(url, faults=True, timeout=timeout)
+
+    _log.info("Running '{}' with args {} on url '{}'".format(
+        method, params, url))
+    response = getattr(client.service, method)(*params)
+
+    if isinstance(response, Object):
+        return recursive_asdict(response)
+    elif isinstance(response, Text):
+        return str(response)
+    else:
+        return response
+
+    return response
