@@ -4,8 +4,12 @@
 
 {% from "form_macros.html" import render_form_errors %}
 
+{{ render_form_errors(form) }}
+
 <form id='hope_form' method="post" action="{{ url_for('dashboard.index') }}"
       role="form" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+
   <div class="panel-group" id="accordion">
     <div class="panel panel-default">
       <div class="panel-heading">
@@ -93,11 +97,15 @@
       $('#wildtype_div').append(res_html);
 
       // Add a click handler to mark it as selected (and unmark the currently
-      // selected.
+      // selected, and set the value in the form's hidden field.
       $('#' + res + i).click(function() {
         $('#wildtype_div > a.selected').removeClass('selected');
         $(this).addClass('selected');
         $('#wildtype_next_btn').removeClass('disabled');
+
+        // Position is set to a value from a 0-based index.
+        var position = $(this).attr('id').substring(1);
+        $('input#position').val(position);
       });
     }
   }
@@ -120,11 +128,12 @@
       $('#mutation_div').append(aa_html);
 
       // Add a click handler to mark it as selected (and unmark the currently
-      // selected).
+      // selected), and set the value in the form's hidden field.
       $('#' + aa + i).click(function() {
         $('#mutation_div > a.selected').removeClass('selected');
         $(this).addClass('selected');
         $('#submit_btn').removeClass('disabled');
+        $('input#mutation').val($(this).text());
       });
     }
   }

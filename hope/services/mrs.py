@@ -18,9 +18,7 @@ class MrsBlastService(object):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
 
-        print "hey"
         start_time = time.time()
-        print "ho"
 
         job_id = self._blast(sequence, databank, soap_timeout)
         _log.info("Job id: {}".format(job_id))
@@ -34,11 +32,8 @@ class MrsBlastService(object):
                 break
             else:
                 now = time.time()
-                print start_time
-                print now
                 if now - start_time > timeout:
-                    pass
-                    #raise TimeoutError("mrs blast took too long")
+                    raise TimeoutError("mrs blast took too long")
                 time.sleep(poll)
 
         blast_results = self._get_blast_result(job_id, soap_timeout)

@@ -1,13 +1,117 @@
 import logging
-
-import bz2
-import os
-import subprocess
-import tempfile
-import textwrap
+import time
 
 from celery import current_app as celery_app
-from flask import current_app as flask_app
 
 
 _log = logging.getLogger(__name__)
+
+
+@celery_app.task
+def blast_pdb(sequence, position):
+    print "begin blast_pdb"
+    print "seq='{}' pos='{}'".format(sequence, position)
+    time.sleep(5)
+    print "end blast_pdb"
+    return "pdb_blast_hit"
+
+
+@celery_app.task
+def blast_uniprot_swissprot(sequence, position):
+    print "begin blast_uniprot_swissprot"
+    print "seq='{}' pos='{}'".format(sequence, position)
+    time.sleep(5)
+    print "end blast_uniprot_swissprot"
+    return "uniprot_or_swissprot_blast_hit"
+
+
+@celery_app.task
+def gather_user_data(sequence):
+    print "begin gather_user_data"
+    print "seq='{}'".format(sequence)
+    time.sleep(5)
+    print "end gather_user_data"
+    return "user_data"
+
+
+@celery_app.task
+def gather_structure_model_data(pdb_blast_hit, position):
+    print "begin gather_structure_model_data"
+    print "pdb_blast_hit='{}' pos='{}'".format(pdb_blast_hit, position)
+    time.sleep(5)
+    print "end gather_structure_model_data"
+    return "structure_model_data"
+
+
+@celery_app.task
+def gather_uniprot_data(uniprot_blast_hit):
+    print "begin gather_uniprot_data"
+    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
+    time.sleep(5)
+    print "end gather_uniprot_data"
+    return "uniprot_data"
+
+
+@celery_app.task
+def gather_das_data(uniprot_blast_hit):
+    print "begin gather_das_data"
+    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
+    time.sleep(5)
+    print "end gather_das_data"
+    return "das_data"
+
+
+@celery_app.task
+def gather_pisa_data(pdb_blast_hit):
+    print "begin gather_pisa_data"
+    print "pdb_blast_hit='{}'".format(pdb_blast_hit)
+    time.sleep(5)
+    print "end gather_pisa_data"
+    return "pisa_data"
+
+
+@celery_app.task
+def gather_interpro_data(sequence):
+    print "begin gather_interpro_data"
+    print "seq='{}'".format(sequence)
+    time.sleep(5)
+    print "end gather_interpro_data"
+    return "interpro_data"
+
+
+@celery_app.task
+def gather_esp_data(uniprot_blast_hit):
+    print "begin gather_esp_data"
+    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
+    time.sleep(5)
+    print "end gather_esp_data"
+    return "esp_data"
+
+
+@celery_app.task
+def gather_hssp_data(structure_model_code):
+    print "begin gather_hssp_data"
+    print "structure_model_code='{}'".format(structure_model_code)
+    time.sleep(5)
+    print "end gather_hssp_data"
+    return "hssp_data"
+
+
+@celery_app.task
+def create_images(structure_model_code, position, mutant):
+    print "begin create_images"
+    print "structure_model_code='{}' pos='{}' mutant='{}'".format(
+        structure_model_code, position, mutant)
+    time.sleep(5)
+    print "end create_images"
+    return "images"
+
+
+@celery_app.task
+def create_movies(structure_model_code, position, mutant):
+    print "begin create_movies"
+    print "structure_model_code='{}' pos='{}' mutant='{}'".format(
+        structure_model_code, position, mutant)
+    time.sleep(5)
+    print "end create_movies"
+    return "movies"
