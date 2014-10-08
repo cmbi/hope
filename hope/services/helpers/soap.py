@@ -32,12 +32,12 @@ def recursive_asdict(d):
     return out
 
 
-def run(url, timeout, method, params):
+def run(url, timeout, method, *args):
     client = Client(url, faults=True, timeout=timeout)
 
     _log.info("Running '{}' with args {} on url '{}'".format(
-        method, params, url))
-    response = getattr(client.service, method)(*params)
+        method, args, url))
+    response = getattr(client.service, method)(*args)
 
     if isinstance(response, Object):
         return recursive_asdict(response)
