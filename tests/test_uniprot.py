@@ -5,7 +5,7 @@ from hope.services.uniprot import get_dataset_entry
 
 
 @patch('requests.get')
-def test_run_macro_pdb(mock_requests):
+def test_get_dataset_entry(mock_requests):
     mock = Mock(spec=requests.Response)
     mock.status_code = 200
     mock.headers = {'content-type': 'application/xml'}
