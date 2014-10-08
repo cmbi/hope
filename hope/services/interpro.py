@@ -1,0 +1,65 @@
+import logging
+import requests
+import time
+
+from hope.services.types import ServiceError, TimeoutError
+
+
+_log = logging.getLogger(__name__)
+
+
+class InterproService(object):
+    def __init__(self, url):
+        self.url = url
+
+    def run(self, sequence, timeout=600, http_timeout=90, poll=10):
+        start_time = time.time()
+
+        job_id = self._run(sequence, http_timeout)
+        _log.info("Job id: {}".format(job_id))
+
+        while True:
+            status = self._status(job_id, http_timeout)
+            if status == 'FAILURE':
+                raise ServiceError("Interpro job '{}' failed".format(job_id))
+            elif status == 'NOT_FOUND':
+                raise ValueError("Job with id '{}' not found".format(job_id))
+            elif status == 'FINISHED':
+                break
+            else:
+                now = time.time()
+                if now - start_time > timeout:
+                    raise TimeoutError("Interpro took too long")
+                time.sleep(poll)
+
+        result = self._result(job_id, http_timeout)
+        return result
+
+    def _run(self, sequence, http_timeout):
+        _log.info("Submitting interpro job")
+        _log.debug("Sequence: '{}'".format(sequence))
+
+        url = '/'.join([self.url, 'run'])
+        payload = {'email': 'hope@cmbi.umcn.nl',
+                   'goterms': True,
+                   'pathways': False,
+                   'sequence': sequence}
+        r = requests.post(url, data=payload, timeout=http_timeout)
+        r.raise_for_status()
+        return r.text
+
+    def _result(self, job_id, http_timeout):
+        _log.info("Getting the result for id '{}'".format(job_id))
+
+        url = '/'.join([self.url, 'result', job_id, 'xml'])
+        r = requests.get(url, timeout=http_timeout)
+        r.raise_for_status()
+        return r.text
+
+    def _status(self, job_id, http_timeout):
+        _log.info("Getting the status for id '{}'".format(job_id))
+
+        url = '/'.join([self.url, 'status', job_id])
+        r = requests.get(url, timeout=http_timeout)
+        r.raise_for_status()
+        return r.text
