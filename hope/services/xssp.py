@@ -4,7 +4,7 @@ import time
 
 import requests
 
-from hope.services.helpers.cache import cache
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
@@ -18,7 +18,7 @@ class XsspService(object):
     def __init__(self, url):
         self.url = url
 
-    @cache('redis')
+    @cm.cache('redis')
     def create(self, input_type, output_type, data, timeout=600,
                http_timeout=90, poll=10):
         start_time = time.time()
