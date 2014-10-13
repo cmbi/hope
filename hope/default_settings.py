@@ -19,3 +19,6 @@ CACHE_CONFIG = {
         'redis.backend.arguments.distributed_lock': True
     }
 }
+
+# Service URL's
+MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'

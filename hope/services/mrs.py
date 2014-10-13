@@ -42,18 +42,18 @@ class MrsBlastService(object):
         return blast_results
 
     def _blast(self, sequence, databank, soap_timeout):
-        job_id = soap.run(self.url, soap_timeout, "Blast",
-                          [sequence, "blastp", databank])
+        job_id = soap.run(self.url, soap_timeout, "Blast", sequence, "blastp",
+                          databank)
         return job_id
 
     def _get_blast_status(self, job_id, soap_timeout):
-        status = soap.run(self.url, soap_timeout, "BlastJobStatus", [job_id])
+        status = soap.run(self.url, soap_timeout, "BlastJobStatus", job_id)
         return status
 
     def _get_blast_result(self, job_id, soap_timeout):
-        results = soap.run(self.url, soap_timeout, "BlastJobResult", [job_id])
+        results = soap.run(self.url, soap_timeout, "BlastJobResult", job_id)
         return results
 
     def _get_blast_error(self, job_id, soap_timeout):
-        error = soap.run(self.url, soap_timeout, "BlastJobError", [job_id])
+        error = soap.run(self.url, soap_timeout, "BlastJobError", job_id)
         return error
