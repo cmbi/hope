@@ -72,6 +72,10 @@ def create_app(settings=None):
     from hope import toolbar
     toolbar.init_app(app)
 
+    # Initialise cache
+    from hope.services.helpers.cache import cache_manager as cm
+    cm.load_config(app.config['CACHE_CONFIG'])
+
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
