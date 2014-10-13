@@ -1,13 +1,25 @@
 import requests
 from mock import call, Mock, patch, ANY
-from nose.tools import eq_, raises
+from nose.tools import eq_, raises, with_setup
 
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 from hope.services.interpro import InterproService
 
 
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+
+
+def teardown():
+    cm.reset()
+
+
 @patch('requests.post')
 @patch('requests.get')
+@with_setup(setup, teardown)
 def test_run(mock_requests_get, mock_requests_post):
     mock_r_run = Mock(spec=requests.Response)
     mock_r_run.status_code = 200
@@ -53,6 +65,7 @@ def test_run(mock_requests_get, mock_requests_post):
 @raises(ServiceError)
 @patch('requests.post')
 @patch('requests.get')
+@with_setup(setup, teardown)
 def test_create_service_error(mock_requests_get, mock_requests_post):
     mock_r_run = Mock(spec=requests.Response)
     mock_r_run.status_code = 200
@@ -79,7 +92,8 @@ def test_create_service_error(mock_requests_get, mock_requests_post):
 @raises(TimeoutError)
 @patch('requests.post')
 @patch('requests.get')
-@patch('time.time')
+@patch('hope.services.interpro.time')
+@with_setup(setup, teardown)
 def test_create_timeout_error(mock_time, mock_requests_get, mock_requests_post):
     mock_r_run = Mock(spec=requests.Response)
     mock_r_run.status_code = 200
@@ -100,7 +114,7 @@ def test_create_timeout_error(mock_time, mock_requests_get, mock_requests_post):
     mock_requests_post.side_effect = get_response_mock
 
     # There are many values here because the logging also accesses time.time.
-    mock_time.side_effect = [0, 0, 0, 0, 0, 1000]
+    mock_time.side_effect = [0, 1000]
 
     interpro_service = InterproService('http://interpro.com/api')
     interpro_service.run("AMELK")
