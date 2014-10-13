@@ -1,6 +1,7 @@
 import logging
 
 from hope.services.helpers import soap
+from hope.services.helpers.cache import cache_manager as cm
 
 
 __all__ = ['WhatifService']
@@ -12,6 +13,7 @@ class WhatifService(object):
     def __init__(self, url):
         self.url = url
 
+    @cm.cache('redis')
     def call(self, method, *args, **kwargs):
         _log.info("Calling whatif method '{}'".format(method))
 

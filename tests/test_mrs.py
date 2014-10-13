@@ -1,11 +1,23 @@
 from mock import patch
-from nose.tools import eq_, raises
+from nose.tools import eq_, raises, with_setup
 
-from hope.services.types import ServiceError, TimeoutError
+from hope.services.helpers.cache import cache_manager as cm
+from hope.services.types import ServiceError
 from hope.services.mrs import MrsBlastService
 
 
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+
+
+def teardown():
+    cm.reset()
+
+
 @patch('hope.services.mrs.soap.run')
+@with_setup(setup, teardown)
 def test_mrs_blast(mock_soap_run):
     mock_soap_run.side_effect = ["12345",
                                  "finished",
@@ -33,6 +45,7 @@ def test_mrs_blast(mock_soap_run):
 
 @patch('hope.services.mrs.soap.run')
 @patch('time.sleep')
+@with_setup(setup, teardown)
 def test_mrs_blast_sleep(mock_sleep, mock_soap_run):
     mock_soap_run.side_effect = ["12345",
                                  "running",
@@ -62,6 +75,7 @@ def test_mrs_blast_sleep(mock_sleep, mock_soap_run):
 
 @raises(ServiceError)
 @patch('hope.services.mrs.soap.run')
+@with_setup(setup, teardown)
 def test_mrs_blast_status_error(mock_soap_run):
     mock_soap_run.side_effect = ["12345", "error", "error message"]
 

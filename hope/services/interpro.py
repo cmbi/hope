@@ -1,7 +1,8 @@
 import logging
 import requests
-import time
+from time import sleep, time  # from style required to aid mocking
 
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
@@ -12,8 +13,9 @@ class InterproService(object):
     def __init__(self, url):
         self.url = url
 
+    @cm.cache('redis')
     def run(self, sequence, timeout=600, http_timeout=90, poll=10):
-        start_time = time.time()
+        start_time = time()
 
         job_id = self._run(sequence, http_timeout)
         _log.info("Job id: {}".format(job_id))
@@ -27,10 +29,10 @@ class InterproService(object):
             elif status == 'FINISHED':
                 break
             else:
-                now = time.time()
+                now = time()
                 if now - start_time > timeout:
                     raise TimeoutError("Interpro took too long")
-                time.sleep(poll)
+                sleep(poll)
 
         result = self._result(job_id, http_timeout)
         return result

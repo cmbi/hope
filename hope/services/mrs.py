@@ -2,6 +2,7 @@ import logging
 import time
 
 from hope.services.helpers import soap
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
@@ -14,6 +15,7 @@ class MrsBlastService(object):
     def __init__(self, url):
         self.url = url
 
+    @cm.cache('redis')
     def blast(self, sequence, databank, timeout=600, soap_timeout=90, poll=10):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))

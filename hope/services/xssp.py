@@ -4,6 +4,7 @@ import time
 
 import requests
 
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
@@ -13,12 +14,11 @@ __all__ = ['XsspService']
 _log = logging.getLogger(__name__)
 
 
-# TODO: Use httptimeout in private functions
-
 class XsspService(object):
     def __init__(self, url):
         self.url = url
 
+    @cm.cache('redis')
     def create(self, input_type, output_type, data, timeout=600,
                http_timeout=90, poll=10):
         start_time = time.time()
@@ -47,7 +47,7 @@ class XsspService(object):
         _log.info("Creating '{}' from '{}'".format(output_type, input_type))
         _log.debug("Data: '{}'".format(data))
 
-        url = '/'.join([self.url, 'create', input_type, output_type])
+        url = '/'.join([self.url, 'create', input_type, output_type+'/'])
         payload = {'data': data}
         r = requests.post(url, data=payload, timeout=http_timeout)
         r.raise_for_status()
