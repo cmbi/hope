@@ -2,6 +2,7 @@ import logging
 import requests
 import time
 
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
@@ -12,6 +13,7 @@ class InterproService(object):
     def __init__(self, url):
         self.url = url
 
+    @cm.cache('redis')
     def run(self, sequence, timeout=600, http_timeout=90, poll=10):
         start_time = time.time()
 
