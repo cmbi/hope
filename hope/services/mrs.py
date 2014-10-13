@@ -6,7 +6,7 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
-__all__ = ['MrsBlastService']
+__all__ = ['MrsBlastService', 'MrsSearchService']
 
 _log = logging.getLogger(__name__)
 
