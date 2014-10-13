@@ -57,3 +57,17 @@ class MrsBlastService(object):
     def _get_blast_error(self, job_id, soap_timeout):
         error = soap.run(self.url, soap_timeout, "BlastJobError", job_id)
         return error
+
+
+class MrsSearchService(object):
+    def __init__(self, url):
+        self.url = url
+
+    @cm.cache('redis')
+    def call(self, method, *args, **kwargs):
+        _log.info("Calling mrs search method '{}'".format(method))
+
+        if 'soap_timeout' not in kwargs:
+            soap_timeout = 90
+
+        return soap.run(self.url, soap_timeout, method, *args)

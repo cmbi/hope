@@ -1,7 +1,7 @@
 from nose.tools import ok_, with_setup
 
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.mrs import MrsBlastService
+from hope.services.mrs import MrsBlastService, MrsSearchService
 
 
 def setup():
@@ -23,3 +23,13 @@ def test_mrs_blast():
         "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", "pdb")
 
     ok_(len(blast_result) > 0)
+
+
+@with_setup(setup, teardown)
+def test_mrs_search_get_entry():
+    from hope.default_settings import MRS_SEARCH_URL
+
+    mrs_search_service = MrsSearchService(MRS_SEARCH_URL)
+    result = mrs_search_service.call("GetEntry", "pdbfinder2", "1CRN")
+
+    ok_("PLANT PROTEIN" in result)

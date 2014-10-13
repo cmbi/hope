@@ -22,3 +22,4 @@ CACHE_CONFIG = {
 
 # Service URL's
 MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
+MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'
