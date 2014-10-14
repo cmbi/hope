@@ -6,19 +6,30 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
-__all__ = ['MrsBlastService', 'MrsSearchService']
+__all__ = ['mrs_blast', 'mrs_search']
 
 _log = logging.getLogger(__name__)
 
 
 class MrsBlastService(object):
-    def __init__(self, url):
-        self.url = url
+    def __init__(self, url=None):
+        self._url = url
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
 
     @cm.cache('redis')
     def blast(self, sequence, databank, timeout=600, soap_timeout=90, poll=10):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
+
+        if self._url is None:
+            raise ValueError("MrsBlastService hasn't been configured")
 
         start_time = time.time()
 
@@ -42,32 +53,47 @@ class MrsBlastService(object):
         return blast_results
 
     def _blast(self, sequence, databank, soap_timeout):
-        job_id = soap.run(self.url, soap_timeout, "Blast", sequence, "blastp",
+        job_id = soap.run(self._url, soap_timeout, "Blast", sequence, "blastp",
                           databank)
         return job_id
 
     def _get_blast_status(self, job_id, soap_timeout):
-        status = soap.run(self.url, soap_timeout, "BlastJobStatus", job_id)
+        status = soap.run(self._url, soap_timeout, "BlastJobStatus", job_id)
         return status
 
     def _get_blast_result(self, job_id, soap_timeout):
-        results = soap.run(self.url, soap_timeout, "BlastJobResult", job_id)
+        results = soap.run(self._url, soap_timeout, "BlastJobResult", job_id)
         return results
 
     def _get_blast_error(self, job_id, soap_timeout):
-        error = soap.run(self.url, soap_timeout, "BlastJobError", job_id)
+        error = soap.run(self._url, soap_timeout, "BlastJobError", job_id)
         return error
 
 
 class MrsSearchService(object):
-    def __init__(self, url):
-        self.url = url
+    def __init__(self, url=None):
+        self._url = url
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
 
     @cm.cache('redis')
     def call(self, method, *args, **kwargs):
         _log.info("Calling mrs search method '{}'".format(method))
 
+        if self._url is None:
+            raise ValueError("MrsSearchService hasn't been configured")
+
         if 'soap_timeout' not in kwargs:
             soap_timeout = 90
 
-        return soap.run(self.url, soap_timeout, method, *args)
+        return soap.run(self._url, soap_timeout, method, *args)
+
+
+mrs_blast = MrsBlastService()
+mrs_search = MrsSearchService()

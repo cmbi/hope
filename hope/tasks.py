@@ -3,17 +3,31 @@ import time
 
 from celery import current_app as celery_app
 
+from hope.domain.method import select_best_pdb
+from hope.services.mrs import MrsBlastService
 
 _log = logging.getLogger(__name__)
 
 
 @celery_app.task
 def blast_pdb(sequence, position):
-    print "begin blast_pdb"
-    print "seq='{}' pos='{}'".format(sequence, position)
-    time.sleep(5)
-    print "end blast_pdb"
-    return "pdb_blast_hit"
+    """
+    Blast the PDB with the given sequence and choose the the best PDB from the
+    results.
+
+    :param sequence: The protein sequence to blast;
+    :param position: The position within sequence of the mutation;
+    :return: A single blast hit that has been chosen as the best.
+    """
+    _log.info("Blasting PDB")
+
+    mrs = MrsBlastService(celery_app.conf['MRS_BLAST_URL'])
+    results = mrs.blast(sequence, "pdb")
+
+    best = select_best_pdb(results['hits'], position)
+
+    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
+    return best
 
 
 @celery_app.task
