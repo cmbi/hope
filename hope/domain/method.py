@@ -8,7 +8,8 @@ from functools import partial
 from hope.services.mrs import mrs_search
 
 
-__all__ = ['select_best_pdb',
+__all__ = ['is_swissprot_good_enough',
+           'select_best_pdb',
            'select_best_swissprot',
            'select_best_uniprot',
            'select_best_swissprot_uniprot']
@@ -84,6 +85,12 @@ def select_best_swissprot_uniprot(sprot_hit, uniprot_hit):
     return best
 
 
+def is_swissprot_good_enough(swissprot_hit):
+    if swissprot_hit and _calc_percentage_identity(swissprot_hit) > 95:
+        return True
+    return False
+
+
 def _is_position_outside_alignment(position, blast_hit):
     """
     Checks whether the position is outside of the alignment for the given blast
@@ -100,12 +107,6 @@ def _is_position_outside_alignment(position, blast_hit):
         return True
     else:
         return False
-
-
-def _is_swissprot_good_enough(swissprot_hit):
-    if swissprot_hit and _calc_percentage_identity(swissprot_hit) > 95:
-        return True
-    return False
 
 
 def _has_required_modeling_percentage(blast_hit):

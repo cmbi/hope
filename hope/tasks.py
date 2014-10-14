@@ -3,8 +3,11 @@ import time
 
 from celery import current_app as celery_app
 
-from hope.domain.method import select_best_pdb
-from hope.services.mrs import MrsBlastService
+from hope.domain.method import (is_swissprot_good_enough,
+                                select_best_pdb, select_best_swissprot,
+                                select_best_uniprot,
+                                select_best_swissprot_uniprot)
+from hope.services.mrs import mrs_blast
 
 _log = logging.getLogger(__name__)
 
@@ -20,23 +23,34 @@ def blast_pdb(sequence, position):
     :return: A single blast hit that has been chosen as the best.
     """
     _log.info("Blasting PDB")
-
-    mrs = MrsBlastService(celery_app.conf['MRS_BLAST_URL'])
-    results = mrs.blast(sequence, "pdb")
-
+    results = mrs_blast.blast(sequence, "pdb")
     best = select_best_pdb(results['hits'], position)
-
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
     return best
 
 
 @celery_app.task
-def blast_uniprot_swissprot(sequence, position):
-    print "begin blast_uniprot_swissprot"
-    print "seq='{}' pos='{}'".format(sequence, position)
-    time.sleep(5)
-    print "end blast_uniprot_swissprot"
-    return "uniprot_or_swissprot_blast_hit"
+def blast_swissprot_uniprot(sequence, position):
+    _log.info("Blasting swissprot")
+    results = mrs_blast.blast(sequence, "sprot")
+    best_sprot = select_best_swissprot(results['hits'], position)
+    _log.info("Best sprot is '{}'".format(best_sprot['id']
+                                          if best_sprot else None))
+
+    # If the swissprot hit is good enough, avoid a potentially lengthy uniprot
+    # service call.
+    if is_swissprot_good_enough(best_sprot):
+        best = best_sprot
+    else:
+        _log.info("Blasting uniprot")
+        results = mrs_blast.blast(sequence, "uniprot")
+        best_uniprot = select_best_uniprot(results['hits'], position)
+        _log.info("Best uniprot is '{}'".format(best_uniprot['id']
+                                                if best_uniprot else None))
+        best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
+
+    _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
+    return best
 
 
 @celery_app.task

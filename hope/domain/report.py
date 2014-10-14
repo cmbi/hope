@@ -1,6 +1,6 @@
 import logging
 
-from celery import chain, chord, group
+from celery import chain, group
 
 
 _log = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def create_report(sequence, position, mutation):
             )
         ),
         chain(
-            tasks.blast_uniprot_swissprot.s(sequence, position),
+            tasks.blast_swissprot_uniprot.s(sequence, position),
             group(
                 tasks.gather_esp_data.s(),
                 tasks.gather_uniprot_data.s(),
