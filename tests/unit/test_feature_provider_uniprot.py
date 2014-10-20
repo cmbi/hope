@@ -1,3 +1,5 @@
+import xml.etree.ElementTree as ET
+
 from mock import patch
 from nose.tools import eq_
 
@@ -30,3 +32,54 @@ def test_get_humsavar_entry_not_found(mock_get_humsavar):
     entry = provider._get_humsavar_entry('VAR_999999')
 
     eq_(entry, None)
+
+
+def test_get_references():
+    # This is partial data from P22681. Data not required for the test has been
+    # removed.
+    test_data = """<?xml version="1.0" encoding="UTF-8"?>
+        <uniprot xmlns="http://uniprot.org/uniprot"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="">
+        <entry dataset="Swiss-Prot"
+               created="1991-08-01"
+               modified="2014-10-01"
+               version="178">
+            <reference key="1">
+                <citation type="journal article" date="1991" name="Oncogene"
+                          volume="6" first="653" last="657">
+                    <title></title>
+                    <authorList>
+                    <person name="Blake T.J."/>
+                    <person name="Shapiro M."/>
+                    <person name="Morse H.C. III"/>
+                    <person name="Langdon W.Y."/>
+                    </authorList>
+                    <dbReference type="PubMed" id="2030914"/>
+                </citation>
+                <scope>NUCLEOTIDE SEQUENCE [MRNA]</scope>
+            </reference>
+            <reference key="2">
+                <citation type="journal article" date="2004" name="Genome Res."
+                          volume="14" first="2121" last="2127">
+                    <title></title>
+                    <authorList>
+                    <consortium name="The MGC Project Team"/>
+                    </authorList>
+                    <dbReference type="PubMed" id="15489334"/>
+                    <dbReference type="DOI" id="10.1101/gr.2596504"/>
+                </citation>
+                <scope>NUCLEOTIDE SEQUENCE [LARGE SCALE MRNA]</scope>
+            </reference>
+        </entry>
+        </uniprot>
+    """
+    ns_map = {'u': 'http://uniprot.org/uniprot'}
+    root = ET.fromstring(test_data)
+
+    provider = UniprotFeatureProvider()
+    references = provider._get_references(root, ns_map)
+
+    eq_(len(references), 2)
+    eq_(references[1], 'PubMed:2030914')
+    eq_(references[2], '10.1101/gr.2596504')

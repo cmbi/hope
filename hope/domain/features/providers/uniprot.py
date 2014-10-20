@@ -43,8 +43,8 @@ class UniprotFeatureProvider(object):
                 beg = int(position_elem.get('position'))
                 end = beg
             else:
-                beg_elem = location_elem.find('u:begin', namespace=ns_map)
-                end_elem = location_elem.find('u:end', namespace=ns_map)
+                beg_elem = location_elem.find('u:begin', namespaces=ns_map)
+                end_elem = location_elem.find('u:end', namespaces=ns_map)
                 assert beg_elem is not None and end_elem is not None
                 beg = int(beg_elem.get('position'))
                 end = int(end_elem.get('position'))
@@ -52,7 +52,7 @@ class UniprotFeatureProvider(object):
             # Get optional values
             feature_id = feature_elem.get('id')
             desc = feature_elem.get('description')
-            variation = feature_elem.findtext('variation', namespace=ns_map)
+            variation = feature_elem.findtext('variation', namespaces=ns_map)
             # TODO: Improve this filtering.
             ref_keys = feature_elem.get('ref', '').split(' ')
             refs = filter(lambda x: int(x) in references.keys(), ref_keys)
@@ -94,8 +94,8 @@ class UniprotFeatureProvider(object):
             # Iterate over the references, setting doi to the correct value
             # for the type. The order of the types are in ascending priority
             # order; that is, DOI beats PUBMED beats MEDLINE.
-            for db_ref_elem in ref_elem('./u:citation/u:dbReference',
-                                        namespaces=ns_map):
+            for db_ref_elem in ref_elem.findall('./u:citation/u:dbReference',
+                                                namespaces=ns_map):
                 type_ = db_ref_elem.get('type')
                 id_ = db_ref_elem.get('id')
                 if type_.upper() == 'MEDLINE':
@@ -106,6 +106,7 @@ class UniprotFeatureProvider(object):
                     doi = id_
                     break
             references[key] = doi
+        return references
 
     def _get_humsavar_entry(self, feature_id):
         humsavar_text = get_humsavar()
