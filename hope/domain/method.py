@@ -28,7 +28,7 @@ def select_best_pdb(blast_hits, position):
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
-    filtered_hits = filter(partial(_is_position_outside_alignment, position),
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
                            blast_hits)
     filtered_hits = filter(_has_required_modeling_percentage, blast_hits)
     if len(filtered_hits) == 0:
@@ -49,7 +49,7 @@ def select_best_swissprot(blast_hits, position):
     _log.info("Selecting the best swissprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_outside_alignment, position),
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
                            blast_hits)
     if len(filtered_hits) == 0:
         return None
@@ -64,7 +64,7 @@ def select_best_uniprot(blast_hits, position):
     _log.info("Selecting the best uniprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_outside_alignment, position),
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
                            blast_hits)
     if len(filtered_hits) == 0:
         return None
@@ -76,8 +76,8 @@ def select_best_uniprot(blast_hits, position):
 
 
 def select_best_swissprot_uniprot(sprot_hit, uniprot_hit):
-    _log.info("Selecting the best between sprot hit '{}' and uniprot " +
-              "hit '{}'".format(sprot_hit, uniprot_hit))
+    _log.info(("Selecting the best between sprot hit '{}' and uniprot " +
+              "hit '{}'").format(sprot_hit, uniprot_hit))
 
     # Select best
     best = reduce(_pick_best_sprot_uniprot_hit, [sprot_hit, uniprot_hit], None)
@@ -91,7 +91,7 @@ def is_swissprot_good_enough(swissprot_hit):
     return False
 
 
-def _is_position_outside_alignment(position, blast_hit):
+def _is_position_inside_alignment(position, blast_hit):
     """
     Checks whether the position is outside of the alignment for the given blast
     hit.
@@ -103,7 +103,7 @@ def _is_position_outside_alignment(position, blast_hit):
     alignment_query_start = blast_hit['hsps'][0]['queryStart']
     alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment']) - 1
     alignment_query_end = alignment_query_start + alignment_query_length
-    if position < alignment_query_start or position > alignment_query_end:
+    if position >= alignment_query_start or position <= alignment_query_end:
         return True
     else:
         return False
