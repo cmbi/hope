@@ -2,8 +2,8 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.domain.features.types import make_raw_feature
-from hope.services.uniprot import get_dataset_entry
+from hope.domain.features.factory import make_feature
+from hope.services.uniprot import get_dataset_entry, get_humsavar
 
 
 _log = logging.getLogger(__name__)
@@ -23,25 +23,7 @@ class UniprotFeatureProvider(object):
         root = ET.fromstring(uniprot_xml)
 
         # Get references
-        references = {}
-        for ref_elem in root.findall('./u:entry/u:reference',
-                                     namespaces=ns_map):
-            key = ref_elem.get('key')
-            # Iterate over the references, setting doi to the correct value
-            # for the type. The order of the types are in ascending priority
-            # order; that is, DOI beats PUBMED beats MEDLINE.
-            for db_ref_elem in ref_elem('./u:citation/u:dbReference',
-                                        namespaces=ns_map):
-                type_ = db_ref_elem.get('type')
-                id_ = db_ref_elem.get('id')
-                if type_.upper() == 'MEDLINE':
-                    doi = type_ + ':' + id_
-                if type_.upper() == 'PUBMED':
-                    doi = type_ + ':' + id_
-                if type_.upper() == 'DOI':
-                    doi = id_
-                    break
-            references[key] = doi
+        references = self._get_references(root, ns_map)
 
         # Create features
         features = []
@@ -54,9 +36,6 @@ class UniprotFeatureProvider(object):
             #
             # The location is either a begin and end element, or a single
             # position element, with location as the parent.
-            #
-            # TODO: Don't use asserts. Check it and raise an error because the
-            #       xml doesn't confirm to the xsd.
             location_elem = feature_elem.find('u:location', namespaces=ns_map)
             assert location_elem is not None
             position_elem = location_elem.find('u:position', namespaces=ns_map)
@@ -74,59 +53,75 @@ class UniprotFeatureProvider(object):
             feature_id = feature_elem.get('id')
             desc = feature_elem.get('description')
             variation = feature_elem.findtext('variation', namespace=ns_map)
+            # TODO: Improve this filtering.
+            ref_keys = feature_elem.get('ref', '').split(' ')
+            refs = filter(lambda x: int(x) in references.keys(), ref_keys)
+            refs = ' ; '.join(v for k, v in references if k in refs)
 
-            # Add sequence variant
-            # TODO: Check this block. handle called twice and continue used.
-            #       Maybe it can be refactored.
-            # TODO: Can handle_variant_range return features and not take the
-            #       param?
-            # TODO: Factor out this nasty if statement (perhaps a factory?)
-            has_expasy = False
+            # Sequence variants can be parsed from humsavar; otherwise, create
+            # the feature here.
             if type_ == 'SEQUENCE_VARIANT':
                 if feature_id is not None and feature_id[0:3] == 'VAR_':
-                    has_expasy = True
-                    if position_elem is None:
-                        self._handle_variant_range(features, type_, beg, end,
-                                                   variation, feature_id,
-                                                   None, desc, None)
-                    continue
-                self._handle_variant_range(features, type_, beg, end,
-                                           variation, feature_id, None, desc,
-                                           None)
-                continue
-            elif type_ == 'SPLICE_VARIANT':
-                if feature_id is not None and feature_id[0:3] == 'VSP_':
-                    raw_feature = make_raw_feature(type_, beg, end,
-                                                   bool_=True,
-                                                   feature_id=feature_id,
-                                                   note=desc)
-                    features.append(raw_feature)
-                    continue
-            elif type_ == 'SEQUENCE_CONFLICT':
-                # Handle multiple references by getting each DOI and
-                # separating them with ';'
-                refs = ' ; '.join(feature_elem.get('ref', '').split(' '))
-                self._handle_variant_range(features, type_, beg, end,
-                                           variation, None, refs, desc, None)
-                continue
-            elif type_ == 'MUTAGENESIS_SITE':
-                self._handle_variant_range(features, type_, beg, end,
-                                           variation, None, None, desc, None)
-                continue
-            else:
-                raw_feature = make_raw_feature(type_, beg, end,
-                                               feature_id=feature_id,
-                                               note=desc)
-                features.append(raw_feature)
+                    entry = self._get_humsavar_entry(feature_id)
 
-        # Parse and add ExPASy features once here
-        if (has_expasy):
-            features.extend(self._parse_humsavar_for_ac(ac_code))
+                    # DISEASE types have the name of the disease.
+                    if entry['type_of_variant'].upper() == 'DISEASE':
+                        desc = entry['disease_name']
 
+                    feature = make_feature(
+                        "EXPASY_VARIANT", beg, end, 'uniprot', note=desc,
+                        properties={
+                            'variation': variation,
+                            'references': refs,
+                            'feature_id': feature_id,
+                            'mutant': entry['aa_change'],
+                            'severity': entry['type_of_variant'].upper()})
+                    features.append(feature)
+                    continue
+
+            feature = make_feature(type_, beg, end, 'uniprot', note=desc,
+                                   properties={'variation': variation,
+                                               'references': refs,
+                                               'feature_id': feature_id})
+            features.append(feature)
         return features
 
-    def _handle_variant_range(self):
-        pass
+    def _get_references(self, root, ns_map):
+        references = {}
+        for ref_elem in root.findall('./u:entry/u:reference',
+                                     namespaces=ns_map):
+            key = int(ref_elem.get('key'))
+            # Iterate over the references, setting doi to the correct value
+            # for the type. The order of the types are in ascending priority
+            # order; that is, DOI beats PUBMED beats MEDLINE.
+            for db_ref_elem in ref_elem('./u:citation/u:dbReference',
+                                        namespaces=ns_map):
+                type_ = db_ref_elem.get('type')
+                id_ = db_ref_elem.get('id')
+                if type_.upper() == 'MEDLINE':
+                    doi = type_ + ':' + id_
+                if type_.upper() == 'PUBMED':
+                    doi = type_ + ':' + id_
+                if type_.upper() == 'DOI':
+                    doi = id_
+                    break
+            references[key] = doi
 
-    def _parse_humsavar_for_ac(self, ac_code):
-        pass
+    def _get_humsavar_entry(self, feature_id):
+        humsavar_text = get_humsavar()
+
+        re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+' + feature_id + \
+                r'\s+p\.([A-Za-z]{3}\d+[A-Za-z]{3})\s+([A-Za-z]+)' +\
+                r'\s+([\w\-]+)\s+(.*)'
+        m = re.search(re_ft, humsavar_text)
+        if not m:
+            return None
+
+        entry = {'main_gene_name': m.group(1),
+                 'swiss_prot_ac': m.group(2),
+                 'ft_id': feature_id,
+                 'aa_change': m.group(3),
+                 'type_of_variant': m.group(4),
+                 'db_snp': m.group(5),
+                 'disease_name': m.group(6)}
+        return entry
