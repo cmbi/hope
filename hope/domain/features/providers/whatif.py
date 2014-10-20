@@ -1,6 +1,6 @@
 import logging
 
-from hope.domain.features.types import make_raw_feature
+from hope.domain.features.factory import make_feature
 from hope.services.whatif import whatif
 
 
@@ -62,15 +62,15 @@ class WhatifFeatureProvider(object):
 
             if self._include_residue(residue1):
                 if self._include_residue(residue2):
-                    raw_feature = make_raw_feature("DISULFID", start, end)
-                    features.append(raw_feature)
+                    feature = make_feature("DISULFID", start, end, 'whatif')
+                    features.append(feature)
                 else:
-                    raw_feature = make_raw_feature("DISULFID", start, start)
-                    features.append(raw_feature)
+                    feature = make_feature("DISULFID", start, start, 'whatif')
+                    features.append(feature)
             else:
                 if self._include_residue(residue2):
-                    raw_feature = make_raw_feature("DISULFID", end, end)
-                    features.append(raw_feature)
+                    feature = make_feature("DISULFID", end, end, 'whatif')
+                    features.append(feature)
         _log.debug("Got {} cysteine bridge features".format(len(features)))
         return features
 
@@ -86,9 +86,9 @@ class WhatifFeatureProvider(object):
                 metal = cysteine_metal['cysteine'][1]
                 start = residue['number']
                 end = residue['number']
-                raw_feature = make_raw_feature("CYSTEINE_METAL_CONTACT", start,
-                                               end, note=metal['type_'])
-                features.append(raw_feature)
+                feature = make_feature("CYSTEINE_METAL_CONTACT", start,
+                                       end, 'whatif', note=metal['type_'])
+                features.append(feature)
         _log.debug("Got {} cysteine metal features".format(len(features)))
         return features
 
@@ -129,35 +129,39 @@ class WhatifFeatureProvider(object):
 
             #  Check if the donor atom is part of the backbone
             if donor_atom_type in backbone_atoms:
-                raw_feature = make_raw_feature("BACKBONE_HYDROGEN_BOND",
-                                               donor['number'],
-                                               acceptor['number'],
-                                               score=params[1],
-                                               note=donor_atom_type)
-                features.append(raw_feature)
+                feature = make_feature("BACKBONE_HYDROGEN_BOND",
+                                       donor['number'],
+                                       acceptor['number'],
+                                       'whatif',
+                                       score=params[1],
+                                       note=donor_atom_type)
+                features.append(feature)
             else:
-                raw_feature = make_raw_feature("HYDROGEN_BOND",
-                                               donor['number'],
-                                               acceptor['number'],
-                                               score=params[1],
-                                               note=donor_atom_type)
-                features.append(raw_feature)
+                feature = make_feature("HYDROGEN_BOND",
+                                       donor['number'],
+                                       acceptor['number'],
+                                       'whatif',
+                                       score=params[1],
+                                       note=donor_atom_type)
+                features.append(feature)
 
             #  Check if the acceptor atom is part of the backbone
             if acceptor_atom_type in backbone_atoms:
-                raw_feature = make_raw_feature("BACKBONE_HYDROGEN_BOND",
-                                               acceptor['number'],
-                                               donor['number'],
-                                               score=params[1],
-                                               note=acceptor_atom_type)
-                features.append(raw_feature)
+                feature = make_feature("BACKBONE_HYDROGEN_BOND",
+                                       acceptor['number'],
+                                       donor['number'],
+                                       'whatif',
+                                       score=params[1],
+                                       note=acceptor_atom_type)
+                features.append(feature)
             else:
-                raw_feature = make_raw_feature("HYDROGEN_BOND",
-                                               acceptor['number'],
-                                               donor['number'],
-                                               score=params[1],
-                                               note=acceptor_atom_type)
-                features.append(raw_feature)
+                feature = make_feature("HYDROGEN_BOND",
+                                       acceptor['number'],
+                                       donor['number'],
+                                       'whatif',
+                                       score=params[1],
+                                       note=acceptor_atom_type)
+                features.append(feature)
         _log.debug("Got {} hydrogen bond features".format(len(features)))
         return features
 
@@ -171,12 +175,13 @@ class WhatifFeatureProvider(object):
             value = residue['value']
             if self._include_residue(residue) and value > 0:
                 types = ' ; '.join({r['type'] for r in residue_val['residues']})
-                raw_feature = make_raw_feature("LIGAND",
-                                               residue['number'],
-                                               residue['number'],
-                                               score=value,
-                                               note=types)
-                features.append(raw_feature)
+                feature = make_feature("LIGAND",
+                                       residue['number'],
+                                       residue['number'],
+                                       'whatif',
+                                       score=value,
+                                       note=types)
+                features.append(feature)
         _log.debug("Got {} ligand contact features".format(len(features)))
         return features
 
@@ -190,12 +195,13 @@ class WhatifFeatureProvider(object):
             value = residue['value']
             if self._include_residue(residue) and value > 0:
                 types = ' ; '.join({a['atom_type'] for a in r_val['atom']})
-                raw_feature = make_raw_feature("METAL",
-                                               residue['number'],
-                                               residue['number'],
-                                               score=value,
-                                               note=types)
-                features.append(raw_feature)
+                feature = make_feature("METAL",
+                                       residue['number'],
+                                       residue['number'],
+                                       'whatif',
+                                       score=value,
+                                       note=types)
+                features.append(feature)
         _log.debug("Got {} metal contact features".format(len(features)))
         return features
 
@@ -233,11 +239,11 @@ class WhatifFeatureProvider(object):
                 # TODO: xssp-rest checks for more secondary structure types. Why
                 #       doesn't hope?
                 if residue_val['value'][0] == 'H':
-                    raw_feature = make_raw_feature('HELIX', start, end)
+                    feature = make_feature('HELIX', start, end, 'whatif')
                 elif residue_val['value'][0] == 'S':
-                    raw_feature = make_raw_feature('STRAND', start, end)
+                    feature = make_feature('STRAND', start, end, 'whatif')
                 elif residue_val['value'][0] == 'C':
-                    raw_feature = make_raw_feature('COIL', start, end)
+                    feature = make_feature('COIL', start, end, 'whatif')
                 elif residue_val['value'][0] == '?':
                     # Whatif sometimes returns '?'. This is not exceptional
                     # enough to be logged, but can be ignored.
@@ -247,7 +253,7 @@ class WhatifFeatureProvider(object):
                     _log.warn("Unrecognised secondary structure " +
                               "type '{}'".format(residue_val['value'][0]))
                     continue
-                features.append(raw_feature)
+                features.append(feature)
         _log.debug("Got {} residue dssp features".format(len(features)))
         return features
 
@@ -264,11 +270,12 @@ class WhatifFeatureProvider(object):
                 continue
 
             for contact_residue in contact_residues:
-                raw_feature = make_raw_feature("SALT_BRIDGE",
-                                               residue['number'],
-                                               contact_residue['number'],
-                                               score=residue_val['value'])
-                features.append(raw_feature)
+                feature = make_feature("SALT_BRIDGE",
+                                       residue['number'],
+                                       contact_residue['number'],
+                                       'whatif',
+                                       score=residue_val['value'])
+                features.append(feature)
         _log.debug("Got {} salt bridge features".format(len(features)))
         return features
 
@@ -283,11 +290,12 @@ class WhatifFeatureProvider(object):
             if self._include_residue(residue) and value > 0:
                 for other_residue in residue_val['residues']:
                     if self._include_residue(other_residue):
-                        raw_feature = make_raw_feature("SPATIAL",
-                                                       residue['number'],
-                                                       other_residue['number'],
-                                                       score=value)
-                        features.append(raw_feature)
+                        feature = make_feature("SPATIAL",
+                                               residue['number'],
+                                               other_residue['number'],
+                                               'whatif',
+                                               score=value)
+                        features.append(feature)
         _log.debug("Got {} spatial contact features".format(len(features)))
         return features
 
@@ -303,9 +311,9 @@ class WhatifFeatureProvider(object):
             if self._include_residue(residue) and residue_val['status'] == 'T':
                 # T when all atoms in this residue are OK, F when one or more
                 # are not OK - GV.
-                raw_feature = make_raw_feature("SOLVENT_ACCESS", start, end,
-                                               score=residue_val['access_tot'])
-                features.append(raw_feature)
+                feature = make_feature("SOLVENT_ACCESS", start, end, 'whatif',
+                                       score=residue_val['access_tot'])
+                features.append(feature)
         _log.debug("Got {} solvent accessibility features".format(
             len(features)))
         return features
@@ -321,12 +329,12 @@ class WhatifFeatureProvider(object):
                 start = residue['number']
                 end = residue['number']
                 angles = residue_val['angles']
-                features.append(make_raw_feature("PHI", start, end,
-                                                 score=angles['phi']))
-                features.append(make_raw_feature("PSI", start, end,
-                                                 score=angles['psi']))
-                features.append(make_raw_feature("OMEGA", start, end,
-                                                 score=angles['omega']))
+                features.append(make_feature("PHI", start, end, 'whatif',
+                                             score=angles['phi']))
+                features.append(make_feature("PSI", start, end, 'whatif',
+                                             score=angles['psi']))
+                features.append(make_feature("OMEGA", start, end, 'whatif',
+                                             score=angles['omega']))
         _log.debug("Got {} torsion angle features".format(len(features)))
         return features
 
@@ -352,9 +360,10 @@ class WhatifFeatureProvider(object):
             residue = r_val['residue']
             value = residue['value']
             if self._include_residue(residue) and value > 0:
-                raw_feature = make_raw_feature(feature_type,
-                                               residue['number'],
-                                               residue['number'],
-                                               score=value)
-                features.append(raw_feature)
+                feature = make_feature(feature_type,
+                                       residue['number'],
+                                       residue['number'],
+                                       'whatif',
+                                       score=value)
+                features.append(feature)
         return features
