@@ -8,7 +8,7 @@ __all__ = ['make_feature']
 _log = logging.getLogger(__name__)
 
 
-def make_feature(self, type_, start, end, source, note=None, properties={}):
+def make_feature(type_, start, end, source, note=None, properties={}):
     _log.info("Making feature for '{}'".format(type_))
     if type_ in _IGNORED_TYPES:
         _log.info("'{}' is in the ignore list".format(type_))

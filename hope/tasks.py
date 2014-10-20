@@ -7,6 +7,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
+from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.services.mrs import mrs_blast
 
 _log = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ def blast_pdb(sequence, position):
 def blast_swissprot_uniprot(sequence, position):
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
+    _log.info("Found {} hits in swissprot".format(len(results)))
     best_sprot = select_best_swissprot(results['hits'], position)
     _log.info("Best sprot is '{}'".format(best_sprot['id']
                                           if best_sprot else None))
@@ -44,6 +46,7 @@ def blast_swissprot_uniprot(sequence, position):
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(sequence, "uniprot")
+        _log.info("Found {} hits in uniprot".format(len(results)))
         best_uniprot = select_best_uniprot(results['hits'], position)
         _log.info("Best uniprot is '{}'".format(best_uniprot['id']
                                                 if best_uniprot else None))
@@ -73,10 +76,15 @@ def gather_structure_model_data(pdb_blast_hit, position):
 
 @celery_app.task
 def gather_uniprot_data(uniprot_blast_hit):
-    print "begin gather_uniprot_data"
-    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
-    time.sleep(5)
-    print "end gather_uniprot_data"
+    _log.info("Gathering uniprot features")
+
+    provider = UniprotFeatureProvider()
+    features = provider.get_features(uniprot_blast_hit['id'])
+
+    _log.info("Found {} features in uniprot".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "uniprot_data"
 
 

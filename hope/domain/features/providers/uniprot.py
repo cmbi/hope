@@ -39,7 +39,7 @@ class UniprotFeatureProvider(object):
             location_elem = feature_elem.find('u:location', namespaces=ns_map)
             assert location_elem is not None
             position_elem = location_elem.find('u:position', namespaces=ns_map)
-            if position_elem:
+            if position_elem is not None:
                 beg = int(position_elem.get('position'))
                 end = beg
             else:
@@ -54,9 +54,13 @@ class UniprotFeatureProvider(object):
             desc = feature_elem.get('description')
             variation = feature_elem.findtext('variation', namespaces=ns_map)
             # TODO: Improve this filtering.
-            ref_keys = feature_elem.get('ref', '').split(' ')
-            refs = filter(lambda x: int(x) in references.keys(), ref_keys)
-            refs = ' ; '.join(v for k, v in references if k in refs)
+            ref = feature_elem.get('ref', None)
+            if ref is not None:
+                ref_keys = ref.split(' ')
+                refs = filter(lambda x: int(x) in references.keys(), ref_keys)
+                refs = ' ; '.join(v for k, v in references if k in refs)
+            else:
+                refs = ''
 
             # Sequence variants can be parsed from humsavar; otherwise, create
             # the feature here.
