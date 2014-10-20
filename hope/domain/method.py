@@ -103,7 +103,7 @@ def _is_position_inside_alignment(position, blast_hit):
     alignment_query_start = blast_hit['hsps'][0]['queryStart']
     alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment']) - 1
     alignment_query_end = alignment_query_start + alignment_query_length
-    if position >= alignment_query_start or position <= alignment_query_end:
+    if position >= alignment_query_start and position <= alignment_query_end:
         return True
     else:
         return False

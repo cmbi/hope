@@ -1,13 +1,13 @@
 from mock import patch
 from nose.tools import eq_, ok_
 
-from hope.domain.method import (_is_position_outside_alignment,
+from hope.domain.method import (_is_position_inside_alignment,
                                 _has_required_modeling_percentage,
                                 _set_hit_type,
                                 _pick_best_pdb_hit)
 
 
-def test_is_position_outside_alignment():
+def test_is_position_inside_alignment():
     # Only fields required in test are included in the hits below.
     hit = {
         'id': '1CRN',
@@ -22,11 +22,11 @@ def test_is_position_outside_alignment():
         ],
     }
 
-    eq_(_is_position_outside_alignment(0, hit), True)
-    eq_(_is_position_outside_alignment(1, hit), False)
-    eq_(_is_position_outside_alignment(15, hit), False)
-    eq_(_is_position_outside_alignment(46, hit), False)
-    eq_(_is_position_outside_alignment(47, hit), True)
+    eq_(_is_position_inside_alignment(0, hit), False)
+    eq_(_is_position_inside_alignment(1, hit), True)
+    eq_(_is_position_inside_alignment(15, hit), True)
+    eq_(_is_position_inside_alignment(46, hit), True)
+    eq_(_is_position_inside_alignment(47, hit), False)
 
 
 def test_has_required_modeling_percentage():
