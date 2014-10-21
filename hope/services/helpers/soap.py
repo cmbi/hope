@@ -43,6 +43,8 @@ def run(url, timeout, method, *args):
         return recursive_asdict(response)
     elif isinstance(response, Text):
         return str(response)
+    elif isinstance(response, list):
+        return [recursive_asdict(r) for r in response]
     else:
         return response
 
