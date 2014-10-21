@@ -9,21 +9,23 @@ _log = logging.getLogger(__name__)
 
 
 def make_feature(type_, start, end, source, note=None, properties={}):
-    _log.info("Making feature for '{}'".format(type_))
-    if type_ in _IGNORED_TYPES:
-        _log.info("'{}' is in the ignore list".format(type_))
-        return None
-
     if type_ in _TYPE_SYNONYMS:
         type_ = _TYPE_SYNONYMS[type_]
+
+    if type_ in _IGNORED_TYPES:
+        _log.debug("'{}' is in the ignore list".format(type_))
+        return None
+    _log.debug("Making feature for '{}'".format(type_))
 
     if type_ not in _TYPE_CLASS_LOOKUP:
         raise ValueError('Type "{}" unrecognised'.format(type_))
 
     class_ = _TYPE_CLASS_LOOKUP[type_]
 
+    # TODO: Are start and end good names? It implies a range, but that isn't
+    #       always the case (e.g. hydrogen bond)
     assert start > 0
-    assert end >= start
+    assert end > 0
 
     feature = Feature(type_, class_, start, end, source, note, properties)
     return feature

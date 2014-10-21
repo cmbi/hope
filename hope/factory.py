@@ -75,9 +75,11 @@ def create_app(settings=None):
     # Initialise services
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.mrs import mrs_blast, mrs_search
+    from hope.services.whatif import whatif
     cm.load_config(app.config['CACHE_CONFIG'])
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
+    whatif.url = app.config['WHATIF_URL']
 
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring

@@ -33,7 +33,8 @@ def test_run_macro_pdb(mock_requests):
         {'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi': mock}.get(k)
 
     result = run_macro_pdb("dummy", "AAA")
-    eq_(result, ['example.txt', 'another.txt'])
+    eq_(result, ['/tmp/e1faffb3e614e6c2fba74296962386b7/example.txt',
+                 '/tmp/e1faffb3e614e6c2fba74296962386b7/another.txt'])
 
     for file_ in result:
         os.remove(file_)
@@ -56,7 +57,8 @@ def test_run_macro_sequence(mock_requests):
         {'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi': mock}.get(k)
 
     result = run_macro_sequence("dummy", "AAA")
-    eq_(result, ['example.txt', 'another.txt'])
+    eq_(result, ['/tmp/e1faffb3e614e6c2fba74296962386b7/example.txt',
+                 '/tmp/e1faffb3e614e6c2fba74296962386b7/another.txt'])
 
     for file_ in result:
         os.remove(file_)

@@ -31,7 +31,8 @@ class WhatifService(object):
         if 'soap_timeout' not in kwargs:
             soap_timeout = 90
 
-        return soap.run(self.url, soap_timeout, method, *args)
+        response = soap.run(self.url, soap_timeout, method, *args)
+        return response
 
 
 whatif = WhatifService()

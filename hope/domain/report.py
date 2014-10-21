@@ -28,7 +28,7 @@ def create_report(sequence, position, mutation):
             tasks.blast_pdb.s(sequence, position),
             group(
                 chain(
-                    tasks.gather_structure_model_data.s(position),
+                    tasks.gather_structure_model_data.s(sequence, position),
                     group(
                         tasks.gather_hssp_data.s(),
                         tasks.create_images.s(position, mutation),

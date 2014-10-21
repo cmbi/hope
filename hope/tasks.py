@@ -7,8 +7,12 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
+from hope.domain.modeler import build_model
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
+from hope.domain.features.providers.whatif import WhatifFeatureProvider
 from hope.services.mrs import mrs_blast
+from hope.services.whatif import whatif
+
 
 _log = logging.getLogger(__name__)
 
@@ -66,11 +70,29 @@ def gather_user_data(sequence):
 
 
 @celery_app.task
-def gather_structure_model_data(pdb_blast_hit, position):
-    print "begin gather_structure_model_data"
-    print "pdb_blast_hit='{}' pos='{}'".format(pdb_blast_hit, position)
-    time.sleep(5)
-    print "end gather_structure_model_data"
+def gather_structure_model_data(pdb_blast_hit, sequence, position):
+    _log.info("Gathering structure or model data")
+
+    assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'MODEL']
+
+    # If the pdb hit is a template, first build the model based on the template,
+    # then gather structure features.
+    ac_code = pdb_blast_hit['id']
+    if pdb_blast_hit['hit_type'] == 'TEMPLATE':
+        target_seq = sequence
+        template_seq = whatif.call('PDB_sequence', ac_code)
+        target_identity = pdb_blast_hit['hsps'][0]['identity']
+        ac_code = build_model(target_seq, template_seq, position,
+                              target_identity)
+    assert ac_code is not None
+
+    provider = WhatifFeatureProvider()
+    features = provider.get_features(ac_code)
+
+    _log.info("Found {} features in whatif".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "structure_model_data"
 
 
