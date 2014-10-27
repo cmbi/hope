@@ -24,10 +24,6 @@ def build_model(target_seq, template_seq, mutation_position, target_identity):
     :returns: str -- the whatif accession code for the model.
     """
     _log.info("Building model")
-    _log.debug("Target Sequence: '{}'".format(target_seq))
-    _log.debug("Template Sequence: '{}'".format(template_seq))
-    _log.debug("Mutation Position: {}".format(mutation_position))
-    _log.debug("Target Identity: {}".format(target_identity))
 
     # Use the fast macro if the identity of the hit is over 90%
     if target_identity >= 90:

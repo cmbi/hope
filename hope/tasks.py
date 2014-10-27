@@ -73,7 +73,7 @@ def gather_user_data(sequence):
 def gather_structure_model_data(pdb_blast_hit, sequence, position):
     _log.info("Gathering structure or model data")
 
-    assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'MODEL']
+    assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
     # then gather structure features.
