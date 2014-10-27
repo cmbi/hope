@@ -87,7 +87,8 @@ class UniprotFeatureProvider(object):
                                    properties={'variation': variation,
                                                'references': refs,
                                                'feature_id': feature_id})
-            features.append(feature)
+            if feature is not None:
+                features.append(feature)
         return features
 
     def _get_references(self, root, ns_map):
