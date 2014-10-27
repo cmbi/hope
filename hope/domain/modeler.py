@@ -1,7 +1,7 @@
 import logging
 import os
 
-from hope.services.yasara import run_macro_sequence
+from hope.services.yasara import yasara
 from hope.services.whatif import whatif
 
 
@@ -25,20 +25,8 @@ def build_model(target_seq, template_seq, mutation_position, target_identity):
     """
     _log.info("Building model")
 
-    # Use the fast macro if the identity of the hit is over 90%
-    if target_identity >= 90:
-        _log.debug("Using fast macro for modeling")
-        script_filename = os.path.join(os.path.dirname(__file__),
-                                       'hm_hopefast.mcr')
-    else:
-        _log.debug("Using default macro for modeling")
-        script_filename = os.path.join(os.path.dirname(__file__),
-                                       'hm_hope.mcr')
-    assert os.path.exists(script_filename)
-    with open(script_filename, 'r') as f:
-        script_content = f.read()
-    extracted_files = run_macro_sequence(script_content, target_seq,
-                                         {'position': mutation_position})
+    extracted_files = yasara.model_from_sequence(target_seq, mutation_position,
+                                                 target_identity)
 
     # The model is saved to target.pdb in the output folder.
     target_files = filter(lambda f: 'target.pdb' in os.path.basename(f),
