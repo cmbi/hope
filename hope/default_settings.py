@@ -20,7 +20,11 @@ CACHE_CONFIG = {
     }
 }
 
-# Service URL's
+# Service URLs
 MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
 MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'
 WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
+YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
+
+# Service Paths
+YASARA_OUTPUT_DIR = '/tmp/yasara/'
