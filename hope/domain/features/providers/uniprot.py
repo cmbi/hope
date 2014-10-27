@@ -3,7 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from hope.domain.features.factory import make_feature
-from hope.services.uniprot import get_dataset_entry, get_humsavar
+from hope.services.uniprot import uniprot, humsavar
 
 
 _log = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ class UniprotFeatureProvider(object):
         ac_code = ac_code.upper()
 
         ns_map = {'u': 'http://uniprot.org/uniprot'}
-        uniprot_xml = get_dataset_entry('uniprot', ac_code)
+        uniprot_xml = uniprot.get_dataset_entry('uniprot', ac_code)
         root = ET.fromstring(uniprot_xml)
 
         # Get references
@@ -113,7 +113,7 @@ class UniprotFeatureProvider(object):
         return references
 
     def _get_humsavar_entry(self, feature_id):
-        humsavar_text = get_humsavar()
+        humsavar_text = humsavar.get_humsavar()
 
         re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+' + feature_id + \
                 r'\s+p\.([A-Za-z]{3}\d+[A-Za-z]{3})\s+([A-Za-z]+)' +\

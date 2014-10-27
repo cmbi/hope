@@ -6,10 +6,10 @@ from nose.tools import eq_
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 
 
-@patch('hope.domain.features.providers.uniprot.get_humsavar')
-def test_get_humsavar_entry(mock_get_humsavar):
+@patch('hope.domain.features.providers.uniprot.humsavar')
+def test_get_humsavar_entry(mock_humsavar):
     humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_get_humsavar.return_value = humsavar
+    mock_humsavar.get_humsavar.return_value = humsavar
 
     provider = UniprotFeatureProvider()
     entry = provider._get_humsavar_entry('VAR_071042')
@@ -23,10 +23,10 @@ def test_get_humsavar_entry(mock_get_humsavar):
     eq_(entry['disease_name'], '-')
 
 
-@patch('hope.domain.features.providers.uniprot.get_humsavar')
-def test_get_humsavar_entry_not_found(mock_get_humsavar):
+@patch('hope.domain.features.providers.uniprot.humsavar')
+def test_get_humsavar_entry_not_found(mock_humsavar):
     humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_get_humsavar.return_value = humsavar
+    mock_humsavar.get_humsavar.return_value = humsavar
 
     provider = UniprotFeatureProvider()
     entry = provider._get_humsavar_entry('VAR_999999')
