@@ -172,14 +172,20 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
     h1_mid_len = len(pdb_hit1['hsps'][0]['midline'])
     h2_mid_len = len(pdb_hit2['hsps'][0]['midline'])
     if h1_is_xray:
-        m = re.search(r" Resolution  :  (\d+\.?\d+)", h1_pdbf_entry)
+        m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h1_pdbf_entry)
         if m:
-            h1_xray_res = float(m.groups(1))
+            h1_xray_res = float(m.group(1))
+        else:
+            _log.debug("X-Ray resolution value not found for '{}'".format(
+                pdb_hit1['id']))
 
     if h2_is_xray:
-        m = re.search(r" Resolution  :  (\d+\.?\d+)", h2_pdbf_entry)
+        m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h2_pdbf_entry)
         if m:
-            h2_xray_res = float(m.groups(1))
+            h2_xray_res = float(m.group(1))
+        else:
+            _log.debug("X-Ray resolution value not found for '{}'".format(
+                pdb_hit2['id']))
 
     # Decide which hit is "best"
     if pdb_hit1['hit_type'] == 'STRUCTURE':

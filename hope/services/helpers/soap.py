@@ -35,8 +35,7 @@ def recursive_asdict(d):
 def run(url, timeout, method, *args):
     client = Client(url, faults=True, timeout=timeout)
 
-    _log.info("Running '{}' with args {} on url '{}'".format(
-        method, args, url))
+    _log.info("Running '{}' on url '{}'".format(method, url))
     response = getattr(client.service, method)(*args)
 
     if isinstance(response, Object):

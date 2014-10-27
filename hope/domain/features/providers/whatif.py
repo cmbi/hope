@@ -15,6 +15,7 @@ _log = logging.getLogger(__name__)
 # TODO: Go through all functions once ported to see if map/reduce/filter can
 #       make it more awesome!
 # TODO: Docstrings.
+# TODO: r_val, residue_val, res_val -> be consistent
 
 
 class WhatifFeatureProvider(object):
@@ -45,7 +46,11 @@ class WhatifFeatureProvider(object):
         features.extend(self._get_solvent_accessibility(ac_code))
         features.extend(self._get_torsion_angles(ac_code))
 
-        _log.debug("Got {} features from whatif".format(len(features)))
+        # make_feature can return None for ignored features. Ensure it wasn't
+        # added to the list.
+        assert None not in features
+
+        _log.info("Got {} features from whatif".format(len(features)))
         return features
 
     def _get_cysteine_bridges(self, ac_code):
@@ -71,7 +76,10 @@ class WhatifFeatureProvider(object):
                 if self._include_residue(residue2):
                     feature = make_feature("DISULFID", end, end, 'whatif')
                     features.append(feature)
-        _log.debug("Got {} cysteine bridge features".format(len(features)))
+
+        features = filter(lambda f: f is not None, features)
+
+        _log.info("Got {} cysteine bridge features".format(len(features)))
         return features
 
     def _get_cysteine_metal(self, ac_code):
@@ -89,7 +97,10 @@ class WhatifFeatureProvider(object):
                 feature = make_feature("CYSTEINE_METAL_CONTACT", start,
                                        end, 'whatif', note=metal['type_'])
                 features.append(feature)
-        _log.debug("Got {} cysteine metal features".format(len(features)))
+
+        features = filter(lambda f: f is not None, features)
+
+        _log.info("Got {} cysteine metal features".format(len(features)))
         return features
 
     def _get_hydrogen_bonds(self, ac_code):
@@ -133,16 +144,16 @@ class WhatifFeatureProvider(object):
                                        donor['number'],
                                        acceptor['number'],
                                        'whatif',
-                                       score=params[1],
-                                       note=donor_atom_type)
+                                       note=donor_atom_type,
+                                       properties={'score': params[1]})
                 features.append(feature)
             else:
                 feature = make_feature("HYDROGEN_BOND",
                                        donor['number'],
                                        acceptor['number'],
                                        'whatif',
-                                       score=params[1],
-                                       note=donor_atom_type)
+                                       note=donor_atom_type,
+                                       properties={'score': params[1]})
                 features.append(feature)
 
             #  Check if the acceptor atom is part of the backbone
@@ -151,18 +162,19 @@ class WhatifFeatureProvider(object):
                                        acceptor['number'],
                                        donor['number'],
                                        'whatif',
-                                       score=params[1],
-                                       note=acceptor_atom_type)
+                                       note=acceptor_atom_type,
+                                       properties={'score': params[1]})
                 features.append(feature)
             else:
                 feature = make_feature("HYDROGEN_BOND",
                                        acceptor['number'],
                                        donor['number'],
                                        'whatif',
-                                       score=params[1],
-                                       note=acceptor_atom_type)
+                                       note=acceptor_atom_type,
+                                       properties={'score': params[1]})
                 features.append(feature)
-        _log.debug("Got {} hydrogen bond features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} hydrogen bond features".format(len(features)))
         return features
 
     def _get_ligand_contacts(self, ac_code):
@@ -172,17 +184,18 @@ class WhatifFeatureProvider(object):
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']
-            value = residue['value']
+            value = residue_val['value']
             if self._include_residue(residue) and value > 0:
                 types = ' ; '.join({r['type'] for r in residue_val['residues']})
                 feature = make_feature("LIGAND",
                                        residue['number'],
                                        residue['number'],
                                        'whatif',
-                                       score=value,
+                                       properties={'score': value},
                                        note=types)
                 features.append(feature)
-        _log.debug("Got {} ligand contact features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} ligand contact features".format(len(features)))
         return features
 
     def _get_metal_contacts_plus(self, ac_code):
@@ -192,17 +205,18 @@ class WhatifFeatureProvider(object):
         residue_vals = whatif.call('HasMetalContactsPlus', ac_code)
         for r_val in residue_vals:
             residue = r_val['residue']
-            value = residue['value']
+            value = r_val['value']
             if self._include_residue(residue) and value > 0:
                 types = ' ; '.join({a['atom_type'] for a in r_val['atom']})
                 feature = make_feature("METAL",
                                        residue['number'],
                                        residue['number'],
                                        'whatif',
-                                       score=value,
+                                       properties={'score': value},
                                        note=types)
                 features.append(feature)
-        _log.debug("Got {} metal contact features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} metal contact features".format(len(features)))
         return features
 
     def _get_multimer_contacts(self, ac_code):
@@ -211,7 +225,8 @@ class WhatifFeatureProvider(object):
         residue_values = whatif.call('HasMultimerContacts', ac_code)
         features = self._parse_residue_plus_values("MULTIMER", residue_values)
 
-        _log.debug("Got {} multimer contact features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} multimer contact features".format(len(features)))
         return features
 
     def _get_nucleic_contacts(self, ac_code):
@@ -220,7 +235,8 @@ class WhatifFeatureProvider(object):
         residue_vals = whatif.call('HasNucleicContacts', ac_code)
         features = self._parse_residue_plus_values("PROTEIN_NUCLEIC",
                                                    residue_vals)
-        _log.debug("Got {} nucleic contact features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} nucleic contact features".format(len(features)))
         return features
 
     def _get_residue_dssp(self, ac_code):
@@ -254,7 +270,8 @@ class WhatifFeatureProvider(object):
                               "type '{}'".format(residue_val['value'][0]))
                     continue
                 features.append(feature)
-        _log.debug("Got {} residue dssp features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} residue dssp features".format(len(features)))
         return features
 
     def _get_salt_bridge(self, ac_code):
@@ -265,18 +282,21 @@ class WhatifFeatureProvider(object):
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']
-            contact_residues = residue_val['residues']
-            if len(contact_residues) == 0:
-                continue
+            if 'residues' in residue:
+                contact_residues = residue_val['residues']
+                if len(contact_residues) == 0:
+                    continue
 
-            for contact_residue in contact_residues:
-                feature = make_feature("SALT_BRIDGE",
-                                       residue['number'],
-                                       contact_residue['number'],
-                                       'whatif',
-                                       score=residue_val['value'])
-                features.append(feature)
-        _log.debug("Got {} salt bridge features".format(len(features)))
+                for contact_residue in contact_residues:
+                    feature = make_feature("SALT_BRIDGE",
+                                           residue['number'],
+                                           contact_residue['number'],
+                                           'whatif',
+                                           properties={
+                                               'score': residue_val['value']})
+                    features.append(feature)
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} salt bridge features".format(len(features)))
         return features
 
     def _get_spatial_contacts(self, ac_code):
@@ -286,7 +306,7 @@ class WhatifFeatureProvider(object):
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']
-            value = residue['value']
+            value = residue_val['value']
             if self._include_residue(residue) and value > 0:
                 for other_residue in residue_val['residues']:
                     if self._include_residue(other_residue):
@@ -294,9 +314,10 @@ class WhatifFeatureProvider(object):
                                                residue['number'],
                                                other_residue['number'],
                                                'whatif',
-                                               score=value)
+                                               properties={'score': value})
                         features.append(feature)
-        _log.debug("Got {} spatial contact features".format(len(features)))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} spatial contact features".format(len(features)))
         return features
 
     def _get_solvent_accessibility(self, ac_code):
@@ -312,9 +333,11 @@ class WhatifFeatureProvider(object):
                 # T when all atoms in this residue are OK, F when one or more
                 # are not OK - GV.
                 feature = make_feature("SOLVENT_ACCESS", start, end, 'whatif',
-                                       score=residue_val['access_tot'])
+                                       properties={
+                                           'score': residue_val['access_tot']})
                 features.append(feature)
-        _log.debug("Got {} solvent accessibility features".format(
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} solvent accessibility features".format(
             len(features)))
         return features
 
@@ -330,12 +353,16 @@ class WhatifFeatureProvider(object):
                 end = residue['number']
                 angles = residue_val['angles']
                 features.append(make_feature("PHI", start, end, 'whatif',
-                                             score=angles['phi']))
+                                             properties={
+                                                 'score': angles['phi']}))
                 features.append(make_feature("PSI", start, end, 'whatif',
-                                             score=angles['psi']))
+                                             properties={
+                                                 'score': angles['psi']}))
                 features.append(make_feature("OMEGA", start, end, 'whatif',
-                                             score=angles['omega']))
-        _log.debug("Got {} torsion angle features".format(len(features)))
+                                             properties={
+                                                 'score': angles['omega']}))
+        features = filter(lambda f: f is not None, features)
+        _log.info("Got {} torsion angle features".format(len(features)))
         return features
 
     def _include_residue(self, residue):
@@ -358,12 +385,12 @@ class WhatifFeatureProvider(object):
         features = []
         for r_val in residue_values:
             residue = r_val['residue']
-            value = residue['value']
+            value = r_val['value']
             if self._include_residue(residue) and value > 0:
                 feature = make_feature(feature_type,
                                        residue['number'],
                                        residue['number'],
                                        'whatif',
-                                       score=value)
+                                       properties={'score': value})
                 features.append(feature)
         return features

@@ -75,9 +75,14 @@ def create_app(settings=None):
     # Initialise services
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.mrs import mrs_blast, mrs_search
+    from hope.services.whatif import whatif
+    from hope.services.yasara import yasara
     cm.load_config(app.config['CACHE_CONFIG'])
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
+    whatif.url = app.config['WHATIF_URL']
+    yasara.url = app.config['YASARA_URL']
+    yasara.output_dir = app.config['YASARA_OUTPUT_DIR']
 
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring
