@@ -191,7 +191,7 @@ class WhatifFeatureProvider(object):
                                        residue['number'],
                                        residue['number'],
                                        'whatif',
-                                       score=value,
+                                       properties={'score': value},
                                        note=types)
                 features.append(feature)
         features = filter(lambda f: f is not None, features)
@@ -212,7 +212,7 @@ class WhatifFeatureProvider(object):
                                        residue['number'],
                                        residue['number'],
                                        'whatif',
-                                       score=value,
+                                       properties={'score': value},
                                        note=types)
                 features.append(feature)
         features = filter(lambda f: f is not None, features)
