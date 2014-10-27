@@ -53,12 +53,12 @@ class UniprotFeatureProvider(object):
             feature_id = feature_elem.get('id')
             desc = feature_elem.get('description')
             variation = feature_elem.findtext('variation', namespaces=ns_map)
-            # TODO: Improve this filtering.
             ref = feature_elem.get('ref', None)
             if ref is not None:
-                ref_keys = ref.split(' ')
-                refs = filter(lambda x: int(x) in references.keys(), ref_keys)
-                refs = ' ; '.join(v for k, v in references if k in refs)
+                ref_keys = map(int, ref.split(' '))
+                ref_keys = filter(lambda x: x in references.keys(), ref_keys)
+                refs = ' ; '.join(v for k, v in references.iteritems()
+                                  if k in ref_keys)
             else:
                 refs = ''
 
