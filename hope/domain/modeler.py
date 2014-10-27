@@ -28,10 +28,12 @@ def build_model(target_seq, template_seq, mutation_position, target_identity):
     # Use the fast macro if the identity of the hit is over 90%
     if target_identity >= 90:
         _log.debug("Using fast macro for modeling")
-        script_filename = 'hm_hopefast.mcr'
+        script_filename = os.path.join(os.path.dirname(__file__),
+                                       'hm_hopefast.mcr')
     else:
         _log.debug("Using default macro for modeling")
-        script_filename = 'hm_hope.mcr'
+        script_filename = os.path.join(os.path.dirname(__file__),
+                                       'hm_hope.mcr')
     assert os.path.exists(script_filename)
     with open(script_filename, 'r') as f:
         script_content = f.read()
