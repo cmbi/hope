@@ -131,7 +131,7 @@ def gather_pisa_data(pdb_blast_hit):
 
 @celery_app.task
 def gather_interpro_data(sequence):
-    _log.info("Gathering uniprot features")
+    _log.info("Gathering interpro features")
 
     provider = InterproFeatureProvider()
     features = provider.get_features(sequence)
