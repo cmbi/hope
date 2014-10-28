@@ -3,22 +3,42 @@ import logging
 
 import requests
 
+from hope.services.helpers.cache import cache_manager as cm
 
-__all__ = ['get_reprof']
+
+__all__ = ['ReprofService']
 
 
-_REPROF_REST_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
 _log = logging.getLogger(__name__)
 
 
-def get_reprof(sequence, id_):
-    _log.info("Getting reprof")
-    _log.debug("Sequence: '{}'".format(sequence))
-    _log.debug("Id '{}'".format(id_))
+class ReprofService(object):
+    def __init__(self, url=None):
+        self._url = url
 
-    url = '/'.join([_REPROF_REST_URL, 'reprof'])
-    payload = {'sequence': sequence, 'id': id_}
-    r = requests.post(url, data=payload)
-    r.raise_for_status()
+    @property
+    def url(self):
+        return self._url
 
-    return json.loads(r.text)['reprof']
+    @url.setter
+    def url(self, url):
+        self._url = url
+
+    @cm.cache('redis')
+    def get(self, sequence, id_):
+        if self._url is None:
+            raise ValueError("MrsBlastService hasn't been configured")
+
+        _log.info("Getting reprof")
+        _log.debug("Sequence: '{}'".format(sequence))
+        _log.debug("Id '{}'".format(id_))
+
+        url = '/'.join([self._url, 'reprof'])
+        payload = {'sequence': sequence, 'id': id_}
+        r = requests.post(url, data=payload)
+        r.raise_for_status()
+
+        return json.loads(r.text)['reprof']
+
+
+reprof = ReprofService()

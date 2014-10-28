@@ -79,6 +79,7 @@ def create_app(settings=None):
     from hope.services.yasara import yasara
     from hope.services.uniprot import humsavar, uniprot
     from hope.services.interpro import interpro
+    from hope.services.reprof import reprof
     cm.load_config(app.config['CACHE_CONFIG'])
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
@@ -88,6 +89,7 @@ def create_app(settings=None):
     humsavar.url = app.config['HUMSAVAR_URL']
     uniprot.url = app.config['UNIPROT_URL']
     interpro.url = app.config['INTERPRO_URL']
+    reprof.url = app.config['REPROF_URL']
 
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring
