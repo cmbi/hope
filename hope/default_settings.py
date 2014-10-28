@@ -28,6 +28,7 @@ YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
 UNIPROT_URL = 'http://www.uniprot.org'
 HUMSAVAR_URL = "ftp://ftp.uniprot.org/pub/databases/uniprot/" +\
                "current_release/knowledgebase/complete/docs/humsavar.txt"
+INTERPRO_URL = "http://www.ebi.ac.uk/Tools/services/rest/iprscan5"
 
 # Service Paths
 YASARA_OUTPUT_DIR = '/tmp/yasara/'
