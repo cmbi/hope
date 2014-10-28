@@ -52,7 +52,7 @@ def test_run(mock_requests_get, mock_requests_post):
         call('http://interpro.com/api/run',
              data={'goterms': True,
                    'sequence': 'AMELK',
-                   'email': 'hope@cmbi.umcn.nl',
+                   'email': 'hope@cmbi.ru.nl',
                    'pathways': False},
              timeout=ANY),
     ])

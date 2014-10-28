@@ -9,12 +9,26 @@ from hope.services.types import ServiceError, TimeoutError
 _log = logging.getLogger(__name__)
 
 
+# TODO: Throttle calls so only max of 30 at a time.
+
+
 class InterproService(object):
-    def __init__(self, url):
-        self.url = url
+    def __init__(self, url=None):
+        self._url = url
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
 
     @cm.cache('redis')
     def run(self, sequence, timeout=600, http_timeout=90, poll=10):
+        if self._url is None:
+            raise ValueError("InterproService hasn't been configured")
+
         start_time = time()
 
         job_id = self._run(sequence, http_timeout)
@@ -42,7 +56,7 @@ class InterproService(object):
         _log.debug("Sequence: '{}'".format(sequence))
 
         url = '/'.join([self.url, 'run'])
-        payload = {'email': 'hope@cmbi.umcn.nl',
+        payload = {'email': 'hope@cmbi.ru.nl',
                    'goterms': True,
                    'pathways': False,
                    'sequence': sequence}
@@ -65,3 +79,6 @@ class InterproService(object):
         r = requests.get(url, timeout=http_timeout)
         r.raise_for_status()
         return r.text
+
+
+interpro = InterproService()
