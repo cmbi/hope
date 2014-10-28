@@ -8,6 +8,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
 from hope.domain.modeler import build_model
+from hope.domain.features.providers.interpro import InterproFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
 from hope.services.mrs import mrs_blast
@@ -130,10 +131,15 @@ def gather_pisa_data(pdb_blast_hit):
 
 @celery_app.task
 def gather_interpro_data(sequence):
-    print "begin gather_interpro_data"
-    print "seq='{}'".format(sequence)
-    time.sleep(5)
-    print "end gather_interpro_data"
+    _log.info("Gathering uniprot features")
+
+    provider = InterproFeatureProvider()
+    features = provider.get_features(sequence)
+
+    _log.info("Found {} features in interpro".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "interpro_data"
 
 
