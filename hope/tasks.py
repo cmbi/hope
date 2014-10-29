@@ -11,6 +11,7 @@ from hope.domain.modeler import build_model
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
+from hope.domain.features.providers.pisa import PisaFeatureProvider
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 
@@ -122,10 +123,15 @@ def gather_das_data(uniprot_blast_hit):
 
 @celery_app.task
 def gather_pisa_data(pdb_blast_hit):
-    print "begin gather_pisa_data"
-    print "pdb_blast_hit='{}'".format(pdb_blast_hit)
-    time.sleep(5)
-    print "end gather_pisa_data"
+    _log.info("Gathering pisa features")
+
+    provider = PisaFeatureProvider()
+    features = provider.get_features(pdb_blast_hit['id'])
+
+    _log.info("Found {} features in pisa".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "pisa_data"
 
 
