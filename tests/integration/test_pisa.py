@@ -1,0 +1,70 @@
+import xml.etree.ElementTree as ET
+
+from nose.tools import eq_, raises
+
+from hope.services.pisa import PisaService
+
+
+def test_get_interfaces_single():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    result = service.get_interfaces(['1crn'])
+
+    root = ET.fromstring(result)
+    pdb_entries = root.findall('./pdb_entry')
+
+    eq_(len(pdb_entries), 1)
+
+
+def test_get_interfaces_multiple():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    result = service.get_interfaces(['1crn', '101m'])
+
+    root = ET.fromstring(result)
+    pdb_entries = root.findall('./pdb_entry')
+
+    eq_(len(pdb_entries), 2)
+
+
+def test_get_assemblies_xml_single():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    result = service.get_assemblies_xml(['1crn'])
+
+    root = ET.fromstring(result)
+    pdb_entries = root.findall('./pdb_entry')
+
+    eq_(len(pdb_entries), 1)
+
+
+def test_get_assemblies_xml_multiple():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    result = service.get_assemblies_xml(['1crn', '101m'])
+
+    root = ET.fromstring(result)
+    pdb_entries = root.findall('./pdb_entry')
+
+    eq_(len(pdb_entries), 2)
+
+
+def test_get_assembly_pdb():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    result = service.get_assembly_pdb('3gcb', 1, 1)
+
+    assert 'ATOM' in result
+
+
+@raises(ValueError)
+def test_get_assembly_pdb_out_of_range():
+    from hope.default_settings import PISA_URL
+
+    service = PisaService(PISA_URL)
+    service.get_assembly_pdb('1crn', 1, 1)

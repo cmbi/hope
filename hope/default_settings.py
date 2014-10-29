@@ -21,15 +21,16 @@ CACHE_CONFIG = {
 }
 
 # Service URLs
+HUMSAVAR_URL = 'ftp://ftp.uniprot.org/pub/databases/uniprot/' +\
+               'current_release/knowledgebase/complete/docs/humsavar.txt'
+INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
 MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
 MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'
+PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
+REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
+UNIPROT_URL = 'http://www.uniprot.org'
 WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
 YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
-UNIPROT_URL = 'http://www.uniprot.org'
-HUMSAVAR_URL = "ftp://ftp.uniprot.org/pub/databases/uniprot/" +\
-               "current_release/knowledgebase/complete/docs/humsavar.txt"
-INTERPRO_URL = "http://www.ebi.ac.uk/Tools/services/rest/iprscan5"
-REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
 
 # Service Paths
 YASARA_OUTPUT_DIR = '/tmp/yasara/'
