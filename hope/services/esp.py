@@ -74,24 +74,16 @@ class EspService(object):
     #       because of two things:
     #       1. the vcf files are large - it's just a lot of data
     #       2. many, many calls are made to mrs
+    #       The calls to mrs are particularly a problem because after a while
+    #       they start timing out.
     def _process_esp_file(self, filename):
         _log.debug("Processing '{}'".format(filename))
+        print "Processing '{}'".format(filename)
 
         assert os.path.exists(filename)
 
         output = []
 
-        # TODO: The vcf files provided by ESP are incorrectly formatted,
-        # containing NUMBER= instead of Number=. An email has been sent to the
-        # maintainers, but if they choose not to fix it, a workaround is
-        # needed here.
-        import fileinput
-        for line in fileinput.FileInput(filename, inplace=1):
-            if line.startswith('##') and 'NUMBER=' in line:
-                line = line.replace('NUMBER=', 'Number=')
-            print line
-
-        # TODO: Tab-separated output is a bitch to read. Use commas.
         vcf_reader = vcf.Reader(filename=filename)
         for record in vcf_reader:
             _log.debug("Processing base '{}:{}'".format(record.CHROM,

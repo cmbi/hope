@@ -22,7 +22,7 @@ CACHE_CONFIG = {
 
 # Service URLs
 ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
-          'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.txt.tar.gz'
+          'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
 HUMSAVAR_URL = 'ftp://ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
