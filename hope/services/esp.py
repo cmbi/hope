@@ -1,8 +1,10 @@
+import glob
 import logging
 import os
 import re
 import requests
 import tarfile
+import time
 from StringIO import StringIO
 
 import vcf
@@ -47,12 +49,53 @@ class EspService(object):
         if self._url is None or self._output_dir is None:
             raise ValueError("EspService hasn't been configured")
 
-        _log.info("Getting esp data")
+        _log.info("Getting ESP data")
+
+        # If the parsed data file already exists and is not older than a year,
+        # return its path.
+        output_filename = os.path.join(self._output_dir, 'parsed_esp_data.txt')
+        if os.path.exists(output_filename):
+            mtime = os.path.getmtime(output_filename)
+            ntime = time.time()
+            if ntime - mtime < 31536000:  # one year
+                return output_filename
 
         # Download the file
+        #
+        # Only download the file again if the modified time is older than a
+        # year.
+        #
+        # TODO: Is it possible to use dogpile for this?
+        filenames = glob.glob(os.path.join(self._output_dir, '*.vcf'))
+        if len(filenames) == 24:
+            for filename in filenames:
+                mtime = os.path.getmtime(os.path.join(self._output_dir,
+                                                      filename))
+                ntime = time.time()
+                if ntime - mtime >= 31536000:  # one year
+                    filenames = self._download_esp_files()
+                    break
+        else:
+            filenames = self._download_esp_files()
+        assert len(filenames) == 24
+
+        # Process the raw ESP files and write the results to the output file
+        output = '\n'.join(map(lambda f: self._process_esp_file(f), filenames))
+        with open(output_filename, 'w') as of:
+            of.write(output)
+        return output_filename
+
+    def _download_esp_files(self):
+        _log.info("Downloading ESP files")
+
         # The esp url is unique per release. If this results in a 404, check
         # if a new release has been made and the old one removed.
         r = requests.get(self._url, stream=True)
+        if r.status_code == 404:
+            _log.error("ESP files not found. This might mean that a new " +
+                       "release has been made and the old release removed. "
+                       "New releases are given a unique URL, so the code " +
+                       "will need updating if this is the case.")
         r.raise_for_status()
 
         tar_data = StringIO()
@@ -65,9 +108,7 @@ class EspService(object):
         tar_file.extractall(self._output_dir)
         filenames = [os.path.join(self._output_dir, tfn)
                      for tfn in tar_file.getnames()]
-
-        output = '\n'.join(map(lambda f: self._process_esp_file(f), filenames))
-        return output
+        return filenames
 
     # TODO: Ugly function. Clean up.
     # TODO: Without caching this function is extremely slow. I suspect this is
@@ -230,7 +271,7 @@ class EspService(object):
                             base=record.CHROM + str(record.POS),
                             rs_id=rs_id, counts=counts)
             output.append(out_line)
-        return output
+        return '\n'.join(output)
 
 
 esp = EspService()
