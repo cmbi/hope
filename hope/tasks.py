@@ -8,6 +8,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
 from hope.domain.modeler import build_model
+from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
@@ -151,10 +152,13 @@ def gather_interpro_data(sequence):
 
 @celery_app.task
 def gather_esp_data(uniprot_blast_hit):
-    print "begin gather_esp_data"
-    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
-    time.sleep(5)
-    print "end gather_esp_data"
+    provider = EspFeatureProvider()
+    features = provider.get_features(uniprot_blast_hit['id'])
+
+    _log.info("Found {} features in esp".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "esp_data"
 
 
