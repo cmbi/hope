@@ -82,6 +82,7 @@ def create_app(settings=None):
     from hope.services.reprof import reprof
     from hope.services.pisa import pisa
     from hope.services.esp import esp
+    from hope.services.xssp import xssp
     cm.load_config(app.config['CACHE_CONFIG'])
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
@@ -95,6 +96,7 @@ def create_app(settings=None):
     pisa.url = app.config['PISA_URL']
     esp.url = app.config['ESP_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
+    xssp.url = app.config['XSSP_URL']
 
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring

@@ -8,19 +8,30 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
 
-__all__ = ['XsspService']
+__all__ = ['xssp']
 
 
 _log = logging.getLogger(__name__)
 
 
 class XsspService(object):
-    def __init__(self, url):
-        self.url = url
+    def __init__(self, url=None):
+        self._url = url
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
 
     @cm.cache('redis')
     def create(self, input_type, output_type, data, timeout=600,
                http_timeout=90, poll=10):
+        if self._url is None:
+            raise ValueError("XsspService hasn't been configured")
+
         start_time = time.time()
 
         job_id = self._create(input_type, output_type, data, http_timeout)
@@ -77,3 +88,6 @@ class XsspService(object):
         error_msg = r_text['message'] if 'message' in r_text else None
 
         return (status, error_msg)
+
+
+xssp = XsspService()
