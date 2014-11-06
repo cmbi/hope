@@ -3,6 +3,7 @@ import time
 
 from celery import current_app as celery_app
 
+from hope.domain.utils import AA_LU
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
@@ -10,9 +11,10 @@ from hope.domain.method import (is_swissprot_good_enough,
 from hope.domain.modeler import build_model
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
+from hope.domain.features.providers.pisa import PisaFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
-from hope.domain.features.providers.pisa import PisaFeatureProvider
+from hope.domain.features.providers.xssp import HsspFeatureProvider
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 
@@ -96,7 +98,7 @@ def gather_structure_model_data(pdb_blast_hit, sequence, position):
 
     # TODO: Do something with the features.
 
-    return "structure_model_data"
+    return ac_code
 
 
 @celery_app.task
@@ -164,10 +166,20 @@ def gather_esp_data(uniprot_blast_hit):
 
 @celery_app.task
 def gather_hssp_data(structure_model_code):
-    print "begin gather_hssp_data"
-    print "structure_model_code='{}'".format(structure_model_code)
-    time.sleep(5)
-    print "end gather_hssp_data"
+    _log.info("Gathering hssp features for '{}'".format(structure_model_code))
+
+    # Return either the model sequence or pdb_hit sequence as it's needed by
+    # hssp.
+    sequence = whatif.call('PDB_sequence', structure_model_code)
+    sequence = ''.join([AA_LU[r['residue']['type']] for r in sequence])
+
+    provider = HsspFeatureProvider()
+    features = provider.get_features(sequence)
+
+    _log.info("Found {} features in hssp".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "hssp_data"
 
 

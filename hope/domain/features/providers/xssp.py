@@ -58,9 +58,9 @@ class HsspFeatureProvider(object):
         #                    re.finditer(self.RE_RI, hssp_data))
         # assert None not in var_features
 
-        pr_features = list(itertools.chain(
-            *map(partial(self._make_profile_features, num_aligned),
-                 re.finditer(self.RE_PR, hssp_data))))
+        pr_features = list(itertools.chain.from_iterable(
+            map(partial(self._make_profile_features, num_aligned),
+                re.finditer(self.RE_PR, hssp_data))))
 
         assert None not in pr_features
         return pr_features
@@ -111,7 +111,7 @@ class HsspFeatureProvider(object):
             # Amino acids in the order they appear in the file
             # TODO: Parse the amino acids in case they don't always appear in
             #       this order.
-            mutant = 'VLIMFWYGAPSTCHRKQEND'[seq_pos]
+            mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
 
             # Create a new feature
             feature = make_feature('PROFILE_HSSP', seq_pos, seq_pos, 'hssp',
