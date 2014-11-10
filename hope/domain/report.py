@@ -31,7 +31,7 @@ def create_report(sequence, position, mutation):
                     tasks.gather_structure_model_data.s(sequence, position),
                     group(
                         tasks.gather_hssp_data.s(),
-                        tasks.create_images.s(position, mutation),
+                        tasks.create_stills.s(position, mutation),
                         tasks.create_movies.s(position, mutation)
                     )
                 ),

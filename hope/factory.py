@@ -76,7 +76,7 @@ def create_app(settings=None):
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.mrs import mrs_blast, mrs_search
     from hope.services.whatif import whatif
-    from hope.services.yasara import yasara
+    from hope.services.yasara import yasara_script
     from hope.services.uniprot import humsavar, uniprot
     from hope.services.interpro import interpro
     from hope.services.reprof import reprof
@@ -87,8 +87,8 @@ def create_app(settings=None):
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
     whatif.url = app.config['WHATIF_URL']
-    yasara.url = app.config['YASARA_URL']
-    yasara.output_dir = app.config['YASARA_OUTPUT_DIR']
+    yasara_script.url = app.config['YASARA_URL']
+    yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     humsavar.url = app.config['HUMSAVAR_URL']
     uniprot.url = app.config['UNIPROT_URL']
     interpro.url = app.config['INTERPRO_URL']

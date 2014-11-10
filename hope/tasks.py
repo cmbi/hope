@@ -3,12 +3,12 @@ import time
 
 from celery import current_app as celery_app
 
-from hope.domain.utils import AA_LU
+from hope.domain.utils import get_aa_code_for_letter, get_aa_letter_for_code
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
-from hope.domain.modeler import build_model
+from hope.domain import imager, modeler
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 from hope.domain.features.providers.pisa import PisaFeatureProvider
@@ -85,10 +85,8 @@ def gather_structure_model_data(pdb_blast_hit, sequence, position):
     ac_code = pdb_blast_hit['id']
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
         target_seq = sequence
-        template_seq = whatif.call('PDB_sequence', ac_code)
         target_identity = pdb_blast_hit['hsps'][0]['identity']
-        ac_code = build_model(target_seq, template_seq, position,
-                              target_identity)
+        ac_code = modeler.from_sequence(target_seq, position, target_identity)
     assert ac_code is not None
 
     provider = WhatifFeatureProvider()
@@ -171,7 +169,8 @@ def gather_hssp_data(structure_model_code):
     # Return either the model sequence or pdb_hit sequence as it's needed by
     # hssp.
     sequence = whatif.call('PDB_sequence', structure_model_code)
-    sequence = ''.join([AA_LU[r['residue']['type']] for r in sequence])
+    sequence = ''.join([get_aa_letter_for_code(r['residue']['type'])
+                        for r in sequence])
 
     provider = HsspFeatureProvider()
     features = provider.get_features(sequence)
@@ -184,20 +183,34 @@ def gather_hssp_data(structure_model_code):
 
 
 @celery_app.task
-def create_images(structure_model_code, position, mutant):
-    print "begin create_images"
-    print "structure_model_code='{}' pos='{}' mutant='{}'".format(
-        structure_model_code, position, mutant)
-    time.sleep(5)
-    print "end create_images"
+def create_stills(structure_model_code, position, mutant):
+    assert len(mutant) == 1
+
+    _log.info("Creating stills for '{}' at pos '{}' for mutant '{}'".format(
+        structure_model_code, position, mutant))
+
+    pdb_content = whatif.call('DownloadPDB', structure_model_code)
+    mutant_code = get_aa_code_for_letter(mutant)
+
+    image_files = imager.create_stills(pdb_content, position, mutant_code)
+
+    # TODO: Do something with the image files
+
     return "images"
 
 
 @celery_app.task
 def create_movies(structure_model_code, position, mutant):
-    print "begin create_movies"
-    print "structure_model_code='{}' pos='{}' mutant='{}'".format(
-        structure_model_code, position, mutant)
-    time.sleep(5)
-    print "end create_movies"
+    assert len(mutant) == 1
+
+    _log.info("Creating movies for '{}' at pos '{}' for mutant '{}'".format(
+        structure_model_code, position, mutant))
+
+    pdb_content = whatif.call('DownloadPDB', structure_model_code)
+    mutant_code = get_aa_code_for_letter(mutant)
+
+    image_files = imager.create_stills(pdb_content, position, mutant_code)
+
+    # TODO: Do something with the image files
+
     return "movies"

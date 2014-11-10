@@ -1,4 +1,3 @@
-import hashlib
 import logging
 import os
 import shutil
@@ -7,17 +6,19 @@ from zipfile import ZipFile
 
 import requests
 
+from hope.services.types import ServiceError
 
-__all__ = ['YasaraService']
+
+__all__ = ['ScriptService']
 
 _log = logging.getLogger(__name__)
 
 
-class YasaraError(Exception):
-    pass
+# TODO: Prevent multiple thread (tasks) from trying to create the directory at
+#       the same time.
 
 
-class YasaraService(object):
+class ScriptService(object):
     def __init__(self, url=None, output_dir=None):
         self._url = url
         self._output_dir = output_dir
@@ -38,55 +39,41 @@ class YasaraService(object):
     def output_dir(self, output_dir):
         self._output_dir = output_dir
 
-    def model_from_sequence(self, sequence, position, target_identity, *args,
-                            **kwargs):
+    def run(self, script_filename, output_path, **kwargs):
         """
-        Build a homology model for the target :param:`sequence`.
+        Runs the script given by :param:`script_filename` on the remote yasara
+        web service.
 
-        :param:`kwargs` is passed directly to yasara as script parameters.
-        """
-        if self._url is None or self._output_dir is None:
-            raise ValueError("YasaraService hasn't been configured")
+        The yasara web service returns a zip file containing the files created
+        from the given script. These files are extracted to
+        :param:`output_path`, which is relative `output_dir`; a list of all
+        extracted files are returned.
 
-        script_content = self._get_script(target_identity)
-        payload = {
-            'script': script_content,
-            'fasta': ">a\n" + sequence,
-            'arguments': 'position={}'.format(position),
-        }
-        payload.update(kwargs)
+        All :param:`kwargs` arguments are arguements for the given script and
+        are passed on to the web service.
 
-        sequence_hash = hashlib.md5(sequence).hexdigest()
-        output_path = os.path.join(self.output_dir, sequence_hash)
-        if not os.path.exists(output_path):
-            os.makedirs(output_path)
-        return self._run_macro(payload, output_path)
-
-    def model_from_pdb(self, pdb_content, position, target_identity, *args,
-                       **kwargs):
-        """
-        Build a homology model for the target :param:`pdb_content`.
-
-        :param:`kwargs` is passed directly to yasara as script parameters.
+        :param script_filename: the filename to the script; a ValueError is
+                                raised if it can't be found.
+        :param kwargs: arguments for the given script.
+        :returns: a list of files created by the script.
         """
         if self._url is None or self._output_dir is None:
-            raise ValueError("YasaraService hasn't been configured")
+            raise ValueError("ScriptService hasn't been configured")
 
-        script_content = self._get_script(target_identity)
-        payload = {
-            'script': script_content,
-            'pdb': pdb_content,
-            'arguments': 'position={}'.format(position),
-        }
-        payload.update(kwargs)
+        if not os.path.exists(script_filename):
+            raise ValueError("Script '{}' not found".format(script_filename))
+        with open(script_filename, 'r') as f:
+            script_content = f.read()
 
-        sequence_hash = hashlib.md5(pdb_content).hexdigest()
-        output_path = os.path.join(self.output_dir, sequence_hash)
+        output_path = os.path.join(self._output_dir, output_path)
+        _log.debug("Yasara result files will be saved to '{}'".format(
+            output_path))
         if not os.path.exists(output_path):
             os.makedirs(output_path)
-        return self._run_macro(payload, output_path)
 
-    def _run_macro(self, payload, output_path):
+        payload = kwargs
+        payload.update({'script': script_content})
+
         _log.info("Making remote yasara call")
         r = requests.post(self.url, data=payload, stream=True)
         r.raise_for_status()
@@ -99,7 +86,7 @@ class YasaraService(object):
 
         zip_file = ZipFile(zip_data)
         if len(zip_file.namelist()) == 0:
-            raise YasaraError("Zip file returned from yasara is empty")
+            raise ServiceError("Zip file returned from yasara is empty")
 
         extracted_files = []
         for member in zip_file.namelist():
@@ -124,28 +111,13 @@ class YasaraService(object):
         # names are added, in new releases of yasara, hence the loop.
         error_filenames = ['yasara.err', 'errorexit.txt']
         for error_filename in error_filenames:
-            error_filepath = os.path.join(output_path, error_filename)
+            error_filepath = os.path.join(self.output_dir, error_filename)
             if error_filepath in extracted_files:
                 with open(error_filepath, "r") as f:
                     content = f.read()
                 _log.error("Error running yasara: {}".format(content))
-                raise YasaraError(content)
+                raise ServiceError(content)
         return extracted_files
 
-    def _get_script(self, target_identity):
-        # Use the fast macro if the identity of the hit is over 90%
-        if target_identity >= 90:
-            _log.debug("Using fast macro for modeling")
-            script_filename = os.path.join(os.path.dirname(__file__),
-                                           'hm_hopefast.mcr')
-        else:
-            _log.debug("Using default macro for modeling")
-            script_filename = os.path.join(os.path.dirname(__file__),
-                                           'hm_hope.mcr')
-        assert os.path.exists(script_filename)
-        with open(script_filename, 'r') as f:
-            script_content = f.read()
-        return script_content
 
-
-yasara = YasaraService()
+yasara_script = ScriptService()
