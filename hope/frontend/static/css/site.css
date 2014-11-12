@@ -30,3 +30,28 @@ input[disabled] {
 textarea[readonly] {
   cursor: text !important;
 }
+
+a.amino_acid {
+  text-decoration: none;
+}
+
+div.thumbnail {
+  background: #f9f9f9;
+  text-align: center;
+}
+
+div.thumbnail:hover {
+  background: #efefef;
+}
+
+div.thumbnail > span.aa_letter {
+  font-size: 22pt;
+}
+
+div.thumbnail > span.aa_name {
+  display: block;
+}
+
+a.amino_acid.selected > div.thumbnail {
+  background: #efefef;
+}

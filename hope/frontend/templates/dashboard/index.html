@@ -63,6 +63,9 @@
       <div id="acc_mutation" class="panel-collapse collapse">
         <div class="panel-body">
           <div id="mutation_div">
+            <!--
+            <ul id="aa_list" style="padding-left: 0px; list-style: none outside none;">
+            </ul>-->
           </div>
           <div class="btn-group pull-right">
             <a id="form_restart_btn" href="#" class="btn btn-default">
@@ -113,27 +116,45 @@
   function update_mutation_div() {
     // First clear the existing contents
     $('#mutation_div').empty();
+    //$('#aa_list').empty();
 
     // Create a button for each amino acid except the one selected as the
     // wild type.
     var wildtype = $('#wildtype_div > a.selected').text();
-    var amino_acids = "ARNDCEQGHILKMFPSTWYV";
+    var amino_acids = [
+      ["A", "Alanine"], ["R", "Arginine"], ["N", "Asparagine"],
+      ["D", "Aspartic Acid"], ["C", "Cysteine"], ["E", "Glutamic Acid"],
+      ["Q", "Glutamine"], ["G", "Glycine"], ["H", "Histidine"],
+      ["I", "Isolucine"], ["L", "Leucine"], ["K", "Lysine"],
+      ["M", "Methionine"], ["O", "Pyrrolysine"], ["F", "Phenylalanine"],
+      ["P", "Proline"], ["S", "Serine"], ["T", "Threonine"],
+      ["U", "Selenocysteine"], ["W", "Tryptophan"], ["Y", "Tyrosine"],
+      ["V", "Valine"]
+    ];
     for (var i = 0; i < amino_acids.length; i++) {
-      var aa = amino_acids.charAt(i);
+      var aa = amino_acids[i][0];
+      var aa_name = amino_acids[i][1];
       if (aa == wildtype) {
         continue;
       }
 
-      var aa_html = '<a id="' + aa + i + '" href="#">' + aa + '</a>';
+      var aa_html = '<div class="col-sm-4 col-md-4 col-lg-4">' +
+                    '  <a class="amino_acid" id="' + i + '" href="#">' +
+                    '    <div class="thumbnail">' +
+                    '      <span class="aa_letter">' + aa + '</span>' +
+                    '      <span class="aa_name">' + aa_name + '</span>' +
+                    '    </div>' +
+                    '  </a>' +
+                    '</div>';
       $('#mutation_div').append(aa_html);
 
       // Add a click handler to mark it as selected (and unmark the currently
       // selected), and set the value in the form's hidden field.
-      $('#' + aa + i).click(function() {
-        $('#mutation_div > a.selected').removeClass('selected');
+      $('#' + i).click(function() {
+        $('#mutation_div > div > a.selected').removeClass('selected');
         $(this).addClass('selected');
         $('#submit_btn').removeClass('disabled');
-        $('input#mutation').val($(this).text());
+        $('input#mutation').val($(this).find('span:first').text());
       });
     }
   }
