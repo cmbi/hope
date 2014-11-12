@@ -15,6 +15,8 @@ from hope.domain.features.providers.pisa import PisaFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
 from hope.domain.features.providers.xssp import HsspFeatureProvider
+from hope.domain.features.providers.reprof import ReprofFeatureProvider
+from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 
@@ -115,10 +117,18 @@ def gather_uniprot_data(uniprot_blast_hit):
 
 @celery_app.task
 def gather_das_data(uniprot_blast_hit):
-    print "begin gather_das_data"
-    print "uniprot_blast_hit='{}'".format(uniprot_blast_hit)
-    time.sleep(5)
-    print "end gather_das_data"
+    _log.info("Gathering reprof features")
+
+    sq_provider = UniprotSequenceProvider()
+    sequence = sq_provider.get_sequence(uniprot_blast_hit['id'])
+
+    ft_provider = ReprofFeatureProvider()
+    features = ft_provider.get_features(sequence)
+
+    _log.info("Found {} features in reprof".format(len(features)))
+
+    # TODO: Do something with the features.
+
     return "das_data"
 
 

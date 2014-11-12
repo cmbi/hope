@@ -20,6 +20,8 @@ class UniprotService(object):
     def url(self, url):
         self._url = url
 
+    # TODO: Document this function. What are the params?
+
     def get_dataset_entry(self, data_set, unique_id):
         if self._url is None:
             raise ValueError("UniprotService hasn't been configured")
