@@ -1,4 +1,5 @@
 import logging
+import re
 import xml.etree.ElementTree as ET
 
 from hope.services.uniprot import uniprot
@@ -21,4 +22,8 @@ class UniprotSequenceProvider(object):
         root = ET.fromstring(uniprot_xml)
         sequence_elem = root.find('u:entry/u:sequence', namespaces=ns_map)
 
-        return sequence_elem.text.strip()
+        # The sequence can span multiple lines in the xml which results in
+        # whitespace characters in the output.
+        sequence = re.sub(r'\s+', '', sequence_elem.text)
+
+        return sequence
