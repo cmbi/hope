@@ -1,4 +1,3 @@
-import json
 import logging
 
 import requests
@@ -6,10 +5,13 @@ import requests
 from hope.services.helpers.cache import cache_manager as cm
 
 
-__all__ = ['ReprofService']
+__all__ = ['reprof']
 
 
 _log = logging.getLogger(__name__)
+
+
+# TODO: Write integration tests.
 
 
 class ReprofService(object):
@@ -24,21 +26,25 @@ class ReprofService(object):
     def url(self, url):
         self._url = url
 
+    # TODO: Document what id_ is. I think it's irrelevant and perhaps optional.
+    # Either randomly generate or ignore.
+
     @cm.cache('redis')
     def get(self, sequence, id_):
         if self._url is None:
-            raise ValueError("MrsBlastService hasn't been configured")
+            raise ValueError("ReprofService hasn't been configured")
 
         _log.info("Getting reprof")
         _log.debug("Sequence: '{}'".format(sequence))
         _log.debug("Id '{}'".format(id_))
 
-        url = '/'.join([self._url, 'reprof'])
+        # TODO: An end slash is required.
+        url = '/'.join([self._url, 'reprof/'])
         payload = {'sequence': sequence, 'id': id_}
-        r = requests.post(url, data=payload)
+        r = requests.post(url, json=payload)
         r.raise_for_status()
 
-        return json.loads(r.text)['reprof']
+        return r.json()['reprof']
 
 
 reprof = ReprofService()

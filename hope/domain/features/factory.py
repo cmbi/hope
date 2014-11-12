@@ -98,6 +98,8 @@ _TYPE_CLASS_LOOKUP = {
 
     # fixed
     'ACT_SITE': 'fixed',
+    'BURIED': 'fixed',
+    'EXPOSED': 'fixed',
     'GLY_SITE': 'fixed',
     'HELIX': 'fixed',
     'INTRAMEM': 'fixed',
