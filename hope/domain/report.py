@@ -1,6 +1,6 @@
 import logging
 
-from celery import chain, group
+from celery import chord, group
 
 
 _log = logging.getLogger(__name__)
@@ -24,10 +24,10 @@ def create_report(sequence, position, mutation):
     #      https://github.com/celery/celery/issues/2246
     from hope import tasks
     workflow = group(
-        chain(
+        chord(
             tasks.blast_pdb.s(sequence, position),
             group(
-                chain(
+                chord(
                     tasks.gather_structure_model_data.s(sequence, position),
                     group(
                         tasks.gather_hssp_data.s(),
@@ -38,7 +38,7 @@ def create_report(sequence, position, mutation):
                 tasks.gather_pisa_data.s()
             )
         ),
-        chain(
+        chord(
             tasks.blast_swissprot_uniprot.s(sequence, position),
             group(
                 tasks.gather_esp_data.s(),

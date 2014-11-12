@@ -80,6 +80,11 @@ def gather_user_data(sequence):
 def gather_structure_model_data(pdb_blast_hit, sequence, position):
     _log.info("Gathering structure or model data")
 
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+    if isinstance(pdb_blast_hit, list):
+        pdb_blast_hit = pdb_blast_hit[0]
+
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
@@ -105,6 +110,11 @@ def gather_structure_model_data(pdb_blast_hit, sequence, position):
 def gather_uniprot_data(uniprot_blast_hit):
     _log.info("Gathering uniprot features")
 
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+    if isinstance(uniprot_blast_hit, list):
+        uniprot_blast_hit = uniprot_blast_hit[0]
+
     provider = UniprotFeatureProvider()
     features = provider.get_features(uniprot_blast_hit['id'])
 
@@ -118,6 +128,11 @@ def gather_uniprot_data(uniprot_blast_hit):
 @celery_app.task
 def gather_das_data(uniprot_blast_hit):
     _log.info("Gathering reprof features")
+
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+    if isinstance(uniprot_blast_hit, list):
+        uniprot_blast_hit = uniprot_blast_hit[0]
 
     sq_provider = UniprotSequenceProvider()
     sequence = sq_provider.get_sequence(uniprot_blast_hit['id'])
@@ -135,6 +150,11 @@ def gather_das_data(uniprot_blast_hit):
 @celery_app.task
 def gather_pisa_data(pdb_blast_hit):
     _log.info("Gathering pisa features")
+
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+    if isinstance(pdb_blast_hit, list):
+        pdb_blast_hit = pdb_blast_hit[0]
 
     provider = PisaFeatureProvider()
     features = provider.get_features(pdb_blast_hit['id'])
@@ -162,6 +182,13 @@ def gather_interpro_data(sequence):
 
 @celery_app.task
 def gather_esp_data(uniprot_blast_hit):
+    _log.info("Gathering esp features")
+
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+
+    if isinstance(uniprot_blast_hit, list):
+        uniprot_blast_hit = uniprot_blast_hit[0]
     provider = EspFeatureProvider()
     features = provider.get_features(uniprot_blast_hit['id'])
 

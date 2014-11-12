@@ -2,13 +2,21 @@ import inspect
 import logging
 import re
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template
 from flask.json import jsonify
 
 
 _log = logging.getLogger(__name__)
 
 bp = Blueprint('api', __name__, url_prefix='/api')
+
+
+@bp.route('/status/<id>/', methods=['GET'])
+def get_status(id):
+    from hope.application import celery
+
+    result = celery.AsyncResult(id)
+    return jsonify({'status': result.status})
 
 
 @bp.route('/', methods=['GET'])

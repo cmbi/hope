@@ -1,10 +1,38 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-
-
+<div class="form-group">
+  <span class="label label-default" id="status">QUEUED</span>
+</div>
 {% endblock %}
 
 {% block js %}
+<script type="text/javascript">
+  $(document).ready(function() {
+      var intervalId = setInterval(function(){
+        $.getJSON(
+          "{{ url_for('api.get_status', id=celery_id) }}",
+          function(data) {
+            $('#status').text(data['status']);
+
+            if (data['status'] == 'PENDING') {
+              $('#status').removeClass("label-default")
+                          .addClass("label-info");
+            }
+
+            if (data['status'] == 'FAILURE') {
+              clearInterval(intervalId);
+              $('#status').removeClass("label-default label-info")
+                          .addClass("label-danger");
+            }
+
+            if (data['status'] == 'SUCCESS') {
+              clearInterval(intervalId);
+              $('#status').removeClass("label-default label-info")
+                          .addClass("label-success");
+            }
+          }
+        )}, 10000);
+  });
+</script>
 {% endblock %}
