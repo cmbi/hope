@@ -74,7 +74,7 @@ def create_app(settings=None):
 
     # Initialise services
     from hope.services.helpers.cache import cache_manager as cm
-    from hope.services.mrs import mrs_blast, mrs_search
+    from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search
     from hope.services.whatif import whatif
     from hope.services.yasara import yasara_script
     from hope.services.uniprot import humsavar, uniprot
@@ -85,6 +85,7 @@ def create_app(settings=None):
     from hope.services.xssp import xssp
     cm.load_config(app.config['CACHE_CONFIG'])
     mrs_blast.url = app.config['MRS_BLAST_URL']
+    mrs_clustal.url = app.config['MRS_CLUSTAL_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
     whatif.url = app.config['WHATIF_URL']
     yasara_script.url = app.config['YASARA_URL']

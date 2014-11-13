@@ -29,6 +29,7 @@ HUMSAVAR_URL = 'ftp://ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
 MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
+MRS_CLUSTAL_URL = 'http://mrs.cmbi.ru.nl/mrsws/clustal/wsdl'
 MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'
 PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
 REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'

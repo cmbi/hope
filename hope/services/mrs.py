@@ -70,6 +70,39 @@ class MrsBlastService(object):
         return error
 
 
+class MrsClustalService(object):
+    def __init__(self, url=None):
+        self._url = url
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
+
+    @cm.cache('redis')
+    def clustalw(self, method, *args, **kwargs):
+        _log.info("Calling mrs clustalw method '{}'")
+
+        if self._url is None:
+            raise ValueError("MrsClustalService hasn't been configured")
+
+        if 'soap_timeout' not in kwargs:
+            soap_timeout = 90
+
+        result = soap.run(self._url, soap_timeout, method, *args)
+
+        _log.debug("clustalw output: {}".format(result['diagnosticsOut']))
+
+        if result['diagnosticsErr'] is not None:
+            raise ServiceError("ClustalW error: {}".format(
+                result['diagnosticsErr']))
+
+        return result['alignment']
+
+
 class MrsSearchService(object):
     def __init__(self, url=None):
         self._url = url
@@ -96,4 +129,5 @@ class MrsSearchService(object):
 
 
 mrs_blast = MrsBlastService()
+mrs_clustal = MrsClustalService()
 mrs_search = MrsSearchService()
