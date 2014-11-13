@@ -13,6 +13,12 @@ bp = Blueprint('api', __name__, url_prefix='/api')
 
 @bp.route('/status/<id>/', methods=['GET'])
 def get_status(id):
+    """
+    Get the status of a previous job submission.
+
+    :param id: The id returned by a call to the create method.
+    :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
+    """
     from hope.application import celery
 
     result = celery.AsyncResult(id)
@@ -21,7 +27,7 @@ def get_status(id):
 
 @bp.route('/', methods=['GET'])
 def api_doc():
-    fs = []
+    fs = [get_status]
     docs = {}
     for f in fs:
         src = inspect.getsourcelines(f)

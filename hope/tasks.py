@@ -1,5 +1,4 @@
 import logging
-import time
 
 from celery import current_app as celery_app
 
@@ -65,15 +64,6 @@ def blast_swissprot_uniprot(sequence, position):
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     return best
-
-
-@celery_app.task
-def gather_user_data(sequence):
-    print "begin gather_user_data"
-    print "seq='{}'".format(sequence)
-    time.sleep(5)
-    print "end gather_user_data"
-    return "user_data"
 
 
 @celery_app.task
