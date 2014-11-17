@@ -4,6 +4,9 @@ import re
 
 from flask import Blueprint, render_template
 from flask.json import jsonify
+from bson.objectid import ObjectId
+
+from hope.storage import storage
 
 
 _log = logging.getLogger(__name__)
@@ -11,17 +14,20 @@ _log = logging.getLogger(__name__)
 bp = Blueprint('api', __name__, url_prefix='/api')
 
 
-@bp.route('/status/<id>/', methods=['GET'])
-def get_status(id):
+@bp.route('/status/<report_id>/', methods=['GET'])
+def get_status(report_id):
     """
     Get the status of a previous job submission.
 
-    :param id: The id returned by a call to the create method.
+    :param report_id: The id returned by a call to the create method.
     :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
     """
+    reports = storage.find('reports', {'_id': ObjectId(report_id)})
+    celery_id = reports[0]['celery_id']
+
     from hope.application import celery
 
-    result = celery.AsyncResult(id)
+    result = celery.AsyncResult(celery_id)
     return jsonify({'status': result.status})
 
 

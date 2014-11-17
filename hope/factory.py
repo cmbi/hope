@@ -99,6 +99,12 @@ def create_app(settings=None):
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
     xssp.url = app.config['XSSP_URL']
 
+    # Database
+    from hope.storage import storage
+    storage.uri = app.config['MONGODB_URI']
+    storage.db_name = app.config['MONGODB_DB_NAME']
+    storage.connect()
+
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
