@@ -12,5 +12,5 @@ class MrsSequenceProvider(object):
         """
         Gets the sequence from mrs for the given :param:`pdb_id`.
         """
-        result = mrs_search.call("GetEntry", "pdb", "1CRN", "fasta")
+        result = mrs_search.call("GetEntry", "pdb", pdb_id, "fasta")
         return parse_sequence(result)

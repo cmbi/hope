@@ -8,6 +8,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
 from hope.domain import imager, modeler
+from hope.domain.aligner import align_features
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 from hope.domain.features.providers.pisa import PisaFeatureProvider
@@ -15,7 +16,9 @@ from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
 from hope.domain.features.providers.xssp import HsspFeatureProvider
 from hope.domain.features.providers.reprof import ReprofFeatureProvider
+from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
+from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
@@ -105,14 +108,19 @@ def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
 
     _log.info("Found {} features in whatif".format(len(features)))
 
+    if source == 'yasara':
+        seq_provider = WhatifSequenceProvider()
+    else:
+        seq_provider = MrsSequenceProvider()
+    source_sequence = seq_provider.get_sequence(ac_code)
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features], source, report_id)
-
-    # TODO: Align features (which copies them but sets the right positions)
-    # TODO: Add the aligned features to the database for the user sequence
-
+    aligned_features = align_features(sequence, source_sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
+                            report_id)
     return ac_code, source
 
 
@@ -130,10 +138,19 @@ def gather_uniprot_data(uniprot_blast_hit, report_id):
 
     _log.info("Found {} features in uniprot".format(len(features)))
 
+    # Get sequences
+    user_seq_provider = UserSequenceProvider()
+    sequence = user_seq_provider.get_sequence(report_id)
+    source_seq_provider = UniprotSequenceProvider()
+    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features], 'uniprot',
+                            report_id)
+    aligned_features = align_features(sequence, source_sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
                             report_id)
 
 
@@ -154,10 +171,19 @@ def gather_das_data(uniprot_blast_hit, report_id):
 
     _log.info("Found {} features in reprof".format(len(features)))
 
+    # Get sequences
+    user_seq_provider = UserSequenceProvider()
+    sequence = user_seq_provider.get_sequence(report_id)
+    source_seq_provider = UniprotSequenceProvider()
+    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features], 'uniprot',
+                            report_id)
+    aligned_features = align_features(sequence, source_sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
                             report_id)
 
 
@@ -175,10 +201,19 @@ def gather_pisa_data(pdb_blast_hit, report_id):
 
     _log.info("Found {} features in pisa".format(len(features)))
 
+    # Get sequences
+    user_seq_provider = UserSequenceProvider()
+    sequence = user_seq_provider.get_sequence(report_id)
+    source_seq_provider = MrsSequenceProvider()
+    source_sequence = source_seq_provider.get_sequence(pdb_blast_hit['id'])
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features], 'pdb', report_id)
+    aligned_features = align_features(sequence, source_sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
+                            report_id)
 
 
 @celery_app.task
@@ -209,10 +244,19 @@ def gather_esp_data(uniprot_blast_hit, report_id):
 
     _log.info("Found {} features in esp".format(len(features)))
 
+    # Get sequences
+    user_seq_provider = UserSequenceProvider()
+    sequence = user_seq_provider.get_sequence(report_id)
+    source_seq_provider = UniprotSequenceProvider()
+    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features], 'uniprot',
+                            report_id)
+    aligned_features = align_features(sequence, source_sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
                             report_id)
 
 
@@ -235,11 +279,18 @@ def gather_hssp_data(structure_model_data, report_id):
 
     _log.info("Found {} features in hssp".format(len(features)))
 
+    # Get sequences
+    user_seq_provider = UserSequenceProvider()
+    user_sequence = user_seq_provider.get_sequence(report_id)
+
     # Add features to database for source sequence
     # TODO: Mapper to convert between dict and namedlist type, or replace
     #       namedlist with a dict subclass?
     Gateway.insert_features([f._asdict() for f in features],
                             structure_model_data[1], report_id)
+    aligned_features = align_features(user_sequence, sequence, features)
+    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
+                            report_id)
 
 
 @celery_app.task

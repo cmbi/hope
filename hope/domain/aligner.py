@@ -13,6 +13,9 @@ _log = logging.getLogger(__name__)
 # TODO: The java code counted the number of residues below the threshold and
 #       reported a warning if greater than 30. Should this be done? It could be
 #       incorporated into report scoring.
+# TODO: Are some features point features from one residue to another (so not a
+#       range)? e.g. hydrogen bonds. If so, the aligner should depend on the
+#       feature type not the start and end values.
 
 
 _BLOSUM_ALIGNMENT_THRESHOLD = -2
@@ -136,7 +139,11 @@ def align_features(user_sequence, source_sequence, source_features):
             # above the threshold are given the feature, updating the position
             # based on the alignment.
             _log.debug("Processing range feature")
-            assert feature.end > feature.start
+            if feature.end > feature.start:
+                tmp = feature.end
+                feature.end = feature.start
+                feature.start = tmp
+                _log.warn("Feature start and end are the wrong way around")
 
             # Create a list of pairs where each pair denotes a valid range for a
             # feature.
@@ -165,6 +172,8 @@ def align_features(user_sequence, source_sequence, source_features):
                 new_feature.start = start_pos
                 new_feature.end = end_pos
                 aligned_features.append(new_feature)
+
+    _log.info("Aligned {} features".format(len(aligned_features)))
     return aligned_features
 
 
