@@ -139,7 +139,7 @@ def align_features(user_sequence, source_sequence, source_features):
             # above the threshold are given the feature, updating the position
             # based on the alignment.
             _log.debug("Processing range feature")
-            if feature.end > feature.start:
+            if feature.end < feature.start:
                 tmp = feature.end
                 feature.end = feature.start
                 feature.start = tmp

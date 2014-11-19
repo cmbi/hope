@@ -22,13 +22,16 @@ def get_status(report_id):
     :param report_id: The id returned by a call to the create method.
     :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
     """
-    reports = storage.find('reports', {'_id': ObjectId(report_id)})
-    celery_id = reports[0]['celery_id']
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    celery_ids = report['celery_ids']
 
     from hope.application import celery
+    statuses = {}
+    for celery_id in celery_ids:
+        async_result = celery.AsyncResult(celery_id[0])
+        statuses[celery_id[1]] = async_result.status
 
-    result = celery.AsyncResult(celery_id)
-    return jsonify({'status': result.status})
+    return jsonify(statuses)
 
 
 @bp.route('/', methods=['GET'])

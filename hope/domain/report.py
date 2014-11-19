@@ -1,6 +1,5 @@
 import logging
 
-from bson.objectid import ObjectId
 from celery import chord, group
 
 from hope.domain.models import Report, Sequence
@@ -21,7 +20,7 @@ def create_report(sequence, position, mutation):
     #       provider for 'user'.
     user_sequence = Sequence(None, sequence, 'user', list())
     user_sequence_id = storage.insert('sequences', user_sequence._asdict())
-    report = Report(None, position, mutation, [user_sequence_id])
+    report = Report([], position, mutation, [user_sequence_id])
     report_id = storage.insert('reports', report._asdict())
 
     _log.info("Report id is '{}'".format(report_id))
@@ -66,9 +65,6 @@ def create_report(sequence, position, mutation):
     )
     result = workflow.delay()
 
-    _log.info("Celery id is '{}'".format(result.id))
-
-    storage.update('reports', {'_id': ObjectId(report_id)},
-                   {'$set': {'celery_id': result.id}})
+    _log.info("Workflow celery id is '{}'".format(result.id))
 
     return report_id

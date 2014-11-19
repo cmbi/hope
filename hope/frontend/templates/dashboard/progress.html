@@ -1,36 +1,44 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="form-group">
-  <span class="label label-default" id="status">QUEUED</span>
+<div class="panel panel-default">
+  <div class="panel-heading">Progress</div>
+  <table id="status" class="table">
+    <thead>
+      <tr><th>Task</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
 </div>
 {% endblock %}
 
 {% block js %}
 <script type="text/javascript">
   $(document).ready(function() {
+      function _get_status_class(status) {
+        if (status == 'PENDING') {
+          return 'label-info';
+        } else if (status == 'FAILURE') {
+          return 'label-danger';
+        } else if (status == 'SUCCESS') {
+          return 'label-success';
+        }
+      }
+
       var intervalId = setInterval(function(){
         $.getJSON(
           "{{ url_for('api.get_status', report_id=report_id) }}",
           function(data) {
-            $('#status').text(data['status']);
-
-            if (data['status'] == 'PENDING') {
-              $('#status').removeClass("label-default")
-                          .addClass("label-info");
+            rows = '';
+            for (var key in data) {
+              status_class = _get_status_class(data[key])
+              rows += "<tr><td>" + key + "</td>" +
+                      "<td><span class='label " + status_class + "' id='status'>" +
+                      data[key] + "</span></td></tr>";
             }
-
-            if (data['status'] == 'FAILURE') {
-              clearInterval(intervalId);
-              $('#status').removeClass("label-default label-info")
-                          .addClass("label-danger");
-            }
-
-            if (data['status'] == 'SUCCESS') {
-              clearInterval(intervalId);
-              $('#status').removeClass("label-default label-info")
-                          .addClass("label-success");
-            }
+            $("table#status > tbody").empty();
+            $("table#status > tbody:last").append(rows);
           }
         )}, 10000);
   });
