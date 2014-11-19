@@ -100,7 +100,7 @@ class MrsClustalService(object):
             raise ServiceError("ClustalW error: {}".format(
                 result['diagnosticsErr']))
 
-        return result['alignment']
+        return {a['id']: a['sequence'] for a in result['alignment']}
 
 
 class MrsSearchService(object):

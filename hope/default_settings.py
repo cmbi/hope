@@ -22,6 +22,10 @@ CACHE_CONFIG = {
     }
 }
 
+# Database
+MONGODB_URI = 'mongodb://localhost'
+MONGODB_DB_NAME = 'hope'
+
 # Service URLs
 ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'

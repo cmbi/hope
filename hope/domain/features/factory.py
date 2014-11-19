@@ -1,6 +1,6 @@
 import logging
 
-from hope.domain.features.types import Feature
+from hope.domain.models import Feature
 
 
 __all__ = ['make_feature']
