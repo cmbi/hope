@@ -11,6 +11,17 @@
     </tbody>
   </table>
 </div>
+
+<div id="report_success" class="alert alert-success hidden" role="alert">
+  HOPE has successfully created your report. It can be viewed
+  <a href="{{ url_for('dashboard.report', report_id=report_id) }}">
+    here.
+  </a>
+</div>
+
+<div id="report_fail" class="alert alert-danger hidden" role="alert">
+  HOPE failed to create your report.
+</div>
 {% endblock %}
 
 {% block js %}
@@ -30,15 +41,36 @@
         $.getJSON(
           "{{ url_for('api.get_status', report_id=report_id) }}",
           function(data) {
+            // Update the table
             rows = '';
+            job_succeeded = true;
+            job_failed = false;
             for (var key in data) {
               status_class = _get_status_class(data[key])
               rows += "<tr><td>" + key + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
                       data[key] + "</span></td></tr>";
+              if (data[key] != "SUCCESS") {
+                job_succeeded = false;
+              }
+              if (data[key] == "FAILURE") {
+                job_failed = true;
+              }
             }
             $("table#status > tbody").empty();
             $("table#status > tbody:last").append(rows);
+
+            // If the job succeeded, show the report page link and stop
+            // polling.
+            if (job_succeeded) {
+              clearInterval(intervalId);
+              $('#report_success').removeClass('hidden');
+            }
+
+            if (job_failed) {
+              clearInterval(intervalId);
+              $('#report_fail').removeClass('hidden');
+            }
           }
         )}, 10000);
   });

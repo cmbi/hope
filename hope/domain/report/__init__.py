@@ -20,7 +20,8 @@ def create_report(sequence, position, mutation):
     #       provider for 'user'.
     user_sequence = Sequence(None, sequence, 'user', list())
     user_sequence_id = storage.insert('sequences', user_sequence._asdict())
-    report = Report([], position, mutation, [user_sequence_id])
+    report = Report([], position, mutation, [user_sequence_id], None, None,
+                    [], [])
     report_id = storage.insert('reports', report._asdict())
 
     _log.info("Report id is '{}'".format(report_id))
