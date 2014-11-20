@@ -21,6 +21,7 @@ CACHE_CONFIG = {
         'redis.backend.arguments.distributed_lock': True
     }
 }
+CELERY_TRACK_STARTED = True
 
 # Database
 MONGODB_URI = 'mongodb://localhost'

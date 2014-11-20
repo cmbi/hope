@@ -12,15 +12,25 @@
   </table>
 </div>
 
-<div id="report_success" class="alert alert-success hidden" role="alert">
-  HOPE has successfully created your report. It can be viewed
-  <a href="{{ url_for('dashboard.report', report_id=report_id) }}">
-    here.
+<div id="report_success" class="hidden">
+  <div class="alert alert-success" role="alert">
+    HOPE has successfully created your report.
+  </div>
+  <a class="btn btn-primary btn-sm pull-right"
+     href="#">
+    <span class="glyphicon glyphicon-download"></span>
+    Download Report
+  </a>
+  <a class="btn btn-primary btn-sm pull-right"
+     href="{{ url_for('dashboard.report', report_id=report_id) }}">
+    <span class="glyphicon glyphicon-globe"></span>
+    View Report
   </a>
 </div>
 
 <div id="report_fail" class="alert alert-danger hidden" role="alert">
-  HOPE failed to create your report.
+  HOPE failed to create your report. The system administrator has been
+  notified.
 </div>
 {% endblock %}
 
@@ -29,7 +39,9 @@
   $(document).ready(function() {
       function _get_status_class(status) {
         if (status == 'PENDING') {
-          return 'label-info';
+          return 'label-default';
+        } else if (status == 'STARTED') {
+          return 'label-primary';
         } else if (status == 'FAILURE') {
           return 'label-danger';
         } else if (status == 'SUCCESS') {
