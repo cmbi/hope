@@ -160,6 +160,8 @@ class PisaFeatureProvider(object):
         multimer_xml = pisa.get_assemblies_xml([ac_code])
         root = ET.fromstring(multimer_xml)
 
+        _log.debug(multimer_xml)
+
         # Unfortunately, multiple assemblies share the same <ID> subnode if
         # they are structurally identical So, we need indexing ("[1]") to get
         # only the first of an identical set of assemblies ('identical'
@@ -167,10 +169,19 @@ class PisaFeatureProvider(object):
         pdb_entry_elems = filter(lambda e: e.find('pdb_code').text == ac_code,
                                  root.findall('./pdb_entry'))
         assert len(pdb_entry_elems) == 1
+
+        # Check the status of the pdb_entry
+        if pdb_entry_elems[0].find('./status').text != "Ok":
+            return [], []
+
+        # Check that there are assemblies in the entry.
+        if pdb_entry_elems[0].find('./total_asm').text == "0":
+            return [], []
+
         pdb_entry_elem = pdb_entry_elems[0]
         asm_set_elems = filter(lambda e: e.find('ser_no').text == str(set_num),
                                pdb_entry_elem.findall('asm_set'))
-        assert len(asm_set_elems) == 1
+        assert len(asm_set_elems) > 0
         asm_set_elem = asm_set_elems[0]
 
         assembly_elems = filter(

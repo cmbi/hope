@@ -131,3 +131,36 @@ def test_get_chain_transformations(mock_pisa):
     eq_(cts[2].rzy, 0)
     eq_(cts[2].rzz, -1)
     eq_(cts[2].tz, 38.79)
+
+
+@patch('hope.domain.features.providers.pisa.pisa')
+def test_get_chain_transformations_pdb_entry_status_not_ok(mock_pisa):
+    test_data = "<pisa_multimers>" + \
+                "  <status>Ok</status>" + \
+                "  <pdb_entry>" + \
+                "    <pdb_code>2lax</pdb_code>" + \
+                "    <status>No symmetry operations</status>" + \
+                "  </pdb_entry>" + \
+                "</pisa_multimers>"
+    mock_pisa.get_assemblies_xml.return_value = test_data
+    provider = PisaFeatureProvider()
+    cts, ias = provider._get_chain_transformations('2lax', 1, 1)
+    eq_(cts, [])
+    eq_(ias, [])
+
+
+@patch('hope.domain.features.providers.pisa.pisa')
+def test_get_chain_transformations_total_asm_zero(mock_pisa):
+    test_data = "<pisa_multimers>" + \
+                "  <status>Ok</status>" + \
+                "  <pdb_entry>" + \
+                "    <pdb_code>1mom</pdb_code>" + \
+                "    <status>Ok</status>" + \
+                "    <total_asm>0</total_asm>" + \
+                "  </pdb_entry>" + \
+                "</pisa_multimers>"
+    mock_pisa.get_assemblies_xml.return_value = test_data
+    provider = PisaFeatureProvider()
+    cts, ias = provider._get_chain_transformations('1mom', 1, 1)
+    eq_(cts, [])
+    eq_(ias, [])
