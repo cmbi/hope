@@ -52,6 +52,10 @@ def blast_pdb(report_id, sequence, position):
     # Add sequence to database
     Gateway.insert_sequence(best['id'], 'pdb', report_id)
 
+    # Add best pdb hit to database
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'best_blast_pdb': best}})
+
     return best
 
 
@@ -88,6 +92,10 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 
     # Add sequence to database
     Gateway.insert_sequence(best['id'], 'uniprot', report_id)
+
+    # Add best pdb hit to database
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'best_blast_su': best}})
 
     return best
 
@@ -378,8 +386,8 @@ def create_stills(structure_model_data, report_id, position, mutant):
     mutant_code = get_aa_code_for_letter(mutant)
 
     image_files = imager.create_stills(pdb_content, position, mutant_code)
-
-    # TODO: Do something with the image files
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'stills': image_files}})
 
 
 @celery_app.task
@@ -404,6 +412,6 @@ def create_movies(structure_model_data, report_id, position, mutant):
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
     mutant_code = get_aa_code_for_letter(mutant)
 
-    image_files = imager.create_stills(pdb_content, position, mutant_code)
-
-    # TODO: Do something with the image files
+    image_files = imager.create_movies(pdb_content, position, mutant_code)
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'movies': image_files}})
