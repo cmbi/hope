@@ -26,6 +26,8 @@
     <link rel="stylesheet"
           href="{{ url_for('static',
                            filename='libs/bootstrap-material-design/dist/css/material-wfont.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='libs/slick.js/slick/slick.css') }}">
   </head>
 
   <body>
@@ -38,6 +40,10 @@
             <p>hope</p>
           </a>
         </div>
+        <ul class="nav navbar-nav">
+          <li><a href="{{ url_for('report.input') }}">Input</a></li>
+        </ul>
+
         <ul class="nav navbar-nav navbar-right">
           <li>
             <a id="start_tour" href="#">Help</a>
@@ -87,6 +93,8 @@
     </script>
     <script src="{{ url_for('static',
                            filename='libs/bootstrap-material-design/dist/js/material.min.js') }}">
+    </script>
+    <script src="{{ url_for('static', filename='libs/slick.js/slick/slick.min.js') }}">
     </script>
     <script>
       $(document).ready(function() {

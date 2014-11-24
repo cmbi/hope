@@ -86,7 +86,7 @@ def select_best_swissprot_uniprot(sprot_hit, uniprot_hit):
 
 
 def is_swissprot_good_enough(swissprot_hit):
-    if swissprot_hit and _calc_percentage_identity(swissprot_hit) > 95:
+    if swissprot_hit and calc_percentage_identity(swissprot_hit) > 95:
         return True
     return False
 
@@ -114,8 +114,8 @@ def _has_required_modeling_percentage(blast_hit):
     Check whether blast_hit has the required identity in order to serve as a
     template for homology modeling.
     """
-    pct_identity = _calc_percentage_identity(blast_hit)
-    required_modeling_pct = _calc_required_modeling_percentage(blast_hit)
+    pct_identity = calc_percentage_identity(blast_hit)
+    required_modeling_pct = calc_required_modeling_percentage(blast_hit)
     if pct_identity >= required_modeling_pct:
         return True
     else:
@@ -193,7 +193,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
             # Structure usually beats model, unless the model can be based on a
             # highly identical template (over 90%) and the template is
             # significantly longer
-            if _calc_percentage_identity(pdb_hit2) > 90 and \
+            if calc_percentage_identity(pdb_hit2) > 90 and \
                h2_mid_len - h1_mid_len > 40:
                 return pdb_hit2
             return pdb_hit1
@@ -244,14 +244,14 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
             # structure usually beats model, unless the model can be based on a
             # highly identical template (over 90%) and the template is
             # significantly longer.
-            if _calc_percentage_identity(pdb_hit1) > 90 and \
+            if calc_percentage_identity(pdb_hit1) > 90 and \
                h1_mid_len - h2_mid_len > 40:
                 return pdb_hit1
             return pdb_hit2
         else:
             # Compare models on percentage identity.
-            pdb_hit1_ident = _calc_percentage_identity(pdb_hit1)
-            pdb_hit2_ident = _calc_percentage_identity(pdb_hit2)
+            pdb_hit1_ident = calc_percentage_identity(pdb_hit1)
+            pdb_hit2_ident = calc_percentage_identity(pdb_hit2)
             if pdb_hit1_ident - pdb_hit2_ident > 5:
                 return pdb_hit1
             if pdb_hit2_ident - pdb_hit1_ident > 5:
@@ -301,7 +301,7 @@ def _pick_best_sprot_uniprot_hit(hit1, hit2):
         return hit2
 
 
-def _calc_percentage_identity(blast_hit):
+def calc_percentage_identity(blast_hit):
     """
     returns identity * 100 / query length
     """
@@ -310,7 +310,7 @@ def _calc_percentage_identity(blast_hit):
     return identity * 100 / qlength
 
 
-def _calc_required_modeling_percentage(hit):
+def calc_required_modeling_percentage(hit):
     """
     @see Twilight zone of protein sequence alignments, Burkhard Rost
     @see http:# dx.doi.org/10.1093/protein/12.2.85

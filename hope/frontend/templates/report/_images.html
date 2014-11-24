@@ -1,0 +1,48 @@
+<div class="images" style="padding: 10px; background: #000;">
+  <div>
+    <img style="display: block; margin: auto;"
+         src="{{ url_for('report.static', filename=images['overview.png']) }}">
+    <p style="color: #fff;">
+      Overview of the protein in ribbon-presentation. The protein is coloured
+      by element; α-helix=blue, β-strand = red, turn=green, 3/10 helix=yellow
+      and random coil=cyan. Other molecules in the complex are coloured grey
+      when present.
+    </p>
+  </div>
+  <div>
+    <img style="display: block; margin: auto;"
+         src="{{ url_for('report.static', filename=images['grey.png']) }}">
+    <p style="color: #fff;">
+      Overview of the protein in ribbon-presentation. The protein is coloured
+      grey, the side chain of the mutated residue is coloured magenta and shown
+      as small balls.
+    </p>
+  </div>
+  <div>
+    <img style="display: block; margin: auto;"
+         src="{{ url_for('report.static', filename=images['zoom.png']) }}">
+    <p style="color: #fff;">
+      Close-up of the mutation. The protein is coloured grey, the side chains
+      of both the wild-type and the mutant residue are shown and coloured green
+      and red respectively.
+    </p>
+  </div>
+  <div>
+    <img style="display: block; margin: auto;"
+         src="{{ url_for('report.static', filename=images['zoom2.png']) }}">
+    <p style="color: #fff;">
+      Close-up of the mutation (seen from a slightly different angle). The
+      protein is coloured grey, the side chains of both the wild-type and the
+      mutant residue are shown and coloured green and red respectively.
+    </p>
+  </div>
+  <div>
+    <img style="display: block; margin: auto;"
+         src="{{ url_for('report.static', filename=images['zoom3.png']) }}">
+    <p style="color: #fff;">
+       Close-up of the mutation (seen from a slightly different angle). The
+       protein is coloured grey, the side chains of both the wild-type and the
+       mutant residue are shown and coloured green and red respectively.
+    </p>
+  </div>
+</div>

@@ -112,8 +112,10 @@ def create_app(settings=None):
     # Register blueprints
     from hope.frontend.api.endpoints import bp as api_bp
     from hope.frontend.dashboard.views import bp as dashboard_bp
+    from hope.frontend.report.views import bp as report_bp
     app.register_blueprint(api_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(report_bp)
 
     return app
 

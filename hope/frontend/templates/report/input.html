@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% from "form_macros.html" import render_form_errors %}
+
+{{ render_form_errors(form) }}
+
+<form id='hope_form' method="post" action="{{ url_for('report.input') }}"
+      role="form" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+
+  <div class="panel-group" id="accordion">
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          <span class="glyphicon mdi-image-looks-one" aria-hidden="true"></span>
+          <a data-parent="#accordion">Input Sequence</a>
+        </h4>
+      </div>
+      <div id="acc_sequence" class="panel-collapse collapse in">
+        <div class="panel-body">
+          <div class="form-group">
+            <textarea id="sequence" class="form-control" name="sequence"
+                      placeholder="Enter a protein sequence or PDB accession code"
+                      rows="10"></textarea>
+          </div>
+          <div class="btn-group pull-right">
+            <a id="seq_next_btn" href="#" class="btn btn-primary disabled">
+              Next
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          <span class="glyphicon mdi-image-looks-two" aria-hidden="true"></span>
+          <a data-parent="#accordion">Select Wildtype</a>
+        </h4>
+      </div>
+      <div id="acc_wildtype" class="panel-collapse collapse">
+        <div class="panel-body">
+          <div id="wildtype_div"
+               style="font-family: monospace; word-wrap: break-word">
+          </div>
+          <div class="btn-group pull-right">
+            <a id="wildtype_prev_btn" href="#" class="btn btn-default">
+              Prev
+            </a>
+            <a id="wildtype_next_btn" href="#" class="btn btn-primary disabled">
+              Next
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          <span class="glyphicon mdi-image-looks-3" aria-hidden="true"></span>
+          <a data-parent="#accordion">Select Mutation</a>
+        </h4>
+      </div>
+      <div id="acc_mutation" class="panel-collapse collapse">
+        <div class="panel-body">
+          <div id="mutation_div">
+          </div>
+          <div class="btn-group pull-right">
+            <a id="form_restart_btn" href="#" class="btn btn-default">
+              Restart
+            </a>
+            <a id="mutation_prev_btn" href="#" class="btn btn-default">
+              Prev
+            </a>
+            <button id="submit_btn" type="submit"
+                    class="btn btn-success disabled">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
+
+{% block js %}
+<script type="text/javascript">
+  function update_wildtype_div() {
+    // First clear the existing contents
+    $('#wildtype_div').empty();
+
+    // Then create links for each residue
+    var seq = $('#sequence').val().replace(/\s+/g, '');
+    for (var i = 0; i < seq.length; i++) {
+      // Add the link
+      var res = seq.charAt(i);
+      var res_html = '<a id="' + res + i + '" href="#">' + res + '</a>';
+      $('#wildtype_div').append(res_html);
+
+      // Add a click handler to mark it as selected (and unmark the currently
+      // selected, and set the value in the form's hidden field.
+      $('#' + res + i).click(function() {
+        $('#wildtype_div > a.selected').removeClass('selected');
+        $(this).addClass('selected');
+        $('#wildtype_next_btn').removeClass('disabled');
+
+        // Position is set to a value from a 0-based index.
+        var position = $(this).attr('id').substring(1);
+        $('input#position').val(position);
+      });
+    }
+  }
+
+  function update_mutation_div() {
+    // First clear the existing contents
+    $('#mutation_div').empty();
+    //$('#aa_list').empty();
+
+    // Create a button for each amino acid except the one selected as the
+    // wild type.
+    var wildtype = $('#wildtype_div > a.selected').text();
+    var amino_acids = [
+      ["A", "Alanine"], ["R", "Arginine"], ["N", "Asparagine"],
+      ["D", "Aspartic Acid"], ["C", "Cysteine"], ["E", "Glutamic Acid"],
+      ["Q", "Glutamine"], ["G", "Glycine"], ["H", "Histidine"],
+      ["I", "Isolucine"], ["L", "Leucine"], ["K", "Lysine"],
+      ["M", "Methionine"], ["O", "Pyrrolysine"], ["F", "Phenylalanine"],
+      ["P", "Proline"], ["S", "Serine"], ["T", "Threonine"],
+      ["U", "Selenocysteine"], ["W", "Tryptophan"], ["Y", "Tyrosine"],
+      ["V", "Valine"]
+    ];
+    for (var i = 0; i < amino_acids.length; i++) {
+      var aa = amino_acids[i][0];
+      var aa_name = amino_acids[i][1];
+      if (aa == wildtype) {
+        continue;
+      }
+
+      var aa_html = '<div class="col-sm-4 col-md-4 col-lg-4">' +
+                    '  <a class="amino_acid" id="' + i + '" href="#">' +
+                    '    <div class="thumbnail">' +
+                    '      <span class="aa_letter">' + aa + '</span>' +
+                    '      <span class="aa_name">' + aa_name + '</span>' +
+                    '    </div>' +
+                    '  </a>' +
+                    '</div>';
+      $('#mutation_div').append(aa_html);
+
+      // Add a click handler to mark it as selected (and unmark the currently
+      // selected), and set the value in the form's hidden field.
+      $('#' + i).click(function() {
+        $('#mutation_div > div > a.selected').removeClass('selected');
+        $(this).addClass('selected');
+        $('#submit_btn').removeClass('disabled');
+        $('input#mutation').val($(this).find('span:first').text());
+      });
+    }
+  }
+
+  $(document).ready(function() {
+    $('#sequence').on('change keyup paste', function() {
+      if ($(this).val().length > 0) {
+        $('#seq_next_btn').removeClass('disabled');
+      }
+    });
+
+    $('#seq_next_btn').click(function() {
+      $('#acc_sequence').collapse('hide');
+      $('#acc_wildtype').collapse('show');
+      update_wildtype_div();
+    });
+
+    $('#wildtype_prev_btn').click(function() {
+      $('#acc_sequence').collapse('show');
+      $('#acc_wildtype').collapse('hide');
+    });
+
+    $('#wildtype_next_btn').click(function() {
+      $('#acc_wildtype').collapse('hide');
+      $('#acc_mutation').collapse('show');
+      update_mutation_div();
+    });
+
+    $('#mutation_prev_btn').click(function() {
+      $('#acc_wildtype').collapse('show');
+      $('#acc_mutation').collapse('hide');
+    });
+
+    $('#form_restart_btn').click(function() {
+      document.getElementById("hope_form").reset();
+
+      $('#submit_btn').addClass('disabled');
+      $('#seq_next_btn').addClass('disabled');
+      $('#wildtype_next_btn').addClass('disabled');
+
+      $('#acc_sequence').collapse('show');
+      $('#acc_mutation').collapse('hide');
+    });
+  });
+</script>
+{% endblock %}

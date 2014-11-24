@@ -12,6 +12,7 @@ _log = logging.getLogger(__name__)
 #       to just create a given image. This makes it easier to avoid lengthy runs
 #       when images already exist.
 
+# TODO: Don't hardcode /tmp/hope
 
 def create_stills(pdb_content, position, mutant_code):
     assert len(mutant_code) == 3
@@ -20,6 +21,7 @@ def create_stills(pdb_content, position, mutant_code):
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_stills.mcr')
     files = _create(script_filename, pdb_content, position, mutant_code)
     image_files = filter(lambda f: os.path.splitext(f)[1] == '.png', files)
+    image_files = [os.path.relpath(f, '/tmp/hope') for f in image_files]
     return image_files
 
 
@@ -30,6 +32,7 @@ def create_movies(pdb_content, position, mutant_code):
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_movies.mcr')
     files = _create(script_filename, pdb_content, position, mutant_code)
     image_files = filter(lambda f: os.path.splitext(f)[1] == '.gif', files)
+    image_files = [os.path.relpath(f, '/tmp/hope') for f in image_files]
     return image_files
 
 
