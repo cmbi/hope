@@ -9,12 +9,19 @@
   coloured black.
 </p>
 
-<div style="display: block; margin: auto;">
-  <img src="{{ url_for('report.static',
-                       filename='images/aa/' + wildtype.code + '.jpg') }}">
-  <img src="">
-  <img src="{{ url_for('report.static',
-                       filename='images/aa/' + mutant.code + '.jpg') }}">
+<div class="row">
+  <div class="col-sm-4 col-md-4 col-lg-4">
+    <img src="{{ url_for('static',
+                   filename='images/aa/' + wildtype.code|lower + '.jpg') }}">
+  </div>
+  <div class="col-sm-4 col-md-4 col-lg-4">
+    <img src="{{ url_for('static',
+                   filename='images/mutation_arrow.png') }}">
+  </div>
+  <div class="col-sm-4 col-md-4 col-lg-4">
+    <img src="{{ url_for('static',
+                   filename='images/aa/' + mutant.code|lower + '.jpg') }}">
+  </div>
 </div>
 
 {% if wildtype.charge != mutant.charge or
