@@ -4,6 +4,7 @@ from flask import Blueprint, redirect, render_template, url_for
 from bson.objectid import ObjectId
 
 from hope.storage import storage
+from hope.domain.utils import get_aa_for_letter
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.report import create_report
@@ -36,8 +37,17 @@ def report(report_id):
     # TODO: Why not pass the report object and use jinja filters to access the
     #       cool stuff? Would that be insane?
 
+    # TODO: Get user sequence in order to get the wildtype.
+
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     _log.info(report['best_blast_pdb'])
+
+    for sequence_id in report['sequences']:
+        sequence = storage.find_one('sequences', {'_id': sequence_id})
+        if sequence['source'] == 'user':
+            break
+    else:
+        assert False
 
     pct_identity = calc_percentage_identity(report['best_blast_pdb'])
     required_pct_identity = calc_required_modeling_percentage(
@@ -50,9 +60,14 @@ def report(report_id):
         'pdb_required_pct_identity': required_pct_identity
     }
 
+    wildtype = get_aa_for_letter(sequence['residues'][report['position']])
+    mutant = get_aa_for_letter(report['mutant'])
+    position = report['position']
+
     images = {still.rsplit('_')[-1]: still for still in report['stills']}
     movies = {movie.rsplit('_')[-1]: movie for movie in report['movies']}
 
     return render_template("report/output.html", report_id=report_id,
-                           method_data=method_data, images=images,
-                           movies=movies)
+                           method_data=method_data,
+                           wildtype=wildtype, mutant=mutant, position=position,
+                           images=images, movies=movies)

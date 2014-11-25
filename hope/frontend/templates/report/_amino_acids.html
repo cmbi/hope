@@ -1,0 +1,94 @@
+<p>
+  You are interested in the mutation of a {{ wildtype.name }} into a
+  {{ mutant.name }} at position {{ position }}.
+</p>
+<p>
+  The figure below shows the schematic structures of the original (left) and
+  the mutant (right) amino acid. The backbone, which is the same for each amino
+  acid, is coloured red. The side chain, unique for each amino acid, is
+  coloured black.
+</p>
+
+<div style="display: block; margin: auto;">
+  <img src="{{ url_for('report.static',
+                       filename='images/aa/' + wildtype.code + '.jpg') }}">
+  <img src="">
+  <img src="{{ url_for('report.static',
+                       filename='images/aa/' + mutant.code + '.jpg') }}">
+</div>
+
+{% if wildtype.charge != mutant.charge or
+      wildtype.hydrophobicity != mutant.hydrophobicity or
+      wildtype.size != mutant.size %}
+  <p>
+    Each amino acid has its own specific size, charge, and
+    hydrophobicity-value. The original wild-type residue and newly introduced
+    mutant residue often differ in these properties.
+  </p>
+
+  <p>
+    {% if mutant.size < wildtype.size %}
+      The mutant residue is smaller than the wild-type residue.
+    {% elif mutant.size > wildtype.size %}
+      The mutant residue is bigger than the wild-type residue.
+    {% endif %}
+  </p>
+
+    <!-- TODO: write jinja2 tests is_positively_charged, etc -->
+
+  <p>
+    {% if wildtype.charge.value == 3 %}
+      {% if mutant.charge == 1 %}
+        The wild-type residue was neutral, the mutant residue is positively
+        charged.
+      {% elif mutant.charge == 2 %}
+        The wild-type residue was neutral, the mutant residue is negatively
+        charged.
+      {% endif %}
+    {% elif wildtype.charge == 1 %}
+      {% if mutant.charge == 3 %}
+        The wild-type residue was positively charged, the mutant residue is
+        neutral.
+      {% elif mutant.charge == 2 %}
+        The wild-type residue was positively charged, the mutant residue is
+        negatively charged.
+      {% endif %}
+    {% elif wildtype.charge == 2 %}
+      {% if mutant.charge == 1 %}
+        The wild-type residue was negatively charged, the mutant residue is
+        positively charged.
+      {% elif mutant.charge == 3 %}
+        The wild-type residue was negatively charged, the mutant residue is
+        neutral.
+      {% endif %}
+    {% endif %}
+  </p>
+  <p>
+    <!-- TODO: jinja2 test -->
+    <!-- wildtype is more_hydrophobic_than(mutant) -->
+    {% if wildtype.letter != 'G' or wildtype.letter != 'G' %}
+      {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+        The wild-type residue is more hydrophobic than the mutant residue.
+      {% else %}
+        The mutant residue is more hydrophobic than the wild-type residue.
+      {% endif %}
+    {% endif %}
+  </p>
+  <p>
+    {% if mutant.code == 'SEC' or mutant.code == 'PYL' %}
+      Note that you are mutating the wild-type residue into a residue-type that
+      is considered non-natural. The program cannot generate close-up pictures
+      for these amino acids, but 2 overview pictures will be available.
+    {% endif %}
+  </p>
+{% endif %}
+
+<p>
+  The report will evaluate the effect of the mutation on the following
+  features: Contacts made by the mutated residue, structural domains in which
+  the residue is located, modifications on this residue and known variants for
+  this residue. A feature will only be shown when information is available. A
+  short conclusion based on just the amino acid properties is shown always. In
+  case a 3D-structure/model is available you will also find images and
+  animations in the report.
+</p>

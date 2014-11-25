@@ -120,6 +120,8 @@
 
     // Create a button for each amino acid except the one selected as the
     // wild type.
+    // TODO: Use JSON to get the amino acid information so it's not duplicated.
+    //       Or pass it to the template.
     var wildtype = $('#wildtype_div > a.selected').text();
     var amino_acids = [
       ["A", "Alanine"], ["R", "Arginine"], ["N", "Asparagine"],
