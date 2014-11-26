@@ -37,6 +37,7 @@ def run(url, timeout, method, *args):
 
     _log.info("Running '{}' on url '{}'".format(method, url))
     response = getattr(client.service, method)(*args)
+    _log.info("Finished running '{}' on url '{}'".format(method, url))
 
     if isinstance(response, Object):
         return recursive_asdict(response)

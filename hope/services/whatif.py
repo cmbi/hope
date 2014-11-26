@@ -29,7 +29,7 @@ class WhatifService(object):
             raise ValueError("WhatifService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
-            soap_timeout = 90
+            soap_timeout = 43200  # twelve hours
 
         response = soap.run(self.url, soap_timeout, method, *args)
         return response

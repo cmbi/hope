@@ -118,9 +118,6 @@ def align_features(user_sequence, source_sequence, source_features):
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['user'], alignment['source'])
 
-    import pprint
-    pprint.pprint(lt)
-
     aligned_features = []
     for feature in source_features:
         assert feature.start != 0 and feature.end != 0

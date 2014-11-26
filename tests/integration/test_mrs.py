@@ -48,7 +48,6 @@ def test_mrs_clustal_clustalw():
          {'id': 'test2',
          'sequence': 'TTCPSIVARSNVCRLPPPPEAICATYTGCIIIPGATCPGDYANAAA'}],
         5, 2.5)
-    print res
     eq_(len(res), 2)
     eq_(res['test1'], 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN---')
     eq_(res['test2'], 'TT-CPSIVARS--NVCRLPPPPEAICATYTGCIIIPGATCPGDYANAAA')
