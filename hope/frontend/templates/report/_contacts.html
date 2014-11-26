@@ -1,0 +1,356 @@
+<!-- TODO: Metal contacts -->
+
+
+<!-- Disulfide bridges -->
+
+{% set ft_disulfid = get_feature("DISULFID", features) %}
+
+{% if not ft_disulfid %}
+  {% set ft_disulfid_adj = get_feature("DISULFID", adjacent_features) %}
+
+  {% if ft_disulfid_adj %}
+    {% if wildtype.charge != mutant.charge or
+          wildtype.hydrophobicity != mutant.hydrophobicity or
+          wildtype.size != mutant.size %}
+      <p>
+        The mutated residue is located very close to a residue that makes a
+        cysteine bond. This cysteine bond itself is not mutated but could be
+        affected by the mutation located in its vicinity.
+      </p>
+    {% endif %}
+  {% endif %}
+{% else %}
+  <!-- TODO: Why does it matter which source it came from? -->
+  {% if ft_disulfid.source == 'whatif' %}
+    <p>
+      In the 3D-structure can be seen that this residue is involved in a
+      cysteine bridge, which is important for stability of the protein. Only
+      cysteine can make these type of interactions, the mutation causes loss of
+      this interaction and will have a severe effect on the 3D-structure of the
+      protein.
+    </p>
+  {% elif ft.disulfid.source == 'uniprot' %}
+    <p>
+      The wild-type residue is annotated in Uniprot to be involved in a
+      cysteine bridge, which is important for stability of the protein. Only
+      cysteines can make these type of bonds, the mutation causes loss of this
+      interaction and will have a severe effect on the 3D-structure of the
+      protein.
+    </p>
+  {% endif %}
+
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      Together with loss of the cysteine bond, the differences between the old
+      and new residue can cause destabilization of the structure.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- Ligand contacts -->
+
+{% set ft_ligand = get_feature("LIGAND", features) %}
+{% set ft_ligand_adj = get_feature("LIGAND", adjacent_features) %}
+
+{% if not ft_ligand %}
+  {% if ft_ligand_adj %}
+    {% if wildtype.charge != mutant.charge or
+          wildtype.hydrophobicity != mutant.hydrophobicity or
+          wildtype.size != mutant.size %}
+      <p>
+        The mutated residue is not in direct contact with a ligand, however,
+        the mutation could affect the local stability which in turn could
+        affect the ligand-contacts made by one of the neighboring residues.
+      </p>
+    {% endif %}
+  {% endif %}
+{% else %}
+  {% if ft_ligand.source == "whatif" %}
+    <p>
+      In the 3D-structure can be seen that the wild-type residue has
+      interactions with a ligand annotated as:
+    </p>
+    <a href="http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={{ft_ligand.note}}&operation=ccid">
+      {{ ft_ligand.note }}
+    </a>
+  {% endif %}
+
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The difference in properties between wild-type and mutation can easily
+      cause loss of interactions with the ligand. Because ligand binding is
+      often important for the protein's function, this function might be
+      disturbed by this mutation.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- DNA Interactions -->
+
+{% set ft_protein_nucleic = get_feature("PROTEIN_NUCLEIC", features) %}
+{% set ft_dna_bind = get_feature("DNA_BIND", features) %}
+
+{% if ft_protein_nucleic or ft_dna_bind %}
+  {% set ft_protein_nucleic_adj = get_feature("PROTEIN_NUCLEIC", adjacent_features) %}
+  {% set ft_dna_bind_adj = get_feature("DNA_BIND", adjacent_features) %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutated residue did not interact with DNA, however, one of its
+      neighbor residues was found to interact with DNA. This interaction might
+      be affected by the mutation.
+    </p>
+  {% endif %}
+{% elif ft_protein_nucleic %}
+  {% if ft_protein_nucleic.source != "whatif" or
+        ft_protein_nucleic.properties['value'] >= 0.25 %}
+    {% if wildtype.charge != mutant.charge or
+          wildtype.hydrophobicity != mutant.hydrophobicity or
+          wildtype.size != mutant.size %}
+      <p>
+        The residue has DNA interactions or is located in a DNA binding region.
+        The differences in properties between wild-type and mutant residue can
+        easily cause loss of these interactions or disturb the domain which
+        will affect the function of the protein.
+      </p>
+      {% if ft_dna_bind %}
+        <p>
+          The wild-type residue was annotated in the Uniprot database to be
+          involved in DNA interaction type: "{{ ft_dna_bind.note }}".
+        </p>
+      {% elif ft_protein_nucleic %}
+        <p>
+          The 3D-structure of this protein shows that this residue is
+          interacting with DNA.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<!-- Nucleotide interactions -->
+
+{% set ft_np_bind = get_feature("NP_BIND", features) %}
+{% set ft_np_bind_adj = get_feature("NP_BIND", adjacent_features) %}
+
+{% if not ft_np_bind %}
+  {% if ft_np_bind_adj %}
+    <p>
+      The mutated residue did not make contacts with a nucleotide, however, one
+      of its neighbor residues was found to interact with a nucleotide. This
+      interaction might be affected by the mutation.
+    </p>
+  {% endif %}
+{% else %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      These differences in properties between wild-type and mutant residue can
+      easily cause loss of interactions with the nucleotide
+      ("{{ ft_np_bind.note }}"). This can directly affect the function of the
+      protein.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- TODO: Hydrogen bonds -->
+
+{% set ft_hydrogen_bonds = get_features("HYDROGEN_BOND", features) %}
+{% for ft_hydrogen_bond in ft_hydrogen_bonds %}
+  <!-- TODO: The java code skipped remaining bonds if the current bond value > 3. Is that correct? -->
+
+  <!-- TODO: Is 'end' always the acceptor? -->
+  {% if ft_hydrogen_bond.end %}
+    <p>
+      The wildtype residue forms a hydrogen bond with the {TODO: residue name}
+      on position {{ ft_hydrogen_bond.end }}.
+    </p>
+  {% endif %}
+
+  {% if wildtype.size != mutant.size %}
+    <p>
+      The size difference between wild-type and mutant residue makes that the
+      new residue is not in the correct position to make the same hydrogenbond
+      as the original wild-type residue did.
+    </p>
+  {% endif %}
+
+  {% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+    <p>
+      The difference in hydrophobicity will affect hydrogenbond formation.
+    </p>
+  {% endif %}
+{% endfor %}
+
+<!-- Bindings sites -->
+
+<!-- TODO: Copied from java code: -->
+<!-- TODO: ook de note uit SITE halen...nu werken we alleen maar met de note
+           uit BINDING -->
+{% set ft_binding = get_feature("BINDING", features) %}
+{% set ft_site = get_feature("SITE", features) %}
+
+{% if not ft_binding or not ft_site %}
+  {% set ft_binding_adj = get_feature("BINDING", adjacent_features) %}
+  {% set ft_site_adj = get_feature("SITE", adjacent_features) %}
+  {% if ft_binding_adj or ft_site_adj %}
+    {% if wildtype.charge != mutant.charge or
+          wildtype.hydrophobicity != mutant.hydrophobicity or
+          wildtype.size != mutant.size %}
+      <p>
+        The residue is annotated in the Uniprot database as being a binding
+        site or special site with remark "TODO: binding note". The differences
+        in properties between wild-type and mutant residue can disturb this
+        binding site.
+      </p>
+    {% endif %}
+  {% endif %}
+{% else %}
+
+{% endif %}
+
+<!-- Cross links -->
+
+{% set ft_crosslink = get_feature("CROSSLINK", features) %}
+{% if ft_crosslink %}
+  <p>
+    The difference in residue properties will disturb a crosslink.
+  </p>
+{% endif %}
+
+<!-- Salt bridges -->
+<!-- TODO: The java code skipped remaining salt bridges if the current bridge value < 0.25. Is that correct? -->
+
+{% set ft_salt_bridges = get_features("SALT_BRIDGE", features) %}
+{% set num_salt_bridges = 0 %}
+{% for ft_salt_bridge in ft_salt_bridges %}
+  <p>
+    The wildtype residue forms a salt bridge with the {TODO: residue name} on
+    position {{ ft_salt_bridge.end }}.
+  </p>
+  {% set num_salt_bridges = num_salt_bridges + 1 %}
+{% endfor %}
+
+{% if num_salt_bridges > 0 %}
+  {% if wildtype.charge != mutant.charge %}
+    <p>
+      The difference in charge will disturb the ionic interaction made by the
+      original, wild-type residue.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- Lipid Contacts -->
+
+{% set ft_lipid = get_features("LIPID", features) %}
+
+{% if ft_lipid %}
+  <p>
+    The difference in residue properties can disturb the interaction with a
+    lipid, annotated as "{{ ft_lipid.note }}".
+  </p>
+{% endif %}
+
+<!-- Multimer Contacts -->
+
+{% set ft_multimer = get_features("MULTIMER", features) %}
+{% set ft_pisa_access_assembly = get_features("PISA_ACCESS_ASSEMBLY", features) %}
+{% set ft_pdb_access_chain_only = get_features("PDB_ACCESS_CHAIN_ONLY", features) %}
+
+{% if ft_multimer %}
+  {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
+    {# There is also a multimercontact in the PISA assembly, get the values
+       and compare #}
+    {% if ft_pisa_access_assembly.properties['value'] <
+          ft_pdb_access_chain_only.properties['value'] %}
+      <p>
+        In both the PDB-file and in the PISA-assembly, this residue was found
+        to be involved in a multimer contact. The PISA-database contains
+        protein assemblies that are highly likely to be biologically relevant.
+        This is a strong indication that the residue is indeed in contact with
+        other proteins.
+      </p>
+    {% else %}
+      <p>
+        In the PDB file used for this analysis the mutated residue is involved
+        in a multimer contact. (Note that PDB files sometimes contain
+        crystallographic contacts that are not biolgically relevant.)
+      </p>
+    {% endif %}
+  {% else %}
+    <p>
+      In the PDB file used for this analysis the mutated residue is involved
+      in a multimer contact. (Note that PDB files sometimes contain
+      crystallographic contacts that are not biolgically relevant.)
+    </p>
+  {% endif %}
+{% else %}
+  {# TODO: Why check on PDB if no multimer contact in PDB? #}
+  {# Residue has no multimer contact in the PDB #}
+  {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
+    {% if ft_pisa_access_assembly.properties['value'] <
+          ft_pdb_access_chain_only.properties['value'] %}
+      <p>
+        According to the PISA-database, the mutated residue is involved in a
+        multimer contact. The PISA-database contains protein assemblies that
+        are highly likely to be biologically relevant.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+{% if wildtype.size != mutant.size %}
+  {% if wildtype.size > mutant.size %}
+    <p>
+      The mutation introduces a smaller residue at this position. The new
+      residue might be too small to make multimer contacts.
+    </p>
+  {% else %}
+    <p>
+      The mutation introduces a bigger residue at this position, this can
+      disturb the multimeric interactions.
+    </p>
+  {% endif %}
+{% endif %}
+
+
+{% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+  {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+    <p>
+      The mutation introduces a less hydrophobic residue. Sometimes,
+      hydrophobicity is important for multimerisation and therefore this
+      mutation could affect the multimer contacts.
+    </p>
+  {% else %}
+    <p>
+      A more hydrophobic residue is introduced here. Any hydrogenbonds that
+      could be made by the wildtype residue to other monomers will be lost now
+      and affect the multimeric contacts.
+    </p>
+  {% endif %}
+{% endif %}
+
+{% if wildtype.charge != mutant.charge %}
+  {% if num_salt_bridges > 0 %}
+    {% if mutant.charge.value == 3 %}
+      <p>
+        This residue is involved in an ionic interaction, which might be
+        important for multimerisation. This interaction is lost by this
+        mutation.
+      </p>
+    {% else %}
+      <p>
+        This residue is involved in an ionic interaction, which might be
+        important for multimerisation. The mutation introduces a residue with
+        the opposite charge here which will not only cause loss of the ionic
+        interaction, but can also cause repulsion with the interaction partner.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}

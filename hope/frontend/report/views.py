@@ -38,6 +38,7 @@ def report(report_id):
     #       cool stuff? Would that be insane?
 
     # TODO: Get user sequence in order to get the wildtype.
+    # TODO: Tidy this up. Factor out perhaps.
 
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     _log.info(report['best_blast_pdb'])
@@ -67,7 +68,31 @@ def report(report_id):
     images = {still.rsplit('_')[-1]: still for still in report['stills']}
     movies = {movie.rsplit('_')[-1]: movie for movie in report['movies']}
 
+    # TODO: Some features with start != end are not ranges. Handle these.
+    features = []
+    adjacent_features = []
+    for feature_id in sequence['features']:
+        feature = storage.find_one('features', {'_id': feature_id})
+
+        # TODO: This shouldn't be needed.
+        start = feature['start']
+        end = feature['end']
+        if start > end:
+            tmp = start
+            start = end
+            end = tmp
+
+        # TODO: Should adjacent features include the features at the given
+        #       position if they overlap?
+        if position >= start and position <= end:
+            features.append(feature)
+
+        if position >= start - 1 and position <= end + 1:
+            adjacent_features.append(feature)
+
     return render_template("report/output.html", report_id=report_id,
                            method_data=method_data,
                            wildtype=wildtype, mutant=mutant, position=position,
+                           features=features,
+                           adjacent_features=adjacent_features,
                            images=images, movies=movies)
