@@ -112,9 +112,14 @@ def align_features(user_sequence, source_sequence, source_features):
          {'id': 'source', 'sequence': source_sequence}],
         5, 2.5)
     assert len(alignment['user']) == len(alignment['source'])
+    _log.debug("User Alignment: {}".format(alignment['user']))
+    _log.debug("Source Alignment: {}".format(alignment['source']))
 
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['user'], alignment['source'])
+
+    import pprint
+    pprint.pprint(lt)
 
     aligned_features = []
     for feature in source_features:
@@ -124,8 +129,8 @@ def align_features(user_sequence, source_sequence, source_features):
             # Point features map to a single residue. Copy the feature only if
             # the alignment is above the threshold, updating the position based
             # on the alignment.
-            _log.debug("Processing point feature")
-            if lt[feature.start].above_threshold:
+            _log.debug("Processing point feature: {}".format(feature.type_))
+            if feature.start in lt and lt[feature.start].above_threshold:
                 offset = lt[feature.start].user_sequence_pos - feature.start
                 new_feature = copy.copy(feature)
                 new_feature.start += offset
@@ -138,7 +143,7 @@ def align_features(user_sequence, source_sequence, source_features):
             # Split feature into multuple instances such that only residues
             # above the threshold are given the feature, updating the position
             # based on the alignment.
-            _log.debug("Processing range feature")
+            _log.debug("Processing range feature: {}".format(feature.type_))
             if feature.end < feature.start:
                 tmp = feature.end
                 feature.end = feature.start
@@ -193,7 +198,15 @@ def _create_alignment_lookup(user_alignment, source_alignment):
         * is_above_threshold: whether or not the alignment from the position in
                               the source sequence to the position in the user
                               sequence is above the alignment threshold.
+
+    The resulting lookup table is one-based, meaning that there is never an
+    entry at index 0. This matches the features which also begin at position 1.
+
+    Moreover, if the residue in the source alignment isn't present in the user
+    alignment, no entry exists in the lookup table at that position.
     """
+    assert len(user_alignment) == len(source_alignment)
+
     AlignmentMap = namedtuple('AlignmentMap',
                               'user_sequence_pos above_threshold')
     usr_pos = 1
