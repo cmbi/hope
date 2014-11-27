@@ -23,13 +23,18 @@ def get_status(report_id):
     :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
     """
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    celery_ids = report['celery_ids']
+    tasks = report['tasks']
 
     from hope.application import celery
     statuses = {}
-    for celery_id in celery_ids:
-        async_result = celery.AsyncResult(celery_id[0])
-        statuses[celery_id[1]] = async_result.status
+
+    for task in tasks:
+        if task['id'] is None:
+            status = "PENDING"
+        else:
+            async_result = celery.AsyncResult(task['id'])
+            status = async_result.status
+        statuses[task['name']] = status
 
     return jsonify(statuses)
 

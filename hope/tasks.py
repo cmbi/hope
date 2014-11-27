@@ -40,9 +40,10 @@ def blast_pdb(report_id, sequence, position):
     """
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
-    storage.update('reports', {'_id': report_id},
-                   {'$push': {'celery_ids': (blast_pdb.request.id,
-                                             'blast_pdb')}})
+    storage.update(
+        'reports',
+        {'_id': report_id, 'tasks.name': 'blast_pdb'},
+        {'$set': {'tasks.$.id': blast_pdb.request.id}})
 
     _log.info("Blasting PDB")
     results = mrs_blast.blast(sequence, "pdb")
@@ -64,9 +65,9 @@ def blast_swissprot_uniprot(report_id, sequence, position):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (blast_swissprot_uniprot.request.id,
-                                  'blast_swissprot_uniprot')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'blast_swissprot_uniprot'},
+        {'$set': {'tasks.$.id': blast_swissprot_uniprot.request.id}})
 
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
@@ -105,9 +106,9 @@ def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_structure_model_data.request.id,
-                                  'gather_structure_model_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_structure_model_data'},
+        {'$set': {'tasks.$.id': gather_structure_model_data.request.id}})
 
     _log.info("Gathering structure or model data")
 
@@ -157,9 +158,9 @@ def gather_uniprot_data(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_uniprot_data.request.id,
-                                  'gather_uniprot_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_uniprot_data'},
+        {'$set': {'tasks.$.id': gather_uniprot_data.request.id}})
 
     _log.info("Gathering uniprot features")
 
@@ -194,9 +195,9 @@ def gather_das_data(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_das_data.request.id,
-                                  'gather_das_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_das_data'},
+        {'$set': {'tasks.$.id': gather_das_data.request.id}})
 
     _log.info("Gathering reprof features")
 
@@ -234,9 +235,9 @@ def gather_pisa_data(pdb_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_pisa_data.request.id,
-                                  'gather_pisa_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_pisa_data'},
+        {'$set': {'tasks.$.id': gather_pisa_data.request.id}})
 
     _log.info("Gathering pisa features")
 
@@ -270,9 +271,9 @@ def gather_interpro_data(report_id, sequence):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_interpro_data.request.id,
-                                  'gather_interpro_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_interpro_data'},
+        {'$set': {'tasks.$.id': gather_interpro_data.request.id}})
 
     _log.info("Gathering interpro features")
 
@@ -292,9 +293,9 @@ def gather_esp_data(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_esp_data.request.id,
-                                  'gather_esp_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_esp_data'},
+        {'$set': {'tasks.$.id': gather_esp_data.request.id}})
 
     _log.info("Gathering esp features")
 
@@ -328,9 +329,9 @@ def gather_hssp_data(structure_model_data, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (gather_hssp_data.request.id,
-                                  'gather_hssp_data')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'gather_hssp_data'},
+        {'$set': {'tasks.$.id': gather_hssp_data.request.id}})
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -368,9 +369,9 @@ def create_stills(structure_model_data, report_id, position, mutant):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (create_stills.request.id,
-                                  'create_stills')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'create_stills'},
+        {'$set': {'tasks.$.id': create_stills.request.id}})
 
     assert len(mutant) == 1
 
@@ -395,9 +396,9 @@ def create_movies(structure_model_data, report_id, position, mutant):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
-        'reports', {'_id': report_id},
-        {'$push': {'celery_ids': (create_movies.request.id,
-                                  'create_movies')}})
+        'reports',
+        {'_id': report_id, 'tasks.name': 'create_movies'},
+        {'$set': {'tasks.$.id': create_movies.request.id}})
 
     assert len(mutant) == 1
 

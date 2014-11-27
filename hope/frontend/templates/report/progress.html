@@ -49,7 +49,11 @@
         }
       }
 
-      var intervalId = setInterval(function(){
+      var intervalId = setInterval(update_status, 10000);
+
+      update_status();
+
+      function update_status() {
         $.getJSON(
           "{{ url_for('api.get_status', report_id=report_id) }}",
           function(data) {
@@ -84,7 +88,9 @@
               $('#report_fail').removeClass('hidden');
             }
           }
-        )}, 10000);
+        )
+      }
+
   });
 </script>
 {% endblock %}
