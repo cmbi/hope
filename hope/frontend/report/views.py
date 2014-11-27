@@ -4,9 +4,9 @@ from flask import Blueprint, redirect, render_template, url_for
 from bson.objectid import ObjectId
 
 from hope.storage import storage
-from hope.domain.utils import get_aa_for_letter
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
+from hope.domain.models import get_aa_for_letter
 from hope.domain.report import create_report
 from hope.frontend.dashboard.forms import InputForm
 

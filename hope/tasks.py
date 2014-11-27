@@ -2,11 +2,11 @@ import logging
 
 from celery import current_app as celery_app
 
-from hope.domain.utils import get_aa_code_for_letter
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
+from hope.domain.models import get_aa_code_for_letter
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features
 from hope.domain.features.providers.esp import EspFeatureProvider

@@ -1,6 +1,6 @@
 import logging
 
-from hope.domain.utils import get_aa_letter_for_code
+from hope.domain.models import get_aa_letter_for_code
 from hope.services.whatif import whatif
 
 
