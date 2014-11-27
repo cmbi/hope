@@ -1,0 +1,190 @@
+{% if wildtype.charge != mutant.charge or
+      wildtype.hydrophobicity != mutant.hydrophobicity or
+      wildtype.size != mutant.size %}
+
+    <!-- Charge report -->
+    {% if wildtype.charge != mutant.charge %}
+      <p>
+        There is a difference in charge between the wild-type and mutant amino
+        acid.
+      <p/>
+      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+
+      {% if ft_solvent_access %}
+        {# TODO: If buried instead of if True #}
+        {% if True %}
+          {% if mutant.charge.value == 3 %}
+            <p>
+              The charge of the buried wild-type residue is lost by this
+              mutation.
+            </p>
+          {% elif wildtype.charge.value == 3 %}
+            <p>
+              The mutant residue introduces a charge in a buried residue which
+              can lead to protein folding problems.
+            </p>
+          {% else %}
+            <p>
+              The charge of the buried wild-type residue is reversed by this
+              mutation, this can cause repulsion between residues in the
+              protein core.
+            </p>
+          {% endif %}
+        {% else %}
+          {% if mutant.charge.value == 3 %}
+            <p>
+              The charge of the wild-type residue is lost by this mutation.
+              This can cause loss of interactions with other molecules.
+            </p>
+          {% elif wildtype.charge.value == 3 %}
+            <p>
+              The mutant residue introduces a charge in a buried residue which
+              can lead to protein folding problems.
+            </p>
+          {% else %}
+            <p>
+              The charge of the buried wild-type residue is reversed by this
+              mutation, this can cause repulsion between residues in the
+              protein core.
+            </p>
+          {% endif %}
+
+          {% if ft_solvent_access.source == "reprof" %}
+            report.addText("aaproperties.access.predicted");
+            <p>
+              (Note: a DAS-server was used to predict whether this residue is
+               buried or not)
+            </p>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        {% if mutant.charge.value == 3 %}
+          <p>
+            The charge of the wild-type residue will be lost, this can cause
+            loss of interactions with other molecules or residues.
+          </p>
+        {% elif wildtype.charge.value == 3 %}
+          <p>
+            The mutation introduces a charge, this can cause repulsion of
+            ligands or other residues with the same charge.
+          </p>
+        {% else %}
+          <p>
+            The mutation introduces a residue with a charge opposite to the
+            wild-type. This can cause repulsion with other residues in the
+            protein or ligands.
+          </p>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+
+    <!-- Size report -->
+    {% if wildtype.size != mutant.size %}
+      <p>The wild-type and mutant amino acids differ in size.</p>
+      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+
+      {% if ft_solvent_access %}
+        {% if mutant.size > wildtype.size %}
+          <p>The mutant residue is bigger than the wild-type residue.</p>
+          {# TODO: If buried instead of if True #}
+          {% if True %}
+            <p>
+              The wild-type residue was buried in the core of the protein. The
+              mutant residue is bigger and probably will not fit.
+            </p>
+          {% else %}
+            <p>
+              The residue is located on the surface of the protein, mutation of
+              this residue can disturb interactions with other molecules or
+              other parts of the protein.
+            </p>
+          {% endif %}
+        {% else %}
+          <p>The mutant residue is smaller than the wild-type residue.</p>
+          {# TODO: If buried instead of if True #}
+          {% if True %}
+            <p>
+              The mutation will cause an empty space in the core of the
+              protein.
+            </p>
+          {% else %}
+            <p>
+              This will cause a possible loss of external interactions.
+            </p>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        {% if mutant.size > wildtype.size %}
+          <p>The mutant residue is bigger, this might lead to bumps.</p>
+        {% else %}
+          <p>
+            The mutant residue is smaller, this might lead to loss of
+            interactions.
+          </p>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+
+    <!-- TODO: Hydrophobicity report -->
+    {% if wildtype.hydrophobicity != mutant.hydrophobicity and
+          wildtype.letter != 'G' %}
+      <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
+      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+      {% if ft_solvent_access %}
+        {% if wildtype.hydrophobicity > mutant.hydrophobicity %}
+          {# TODO: If buried instead of if True #}
+          {% if True %}
+            <p>
+              The mutation will cause loss of hydrophobic interactions in the
+              core of the protein.
+            </p>
+          {% else %}
+            <p>
+              The mutation might cause loss of hydrophobic interactions with
+              other molecules on the surface of the protein.
+            </p>
+          {% endif %}
+        {% else %}
+          {# TODO: If buried instead of if True #}
+          {% if True %}
+            <p>
+              The mutation will cause loss of hydrogenbonds in the core of the
+              protein and as a result disturb correct folding.
+            </p>
+          {% endif %}
+        {% endif %}
+
+        {# TODO: Why does the user need to know DAS/Reprof was used? What does
+                 that mean? #}
+        {% if ft_solvent_access.source == "reprof" %}
+          <p>
+            (Note: a DAS-server was used to predict whether this residue is
+            buried or not)
+          </p>
+        {% endif %}
+      {% else %}
+        {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+          <p>
+            Hydrophobic interactions, either in the core of the protein or on
+            the surface, will be lost.
+          </p>
+        {% else %}
+          <p>
+            The mutation introduces a more hydrophobic residue at this
+            position. This can result in loss of hydrogenbonds and/or disturb
+            correct folding.
+          </p>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+{% else %}
+  <p>
+    There are no differences in the amino acid properties and no structural
+    information was found using the databases and web services. HOPE cannot
+    find a structural effect for this mutation. It is possible that there is
+    simply not enough information about the protein yet, or this mutation is
+    not important at all.
+  </p>
+  {# TODO: Add torsion angles report #}
+  <p>TODO: Torsion angles report</p>
+{% endif %}
