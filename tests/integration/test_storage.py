@@ -1,11 +1,7 @@
 from bson.objectid import ObjectId
-from namedlist import namedlist
 from nose.tools import eq_, ok_, with_setup
 
 from hope.storage import storage
-
-
-TestDocument = namedlist('TestDocument', 'f1 f2')
 
 
 def setup():
@@ -21,8 +17,8 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_insert_single():
-    td1 = TestDocument('v1', 'v2')
-    ids = storage.insert('test_documents', td1._asdict())
+    td1 = {'f1': 'v1', 'f2': 'v2'}
+    ids = storage.insert('test_documents', td1)
     ok_(isinstance(ids, ObjectId))
 
     matches = storage.find('test_documents', {'f1': 'v1'})
@@ -31,9 +27,9 @@ def test_insert_single():
 
 @with_setup(setup, teardown)
 def test_insert_multiple():
-    td1 = TestDocument('v1', 'v2')
-    td2 = TestDocument('v4', 'v5')
-    ids = storage.insert('test_documents', [td1._asdict(), td2._asdict()])
+    td1 = {'f1': 'v1', 'f2': 'v2'}
+    td2 = {'f3': 'v4', 'f4': 'v5'}
+    ids = storage.insert('test_documents', [td1, td2])
     ok_(isinstance(ids, list))
     eq_(len(ids), 2)
 

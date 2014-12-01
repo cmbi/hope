@@ -147,8 +147,8 @@ def test_get_features(mock_uniprot):
     provider = UniprotFeatureProvider()
     features = provider.get_features('P22681')
     eq_(len(features), 2)
-    eq_(features[0].type_, 'SEQUENCE_CONFLICT')
-    eq_(features[1].type_, 'SEQUENCE_CONFLICT')
-    eq_(features[0].properties['references'], 'PubMed:2030914')
-    eq_(features[1].properties['references'],
+    eq_(features[0]['type_'], 'SEQUENCE_CONFLICT')
+    eq_(features[1]['type_'], 'SEQUENCE_CONFLICT')
+    eq_(features[0]['references'], 'PubMed:2030914')
+    eq_(features[1]['references'],
         'PubMed:2030914 ; 10.1101/gr.2596504')

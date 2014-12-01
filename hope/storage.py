@@ -2,7 +2,7 @@ import logging
 
 from pymongo import MongoClient
 
-from hope.domain.models import Sequence
+from hope.domain.factory import make_sequence
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
@@ -31,29 +31,22 @@ class Gateway(object):
             raise ValueError("Unexpected sequence source '{}'".format(source))
 
         raw_sequence = sequence_provider.get_sequence(accession_code)
-        sequence = Sequence(accession_code, raw_sequence, source, [])
-        sequence_id = storage.insert('sequences', sequence._asdict())
-        storage.update('reports', {'_id': report_id},
-                       {'$push': {'sequences': sequence_id}})
+        sequence = make_sequence(accession_code, raw_sequence, source)
+        sequence['report_id'] = report_id
+        return storage.insert('sequences', sequence)
 
     @classmethod
-    def insert_features(cls, features, source, report_id):
+    def insert_features(cls, features, source):
         if len(features) == 0:
             return
 
-        feature_ids = storage.insert('features', features)
+        # Get the sequence id
+        sequence = storage.find_one('sequences', {'source': source})
 
-        report = storage.find_one('reports', {'_id': report_id})
-        assert len(report['sequences']) != 0
-        for sequence_id in report['sequences']:
-            sequence = storage.find_one('sequences', {'_id': sequence_id})
-            if sequence['source'] == source:
-                break
-        else:
-            raise Exception("Sequence not found for '{}' for report '{}".format(
-                source, report_id))
-        storage.update('sequences', {'_id': sequence['_id']},
-                       {'$push': {'features': {'$each': feature_ids}}})
+        # Set the sequence id on each feature
+        map(lambda f: f.update({'sequence_id': sequence['_id']}), features)
+
+        return storage.insert('features', features)
 
 
 class Storage(object):

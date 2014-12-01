@@ -34,21 +34,10 @@ def progress(report_id):
 
 @bp.route("/report/<report_id>", methods=['GET'])
 def report(report_id):
-    # TODO: Why not pass the report object and use jinja filters to access the
-    #       cool stuff? Would that be insane?
-
-    # TODO: Get user sequence in order to get the wildtype.
-    # TODO: Tidy this up. Factor out perhaps.
-
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    _log.info(report['best_blast_pdb'])
-
-    for sequence_id in report['sequences']:
-        sequence = storage.find_one('sequences', {'_id': sequence_id})
-        if sequence['source'] == 'user':
-            break
-    else:
-        assert False
+    sequence = storage.find_one('sequences', {'report_id': ObjectId(report_id),
+                                              'source': 'user'})
+    assert sequence is not None
 
     pct_identity = calc_percentage_identity(report['best_blast_pdb'])
     required_pct_identity = calc_required_modeling_percentage(
@@ -68,27 +57,37 @@ def report(report_id):
     images = {still.rsplit('_')[-1]: still for still in report['stills']}
     movies = {movie.rsplit('_')[-1]: movie for movie in report['movies']}
 
-    # TODO: Some features with start != end are not ranges. Handle these.
+    # Get all features affected by this mutation
+    # TODO: Use mongo map reduce or python filter?
+    # TODO: Factor out
+    fs = storage.find('features', {'sequence_id': sequence['_id']})
     features = []
     adjacent_features = []
-    for feature_id in sequence['features']:
-        feature = storage.find_one('features', {'_id': feature_id})
-
-        # TODO: This shouldn't be needed.
-        start = feature['start']
-        end = feature['end']
-        if start > end:
-            tmp = start
-            start = end
-            end = tmp
-
-        # TODO: Should adjacent features include the features at the given
-        #       position if they overlap?
-        if position >= start and position <= end:
-            features.append(feature)
-
-        if position >= start - 1 and position <= end + 1:
-            adjacent_features.append(feature)
+    for feature in fs:
+        if 'position' in feature:
+            if feature['position'] == position:
+                features.append(feature)
+            if feature['position'] - 1 == position or \
+               feature['position'] + 1 == position:
+                adjacent_features.append(feature)
+        elif 'beg' in feature and 'end' in feature:
+            if position >= feature['beg'] and position <= feature['end']:
+                features.append(feature)
+            if position >= feature['beg'] - 1 and \
+               position <= feature['end'] + 1:
+                adjacent_features.append(feature)
+        elif 'pos_from' in feature and 'pos_to' in feature:
+            # Contact feature
+            if feature['pos_from'] == position or \
+               feature['pos_to'] == position:
+                features.append(feature)
+            if feature['pos_from'] - 1 == position or \
+               feature['pos_from'] + 1 == position or \
+               feature['pos_to'] - 1 == position or \
+               feature['pos_to'] + 1 == position:
+                adjacent_features.append(feature)
+        else:
+            assert False
 
     return render_template("report/output.html", report_id=report_id,
                            method_data=method_data,

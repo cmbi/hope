@@ -2,7 +2,7 @@ import logging
 import xml.etree.ElementTree as ET
 from collections import namedtuple
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_point_feature
 from hope.services.mrs import mrs_search
 from hope.services.pisa import pisa
 from hope.services.whatif import whatif
@@ -91,29 +91,33 @@ class PisaFeatureProvider(object):
 
                 # Structure only, contacts with neighbouring residues, chains
                 # only
-                features.append(
-                    make_feature('PDB_ASIS_RESIDUECONTACTS', position,
-                                 position, 'pisa',
-                                 properties={'score': pdb_values[10]}))
+                feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
+                                             position)
+                feature['score'] = pdb_values[10]
+                features.append(feature)
 
                 # Structure with symmetry, number of extra contacts after
                 # symmetry operation
-                features.append(
-                    make_feature('PDB_SYMM_RESIDUECONTACTS', position,
-                                 position, 'pisa',
-                                 properties={'score': pdb_values[12]}))
+                feature = make_point_feature('PDB_SYMM_RESIDUECONTACTS', 'pisa',
+                                             position)
+                feature['score'] = pdb_values[12]
+                features.append(feature)
 
                 # Total number of biological contacts
-                features.append(
-                    make_feature('PDB_ASIS_RESIDUECONTACTS', position,
-                                 position, 'pisa',
-                                 properties={'score': pisa_values[10]}))
-                features.append(
-                    make_feature('PDB_ACCESS_CHAINONLY', position, position,
-                                 'pisa', properties={'score': pdb_values[1]}))
-                features.append(
-                    make_feature('PISA_ACCESS_ASSEMBLY', position, position,
-                                 'pisa', properties={'score': pisa_values[3]}))
+                feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
+                                             position)
+                feature['score'] = pisa_values[10]
+                features.append(feature)
+
+                feature = make_point_feature('PDB_ACCESS_CHAINONLY', 'pisa',
+                                             position)
+                feature['score'] = pdb_values[1]
+                features.append(feature)
+
+                feature = make_point_feature('PISA_ACCESS_ASSEMBLY', 'pisa',
+                                             position)
+                feature['score'] = pisa_values[3]
+                features.append(feature)
 
         features = filter(lambda f: f is not None, features)
         assert None not in features

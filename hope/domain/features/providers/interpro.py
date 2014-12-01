@@ -2,7 +2,7 @@ import logging
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_range_feature
 from hope.services.interpro import interpro
 
 
@@ -49,11 +49,10 @@ class InterproFeatureProvider(object):
                                                  namespaces=ns_map):
                 beg = int(location_elem.get('start'))
                 end = int(location_elem.get('end'))
-                feature = make_feature('INTERPRO', beg, end, 'interpro',
-                                       ipro_desc, properties={
-                                           'ac_code': ipro_ac_code,
-                                           'go_ac_codes': go_ac_codes,
-                                       })
+                feature = make_range_feature('INTERPRO', 'interpro', beg, end)
+                feature['note'] = ipro_desc
+                feature['ac_code'] = ipro_ac_code
+                feature['go_ac_codes'] = go_ac_codes
                 if feature is not None:
                     features.append(feature)
 
@@ -67,7 +66,7 @@ class InterproFeatureProvider(object):
         # features with that accession code.
         f_dict = defaultdict(list)
         for f in features:
-            f_dict[f.properties['ac_code']].append(f)
+            f_dict[f['ac_code']].append(f)
 
         # Reduce each list so that features with overlapping ranges are merged
         # into a single feature; go_ids are also merged.
@@ -76,7 +75,7 @@ class InterproFeatureProvider(object):
             # Sort fs by ascending start position. By sorting first, as soon as
             # a feature doesn't overlap the previous, it follows that all
             # previous features can be merged into one.
-            fs = sorted(fs, cmp=lambda f1, f2: cmp(f1.start, f2.start))
+            fs = sorted(fs, cmp=lambda f1, f2: cmp(f1['beg'], f2['beg']))
 
             # Check if features overlap
             pfs = []
@@ -88,29 +87,29 @@ class InterproFeatureProvider(object):
                 # If the current feature overlaps the previous, it can be merged
                 # with it; otherwise, merge all features in pfs.
                 pf = pfs[-1]
-                if f.start >= pf.start and f.start <= pf.end or \
-                   f.end <= pf.end and f.beg <= pf.end:
+                if f['beg'] >= pf['beg'] and f['beg'] <= pf['end'] or \
+                   f['end'] <= pf['end'] and f.beg <= pf['end']:
                     pfs.append(f)
                     continue
                 else:
                     # Get the range of the merged feature
-                    rng_beg = min([a.start for a in pfs])
-                    rng_end = max([a.end for a in pfs])
+                    rng_beg = min([a['beg'] for a in pfs])
+                    rng_end = max([a['end'] for a in pfs])
 
                     # Merge the go ids, ensuring there are no duplicates
                     go_ac_codes = []
                     for pf in pfs:
-                        for go_ac_code in pf.properties['go_ac_codes']:
+                        for go_ac_code in pf['go_ac_codes']:
                             if go_ac_code not in go_ac_codes:
                                 go_ac_codes.append(go_ac_code)
 
                     # Features are immutable, so create a new one with the
                     # merged values.
-                    feature = make_feature(
-                        'INTERPRO', rng_beg, rng_end, 'interpro', pfs[0].note,
-                        properties={
-                            'ac_code': pfs[0].properties['ac_code'],
-                            'go_ac_codes': go_ac_codes})
+                    feature = make_range_feature('INTERPRO', 'interpro',
+                                                 rng_beg, rng_end)
+                    feature['note'] = pfs[0]['note']
+                    feature['ac_code'] = pfs[0]['ac_code']
+                    feature['go_ac_codes'] = go_ac_codes
                     assert feature is not None
                     reduced.append(feature)
 

@@ -13,9 +13,6 @@ _log = logging.getLogger(__name__)
 # TODO: The java code counted the number of residues below the threshold and
 #       reported a warning if greater than 30. Should this be done? It could be
 #       incorporated into report scoring.
-# TODO: Are some features point features from one residue to another (so not a
-#       range)? e.g. hydrogen bonds. If so, the aligner should depend on the
-#       feature type not the start and end values.
 
 
 _BLOSUM_ALIGNMENT_THRESHOLD = -2
@@ -96,6 +93,7 @@ def align_features(user_sequence, source_sequence, source_features):
 
     When the features are copies, the module :mod:`copy` is used to ensure no
     link is maintained between the old values and the new: they are separate.
+    The mongodb '_id' field is also deleted from the copy.
 
     :param user_sequence: the protein sequence given by the user.
     :param source_sequence: the sequence discovered by hope from a source such
@@ -120,31 +118,36 @@ def align_features(user_sequence, source_sequence, source_features):
 
     aligned_features = []
     for feature in source_features:
-        assert feature.start != 0 and feature.end != 0
-
-        if feature.start == feature.end:
+        if 'position' in feature:
             # Point features map to a single residue. Copy the feature only if
             # the alignment is above the threshold, updating the position based
             # on the alignment.
-            _log.debug("Processing point feature: {}".format(feature.type_))
-            if feature.start in lt and lt[feature.start].above_threshold:
-                offset = lt[feature.start].user_sequence_pos - feature.start
+            _log.debug("Processing point feature: {}".format(feature['type_']))
+            pos = feature['position']
+            if pos in lt and lt[pos].above_threshold:
+                offset = lt[pos].user_sequence_pos - pos
                 new_feature = copy.copy(feature)
-                new_feature.start += offset
-                new_feature.end += offset
+                if '_id' in new_feature:
+                    del new_feature['_id']
+                new_feature['position'] += offset
                 aligned_features.append(new_feature)
-        else:
+        elif 'pos_from' in feature and 'pos_to' in feature:
+            # TODO: Align contact feature
+            pass
+        elif 'beg' in feature and 'end' in feature:
+            assert feature['beg'] != 0 and feature['end'] != 0
+
             # Range features can be affected by the alignment such that some
             # residues in the feature are above the threshold and others aren't.
             #
             # Split feature into multuple instances such that only residues
             # above the threshold are given the feature, updating the position
             # based on the alignment.
-            _log.debug("Processing range feature: {}".format(feature.type_))
-            if feature.end < feature.start:
-                tmp = feature.end
-                feature.end = feature.start
-                feature.start = tmp
+            _log.debug("Processing range feature: {}".format(feature['type_']))
+            if feature['end'] < feature['beg']:
+                tmp = feature['end']
+                feature['end'] = feature['beg']
+                feature['beg'] = tmp
                 _log.warn("Feature start and end are the wrong way around")
 
             # Create a list of pairs where each pair denotes a valid range for a
@@ -154,7 +157,7 @@ def align_features(user_sequence, source_sequence, source_features):
             # start and end equal to 11, and the second with start equal to 14
             # and end equals to 18.
             lu_user_ps = [v.user_sequence_pos for k, v in lt.iteritems()
-                          if k >= feature.start and k <= feature.end
+                          if k >= feature['beg'] and k <= feature['end']
                           and v.above_threshold]
 
             def squash(acc, p):
@@ -171,9 +174,13 @@ def align_features(user_sequence, source_sequence, source_features):
             # Create the features from the squashed positions
             for start_pos, end_pos in squashed_ps:
                 new_feature = copy.copy(feature)
-                new_feature.start = start_pos
-                new_feature.end = end_pos
+                if '_id' in new_feature:
+                    del new_feature['_id']
+                new_feature['beg'] = start_pos
+                new_feature['end'] = end_pos
                 aligned_features.append(new_feature)
+        else:
+            assert False
 
     _log.info("Aligned {} features".format(len(aligned_features)))
     return aligned_features

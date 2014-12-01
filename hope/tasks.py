@@ -28,6 +28,11 @@ from hope.storage import Gateway, storage
 _log = logging.getLogger(__name__)
 
 
+# TODO: Can the report entry be updated with the celery id before it runs? This
+#       makes it possible to get the status if running the task fails. Perhaps
+#       there is a hook for this?
+
+
 @celery_app.task
 def blast_pdb(report_id, sequence, position):
     """
@@ -144,12 +149,11 @@ def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
     source_sequence = seq_provider.get_sequence(ac_code)
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], source, report_id)
+    print features[0]
+    Gateway.insert_features(features, source)
+    print features[0]
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
     return ac_code, source
 
 
@@ -181,13 +185,9 @@ def gather_uniprot_data(uniprot_blast_hit, report_id):
     source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], 'uniprot',
-                            report_id)
+    Gateway.insert_features(features, 'uniprot')
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
 
 
 @celery_app.task
@@ -221,13 +221,9 @@ def gather_das_data(uniprot_blast_hit, report_id):
     source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], 'uniprot',
-                            report_id)
+    Gateway.insert_features(features, 'uniprot')
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
 
 
 @celery_app.task
@@ -258,12 +254,9 @@ def gather_pisa_data(pdb_blast_hit, report_id):
     source_sequence = source_seq_provider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], 'pdb', report_id)
+    Gateway.insert_features(features, 'pdb')
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
 
 
 @celery_app.task
@@ -283,9 +276,7 @@ def gather_interpro_data(report_id, sequence):
     _log.info("Found {} features in interpro".format(len(features)))
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], 'user', report_id)
+    Gateway.insert_features(features, 'user')
 
 
 @celery_app.task
@@ -315,13 +306,9 @@ def gather_esp_data(uniprot_blast_hit, report_id):
     source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features], 'uniprot',
-                            report_id)
+    Gateway.insert_features(features, 'uniprot')
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
 
 
 @celery_app.task
@@ -355,13 +342,9 @@ def gather_hssp_data(structure_model_data, report_id):
     user_sequence = user_seq_provider.get_sequence(report_id)
 
     # Add features to database for source sequence
-    # TODO: Mapper to convert between dict and namedlist type, or replace
-    #       namedlist with a dict subclass?
-    Gateway.insert_features([f._asdict() for f in features],
-                            structure_model_data[1], report_id)
+    Gateway.insert_features(features, structure_model_data[1])
     aligned_features = align_features(user_sequence, sequence, features)
-    Gateway.insert_features([f._asdict() for f in aligned_features], 'user',
-                            report_id)
+    Gateway.insert_features(aligned_features, 'user')
 
 
 @celery_app.task

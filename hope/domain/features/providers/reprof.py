@@ -1,6 +1,6 @@
 import logging
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_point_feature
 from hope.services.reprof import reprof
 
 
@@ -34,7 +34,7 @@ class ReprofFeatureProvider(object):
         else:
             raise Exception("Unexpected Pbie value '{}' in reprof data".format(
                 res['Pbie']))
-        return make_feature(type_, res['No'], res['No'], 'reprof')
+        return make_point_feature(type_, 'reprof', res['No'])
 
     def _make_phel_feature(self, res):
         if res['PHEL'] == 'H':
@@ -46,4 +46,4 @@ class ReprofFeatureProvider(object):
         else:
             raise Exception("Unexpected PHEL value '{}' in reprof data".format(
                 res['PHEL']))
-        return make_feature(type_, res['No'], res['No'], 'reprof')
+        return make_point_feature(type_, 'reprof', res['No'])

@@ -5,7 +5,7 @@ import logging
 import re
 from functools import partial
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_point_feature
 from hope.services.xssp import xssp
 
 
@@ -74,9 +74,10 @@ class HsspFeatureProvider(object):
         # counted in nocc but not in nalign.
         reliability = nocc / (num_aligned + 1)
 
-        feature = make_feature('VARIABILITY_HSSP', position, position, 'hssp',
-                               note=str(reliability), properties={
-                                   'score': score})
+        feature = make_point_feature('VARIABILITY_HSSP', 'hssp', position)
+        feature['note'] = str(reliability)
+        feature['score'] = score
+
         return feature
 
     def _make_profile_features(self, num_aligned, match):
@@ -114,10 +115,9 @@ class HsspFeatureProvider(object):
             mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
 
             # Create a new feature
-            feature = make_feature('PROFILE_HSSP', seq_pos, seq_pos, 'hssp',
-                                   note=str(reliability), properties={
-                                       'mutant': mutant,
-                                       'score': score})
-
+            feature = make_point_feature('PROFILE_HSSP', 'hssp', seq_pos)
+            feature['note'] = str(reliability)
+            feature['score'] = score
+            feature['mutant'] = mutant
             features.append(feature)
         return features

@@ -5,7 +5,7 @@ import time
 
 import vcf
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_point_feature
 from hope.services.esp import esp
 from hope.services.mrs import mrs_search
 
@@ -56,10 +56,10 @@ class EspFeatureProvider(object):
             #       features?
             desc = '\t'.join(fields[5:])
 
-            feature = make_feature("ESP_VARIANT", pos, pos, 'esp',
-                                   note=desc, properties={
-                                       'feature_id': feature_id,
-                                       'mutant': mutant})
+            feature = make_point_feature('ESP_VARIANT', 'esp', pos)
+            feature['note'] = desc
+            feature['feature_id'] = feature_id
+            feature['mutant'] = mutant
 
             if feature is not None:
                 features.append(feature)

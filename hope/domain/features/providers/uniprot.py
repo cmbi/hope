@@ -2,7 +2,7 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.domain.features.factory import make_feature
+from hope.domain.factory import make_range_feature
 from hope.services.uniprot import uniprot, humsavar
 
 
@@ -72,22 +72,23 @@ class UniprotFeatureProvider(object):
                     if entry['type_of_variant'].upper() == 'DISEASE':
                         desc = entry['disease_name']
 
-                    feature = make_feature(
-                        "EXPASY_VARIANT", beg, end, 'uniprot', note=desc,
-                        properties={
-                            'variation': variation,
-                            'references': refs,
-                            'feature_id': feature_id,
-                            'mutant': entry['aa_change'],
-                            'severity': entry['type_of_variant'].upper()})
+                    feature = make_range_feature('EXPASY_VARIANT', 'uniprot',
+                                                 beg, end)
+                    feature['note'] = desc
+                    feature['variation'] = variation
+                    feature['references'] = refs
+                    feature['feature_id'] = feature_id
+                    feature['mutant'] = entry['aa_change']
+                    feature['severity'] = entry['type_of_variant'].upper()
                     features.append(feature)
                     continue
 
-            feature = make_feature(type_, beg, end, 'uniprot', note=desc,
-                                   properties={'variation': variation,
-                                               'references': refs,
-                                               'feature_id': feature_id})
+            feature = make_range_feature(type_, 'uniprot', beg, end)
             if feature is not None:
+                feature['note'] = desc
+                feature['variation'] = variation
+                feature['references'] = refs
+                feature['feature_id'] = feature_id
                 features.append(feature)
         return features
 

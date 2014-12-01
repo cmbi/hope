@@ -2,7 +2,7 @@ import logging
 
 from celery import chord, group
 
-from hope.domain.models import Report, Sequence
+from hope.domain.factory import make_report, make_sequence
 from hope.storage import storage
 
 
@@ -18,10 +18,10 @@ def create_report(sequence, position, mutation):
     # Add the user sequence to the database and create a new report instance.
     # TODO: It would also be nice to use the Gateway here, but there's not
     #       provider for 'user'.
-    user_sequence = Sequence(None, sequence, 'user', list())
-    user_sequence_id = storage.insert('sequences', user_sequence._asdict())
-    report = Report(position, mutation, [user_sequence_id])
-    report_id = storage.insert('reports', report._asdict())
+    report_id = storage.insert('reports', make_report(position, mutation))
+    user_sequence = make_sequence(None, sequence, 'user')
+    user_sequence['report_id'] = report_id
+    storage.insert('sequences', user_sequence)
 
     _log.info("Report id is '{}'".format(report_id))
 

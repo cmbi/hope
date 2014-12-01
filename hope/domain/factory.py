@@ -1,34 +1,94 @@
 import logging
 
-from hope.domain.models import Feature
 
-
-__all__ = ['make_feature']
+__all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
+           'make_report', 'make_sequence']
 
 _log = logging.getLogger(__name__)
 
 
-def make_feature(type_, start, end, source, note=None, properties={}):
+def make_report(position, mutant):
+    report = {
+        'position': position,
+        'mutant': mutant,
+        'best_blast_pdb': None,
+        'best_blast_su': None,
+        'stills': [],
+        'movies': [],
+        'tasks': [
+            {"name": "blast_pdb", "id": None},
+            {"name": "blast_swissprot_uniprot", "id": None},
+            {"name": "gather_das_data", "id": None},
+            {"name": "gather_esp_data", "id": None},
+            {"name": "gather_interpro_data", "id": None},
+            {"name": "gather_pisa_data", "id": None},
+            {"name": "gather_structure_model_data", "id": None},
+            {"name": "gather_uniprot_data", "id": None},
+            {"name": "gather_hssp_data", "id": None},
+            {"name": "create_stills", "id": None},
+            {"name": "create_movies", "id": None}]
+    }
+    return report
+
+
+def make_sequence(accession_code, residues, source):
+    return {
+        'accession_code': accession_code,
+        'residues': residues,
+        'source': source,
+    }
+
+
+def make_point_feature(type_, source, position):
+    feature = _make_feature(type_, source)
+    if feature is None:
+        return None
+    assert position > 0
+    feature['position'] = position
+    return feature
+
+
+def make_range_feature(type_, source, beg, end):
+    feature = _make_feature(type_, source)
+    if feature is None:
+        return None
+    assert beg > 0
+    # TODO: Can the beg and end be equal?
+    # assert end > beg
+    feature['beg'] = beg
+    feature['end'] = end
+    return feature
+
+
+def make_contact_feature(type_, source, pos_from, pos_to):
+    feature = _make_feature(type_, source)
+    if feature is None:
+        return None
+    assert pos_from > 0
+    assert pos_to > 0
+    assert pos_from != pos_to
+
+    feature['pos_from'] = pos_from
+    feature['pos_to'] = pos_to
+    return feature
+
+
+def _make_feature(type_, source):
     if type_ in _TYPE_SYNONYMS:
         type_ = _TYPE_SYNONYMS[type_]
 
     if type_ in _IGNORED_TYPES:
         _log.debug("'{}' is in the ignore list".format(type_))
         return None
+
     _log.debug("Making feature for '{}'".format(type_))
 
     if type_ not in _TYPE_CLASS_LOOKUP:
-        raise ValueError('Type "{}" unrecognised'.format(type_))
+        raise ValueError("Unrecognised type '{}' unrecognised".format(type_))
 
     class_ = _TYPE_CLASS_LOOKUP[type_]
 
-    # TODO: Are start and end good names? It implies a range, but that isn't
-    #       always the case (e.g. hydrogen bond)
-    assert start > 0
-    assert end > 0
-
-    feature = Feature(type_, class_, start, end, source, note, properties)
-    return feature
+    return dict(source=source, class_=class_, type_=type_)
 
 
 _IGNORED_TYPES = [
