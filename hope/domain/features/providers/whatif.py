@@ -1,4 +1,5 @@
 import logging
+from itertools import groupby
 
 from hope.domain.factory import (make_point_feature, make_range_feature,
                                  make_contact_feature)
@@ -245,32 +246,40 @@ class WhatifFeatureProvider(object):
 
         features = []
         residue_vals = whatif.call('ResidueDSSP', ac_code)
-        for residue_val in residue_vals:
-            residue = residue_val['residue']
-            if self._include_residue(residue):
-                beg = residue['number']
-                end = residue['number']
 
-                # TODO: What is actually the value? Is is safe to take element
-                #       0?
-                # TODO: xssp-rest checks for more secondary structure types. Why
-                #       doesn't hope?
-                if residue_val['value'][0] == 'H':
-                    feature = make_range_feature('HELIX', 'whatif', beg, end)
-                elif residue_val['value'][0] == 'S':
-                    feature = make_range_feature('STRAND', 'whatif', beg, end)
-                elif residue_val['value'][0] == 'C':
-                    feature = make_range_feature('COIL', 'whatif', beg, end)
-                elif residue_val['value'][0] == '?':
-                    # Whatif sometimes returns '?'. This is not exceptional
-                    # enough to be logged, but can be ignored.
-                    continue
-                else:
-                    # TODO: Should this be fatal?
-                    _log.warn("Unrecognised secondary structure " +
-                              "type '{}'".format(residue_val['value'][0]))
-                    continue
-                features.append(feature)
+        # Filter the residues to remove those that we cannot make features from
+        filtered_rvs = [rv for rv in residue_vals
+                        if self._include_residue(rv['residue'])]
+
+        # Group the residues by secondary structure type. The residues must not
+        # be sorted first.
+        grouped_rvs = groupby(filtered_rvs, lambda rv: rv['value'][0])
+
+        # Create a feature for each group
+        for group_rv in grouped_rvs:
+            group = list(group_rv[1])
+            beg_res = min(group, key=lambda g: g['residue']['number'])
+            end_res = max(group, key=lambda g: g['residue']['number'])
+            beg = beg_res['residue']['number']
+            end = end_res['residue']['number']
+
+            if group_rv[0] == 'H':
+                feature = make_range_feature('HELIX', 'whatif', beg, end)
+            elif group_rv[0] == 'S':
+                feature = make_range_feature('STRAND', 'whatif', beg, end)
+            elif group_rv[0] == 'C':
+                feature = make_range_feature('COIL', 'whatif', beg, end)
+            elif group_rv[0] == '?':
+                # Whatif sometimes returns '?'. This is not exceptional
+                # enough to be logged, but can be ignored.
+                continue
+            else:
+                # TODO: Should this be fatal?
+                _log.warn("Unrecognised secondary structure type '{}'".format(
+                    group_rv[0]))
+                continue
+            features.append(feature)
+
         features = filter(lambda f: f is not None, features)
         _log.info("Got {} residue dssp features".format(len(features)))
         return features
