@@ -9,9 +9,6 @@ def setup():
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.null'}
     })
-    from hope.default_settings import REPROF_URL
-    from hope.services.reprof import reprof
-    reprof.url = REPROF_URL
 
 
 def teardown():
@@ -32,9 +29,16 @@ def test_get_features(mock_reprof):
 
     provider = ReprofFeatureProvider()
     features = provider.get_features('dummyseq')
-    eq_(len(features), 15)
-    eq_(len(filter(lambda f: f['type_'] == 'HELIX', features)), 1)
-    eq_(len(filter(lambda f: f['type_'] == 'TURN', features)), 5)
-    eq_(len(filter(lambda f: f['type_'] == 'STRAND', features)), 2)
+    import pprint
+    pprint.pprint(features)
+    eq_(len(features), 11)
+    eq_(features[7]['beg'], 1)
+    eq_(features[7]['end'], 2)
+    eq_(features[8]['beg'], 3)
+    eq_(features[8]['end'], 4)
+    eq_(features[9]['beg'], 5)
+    eq_(features[9]['end'], 7)
+    eq_(features[10]['beg'], 8)
+    eq_(features[10]['end'], 8)
     eq_(len(filter(lambda f: f['type_'] == 'BURIED', features)), 2)
     eq_(len(filter(lambda f: f['type_'] == 'EXPOSED', features)), 5)

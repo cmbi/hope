@@ -1,6 +1,7 @@
 import logging
+from itertools import groupby
 
-from hope.domain.factory import make_point_feature
+from hope.domain.factory import make_point_feature, make_range_feature
 from hope.services.reprof import reprof
 
 
@@ -16,7 +17,29 @@ class ReprofFeatureProvider(object):
 
         features = []
         features.extend(map(self._make_pbie_feature, residues))
-        features.extend(map(self._make_phel_feature, residues))
+
+        # Group the residues by secondary structure type. The residues must not
+        # be sorted first.
+        grouped_rvs = groupby(residues, lambda rv: rv['PHEL'])
+
+        # Create a feature for each group
+        for group_rv in grouped_rvs:
+            group = list(group_rv[1])
+            beg_res = min(group, key=lambda g: g['No'])
+            end_res = max(group, key=lambda g: g['No'])
+            beg = beg_res['No']
+            end = end_res['No']
+
+            if group_rv[0] == 'H':
+                feature = make_range_feature('HELIX', 'whatif', beg, end)
+            elif group_rv[0] == 'E':
+                feature = make_range_feature('STRAND', 'whatif', beg, end)
+            elif group_rv[0] == 'L':
+                feature = make_range_feature('TURN', 'whatif', beg, end)
+            else:
+                raise Exception(("Unexpected PHEL value '{}' in reprof " +
+                                 "data").format(group_rv[0]))
+            features.append(feature)
 
         features = filter(lambda f: f is not None, features)
 
