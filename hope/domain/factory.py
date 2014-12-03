@@ -1,3 +1,4 @@
+import datetime
 import logging
 
 
@@ -7,8 +8,9 @@ __all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
 _log = logging.getLogger(__name__)
 
 
-def make_report(position, mutant):
+def make_report(sequence, position, mutant):
     report = {
+        'sequence': sequence,
         'position': position,
         'mutant': mutant,
         'best_blast_pdb': None,
@@ -26,7 +28,8 @@ def make_report(position, mutant):
             {"name": "gather_uniprot_data", "id": None},
             {"name": "gather_hssp_data", "id": None},
             {"name": "create_stills", "id": None},
-            {"name": "create_movies", "id": None}]
+            {"name": "create_movies", "id": None}],
+        'created_on': datetime.datetime.utcnow()
     }
     return report
 

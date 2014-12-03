@@ -18,7 +18,8 @@ def create_report(sequence, position, mutation):
     # Add the user sequence to the database and create a new report instance.
     # TODO: It would also be nice to use the Gateway here, but there's not
     #       provider for 'user'.
-    report_id = storage.insert('reports', make_report(position, mutation))
+    report_id = storage.insert('reports', make_report(sequence, position,
+                                                      mutation))
     user_sequence = make_sequence(None, sequence, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)

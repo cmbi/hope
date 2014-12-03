@@ -1,3 +1,4 @@
+import datetime
 import logging
 
 from flask import Blueprint, redirect, render_template, url_for
@@ -20,9 +21,22 @@ bp = Blueprint('report', __name__, static_folder='/tmp/hope')
 def input():
     form = InputForm()
     if form.validate_on_submit():
-        report_id = create_report(form.sequence.data,
-                                  form.position.data,
-                                  form.mutation.data)
+        # If an existing report exists that isn't older than 30 days, redirect
+        # to its progress page; otherwise, start a new job.
+        report = storage.find_one('reports', {
+            'sequence': form.sequence.data,
+            'position': form.position.data,
+            'mutant': form.mutation.data,
+            'created_on': {
+                '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
+            }
+        })
+        if report is not None:
+            report_id = report['_id']
+        else:
+            report_id = create_report(form.sequence.data,
+                                      form.position.data,
+                                      form.mutation.data)
         return redirect(url_for('report.progress', report_id=report_id))
     return render_template("report/input.html", form=form)
 
