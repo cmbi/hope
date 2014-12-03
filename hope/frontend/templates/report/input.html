@@ -93,9 +93,9 @@
 
     // Then create links for each residue
     var seq = $('#sequence').val().replace(/\s+/g, '');
-    for (var i = 0; i < seq.length; i++) {
+    for (var i = 1; i <= seq.length; i++) {
       // Add the link
-      var res = seq.charAt(i);
+      var res = seq.charAt(i-1);
       var res_html = '<a id="' + res + i + '" href="#">' + res + '</a>';
       $('#wildtype_div').append(res_html);
 

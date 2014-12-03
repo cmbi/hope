@@ -50,7 +50,7 @@ def report(report_id):
         'pdb_required_pct_identity': required_pct_identity
     }
 
-    wildtype = get_aa_for_letter(sequence['residues'][report['position']])
+    wildtype = get_aa_for_letter(sequence['residues'][report['position']-1])
     mutant = get_aa_for_letter(report['mutant'])
     position = report['position']
 

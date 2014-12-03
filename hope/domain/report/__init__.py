@@ -13,7 +13,7 @@ def create_report(sequence, position, mutation):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
                   sequence[:20] + "...", mutation,
-                  sequence[position:position+1], position + 1))
+                  sequence[position-1:position], position))
 
     # Add the user sequence to the database and create a new report instance.
     # TODO: It would also be nice to use the Gateway here, but there's not
