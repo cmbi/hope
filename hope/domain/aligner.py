@@ -218,7 +218,7 @@ def _create_alignment_lookup(user_alignment, source_alignment):
     lt = {}
     for pos in xrange(0, len(user_alignment)):
         if user_alignment[pos].isalpha() and source_alignment[pos].isalpha():
-            blosum_value = _blosum62(user_alignment[pos], source_alignment[pos])
+            blosum_value = blosum62(user_alignment[pos], source_alignment[pos])
             lt[src_pos] = AlignmentMap(
                 usr_pos, blosum_value >= _BLOSUM_ALIGNMENT_THRESHOLD)
 
@@ -230,7 +230,7 @@ def _create_alignment_lookup(user_alignment, source_alignment):
     return lt
 
 
-def _blosum62(res1, res2):
+def blosum62(res1, res2):
     # The default BLOSUM62 matrix does not contain values for non-standard
     # amino acids Convert pyrrolysine(O) into Lysine(K) and Selenocysteine(U)
     # into Cysteine(C)

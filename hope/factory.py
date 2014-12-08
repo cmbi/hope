@@ -112,10 +112,18 @@ def create_app(settings=None):
     # Register function to be used from templates
     # TODO: Is 'functions.py' a good place for these things?
     from hope.frontend.functions import (get_feature, get_features,
-                                         get_num_transmem_helices)
+                                         get_feature_mutant,
+                                         get_num_transmem_helices,
+                                         blosum62,
+                                         residue_by_profile,
+                                         residue_by_blosum62)
     app.jinja_env.globals['get_feature'] = get_feature
+    app.jinja_env.globals['get_feature_mutant'] = get_feature_mutant
     app.jinja_env.globals['get_features'] = get_features
     app.jinja_env.globals['get_num_transmem_helices'] = get_num_transmem_helices
+    app.jinja_env.globals['blosum62'] = blosum62
+    app.jinja_env.globals['residue_by_profile'] = residue_by_profile
+    app.jinja_env.globals['residue_by_blosum62'] = residue_by_blosum62
 
     # Register blueprints
     from hope.frontend.api.endpoints import bp as api_bp
