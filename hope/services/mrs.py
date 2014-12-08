@@ -29,7 +29,7 @@ class MrsBlastService(object):
         _log.debug("Sequence: {}".format(sequence))
 
         if self._url is None:
-            raise ValueError("MrsBlastService hasn't been configured")
+            raise ServiceError("MrsBlastService hasn't been configured")
 
         start_time = time.time()
 
@@ -87,7 +87,7 @@ class MrsClustalService(object):
         _log.info("Calling mrs clustalw method '{}'")
 
         if self._url is None:
-            raise ValueError("MrsClustalService hasn't been configured")
+            raise ServiceError("MrsClustalService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
             soap_timeout = 90
@@ -120,7 +120,7 @@ class MrsSearchService(object):
         _log.info("Calling mrs search method '{}'".format(method))
 
         if self._url is None:
-            raise ValueError("MrsSearchService hasn't been configured")
+            raise ServiceError("MrsSearchService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
             soap_timeout = 90

@@ -1,6 +1,8 @@
 import logging
 import requests
 
+from hope.services.types import ServiceError
+
 
 _log = logging.getLogger(__name__)
 
@@ -24,7 +26,7 @@ class UniprotService(object):
 
     def get_dataset_entry(self, data_set, unique_id):
         if self._url is None:
-            raise ValueError("UniprotService hasn't been configured")
+            raise ServiceError("UniprotService hasn't been configured")
 
         _log.info("Getting '{}' entry for '{}' from uniprot".format(data_set,
                                                                     unique_id))
@@ -51,7 +53,7 @@ class HumsavarService(object):
 
     def get_humsavar(self):
         if self._url is None:
-            raise ValueError("HumsavarService hasn't been configured")
+            raise ServiceError("HumsavarService hasn't been configured")
 
         _log.info("Downloading latest humsavart.txt")
         r = requests.get(self._url, stream=True)

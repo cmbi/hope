@@ -30,7 +30,7 @@ class XsspService(object):
     def create(self, input_type, output_type, data, timeout=600,
                http_timeout=90, poll=10):
         if self._url is None:
-            raise ValueError("XsspService hasn't been configured")
+            raise ServiceError("XsspService hasn't been configured")
 
         start_time = time.time()
 

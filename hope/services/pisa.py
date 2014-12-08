@@ -1,6 +1,8 @@
 import logging
 import requests
 
+from hope.services.types import ServiceError
+
 
 __all__ = ['pisa']
 
@@ -25,7 +27,7 @@ class PisaService(object):
 
     def get_interfaces(self, pdb_codes):
         if self._url is None:
-            raise ValueError("PisaService hasn't been configured")
+            raise ServiceError("PisaService hasn't been configured")
 
         _log.info("Getting interfaces for '{}' from pisa".format(
             ','.join(pdb_codes)))
@@ -37,7 +39,7 @@ class PisaService(object):
 
     def get_assemblies_xml(self, pdb_codes):
         if self._url is None:
-            raise ValueError("PisaService hasn't been configured")
+            raise ServiceError("PisaService hasn't been configured")
 
         _log.info("Getting XML assembles for '{}' from pisa".format(
             ','.join(pdb_codes)))
@@ -49,7 +51,7 @@ class PisaService(object):
 
     def get_assembly_pdb(self, pdb_code, set_num, assembly_num):
         if self._url is None:
-            raise ValueError("PisaService hasn't been configured")
+            raise ServiceError("PisaService hasn't been configured")
 
         _log.info("Getting PDB assembles for '{}' from pisa".format(pdb_code))
 
@@ -58,8 +60,9 @@ class PisaService(object):
         r = requests.get(url, stream=True)
         r.raise_for_status()
 
+        # TODO: Can this be handled better?
         if 'ATOM' not in r.text:
-            raise ValueError(r.text)
+            raise ServiceError(r.text)
 
         return r.text
 

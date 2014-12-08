@@ -58,10 +58,10 @@ class ScriptService(object):
         :returns: a list of files created by the script.
         """
         if self._url is None or self._output_dir is None:
-            raise ValueError("ScriptService hasn't been configured")
+            raise ServiceError("ScriptService hasn't been configured")
 
         if not os.path.exists(script_filename):
-            raise ValueError("Script '{}' not found".format(script_filename))
+            raise ServiceError("Script '{}' not found".format(script_filename))
         with open(script_filename, 'r') as f:
             script_content = f.read()
 

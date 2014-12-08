@@ -2,6 +2,7 @@ import logging
 
 from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.types import ServiceError
 
 
 __all__ = ['whatif']
@@ -26,7 +27,7 @@ class WhatifService(object):
         _log.info("Calling whatif method '{}'".format(method))
 
         if self._url is None:
-            raise ValueError("WhatifService hasn't been configured")
+            raise ServiceError("WhatifService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
             soap_timeout = 43200  # twelve hours

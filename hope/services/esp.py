@@ -6,6 +6,7 @@ import tarfile
 import time
 from StringIO import StringIO
 
+from hope.services.types import ServiceError
 
 __all__ = ['esp']
 
@@ -13,10 +14,6 @@ _log = logging.getLogger(__name__)
 
 
 # TODO: Cache these functions. Perhaps a file-based cache is better?
-
-
-class EspError(RuntimeError):
-    pass
 
 
 class EspService(object):
@@ -42,7 +39,7 @@ class EspService(object):
 
     def download(self):
         if self._url is None or self._output_dir is None:
-            raise ValueError("EspService hasn't been configured")
+            raise ServiceError("EspService hasn't been configured")
 
         _log.info("Getting ESP data")
 

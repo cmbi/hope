@@ -27,7 +27,7 @@ class InterproService(object):
     @cm.cache('redis')
     def run(self, sequence, timeout=600, http_timeout=90, poll=10):
         if self._url is None:
-            raise ValueError("InterproService hasn't been configured")
+            raise ServiceError("InterproService hasn't been configured")
 
         start_time = time()
 
@@ -39,7 +39,7 @@ class InterproService(object):
             if status == 'FAILURE':
                 raise ServiceError("Interpro job '{}' failed".format(job_id))
             elif status == 'NOT_FOUND':
-                raise ValueError("Job with id '{}' not found".format(job_id))
+                raise ServiceError("Job with id '{}' not found".format(job_id))
             elif status == 'FINISHED':
                 break
             else:

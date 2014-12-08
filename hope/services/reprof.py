@@ -3,6 +3,7 @@ import logging
 import requests
 
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.types import ServiceError
 
 
 __all__ = ['reprof']
@@ -32,7 +33,7 @@ class ReprofService(object):
     @cm.cache('redis')
     def get(self, sequence, id_):
         if self._url is None:
-            raise ValueError("ReprofService hasn't been configured")
+            raise ServiceError("ReprofService hasn't been configured")
 
         _log.info("Getting reprof")
         _log.debug("Sequence: '{}'".format(sequence))

@@ -8,6 +8,8 @@ __all__ = ['PicrService']
 _log = logging.getLogger(__name__)
 
 
+# TODO: Make this like other services.
+
 class PicrService(object):
     def __init__(self, url):
         self.url = url

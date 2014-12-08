@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from nose.tools import eq_, raises
 
 from hope.services.pisa import PisaService
+from hope.services.types import ServiceError
 
 
 def test_get_interfaces_single():
@@ -62,7 +63,7 @@ def test_get_assembly_pdb():
     assert 'ATOM' in result
 
 
-@raises(ValueError)
+@raises(ServiceError)
 def test_get_assembly_pdb_out_of_range():
     from hope.default_settings import PISA_URL
 
