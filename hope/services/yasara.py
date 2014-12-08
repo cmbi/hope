@@ -14,10 +14,6 @@ __all__ = ['ScriptService']
 _log = logging.getLogger(__name__)
 
 
-# TODO: Prevent multiple thread (tasks) from trying to create the directory at
-#       the same time.
-
-
 class ScriptService(object):
     def __init__(self, url=None, output_dir=None):
         self._url = url

@@ -17,12 +17,6 @@ __all__ = ['is_swissprot_good_enough',
 _log = logging.getLogger(__name__)
 
 
-# TODO: I'm not a fan of such long function names.
-# TODO: This module is all about doing something either with a perfect PDB or a
-#       model....what? This might lead to a better module name.
-# TODO: There are multiple alignments in a hit? (hsps field is an array)
-
-
 def select_best_pdb(blast_hits, position):
     _log.info("Selecting the best PDB")
 
@@ -156,8 +150,6 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         raise ValueError("Both pdb hits must have a 'hit_type' value")
 
     # Get data for each hit from pdbfinder2
-    # TODO: mrs_search can fail. Java code returns other pdb_hit if the error is
-    #       FileNotFound. Is this valid?
     h1_pdbf_entry = mrs_search.call('GetEntry', 'pdbfinder2', pdb_hit1['id'])
     h2_pdbf_entry = mrs_search.call('GetEntry', 'pdbfinder2', pdb_hit2['id'])
 

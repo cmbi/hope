@@ -8,32 +8,14 @@ from hope.services.whatif import whatif
 
 _log = logging.getLogger(__name__)
 
-# TODO: COPIED FROM JAVA: Use PDB_REDO wherever possible, but probably server
-#       side rather than uploading with unstable upload-ACs
-
-# TODO: Where is WhatifService initialised? Same as cache, etc?
-
-# TODO: Can this be just functions or classmethod functions?
-# TODO: Go through all functions once ported to see if map/reduce/filter can
-#       make it more awesome!
-# TODO: Docstrings.
-# TODO: r_val, residue_val, res_val -> be consistent
-
 
 class WhatifFeatureProvider(object):
     def get_features(self, ac_code):
         _log.info("Getting features for '{}' from whatif".format(ac_code))
         assert ac_code is not None
 
-        # TODO: Should this happen somewhere else?
         ac_code = ac_code.lower()
 
-        # TODO: Consider running asynchronously
-        # In the original java code these methods were called asynchronously. In
-        # python 2.7 their is limited support for this. python 3.2 has the
-        # concurrency module and 3.4 the asyncio module.
-        #
-        # For now call synchronously.
         features = []
         features.extend(self._get_cysteine_bridges(ac_code))
         features.extend(self._get_cysteine_metal(ac_code))
@@ -73,7 +55,6 @@ class WhatifFeatureProvider(object):
                                                    pos_from, pos_to)
                     features.append(feature)
                 else:
-                    # TODO: Is it ok to make a contact feature to itself?
                     feature = make_contact_feature('DISULFID', 'whatif',
                                                    pos_from, pos_from)
                     features.append(feature)
@@ -138,9 +119,6 @@ class WhatifFeatureProvider(object):
             # Fetch the bond parameters
             params = hydrogen_bond['hydrogenbond_parameter']
 
-            # TODO: Copied from java: waters are also passed as residue number,
-            #       which raises warnings in the entryfactory
-
             donor_atom_type = atoms[0]['atom_type'].strip()
             acceptor_atom_type = atoms[1]['atom_type'].strip()
 
@@ -204,11 +182,12 @@ class WhatifFeatureProvider(object):
 
         features = []
         residue_vals = whatif.call('HasMetalContactsPlus', ac_code)
-        for r_val in residue_vals:
-            residue = r_val['residue']
-            value = r_val['value']
+        for residue_val in residue_vals:
+            residue = residue_val['residue']
+            value = residue_val['value']
             if self._include_residue(residue) and value > 0:
-                types = ' ; '.join({a['atom_type'] for a in r_val['atom']})
+                types = ' ; '.join({a['atom_type']
+                                    for a in residue_val['atom']})
                 feature = make_point_feature('METAL', 'whatif',
                                              residue['number'])
                 feature['note'] = types
@@ -241,9 +220,6 @@ class WhatifFeatureProvider(object):
     def _get_residue_dssp(self, ac_code):
         _log.info("Getting residue dssp")
 
-        # TODO: This is creating a feature per residue for something that spans
-        #       multiple residues. Reimplement. Unit test.
-
         features = []
         residue_vals = whatif.call('ResidueDSSP', ac_code)
 
@@ -274,7 +250,6 @@ class WhatifFeatureProvider(object):
                 # enough to be logged, but can be ignored.
                 continue
             else:
-                # TODO: Should this be fatal?
                 _log.warn("Unrecognised secondary structure type '{}'".format(
                     group_rv[0]))
                 continue
@@ -384,17 +359,13 @@ class WhatifFeatureProvider(object):
             return False
 
         # Some NMR files contain multiple models starting from 1: we only want 1
-        # TODO: Does the above comment mean 0 isn't wanted? If so, what's going
-        #       on below?
         return residue['model_number'] == 0 or residue['model_number'] == 1
 
-    # TODO: Is this function really needed? With map/reduce/filter I suspect
-    #       not.
     def _parse_residue_plus_values(self, feature_type, residue_values):
         features = []
-        for r_val in residue_values:
-            residue = r_val['residue']
-            value = r_val['value']
+        for residue_val in residue_values:
+            residue = residue_val['residue']
+            value = residue_val['value']
             if self._include_residue(residue) and value > 0:
                 feature = make_point_feature(feature_type, 'whatif',
                                              residue['number'])

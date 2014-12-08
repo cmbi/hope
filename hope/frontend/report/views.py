@@ -72,8 +72,6 @@ def report(report_id):
     movies = {movie.rsplit('_')[-1]: movie for movie in report['movies']}
 
     # Get all features affected by this mutation
-    # TODO: Use mongo map reduce or python filter?
-    # TODO: Factor out
     fs = storage.find('features', {'sequence_id': sequence['_id']})
     features = []
     adjacent_features = []

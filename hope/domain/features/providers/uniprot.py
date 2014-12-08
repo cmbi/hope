@@ -15,7 +15,6 @@ class UniprotFeatureProvider(object):
         assert ac_code is not None
 
         # UpperCase the name to prevent duplicate retrieval
-        # TODO: Should this be done here?
         ac_code = ac_code.upper()
 
         ns_map = {'u': 'http://uniprot.org/uniprot'}

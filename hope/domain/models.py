@@ -13,7 +13,6 @@ Hydrophobicity = Enum('Hydrophobicity', ' HYDROPHILIC NEUTRAL HYDROPHOBIC')
 AminoAcid = namedtuple('AminoAcid', ['code', 'letter', 'name', 'charge',
                                      'hydrophobicity', 'size'])
 
-# TODO: java code had more amino acids than the standard 20. Is this required?
 _AMINO_ACIDS = (
     AminoAcid('ALA', 'A', 'Alanine',
               Charge.NEUTRAL, Hydrophobicity.HYDROPHOBIC, 2),

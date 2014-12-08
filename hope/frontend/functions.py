@@ -11,8 +11,6 @@ def blosum62(res1_letter, res2_letter):
     return aligner.blosum62(res1, res2)
 
 
-# TODO: Some feature don't have a value field, but they have a score field. Is
-#       that the one?
 def residue_by_profile(type_, wildtype, features, profile_val):
     fs = get_features(type_, features)
     for f in fs:
@@ -36,7 +34,6 @@ def residue_by_blosum62(type_, wildtype, features, blosum62_val):
     return False
 
 
-# TODO: What should happen if there are multiple matches?
 def get_feature(type_, features):
     features = filter(lambda f: f['type_'] == type_, features)
 

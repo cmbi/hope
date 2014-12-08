@@ -18,10 +18,6 @@ class InterproFeatureProvider(object):
         }
         interpro_xml = interpro.run(sequence)
 
-        # TODO: interpro_xml can contain error information if it didn't run
-        # properly. Parse this an raise an error. Does this belong in the
-        # service module?
-
         root = ET.fromstring(interpro_xml)
 
         # Create features

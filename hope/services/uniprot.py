@@ -7,8 +7,6 @@ from hope.services.types import ServiceError
 _log = logging.getLogger(__name__)
 
 
-# TODO: Cache these functions. Perhaps a file-based cache is better?
-
 class UniprotService(object):
 
     def __init__(self, url=None):
@@ -21,8 +19,6 @@ class UniprotService(object):
     @url.setter
     def url(self, url):
         self._url = url
-
-    # TODO: Document this function. What are the params?
 
     def get_dataset_entry(self, data_set, unique_id):
         if self._url is None:

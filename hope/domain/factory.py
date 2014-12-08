@@ -56,8 +56,6 @@ def make_range_feature(type_, source, beg, end):
     if feature is None:
         return None
     assert beg > 0
-    # TODO: Can the beg and end be equal?
-    # assert end > beg
     feature['beg'] = beg
     feature['end'] = end
     return feature

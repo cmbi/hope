@@ -12,16 +12,11 @@ from hope.services.mrs import mrs_search
 
 _log = logging.getLogger(__name__)
 
-# TODO: Cache the parsing function. Perhaps a file-based cache is better?
-# TODO: Parsing the ESP data should happen here as it's domain specific. It must
-#       still be cached.
-
 
 class EspFeatureProvider(object):
     def get_features(self, uniprot_ac_code):
         _log.info("Getting features for '{}' from ESP".format(uniprot_ac_code))
         assert uniprot_ac_code is not None
-        # TODO: assert that uniprot_ac_code is a uniprot ac code.
 
         esp_filenames = esp.download()
         parsed_esp_filename = self._parse_esp_files(esp_filenames)
@@ -41,19 +36,12 @@ class EspFeatureProvider(object):
             # 605835 cases, field[2] is mutant, in 214 cases, field[3] is
             # mutant. No way to see the difference except check sequence,
             # sigh..  Minimise error-vs-work ratio: pick 2
-            #
-            # TODO: Is the above comment still true
-            # TODO: The java code was checking if the mutant value equals
-            #       'synonymous', but there are no entries with that value.
             mutant = fields[2].split('=')[1].split(';')[0]
 
             # Use genome coordinate as featureID
             feature_id = fields[4]
 
             # Get population distribution in Note for later parsing
-            # TODO: Later parsing by what?
-            # TODO: Why not use population distribution as with other
-            #       features?
             desc = '\t'.join(fields[5:])
 
             feature = make_point_feature('ESP_VARIANT', 'esp', pos)
@@ -81,13 +69,6 @@ class EspFeatureProvider(object):
             of.write(output)
         return output_filename
 
-    # TODO: Ugly function. Clean up.
-    # TODO: Without caching this function is extremely slow. I suspect this is
-    #       because of two things:
-    #       1. the vcf files are large - it's just a lot of data
-    #       2. many, many calls are made to mrs
-    #       The calls to mrs are particularly a problem because after a while
-    #       they start timing out.
     def _process_esp_file(self, filename):
         _log.debug("Processing '{}'".format(filename))
 
@@ -151,11 +132,6 @@ class EspFeatureProvider(object):
             uniprot_ac_code = ac_lines[5:11]
 
             # Extract the other fields
-            # TODO: The java code failed to get pos len. It was using
-            #       HGVS_CDNA_VAR but it looks like it's in HGVS_PROTEIN_VAR.
-            #       Likewise, the java code regex for HGVS_PROTEIN_VAR fails
-            #       to extract the wildtype and mutant. This needs some
-            #       serious testing.
             rs_id = record.ID if record.ID is not None else '-'
 
             # Alleles
@@ -178,9 +154,6 @@ class EspFeatureProvider(object):
 
             # minor-minor / minor-major / major-major / minor-NA / major-NA
             # (NA variant for X-chromosomal SNPs in males)
-            # TODO: The java code parses the NA allele types even though other
-            #       comments don't indicate this will be done. It also takes
-            #       array default values implicitly when they aren't parsed.
 
             assert len(record.INFO['GTS']) == len(record.INFO['GTC'])
 
@@ -216,8 +189,6 @@ class EspFeatureProvider(object):
                         mi_ma = gt
                         mi_ma_count = count
 
-            # TODO: The java code sets aa_change to synonymous if it's None,
-            # but I don't think this can happen anymore.
             assert record.INFO['HGVS_PROTEIN_VAR'][0] is not None
 
             m = re.search(r'p\.\(([A-Z])([0-9]+)([A-Z])\)',

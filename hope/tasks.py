@@ -28,11 +28,6 @@ from hope.storage import Gateway, storage
 _log = logging.getLogger(__name__)
 
 
-# TODO: Can the report entry be updated with the celery id before it runs? This
-#       makes it possible to get the status if running the task fails. Perhaps
-#       there is a hook for this?
-
-
 @celery_app.task
 def blast_pdb(report_id, sequence, position):
     """

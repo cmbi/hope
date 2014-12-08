@@ -18,14 +18,6 @@ ChainTransform = namedtuple('ChainTransform', [
     'rzx', 'rzy', 'rzz', 'tz',
 ])
 
-# TODO: Why is the PDB data downloaded from mrs and annotated manually. Why
-#       not use the pdb option from the pisa service?
-# TODO: Why is PIMAT and PKILL needed? These are not official PDB format
-#       tokens.
-# TODO: All of this needs testing to see if it's doing what's intended. I'm
-#       suspicious of it.
-# TODO: Should I use better structure for matrices? Can numpy help?
-
 
 def is_chain_transformation_unity(ct):
     """
@@ -61,7 +53,6 @@ class PisaFeatureProvider(object):
         acc_sym_fts_pdb = whatif.call('ShowAccessAndSymmetry', ac_code)
         acc_sym_fts_pisa = whatif.call('ShowAccessAndSymmetry', whatif_ac_code)
 
-        # TODO: Should the lengths of the two feature lists be the same?
         _log.debug("Found {} pdb features in whatif".format(
             len(acc_sym_fts_pdb)))
         _log.debug("Found {} pisa features in whatif".format(
@@ -126,7 +117,6 @@ class PisaFeatureProvider(object):
         return features
 
     def _get_annotated_pisa_pdb(self, ac_code):
-        # TODO: Should this be done here?
         ac_code = ac_code.lower()
 
         cts, ias = self._get_chain_transformations(ac_code, 1, 1)

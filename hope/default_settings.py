@@ -1,7 +1,5 @@
 from kombu import Exchange, Queue
 
-# TODO: Can json be used? Pickle is unsafe.
-
 # Celery
 CELERY_BROKER_URL = 'amqp://guest@localhost'
 CELERY_DEFAULT_QUEUE = 'hope'

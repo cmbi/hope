@@ -11,16 +11,9 @@ from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 _log = logging.getLogger(__name__)
 
 
-# TODO: Index things so they are super fast. But do this last. and timeit.
-# TODO: Write an isconnected() decorator
-# TODO: The Gatway uses the storage in this module. Is it the same one as
-#       configured? It feels like a global now :s
-
 class Gateway(object):
     @classmethod
     def insert_sequence(cls, accession_code, source, report_id):
-        # TODO: Make factory for sequence provider
-        # TODO: Or should the sequence providers be @classmethods?
         if source == 'mrs' or source == 'pdb':
             sequence_provider = MrsSequenceProvider()
         elif source == 'yasara':

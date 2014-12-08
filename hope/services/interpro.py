@@ -9,9 +9,6 @@ from hope.services.types import ServiceError, TimeoutError
 _log = logging.getLogger(__name__)
 
 
-# TODO: Throttle calls so only max of 30 at a time.
-
-
 class InterproService(object):
     def __init__(self, url=None):
         self._url = url

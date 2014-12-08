@@ -9,11 +9,6 @@ from hope.services.yasara import yasara_script
 _log = logging.getLogger(__name__)
 
 
-# TODO: The old java code was passing a template sequence but this has been
-#       removed. I think this is because yasara searches for it and so doesn't
-#       require it. Test that this is correct.
-
-
 def from_sequence(target_sequence, position, target_identity):
     """
     Build a homology model for the target :param:`sequence`.

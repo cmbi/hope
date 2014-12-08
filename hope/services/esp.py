@@ -13,9 +13,6 @@ __all__ = ['esp']
 _log = logging.getLogger(__name__)
 
 
-# TODO: Cache these functions. Perhaps a file-based cache is better?
-
-
 class EspService(object):
     def __init__(self, url=None, output_dir=None):
         self._url = url
@@ -47,8 +44,6 @@ class EspService(object):
         #
         # Only download the file again if the modified time is older than a
         # year.
-        #
-        # TODO: Is it possible to use dogpile for this?
         filenames = glob.glob(os.path.join(self._output_dir, '*.vcf'))
         if len(filenames) == 24:
             for filename in filenames:

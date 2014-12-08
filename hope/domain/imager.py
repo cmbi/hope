@@ -8,12 +8,6 @@ from hope.services.yasara import yasara_script
 _log = logging.getLogger(__name__)
 
 
-# TODO: The current scripts create all images. It would be better for the script
-#       to just create a given image. This makes it easier to avoid lengthy runs
-#       when images already exist.
-
-# TODO: Don't hardcode /tmp/hope
-
 def create_stills(pdb_content, position, mutant_code):
     assert len(mutant_code) == 3
 

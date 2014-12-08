@@ -9,10 +9,6 @@ __all__ = ['pisa']
 _log = logging.getLogger(__name__)
 
 
-# TODO: Throttle to no more than 50 in a single call.
-# TODO: Cache these functions. Perhaps a file-based cache is better?
-
-
 class PisaService(object):
     def __init__(self, url=None):
         self._url = url
@@ -60,7 +56,6 @@ class PisaService(object):
         r = requests.get(url, stream=True)
         r.raise_for_status()
 
-        # TODO: Can this be handled better?
         if 'ATOM' not in r.text:
             raise ServiceError(r.text)
 

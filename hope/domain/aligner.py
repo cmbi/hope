@@ -8,17 +8,8 @@ from hope.services.mrs import mrs_clustal
 _log = logging.getLogger(__name__)
 
 
-# TODO: The java code has a start number for the source sequence. Is this
-#       needed?
-# TODO: The java code counted the number of residues below the threshold and
-#       reported a warning if greater than 30. Should this be done? It could be
-#       incorporated into report scoring.
-
-
 _BLOSUM_ALIGNMENT_THRESHOLD = -2
 
-# TODO: This duplicates information. Is there a way to make the dict key not
-#       care about the order in a string?
 _BLOSUM62 = {
     "CC":  9, "CS": -1, "CT": -1, "CP": -3, "CA":  0, "CG": -3, "CN": -3,
     "CD": -3, "CE": -4, "CQ": -3, "CH": -3, "CR": -3, "CK": -3, "CM": -1,
@@ -132,7 +123,6 @@ def align_features(user_sequence, source_sequence, source_features):
                 new_feature['position'] += offset
                 aligned_features.append(new_feature)
         elif 'pos_from' in feature and 'pos_to' in feature:
-            # TODO: Align contact feature
             pass
         elif 'beg' in feature and 'end' in feature:
             assert feature['beg'] != 0 and feature['end'] != 0

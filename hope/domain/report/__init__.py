@@ -16,8 +16,6 @@ def create_report(sequence, position, mutation):
                   sequence[position-1:position], position))
 
     # Add the user sequence to the database and create a new report instance.
-    # TODO: It would also be nice to use the Gateway here, but there's not
-    #       provider for 'user'.
     report_id = storage.insert('reports', make_report(sequence, position,
                                                       mutation))
     user_sequence = make_sequence(None, sequence, 'user')
@@ -28,11 +26,11 @@ def create_report(sequence, position, mutation):
 
     # Create the workflow to run tasks asyncronously.
     #
-    # TODO: celery canvas is broken. The status of the workflow is always
-    #       PENDING even though the tasks are finished. This means it's
-    #       impossible to know when to update the page/redirect to the result.
-    #       Use this implementation so the tasks can be implemented. Hopefully
-    #       when that's done, celery has been fixed.
+    # XXX: celery canvas is broken. The status of the workflow is always
+    #      PENDING even though the tasks are finished. This means it's
+    #      impossible to know when to update the page/redirect to the result.
+    #      Use this implementation so the tasks can be implemented. Hopefully
+    #      when that's done, celery has been fixed.
     #
     # SEE: https://github.com/celery/celery/issues/2299
     #      https://github.com/celery/celery/issues/2246

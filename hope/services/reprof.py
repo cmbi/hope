@@ -12,9 +12,6 @@ __all__ = ['reprof']
 _log = logging.getLogger(__name__)
 
 
-# TODO: Write integration tests.
-
-
 class ReprofService(object):
     def __init__(self, url=None):
         self._url = url
@@ -27,9 +24,6 @@ class ReprofService(object):
     def url(self, url):
         self._url = url
 
-    # TODO: Document what id_ is. I think it's irrelevant and perhaps optional.
-    # Either randomly generate or ignore.
-
     @cm.cache('redis')
     def get(self, sequence, id_):
         if self._url is None:
@@ -39,7 +33,6 @@ class ReprofService(object):
         _log.debug("Sequence: '{}'".format(sequence))
         _log.debug("Id '{}'".format(id_))
 
-        # TODO: An end slash is required.
         url = '/'.join([self._url, 'reprof/'])
         payload = {'sequence': sequence, 'id': id_}
         r = requests.post(url, json=payload)

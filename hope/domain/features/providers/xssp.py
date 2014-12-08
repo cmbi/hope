@@ -27,16 +27,11 @@ class HsspFeatureProvider(object):
         _log.info("Getting features for '{}...' from XSSP".format(
             sequence[0:9]))
 
-        # TODO: The java code first check hg-hssp (human genome hssp) files.
-        #       Should xssp-rest also provide this?
-
         hssp_data = xssp.create('sequence', 'hssp_stockholm', sequence)
         features = self._parse(hssp_data)
 
         return features
 
-    # TODO: Why does the java code iterate over chains when stockholm files
-    #       appear to only contain one chain?
     def _parse(self, hssp_data):
         assert hssp_data is not None and hssp_data != ''
 
@@ -51,12 +46,6 @@ class HsspFeatureProvider(object):
 
         m_aligned = re.search(self.RE_NUM_ALIGNED, hssp_data)
         num_aligned = None if not m_aligned else int(m_aligned.group(1))
-
-        # TODO: VARIABILITY_HSSP features are in the ignore list. Why bother
-        #       making them? Commented out because it result in None.
-        # var_features = map(partial(self._make_var_feature, num_aligned),
-        #                    re.finditer(self.RE_RI, hssp_data))
-        # assert None not in var_features
 
         pr_features = list(itertools.chain.from_iterable(
             map(partial(self._make_profile_features, num_aligned),
@@ -87,7 +76,6 @@ class HsspFeatureProvider(object):
         # This is not the number on the line as hope concatenates the chains
         # and the length of any previous chains should therefore be added to
         # the current position
-        # TODO: there is only one chain in a stockholm file. Is this required?
         seq_pos = int(match.group(1))
 
         # Retrieve the number of sequences used for the position
@@ -110,8 +98,6 @@ class HsspFeatureProvider(object):
                 continue
 
             # Amino acids in the order they appear in the file
-            # TODO: Parse the amino acids in case they don't always appear in
-            #       this order.
             mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
 
             # Create a new feature

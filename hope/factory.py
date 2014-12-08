@@ -110,7 +110,6 @@ def create_app(settings=None):
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
 
     # Register function to be used from templates
-    # TODO: Is 'functions.py' a good place for these things?
     from hope.frontend.functions import (get_feature, get_features,
                                          get_feature_mutant,
                                          get_num_transmem_helices,
