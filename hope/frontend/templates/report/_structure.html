@@ -1,0 +1,430 @@
+<!-- nextToActiveSiteReport -->
+
+{% set ft_active_site = get_feature("ACT_SITE", adjacent_features) %}
+{% if ft_active_site %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutated residue is located very close to the active site. The mutation
+      could affect the function of the protein by changing the local structure
+      surrounding the active site.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- transMembraneDomainReport -->
+
+{% set ft_transmem = get_feature("TRANSMEM", features) %}
+{% if ft_transmem %}
+  {% if ft_transmem['source'] == 'uniprot' %}
+    <p>
+      The residue is located in a region annotated in the Uniprot database as a
+      transmembrane domain.
+    </p>
+  {% elif ft_transmem['source'] == 'reprof' %}
+    <p>
+      The residue is located in a predicted transmembrane domain (prediction by
+      the Phobius DAS-server).
+    </p>
+  {% endif %}
+
+  {# Check the number of transmembrane domains in the protein, report differs
+    for 1 or more domains.#}
+  {% set num_transmem = get_num_transmem_helices(report_id) %}
+  {% if num_transmem > 1 %}
+    {% if wildtype.charge != mutant.charge %}
+      <!-- TODO: This block is duplicated from _amino_acids.html -->
+      <p>
+        {% if wildtype.charge.value == 3 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was neutral, the mutant residue is positively
+            charged.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was neutral, the mutant residue is negatively
+            charged.
+          {% endif %}
+        {% elif wildtype.charge == 1 %}
+          {% if mutant.charge == 3 %}
+            The wild-type residue was positively charged, the mutant residue is
+            neutral.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was positively charged, the mutant residue is
+            negatively charged.
+          {% endif %}
+        {% elif wildtype.charge == 2 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            positively charged.
+          {% elif mutant.charge == 3 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            neutral.
+          {% endif %}
+        {% endif %}
+        This can disturb the (ionic) interactions with the other transmembrane
+        helices.
+      </p>
+    {% endif %}
+    {% if wildtype.size != mutant.size %}
+      <!-- TODO: This block is duplicated from _amino_acids.html -->
+      <p>
+        {% if mutant.size < wildtype.size %}
+          The mutant residue is smaller than the wild-type residue.
+        {% elif mutant.size > wildtype.size %}
+          The mutant residue is bigger than the wild-type residue.
+        {% endif %}
+        This can disturb either the contacts with the other transmembrane
+        domains or with the lipid-membrane.
+      </p>
+    {% endif %}
+    {% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+      <!-- TODO: This block is duplicated from _amino_acids.html -->
+      <p>
+        <!-- TODO: jinja2 test -->
+        <!-- wildtype is more_hydrophobic_than(mutant) -->
+        {% if wildtype.letter != 'G' or wildtype.letter != 'G' %}
+          {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+            The wild-type residue is more hydrophobic than the mutant residue.
+          {% else %}
+            The mutant residue is more hydrophobic than the wild-type residue.
+          {% endif %}
+        {% endif %}
+        This can affect the hydrophobic interactions within the core of the
+        protein or with the membrane lipids.
+      </p>
+    {% endif %}
+  {% else %}
+    {# Only one transmembrane domain #}
+    {% if wildtype.size != mutant.size %}
+      <!-- TODO: This block is duplicated from _amino_acids.html -->
+      <p>
+        {% if mutant.size < wildtype.size %}
+          The mutant residue is smaller than the wild-type residue.
+        {% elif mutant.size > wildtype.size %}
+          The mutant residue is bigger than the wild-type residue.
+        {% endif %}
+        This size difference can affect the contacts with the lipid-membrane.
+      </p>
+    {% endif %}
+    {% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+      <!-- TODO: This block is duplicated from _amino_acids.html -->
+      <p>
+        <!-- TODO: jinja2 test -->
+        <!-- wildtype is more_hydrophobic_than(mutant) -->
+        {% if wildtype.letter != 'G' or wildtype.letter != 'G' %}
+          {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+            The wild-type residue is more hydrophobic than the mutant residue.
+          {% else %}
+            The mutant residue is more hydrophobic than the wild-type residue.
+          {% endif %}
+        {% endif %}
+        This differences in hydrophobicity can affect the hydrophobic
+        interactions with the membrane lipids.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<!-- intraMembraneDomainReport -->
+
+{% set ft_intramem = get_feature("INTRAMEM", features) %}
+{% if ft_intramem %}
+  <p>
+    The residue is located in a domain that was annotated as an intramembrane
+    region. This means that the residues are located in the membrane but do not
+    cross the membrane. These type of regions often have a special role in the
+    protein.
+  </p>
+
+  {% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+    <!-- TODO: Why don't we compare values here? -->
+    {% if wildtype.letter in 'FCVIPWALM' %}
+      <p>
+        The wildtype residue was making hydrophobic interactions, either with
+        other residues or the lipids in the membrane. The mutation changes the
+        hydrophobicity of the residue and can disturb these interactions and
+        consequently affect the structure of the transmembrane region.
+      </p>
+    {% elif wildtype.letter in 'RKDENQHYST' %}
+      <p>
+        The wildtype residue was probably making hydrophilic interactions with
+        other residues. The mutation disturbs these interactions and affect the
+        structure of the intramembrane domain.
+      </p>
+    {% endif %}
+  {% endif %}
+  {% if wildtype.size != mutant.size %}
+    {% if wildtype.size.value > mutant.size.value %}
+      <p>
+        The wildtype residue was bigger than the mutant residue. This means
+        that the mutation will result in an empty space in the intramembrane
+        domain and disturb the interactions with the lipid and structure of the
+        domain.
+      </p>
+    {% else %}
+      <p>
+        The mutation introduces a bigger residue at this position. This residue
+        will probably not fit here and bump into other residues and/or lipid
+        molecules, thereby disturbing the structure of the intramembrane
+        domain.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<!-- domainReport -->
+
+{% set ft_domain = get_feature("DOMAIN", features) %}
+{% if ft_domain %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutation is located within a domain, annotated in Uniprot as: "{{
+      ft_domain['note'] }}". The mutation introduces an amino acid with
+      different properties, which can disturb this domain and abolish its
+      function.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- motifReport -->
+
+{% set ft_motif = get_feature("MOTIF", features) %}
+{% if ft_motif %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutation is located within a stretch of residues annotated in Uniprot
+      as a special motif: "{{ ft_motif['note'] }}". The differences in amino
+      acid properties will disturb the motif and probably affect its function.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- regionReport -->
+
+{% set ft_region = get_feature("REGION", features) %}
+{% if ft_region %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutation is located within a stretch of residues annotated in Uniprot
+      as a special region: "{{ ft_region['note'] }}". The differences in amino
+      acid properties can disturb this region and disturb its function.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- zincFingerReport -->
+
+{% set ft_znfing = get_feature("ZN_FING", features) %}
+{% if ft_region %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The differences in amino acid properties disturb a Zinc-finger domain.
+      These type of domains are known to bind DNA which might be disturbed by
+      this mutation.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- signalPeptideReport -->
+
+{% set ft_signal = get_feature("SIGNAL", features) %}
+{% if ft_signal %}
+  <p>
+    The mutation is located within the signal peptide. This sequence of this
+    peptide is important because it is recognized by other proteins and often
+    cleaved of to generate the mature protein.
+  </p>
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The new residue that is introduced in the signal peptide differs in its
+      properties from the original one. It is possible that this mutation
+      disturbs recognition of the signal peptide. 
+    </p>
+  {% else %}
+    <p>
+      However, the differences between the properties of the original and newly
+      introduced amino acid are very small. There is only a small change that
+      recognition of the peptide is disturbed. It seems unlikely that this
+      mutation can cause a severe phenotype because it won't disturb the
+      protein's structure either.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- transitPeptideReport -->
+
+{% set ft_transitpeptide = get_feature("TRANSIT_PEPTIDE", features) %}
+{% if ft_transitpeptide %}
+  <p>
+    The mutation is located within the transit peptide. This peptide forms a
+    special signal that is required to find the correct location of the
+    protein. The location for this protein is annotated as
+    "{{ ft_transitpeptide['source'] }}". A mutation in this peptide might
+    change the recognition signal and affect the correct localization of the
+    protein.
+  </p>
+{% endif %}
+
+<!-- repeatReport -->
+
+{% set ft_repeat = get_feature("REPEAT", features) %}
+{% if ft_repeat %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    <p>
+      The mutation is located within a stretch of residues that is repeated in
+      the protein, this repeat is named "{{ ft_repeat['source'] }}". The
+      mutation into another residue might disturb this repeat and consequently
+      any function this repeat might have.
+    </p>
+  {% endif %}
+{% endif %}
+
+<!-- topologicalDomainReport -->
+
+{% set ft_topodom = get_feature("TOPO_DOM", features) %}
+{% if ft_topodom %}
+  {% if wildtype.charge != mutant.charge or
+        wildtype.hydrophobicity != mutant.hydrophobicity or
+        wildtype.size != mutant.size %}
+    {% if ft_topodom['note'] != "Cytoplasmic" and
+          ft_topodom['note'] != "Extracellular" %}
+      <p>
+        The mutation is located within a topological domain (domain with
+        certain spatial position) annotated in the Uniprot database as
+        "{{ ft_topodom['note'] }}". The mutation might disrupt this topological
+        domain.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<!-- prolineEffectReport -->
+
+{% if mutant.letter != 'P' %}
+  {% if wildtype.letter == 'P' %}
+    <p>
+      The wild-type residue is a proline. Prolines are known to be very rigid
+      and therefore induce a special backbone conformation which might be
+      required at this position. The mutation can disturb this special
+      conformation.
+    </p>
+  {% endif %}
+{% else %}
+  {% set ft_helix = get_feature("HELIX", features) %}
+  {% if ft_helix %}
+    {# Prolines in a helix is usually a bad idea, check this first #}
+    {% if mutant.letter == 'P' %}
+      <!-- TODO: atstartofstructuralelement("HELIX", 3) instead of True -->
+      {% if not True %}
+        {% if ft_helix['source'] == "whatif" %}
+          <p>
+            In the 3D-structure can be seen that the wild-type residue is
+            located in an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == "uniprot" %}
+          <p>
+            The wild-type residue is located in a region annotated in Uniprot
+            to form an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == "reprof" %}
+          <p>
+            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            located in an \u03B1-helix.
+          </p>
+        {% endif %}
+        <!-- TODO: prolineinhelix image -->
+        <p>
+          Proline disrupts an \u03B1-helix when not located at one of the first
+          3 positions of that helix. In case of the mutation at hand, the helix
+          will be disturbed and this can have severe effects on the structure
+          of the protein.
+        </p>
+      {% else %}
+        {% set ft_prolinemutation = get_feature("PROLINE_MUTATION", features) %}
+        {% if ft_prolinemutation %}
+          {% if ft_prolinemutation.value > 0.5 %}
+            <p>
+              The proline is introduced at the start of an \u03B1-helix. This
+              stabilizes the structure because prolines can force the backbone
+              of the protein in the right conformation to make an \u03B1-helix.
+            </p>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    {% else %}
+      {# Mutated into another residue than proline. #}
+      {% if wildtype.letter in 'AMELK' and mutant.letter not in 'AMELK' %}
+        {% if ft_helix['source'] == "whatif" %}
+          <p>
+            In the 3D-structure can be seen that the wild-type residue is
+            located in an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == "uniprot" %}
+          <p>
+            The wild-type residue is located in a region annotated in Uniprot
+            to form an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == "reprof" %}
+          <p>
+            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            located in an \u03B1-helix.
+          </p>
+        {% endif %}
+        <p>
+          The mutation converts the wild-type residue in a residue that does
+          not prefer \u03B1-helices as secondary structure.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+
+  {% set ft_prolinemutation = get_feature("PROLINE_MUTATION", features) %}
+  {% if ft_prolinemutation %}
+    {% if ft_prolinemutation.value > 0.5 %}
+      <p>
+        WHAT IF calculations show that the introduction of a proline at this
+        position has a stabilizing effect on the structure. The folding of the
+        protein is improved which might be beneficial for its function.
+        (However, keep in mind that introduction of a rigid residue like
+        proline can also disable the required flexibility and movements of the
+        protein.)
+      </p>
+    {% else %}
+      <p>
+        The proline that is introduced by this mutation is a very rigid
+        residue.  The mutation might abolish the required flexibility of the
+        protein at this position.
+      </p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<!-- glycineEffectReport -->
+
+{% if wildtype.letter == 'G' %}
+  <p>
+    The wild-type residue is a glycine, the most flexible of all residues. This
+    flexibility might be necessary for the protein's function. Mutation of this
+    glycine can abolish this function.
+  </p>
+{% endif %}
+
+{% if mutant.letter == 'G' %}
+  <p>
+    The mutation introduces a glycine at this position. Glycines are very
+    flexible and can disturb the required rigidity of the protein at this
+    position.
+  </p>
+{% endif %}
