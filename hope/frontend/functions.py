@@ -11,6 +11,14 @@ def blosum62(res1_letter, res2_letter):
     return aligner.blosum62(res1, res2)
 
 
+def get_residue_function(domain_fts):
+    return "unknown"
+
+
+def get_touched_domains(spatial_fts):
+    return []
+
+
 def residue_by_profile(type_, wildtype, features, profile_val):
     fs = get_features(type_, features)
     for f in fs:
