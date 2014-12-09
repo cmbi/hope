@@ -41,26 +41,26 @@ def create_report(sequence, position, mutation):
             tasks.blast_pdb.s(report_id, sequence, position),
             group(
                 chord(
-                    tasks.gather_structure_model_data.s(report_id, sequence,
-                                                        position),
+                    tasks.get_structure_features.s(report_id, sequence,
+                                                   position),
                     group(
-                        tasks.gather_hssp_data.s(report_id),
+                        tasks.get_hssp_features.s(report_id),
                         tasks.create_stills.s(report_id, position, mutation),
                         tasks.create_movies.s(report_id, position, mutation)
                     )
                 ),
-                tasks.gather_pisa_data.s(report_id)
+                tasks.get_pisa_features.s(report_id)
             )
         ),
         chord(
             tasks.blast_swissprot_uniprot.s(report_id, sequence, position),
             group(
-                tasks.gather_esp_data.s(report_id),
-                tasks.gather_uniprot_data.s(report_id),
-                tasks.gather_das_data.s(report_id)
+                tasks.get_esp_features.s(report_id),
+                tasks.get_uniprot_features.s(report_id),
+                tasks.get_reprof_features.s(report_id)
             )
         ),
-        tasks.gather_interpro_data.s(report_id, sequence)
+        tasks.get_interpro_features.s(report_id, sequence)
     )
     result = workflow.delay()
 

@@ -102,15 +102,15 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 
 
 @celery_app.task
-def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
+def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_structure_model_data'},
-        {'$set': {'tasks.$.id': gather_structure_model_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_structure_features'},
+        {'$set': {'tasks.$.id': get_structure_features.request.id}})
 
-    _log.info("Gathering structure or model data")
+    _log.info("Getting structure features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -120,7 +120,7 @@ def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
-    # then gather structure features.
+    # then get structure features.
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
@@ -153,15 +153,15 @@ def gather_structure_model_data(pdb_blast_hit, report_id, sequence, position):
 
 
 @celery_app.task
-def gather_uniprot_data(uniprot_blast_hit, report_id):
+def get_uniprot_features(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_uniprot_data'},
-        {'$set': {'tasks.$.id': gather_uniprot_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_uniprot_features'},
+        {'$set': {'tasks.$.id': get_uniprot_features.request.id}})
 
-    _log.info("Gathering uniprot features")
+    _log.info("Getting uniprot features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -186,15 +186,15 @@ def gather_uniprot_data(uniprot_blast_hit, report_id):
 
 
 @celery_app.task
-def gather_das_data(uniprot_blast_hit, report_id):
+def get_reprof_features(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_das_data'},
-        {'$set': {'tasks.$.id': gather_das_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_reprof_features'},
+        {'$set': {'tasks.$.id': get_reprof_features.request.id}})
 
-    _log.info("Gathering reprof features")
+    _log.info("Gettings reprof features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -222,15 +222,15 @@ def gather_das_data(uniprot_blast_hit, report_id):
 
 
 @celery_app.task
-def gather_pisa_data(pdb_blast_hit, report_id):
+def get_pisa_features(pdb_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_pisa_data'},
-        {'$set': {'tasks.$.id': gather_pisa_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_pisa_features'},
+        {'$set': {'tasks.$.id': get_pisa_features.request.id}})
 
-    _log.info("Gathering pisa features")
+    _log.info("Getting pisa features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -255,15 +255,15 @@ def gather_pisa_data(pdb_blast_hit, report_id):
 
 
 @celery_app.task
-def gather_interpro_data(report_id, sequence):
+def get_interpro_features(report_id, sequence):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_interpro_data'},
-        {'$set': {'tasks.$.id': gather_interpro_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_interpro_features'},
+        {'$set': {'tasks.$.id': get_interpro_features.request.id}})
 
-    _log.info("Gathering interpro features")
+    _log.info("Getting interpro features")
 
     provider = InterproFeatureProvider()
     features = provider.get_features(sequence)
@@ -275,15 +275,15 @@ def gather_interpro_data(report_id, sequence):
 
 
 @celery_app.task
-def gather_esp_data(uniprot_blast_hit, report_id):
+def get_esp_features(uniprot_blast_hit, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_esp_data'},
-        {'$set': {'tasks.$.id': gather_esp_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_esp_features'},
+        {'$set': {'tasks.$.id': get_esp_features.request.id}})
 
-    _log.info("Gathering esp features")
+    _log.info("Getting esp features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -307,20 +307,20 @@ def gather_esp_data(uniprot_blast_hit, report_id):
 
 
 @celery_app.task
-def gather_hssp_data(structure_model_data, report_id):
+def get_hssp_features(structure_model_data, report_id):
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
     storage.update(
         'reports',
-        {'_id': report_id, 'tasks.name': 'gather_hssp_data'},
-        {'$set': {'tasks.$.id': gather_hssp_data.request.id}})
+        {'_id': report_id, 'tasks.name': 'get_hssp_features'},
+        {'$set': {'tasks.$.id': get_hssp_features.request.id}})
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    _log.info("Gathering hssp features for '{}'".format(structure_model_data))
+    _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
     # Return either the model sequence or pdb_hit sequence as it's needed by
     # hssp.
