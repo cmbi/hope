@@ -1,7 +1,9 @@
 import datetime
 import logging
 
+from bson.objectid import ObjectId
 from celery import current_app as celery_app
+from celery.signals import task_prerun
 
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
@@ -29,6 +31,21 @@ from hope.storage import Gateway, storage
 _log = logging.getLogger(__name__)
 
 
+@task_prerun.connect
+def task_prerun_handler(task_id, task, *args, **kwargs):
+    # Get the report id
+    report_id = None
+    for task_arg in kwargs['args']:
+        if isinstance(task_arg, ObjectId):
+            report_id = task_arg
+
+    # XXX: Put the task id in the database so the status can be retrieved later
+    # This is a workaround for a bug in celery. See report.py.
+    storage.update('reports',
+                   {'_id': report_id, 'tasks.name': task.name.split('.')[-1]},
+                   {'$set': {'tasks.$.id': task_id}})
+
+
 @celery_app.task
 def blast_pdb(report_id, sequence, position):
     """
@@ -39,13 +56,6 @@ def blast_pdb(report_id, sequence, position):
     :param position: The position within sequence of the mutation;
     :return: A single blast hit that has been chosen as the best.
     """
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'blast_pdb'},
-        {'$set': {'tasks.$.id': blast_pdb.request.id}})
-
     _log.info("Blasting PDB")
     results = mrs_blast.blast(sequence, "pdb")
     best = select_best_pdb(results['hits'], position)
@@ -63,13 +73,6 @@ def blast_pdb(report_id, sequence, position):
 
 @celery_app.task
 def blast_swissprot_uniprot(report_id, sequence, position):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'blast_swissprot_uniprot'},
-        {'$set': {'tasks.$.id': blast_swissprot_uniprot.request.id}})
-
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
     _log.info("Found {} hits in swissprot".format(len(results)))
@@ -104,13 +107,6 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 
 @celery_app.task
 def get_structure_features(pdb_blast_hit, report_id, sequence, position):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_structure_features'},
-        {'$set': {'tasks.$.id': get_structure_features.request.id}})
-
     _log.info("Getting structure features")
 
     # workaround celery bug
@@ -155,13 +151,6 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 
 @celery_app.task
 def get_uniprot_features(uniprot_blast_hit, report_id):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_uniprot_features'},
-        {'$set': {'tasks.$.id': get_uniprot_features.request.id}})
-
     _log.info("Getting uniprot features")
 
     # workaround celery bug
@@ -188,13 +177,6 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_reprof_features(uniprot_blast_hit, report_id):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_reprof_features'},
-        {'$set': {'tasks.$.id': get_reprof_features.request.id}})
-
     _log.info("Gettings reprof features")
 
     # workaround celery bug
@@ -224,13 +206,6 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_pisa_features(pdb_blast_hit, report_id):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_pisa_features'},
-        {'$set': {'tasks.$.id': get_pisa_features.request.id}})
-
     _log.info("Getting pisa features")
 
     # workaround celery bug
@@ -257,13 +232,6 @@ def get_pisa_features(pdb_blast_hit, report_id):
 
 @celery_app.task
 def get_interpro_features(report_id, sequence):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_interpro_features'},
-        {'$set': {'tasks.$.id': get_interpro_features.request.id}})
-
     _log.info("Getting interpro features")
 
     provider = InterproFeatureProvider()
@@ -277,13 +245,6 @@ def get_interpro_features(report_id, sequence):
 
 @celery_app.task
 def get_esp_features(uniprot_blast_hit, report_id):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_esp_features'},
-        {'$set': {'tasks.$.id': get_esp_features.request.id}})
-
     _log.info("Getting esp features")
 
     # workaround celery bug
@@ -309,13 +270,6 @@ def get_esp_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_hssp_features(structure_model_data, report_id):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'get_hssp_features'},
-        {'$set': {'tasks.$.id': get_hssp_features.request.id}})
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
@@ -345,13 +299,6 @@ def get_hssp_features(structure_model_data, report_id):
 
 @celery_app.task
 def create_stills(structure_model_data, report_id, position, mutant):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'create_stills'},
-        {'$set': {'tasks.$.id': create_stills.request.id}})
-
     assert len(mutant) == 1
 
     # workaround celery bug
@@ -372,13 +319,6 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
 @celery_app.task
 def create_movies(structure_model_data, report_id, position, mutant):
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update(
-        'reports',
-        {'_id': report_id, 'tasks.name': 'create_movies'},
-        {'$set': {'tasks.$.id': create_movies.request.id}})
-
     assert len(mutant) == 1
 
     # workaround celery bug
