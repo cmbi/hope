@@ -8,7 +8,7 @@ from hope.storage import storage
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.models import get_aa_for_letter
-from hope.domain.report import create_report
+from hope.domain.report import create_report, get_report_status, recreate_report
 from hope.frontend.dashboard.forms import InputForm
 
 
@@ -32,6 +32,12 @@ def input():
             }
         })
         if report is not None:
+            _log.info("Found existing report: {}".format(report['_id']))
+
+            task_status = get_report_status(report)
+            if any([s == "FAILURE" for s in task_status.itervalues()]):
+                _log.info("Existing report failed. Recreating.")
+                recreate_report(report)
             report_id = report['_id']
         else:
             report_id = create_report(form.sequence.data,
@@ -43,6 +49,15 @@ def input():
 
 @bp.route("/progress/<report_id>", methods=['GET'])
 def progress(report_id):
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    if report is None:
+        raise ValueError("Report not found: {}".format(report_id))
+
+    # If the report failed, try to recreate it.
+    task_status = get_report_status(report)
+    if any([s == "FAILURE" for s in task_status.itervalues()]):
+        _log.info("Existing report failed. Recreating.")
+        recreate_report(report)
     return render_template("report/progress.html", report_id=report_id)
 
 

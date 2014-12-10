@@ -6,6 +6,7 @@ from flask import Blueprint, render_template
 from flask.json import jsonify
 from bson.objectid import ObjectId
 
+from hope.domain.report import get_report_status
 from hope.storage import storage
 
 
@@ -23,20 +24,9 @@ def get_status(report_id):
     :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
     """
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    tasks = report['tasks']
+    status = get_report_status(report)
 
-    from hope.application import celery
-    statuses = {}
-
-    for task in tasks:
-        if task['id'] is None:
-            status = "PENDING"
-        else:
-            async_result = celery.AsyncResult(task['id'])
-            status = async_result.status
-        statuses[task['name']] = status
-
-    return jsonify(statuses)
+    return jsonify(status)
 
 
 @bp.route('/', methods=['GET'])

@@ -1,3 +1,4 @@
+import datetime
 import logging
 
 from celery import chord, group
@@ -7,6 +8,22 @@ from hope.storage import storage
 
 
 _log = logging.getLogger(__name__)
+
+
+def get_report_status(report):
+    tasks = report['tasks']
+
+    from hope.application import celery
+    statuses = {}
+
+    for task in tasks:
+        if task['id'] is None:
+            status = "PENDING"
+        else:
+            async_result = celery.AsyncResult(task['id'])
+            status = async_result.status
+        statuses[task['name']] = status
+    return statuses
 
 
 def create_report(sequence, position, mutation):
@@ -24,6 +41,80 @@ def create_report(sequence, position, mutation):
 
     _log.info("Report id is '{}'".format(report_id))
 
+    workflow = _get_workflow(report_id, sequence, position, mutation)
+    result = workflow.delay()
+
+    _log.info("Workflow celery id is '{}'".format(result.id))
+
+    return report_id
+
+
+def recreate_report(report):
+    report_id = report['_id']
+
+    # Reset the report data
+    #
+    # * Reset all celery id's
+    # * Reset all stills and movies
+    # * Reset best blast hits
+    #
+    # XXX: mongodb doesn't allow updating all items in an array. There is an
+    #      issue https://jira.mongodb.org/browse/SERVER-1243 for this but it
+    #      still unresolved in 2014 (created in 2011).
+    #
+    # Workaround limitation by resetting the field.
+    storage.update(
+        'reports',
+        {'_id': report_id},
+        {'$set': {
+            'tasks': [{"name": "blast_pdb", "id": None},
+                      {"name": "blast_swissprot_uniprot", "id": None},
+                      {"name": "get_reprof_features", "id": None},
+                      {"name": "get_esp_features", "id": None},
+                      {"name": "get_interpro_features", "id": None},
+                      {"name": "get_pisa_features", "id": None},
+                      {"name": "get_structure_features", "id": None},
+                      {"name": "get_uniprot_features", "id": None},
+                      {"name": "get_hssp_features", "id": None},
+                      {"name": "create_stills", "id": None},
+                      {"name": "create_movies", "id": None}],
+            'stills': [],
+            'movies': [],
+            'best_blast_su': None,
+            'best_blast_pdb': None}})
+
+    # Remove existing sequences (excluding the user sequence) and features for
+    # from the report
+    sequences = storage.find('sequences', {'report_id': report_id})
+    for sequence in sequences:
+        storage.remove('features', {'sequence_id': sequence['_id']})
+    storage.remove('sequences', {'report_id': report_id,
+                                 'source': {'$ne': 'user'}})
+
+    # Update the created on field
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'created_on': datetime.datetime.utcnow()}})
+
+    sequence = report['sequence']
+    position = report['position']
+    mutation = report['mutant']
+
+    _log.info(("Recreating report for sequence '{}' with mutation " +
+              "'{}' for wildtype '{}' at position '{}'").format(
+                  sequence[:20] + "...", mutation,
+                  sequence[position-1:position], position))
+
+    _log.info("Report id is '{}'".format(report_id))
+
+    workflow = _get_workflow(report_id, sequence, position, mutation)
+    result = workflow.delay()
+
+    _log.info("Workflow celery id is '{}'".format(result.id))
+
+    return report_id
+
+
+def _get_workflow(report_id, sequence, position, mutation):
     # Create the workflow to run tasks asyncronously.
     #
     # XXX: celery canvas is broken. The status of the workflow is always
@@ -62,8 +153,4 @@ def create_report(sequence, position, mutation):
         ),
         tasks.get_interpro_features.s(report_id, sequence)
     )
-    result = workflow.delay()
-
-    _log.info("Workflow celery id is '{}'".format(result.id))
-
-    return report_id
+    return workflow
