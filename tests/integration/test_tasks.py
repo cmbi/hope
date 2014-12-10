@@ -1,0 +1,43 @@
+import datetime
+from nose.tools import eq_, with_setup
+
+from hope.default_settings import MONGODB_URI
+from hope.domain.factory import make_report
+from hope.factory import create_app, create_celery_app
+from hope.storage import storage
+
+
+def setup():
+    flask_app = create_app({'TESTING': True,
+                            'CELERY_ALWAYS_EAGER': True,
+                            'DSSP_ROOT': '/dssp/',
+                            'DSSP_REDO_ROOT': '/dssp_redo/',
+                            'HSSP_ROOT': '/hssp/',
+                            'HSSP_STO_ROOT': '/hssp3/'})
+    create_celery_app(flask_app)
+
+    storage.db_name = 'test'
+    storage.uri = MONGODB_URI
+    storage.connect()
+
+
+def teardown():
+    storage.remove('reports', {})
+
+
+@with_setup(setup, teardown)
+def test_remove_old_reports():
+    report1 = make_report("AMELK", 5, "G")
+    report1['created_on'] = report1['created_on'] - datetime.timedelta(days=29)
+    report2 = make_report("AMELK", 5, "G")
+    report2['created_on'] = report2['created_on'] - datetime.timedelta(days=30)
+    report3 = make_report("AMELK", 5, "G")
+    report3['created_on'] = report3['created_on'] - datetime.timedelta(days=31)
+
+    storage.insert('reports', [report1, report2, report3])
+    eq_(len(storage.find('reports', {})), 3)
+
+    from hope.tasks import remove_old_reports
+    remove_old_reports.delay()
+
+    eq_(len(storage.find('reports', {})), 1)

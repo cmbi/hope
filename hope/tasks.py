@@ -1,3 +1,4 @@
+import datetime
 import logging
 
 from celery import current_app as celery_app
@@ -394,3 +395,28 @@ def create_movies(structure_model_data, report_id, position, mutant):
     image_files = imager.create_movies(pdb_content, position, mutant_code)
     storage.update('reports', {'_id': report_id},
                    {'$set': {'movies': image_files}})
+
+
+@celery_app.task
+def remove_old_reports():
+    _log.info("Removing old reports")
+
+    reports = storage.find('reports', {
+        'created_on': {
+            '$lt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
+        }
+    })
+
+    for report in reports:
+        sequences = storage.find('sequences', {'report_id': report['_id']})
+        for sequence in sequences:
+            storage.remove('features', {'sequence_id': sequence['_id']})
+        storage.remove('sequences', {'report_id': report['_id']})
+
+    storage.remove('reports', {
+        'created_on': {
+            '$lt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
+        }
+    })
+
+    _log.info("Removed {} old reports".format(len(reports)))

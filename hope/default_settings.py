@@ -1,3 +1,4 @@
+from celery.schedules import crontab
 from kombu import Exchange, Queue
 
 # Celery
@@ -20,6 +21,13 @@ CACHE_CONFIG = {
     }
 }
 CELERY_TRACK_STARTED = True
+CELERYBEAT_SCHEDULE = {
+    # Every day at midnight
+    'remove_old_reports': {
+        'task': 'tasks.remove_old_reports',
+        'schedule': crontab(hour=0, minute=0)
+    },
+}
 
 # Database
 MONGODB_URI = 'mongodb://localhost'
