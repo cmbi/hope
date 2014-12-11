@@ -8,6 +8,14 @@ CELERY_QUEUES = (
     Queue('hope', Exchange('hope'), routing_key='hope'),
 )
 CELERY_RESULT_BACKEND = 'redis://localhost/1'
+CELERY_TRACK_STARTED = True
+CELERYBEAT_SCHEDULE = {
+    # Every day at midnight
+    'remove_old_reports': {
+        'task': 'tasks.remove_old_reports',
+        'schedule': crontab(hour=0, minute=0)
+    },
+}
 
 # Cache (dogpile)
 CACHE_CONFIG = {
@@ -19,14 +27,6 @@ CACHE_CONFIG = {
         'redis.backend.arguments.redis_expiration_time': 60*60*24*30,  # 30 days
         'redis.backend.arguments.distributed_lock': True
     }
-}
-CELERY_TRACK_STARTED = True
-CELERYBEAT_SCHEDULE = {
-    # Every day at midnight
-    'remove_old_reports': {
-        'task': 'tasks.remove_old_reports',
-        'schedule': crontab(hour=0, minute=0)
-    },
 }
 
 # Database
