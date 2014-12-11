@@ -123,7 +123,22 @@ def align_features(user_sequence, source_sequence, source_features):
                 new_feature['position'] += offset
                 aligned_features.append(new_feature)
         elif 'pos_from' in feature and 'pos_to' in feature:
-            pass
+            _log.debug("Processing contact feature: {}".format(
+                feature['type_']))
+
+            pos_from = feature['pos_from']
+            pos_to = feature['pos_to']
+
+            if pos_from in lt and lt[pos_from].above_threshold and \
+               pos_to in lt and lt[pos_to].above_threshold:
+                from_offset = lt[pos_from].user_sequence_pos - pos
+                to_offset = lt[pos_to].user_sequence_pos - pos
+                new_feature = copy.copy(feature)
+                if '_id' in new_feature:
+                    del new_feature['_id']
+                new_feature['pos_from'] += from_offset
+                new_feature['pos_to'] += to_offset
+                aligned_features.append(new_feature)
         elif 'beg' in feature and 'end' in feature:
             assert feature['beg'] != 0 and feature['end'] != 0
 
