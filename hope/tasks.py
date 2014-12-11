@@ -129,8 +129,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
 
-    provider = WhatifFeatureProvider()
-    features = provider.get_features(ac_code)
+    features = WhatifFeatureProvider.get_features(ac_code)
 
     _log.info("Found {} features in whatif".format(len(features)))
 
@@ -157,8 +156,7 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
 
-    provider = UniprotFeatureProvider()
-    features = provider.get_features(uniprot_blast_hit['id'])
+    features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
 
     _log.info("Found {} features in uniprot".format(len(features)))
 
@@ -184,8 +182,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 
     sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
-    ft_provider = ReprofFeatureProvider()
-    features = ft_provider.get_features(sequence)
+    features = ReprofFeatureProvider.get_features(sequence)
 
     _log.info("Found {} features in reprof".format(len(features)))
 
@@ -209,8 +206,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
     if isinstance(pdb_blast_hit, list):
         pdb_blast_hit = pdb_blast_hit[0]
 
-    provider = PisaFeatureProvider()
-    features = provider.get_features(pdb_blast_hit['id'])
+    features = PisaFeatureProvider.get_features(pdb_blast_hit['id'])
 
     _log.info("Found {} features in pisa".format(len(features)))
 
@@ -228,8 +224,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
 def get_interpro_features(report_id, sequence):
     _log.info("Getting interpro features")
 
-    provider = InterproFeatureProvider()
-    features = provider.get_features(sequence)
+    features = InterproFeatureProvider.get_features(sequence)
 
     _log.info("Found {} features in interpro".format(len(features)))
 
@@ -245,8 +240,7 @@ def get_esp_features(uniprot_blast_hit, report_id):
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
-    provider = EspFeatureProvider()
-    features = provider.get_features(uniprot_blast_hit['id'])
+    features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
 
     _log.info("Found {} features in esp".format(len(features)))
 
@@ -274,8 +268,7 @@ def get_hssp_features(structure_model_data, report_id):
     # hssp.
     sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
 
-    provider = HsspFeatureProvider()
-    features = provider.get_features(sequence)
+    features = HsspFeatureProvider.get_features(sequence)
 
     _log.info("Found {} features in hssp".format(len(features)))
 

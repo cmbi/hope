@@ -50,8 +50,7 @@ def test_get_features(mock_interpro):
         """
     mock_interpro.run.return_value = test_data
 
-    provider = InterproFeatureProvider()
-    features = provider.get_features("dummy_sequence")
+    features = InterproFeatureProvider.get_features("dummy_sequence")
     eq_(len(features), 1)
     eq_(features[0]['beg'], 2)
     eq_(features[0]['end'], 46)

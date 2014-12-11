@@ -22,39 +22,43 @@ class HsspFeatureProvider(object):
     RE_PR = re.compile(r'#=GF\s+PR\s+(\d+)\s+(\d+)\s+[A-Z]\s+((\d+\s+){20})' +
                        r'([\d]+).*')
 
-    def get_features(self, sequence):
+    @staticmethod
+    def get_features(sequence):
         assert sequence is not None
         _log.info("Getting features for '{}...' from XSSP".format(
             sequence[0:9]))
 
         hssp_data = xssp.create('sequence', 'hssp_stockholm', sequence)
-        features = self._parse(hssp_data)
+        features = HsspFeatureProvider._parse(hssp_data)
 
         return features
 
-    def _parse(self, hssp_data):
+    @staticmethod
+    def _parse(hssp_data):
         assert hssp_data is not None and hssp_data != ''
 
         # Loop through the file to retrieve the list of chains, this should be
         # defined in the header so this shouldn't take to much time.
-        pdb_chains = [m.group(1) for m in re.finditer(self.RE_CHAINS,
-                                                      hssp_data)]
+        pdb_chains = [m.group(1) for m in re.finditer(
+            HsspFeatureProvider.RE_CHAINS, hssp_data)]
         if len(pdb_chains) == 0:
             pdb_chains.append('DUMMY')
 
         _log.debug("Found chains '{}' in HSSP file".format(pdb_chains))
 
-        m_aligned = re.search(self.RE_NUM_ALIGNED, hssp_data)
+        m_aligned = re.search(HsspFeatureProvider.RE_NUM_ALIGNED, hssp_data)
         num_aligned = None if not m_aligned else int(m_aligned.group(1))
 
         pr_features = list(itertools.chain.from_iterable(
-            map(partial(self._make_profile_features, num_aligned),
-                re.finditer(self.RE_PR, hssp_data))))
+            map(partial(HsspFeatureProvider._make_profile_features,
+                        num_aligned),
+                re.finditer(HsspFeatureProvider.RE_PR, hssp_data))))
 
         assert None not in pr_features
         return pr_features
 
-    def _make_var_feature(self, num_aligned, match):
+    @staticmethod
+    def _make_var_feature(num_aligned, match):
         position = int(match.group(1))
         nocc = float(match.group(9))
         score = float(match.group(10))
@@ -69,7 +73,8 @@ class HsspFeatureProvider(object):
 
         return feature
 
-    def _make_profile_features(self, num_aligned, match):
+    @staticmethod
+    def _make_profile_features(num_aligned, match):
         features = []
 
         # Use the position in the profile as residue number

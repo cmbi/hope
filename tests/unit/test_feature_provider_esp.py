@@ -43,8 +43,7 @@ def test_get_features(mock_esp, mock_parse_esp_files):
 
         mock_parse_esp_files.return_value = tmp_file.name
 
-        provider = EspFeatureProvider()
-        features = provider.get_features('P01892')
+        features = EspFeatureProvider.get_features('P01892')
         eq_(len(features), 3)
     finally:
         os.remove(tmp_file.name)
@@ -119,8 +118,7 @@ def test_process_esp_file(mock_mrs_search):
         tmp_file.write(test_data)
         tmp_file.close()
 
-        provider = EspFeatureProvider()
-        output = provider._process_esp_file(tmp_file.name)
+        output = EspFeatureProvider._process_esp_file(tmp_file.name)
         eq_(output, 'P01892,372,synonymous=T;M,1093217,rs373690105,A,1,G,' +
                     '12999,AA,0,GG,6499,AG,1,None,None,None,None')
     finally:

@@ -52,8 +52,7 @@ def test_get_residue_dssp(mock_whatif):
     ]
     mock_whatif.call.return_value = test_data
 
-    provider = WhatifFeatureProvider()
-    features = provider._get_residue_dssp('1crn')
+    features = WhatifFeatureProvider._get_residue_dssp('1crn')
     eq_(len(features), 4)
     eq_(features[0]['type_'], 'TURN')
     eq_(features[0]['beg'], 1)

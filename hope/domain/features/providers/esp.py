@@ -14,12 +14,13 @@ _log = logging.getLogger(__name__)
 
 
 class EspFeatureProvider(object):
-    def get_features(self, uniprot_ac_code):
+    @staticmethod
+    def get_features(uniprot_ac_code):
         _log.info("Getting features for '{}' from ESP".format(uniprot_ac_code))
         assert uniprot_ac_code is not None
 
         esp_filenames = esp.download()
-        parsed_esp_filename = self._parse_esp_files(esp_filenames)
+        parsed_esp_filename = EspFeatureProvider._parse_esp_files(esp_filenames)
         assert os.path.exists(parsed_esp_filename)
 
         with open(parsed_esp_filename, 'r') as f:
@@ -53,7 +54,8 @@ class EspFeatureProvider(object):
                 features.append(feature)
         return features
 
-    def _parse_esp_files(self, filenames):
+    @staticmethod
+    def _parse_esp_files(filenames):
         # If the parsed data file already exists and is not older than a year,
         # return its path.
         output_filename = os.path.join(esp.output_dir, 'parsed_esp_data.txt')
@@ -64,12 +66,14 @@ class EspFeatureProvider(object):
                 return output_filename
 
         # Process the raw ESP files and write the results to the output file
-        output = '\n'.join(map(lambda f: self._process_esp_file(f), filenames))
+        output = '\n'.join(
+            map(lambda f: EspFeatureProvider._process_esp_file(f), filenames))
         with open(output_filename, 'w') as of:
             of.write(output)
         return output_filename
 
-    def _process_esp_file(self, filename):
+    @staticmethod
+    def _process_esp_file(filename):
         _log.debug("Processing '{}'".format(filename))
 
         assert os.path.exists(filename)

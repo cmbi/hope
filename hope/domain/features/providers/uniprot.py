@@ -10,7 +10,8 @@ _log = logging.getLogger(__name__)
 
 
 class UniprotFeatureProvider(object):
-    def get_features(self, ac_code):
+    @staticmethod
+    def get_features(ac_code):
         _log.info("Getting features for '{}' from uniprot".format(ac_code))
         assert ac_code is not None
 
@@ -22,7 +23,7 @@ class UniprotFeatureProvider(object):
         root = ET.fromstring(uniprot_xml)
 
         # Get references
-        references = self._get_references(root, ns_map)
+        references = UniprotFeatureProvider._get_references(root, ns_map)
 
         # Create features
         features = []
@@ -65,7 +66,8 @@ class UniprotFeatureProvider(object):
             # the feature here.
             if type_ == 'SEQUENCE_VARIANT':
                 if feature_id is not None and feature_id[0:3] == 'VAR_':
-                    entry = self._get_humsavar_entry(feature_id)
+                    entry = UniprotFeatureProvider._get_humsavar_entry(
+                        feature_id)
 
                     # DISEASE types have the name of the disease.
                     if entry['type_of_variant'].upper() == 'DISEASE':
@@ -91,7 +93,8 @@ class UniprotFeatureProvider(object):
                 features.append(feature)
         return features
 
-    def _get_references(self, root, ns_map):
+    @staticmethod
+    def _get_references(root, ns_map):
         references = {}
         for ref_elem in root.findall('./u:entry/u:reference',
                                      namespaces=ns_map):
@@ -113,7 +116,8 @@ class UniprotFeatureProvider(object):
             references[key] = doi
         return references
 
-    def _get_humsavar_entry(self, feature_id):
+    @staticmethod
+    def _get_humsavar_entry(feature_id):
         humsavar_text = humsavar.get_humsavar()
 
         re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+' + feature_id + \

@@ -39,10 +39,11 @@ def is_chain_transformation_stationary(ct):
 
 
 class PisaFeatureProvider(object):
-    def get_features(self, ac_code):
+    @staticmethod
+    def get_features(ac_code):
         _log.info("Getting features for '{}' from pisa".format(ac_code))
 
-        annotated_pdb = self._get_annotated_pisa_pdb(ac_code)
+        annotated_pdb = PisaFeatureProvider._get_annotated_pisa_pdb(ac_code)
         if annotated_pdb is None:
             _log.debug("No PISA data for '{}'".format(ac_code))
             return []
@@ -116,10 +117,11 @@ class PisaFeatureProvider(object):
         _log.info("Got {} features from pisa".format(len(features)))
         return features
 
-    def _get_annotated_pisa_pdb(self, ac_code):
+    @staticmethod
+    def _get_annotated_pisa_pdb(ac_code):
         ac_code = ac_code.lower()
 
-        cts, ias = self._get_chain_transformations(ac_code, 1, 1)
+        cts, ias = PisaFeatureProvider._get_chain_transformations(ac_code, 1, 1)
 
         _log.debug("Found {} cts".format(len(cts)))
         _log.debug("Found {} ias".format(len(ias)))
@@ -132,12 +134,13 @@ class PisaFeatureProvider(object):
         pdb_content = mrs_search.call("GetEntry", "pdb", ac_code)
 
         # Insert the transformations into the PDB
-        modified_pdb_content = self._insert_transformations(pdb_content, cts,
-                                                            ias)
+        modified_pdb_content = PisaFeatureProvider._insert_transformations(
+            pdb_content, cts, ias)
 
         return modified_pdb_content
 
-    def _get_chain_transformations(self, ac_code, set_num, assembly_num):
+    @staticmethod
+    def _get_chain_transformations(ac_code, set_num, assembly_num):
         """
         Gets the 3D rotation-translation biomolecule matrices.
 
@@ -207,7 +210,8 @@ class PisaFeatureProvider(object):
                 ignored_assemblies.append(molecule_elem.find('chain_id').text)
         return chain_transforms, ignored_assemblies
 
-    def _insert_transformations(self, pdb_content, cts, ias):
+    @staticmethod
+    def _insert_transformations(pdb_content, cts, ias):
         """
         Insert chain transformations into PDB content.
 
@@ -224,8 +228,8 @@ class PisaFeatureProvider(object):
 
             # Insert the new PIMAT lines after the SCALE section
             if in_scale_section and not line.startswith('SCALE'):
-                output += self._chain_transformations_to_pimat(cts)
-                output += self._ignored_transformations_to_pikill(ias)
+                output += PisaFeatureProvider._chain_transformations_to_pimat(cts)
+                output += PisaFeatureProvider._ignored_transformations_to_pikill(ias)
                 in_scale_section = False
 
             # Don't copy existing PIMAT lines.
@@ -235,7 +239,8 @@ class PisaFeatureProvider(object):
             output += line + '\n'
         return output
 
-    def _chain_transformations_to_pimat(self, cts):
+    @staticmethod
+    def _chain_transformations_to_pimat(cts):
         """
         Convert chain transformations to PIMAT entries for a PDB file.
 
@@ -308,7 +313,8 @@ class PisaFeatureProvider(object):
                     ct.rzy, ct.rzz, ct.tz)
         return output
 
-    def _ignored_transformations_to_pikill(self, ias):
+    @staticmethod
+    def _ignored_transformations_to_pikill(ias):
         # Return empty if no chains need killing, effectively skipping the
         # section entirely
         if len(ias) == 0:

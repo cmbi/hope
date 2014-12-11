@@ -27,8 +27,7 @@ def test_get_features(mock_reprof):
                  {u'AA': u'N', u'No': 8, u'PHEL': u'H', u'Pbie': u'e'}]
     mock_reprof.get.return_value = test_data
 
-    provider = ReprofFeatureProvider()
-    features = provider.get_features('dummyseq')
+    features = ReprofFeatureProvider.get_features('dummyseq')
     import pprint
     pprint.pprint(features)
     eq_(len(features), 11)

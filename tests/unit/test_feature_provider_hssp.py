@@ -82,6 +82,5 @@ def test_parse():
         #=GF PR     2    48 B   0   1   0   0   0   0   0   0   0  36   2   0   0   0   6  11  42   0   1   1   168    0    0   1.364     45  0.28
         #=GF PR     3    49 B   1   8   1   1   4   0   0  24  44   5   1   5   2   0   1   0   1   0   1   0   168    0    0   1.750     58  0.21
         """
-    provider = HsspFeatureProvider()
-    features = provider._parse(test_data)
+    features = HsspFeatureProvider._parse(test_data)
     eq_(len(features), 25)

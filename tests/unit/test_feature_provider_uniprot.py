@@ -11,8 +11,7 @@ def test_get_humsavar_entry(mock_humsavar):
     humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
     mock_humsavar.get_humsavar.return_value = humsavar
 
-    provider = UniprotFeatureProvider()
-    entry = provider._get_humsavar_entry('VAR_071042')
+    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_071042')
 
     eq_(entry['main_gene_name'], 'CBL')
     eq_(entry['swiss_prot_ac'], 'P22681')
@@ -28,8 +27,7 @@ def test_get_humsavar_entry_not_found(mock_humsavar):
     humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
     mock_humsavar.get_humsavar.return_value = humsavar
 
-    provider = UniprotFeatureProvider()
-    entry = provider._get_humsavar_entry('VAR_999999')
+    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_999999')
 
     eq_(entry, None)
 
@@ -77,8 +75,7 @@ def test_get_references():
     ns_map = {'u': 'http://uniprot.org/uniprot'}
     root = ET.fromstring(test_data)
 
-    provider = UniprotFeatureProvider()
-    references = provider._get_references(root, ns_map)
+    references = UniprotFeatureProvider._get_references(root, ns_map)
 
     eq_(len(references), 2)
     eq_(references[1], 'PubMed:2030914')
@@ -144,8 +141,7 @@ def test_get_features(mock_uniprot):
     """
     mock_uniprot.get_dataset_entry.return_value = test_data
 
-    provider = UniprotFeatureProvider()
-    features = provider.get_features('P22681')
+    features = UniprotFeatureProvider.get_features('P22681')
     eq_(len(features), 2)
     eq_(features[0]['type_'], 'SEQUENCE_CONFLICT')
     eq_(features[1]['type_'], 'SEQUENCE_CONFLICT')

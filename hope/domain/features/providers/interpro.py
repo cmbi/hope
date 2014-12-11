@@ -10,7 +10,8 @@ _log = logging.getLogger(__name__)
 
 
 class InterproFeatureProvider(object):
-    def get_features(self, sequence):
+    @staticmethod
+    def get_features(sequence):
         _log.info("Getting features for sequence from interpro")
 
         ns_map = {
@@ -52,12 +53,13 @@ class InterproFeatureProvider(object):
                 if feature is not None:
                     features.append(feature)
 
-        features = self._merge(features)
+        features = InterproFeatureProvider._merge(features)
 
         _log.info("Got {} features from interpro".format(len(features)))
         return features
 
-    def _merge(self, features):
+    @staticmethod
+    def _merge(features):
         # Create dict where key = interpro ac_code and value is a list of
         # features with that accession code.
         f_dict = defaultdict(list)

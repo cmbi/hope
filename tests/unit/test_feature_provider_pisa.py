@@ -87,8 +87,7 @@ def test_get_chain_transformations(mock_pisa):
         """
     mock_pisa.get_assemblies_xml.return_value = test_data
 
-    provider = PisaFeatureProvider()
-    cts, ias = provider._get_chain_transformations('1sar', 1, 1)
+    cts, ias = PisaFeatureProvider._get_chain_transformations('1sar', 1, 1)
 
     eq_(len(cts), 3)
     eq_(len(ias), 0)
@@ -143,8 +142,7 @@ def test_get_chain_transformations_pdb_entry_status_not_ok(mock_pisa):
                 "  </pdb_entry>" + \
                 "</pisa_multimers>"
     mock_pisa.get_assemblies_xml.return_value = test_data
-    provider = PisaFeatureProvider()
-    cts, ias = provider._get_chain_transformations('2lax', 1, 1)
+    cts, ias = PisaFeatureProvider._get_chain_transformations('2lax', 1, 1)
     eq_(cts, [])
     eq_(ias, [])
 
@@ -160,7 +158,6 @@ def test_get_chain_transformations_total_asm_zero(mock_pisa):
                 "  </pdb_entry>" + \
                 "</pisa_multimers>"
     mock_pisa.get_assemblies_xml.return_value = test_data
-    provider = PisaFeatureProvider()
-    cts, ias = provider._get_chain_transformations('1mom', 1, 1)
+    cts, ias = PisaFeatureProvider._get_chain_transformations('1mom', 1, 1)
     eq_(cts, [])
     eq_(ias, [])

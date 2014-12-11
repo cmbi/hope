@@ -9,14 +9,15 @@ _log = logging.getLogger(__name__)
 
 
 class ReprofFeatureProvider(object):
-    def get_features(self, sequence):
+    @staticmethod
+    def get_features(sequence):
         _log.info("Getting features from reprof")
         assert sequence is not None
 
         residues = reprof.get(sequence, 'an_id')
 
         features = []
-        features.extend(map(self._make_pbie_feature, residues))
+        features.extend(map(ReprofFeatureProvider._make_pbie_feature, residues))
 
         # Group the residues by secondary structure type. The residues must not
         # be sorted first.
@@ -47,7 +48,8 @@ class ReprofFeatureProvider(object):
 
         return features
 
-    def _make_pbie_feature(self, res):
+    @staticmethod
+    def _make_pbie_feature(res):
         if res['Pbie'] == 'e':
             type_ = 'EXPOSED'
         elif res['Pbie'] == 'b':
@@ -59,7 +61,8 @@ class ReprofFeatureProvider(object):
                 res['Pbie']))
         return make_point_feature(type_, 'reprof', res['No'])
 
-    def _make_phel_feature(self, res):
+    @staticmethod
+    def _make_phel_feature(res):
         if res['PHEL'] == 'H':
             type_ = 'HELIX'
         elif res['PHEL'] == 'L':
