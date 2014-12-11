@@ -82,6 +82,37 @@ def test_get_references():
     eq_(references[2], '10.1101/gr.2596504')
 
 
+def test_get_references_no_dbreferences():
+    # This is partial data from A0A024VNH4. Data not required for the test has
+    # been removed.
+    test_data = """<?xml version="1.0" encoding="UTF-8"?>
+        <uniprot xmlns="http://uniprot.org/uniprot"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="">
+        <entry dataset="TrEMBL"
+               created="2014-07-09"
+               modified="2014-10-01"
+               version="2">
+            <reference key="1">
+                <citation type="submission" date="2013-02"
+                          db="EMBL/GenBank/DDBJ databases">
+                    <title></title>
+                    <authorList>
+                    </authorList>
+                </citation>
+                <scope>NUCLEOTIDE SEQUENCE</scope>
+            </reference>
+        </entry>
+        </uniprot>
+    """
+    ns_map = {'u': 'http://uniprot.org/uniprot'}
+    root = ET.fromstring(test_data)
+
+    references = UniprotFeatureProvider._get_references(root, ns_map)
+
+    eq_(len(references), 0)
+
+
 @patch('hope.domain.features.providers.uniprot.uniprot')
 def test_get_features(mock_uniprot):
     # This is partial data from P22681. Data not required for the test has been

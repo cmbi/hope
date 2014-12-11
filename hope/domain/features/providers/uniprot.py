@@ -102,6 +102,7 @@ class UniprotFeatureProvider(object):
             # Iterate over the references, setting doi to the correct value
             # for the type. The order of the types are in ascending priority
             # order; that is, DOI beats PUBMED beats MEDLINE.
+            doi = None
             for db_ref_elem in ref_elem.findall('./u:citation/u:dbReference',
                                                 namespaces=ns_map):
                 type_ = db_ref_elem.get('type')
@@ -113,7 +114,8 @@ class UniprotFeatureProvider(object):
                 if type_.upper() == 'DOI':
                     doi = id_
                     break
-            references[key] = doi
+            if doi is not None:
+                references[key] = doi
         return references
 
     @staticmethod
