@@ -131,8 +131,8 @@ def align_features(user_sequence, source_sequence, source_features):
 
             if pos_from in lt and lt[pos_from].above_threshold and \
                pos_to in lt and lt[pos_to].above_threshold:
-                from_offset = lt[pos_from].user_sequence_pos - pos
-                to_offset = lt[pos_to].user_sequence_pos - pos
+                from_offset = lt[pos_from].user_sequence_pos - pos_from
+                to_offset = lt[pos_to].user_sequence_pos - pos_to
                 new_feature = copy.copy(feature)
                 if '_id' in new_feature:
                     del new_feature['_id']
