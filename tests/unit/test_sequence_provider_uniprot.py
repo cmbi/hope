@@ -24,8 +24,7 @@ def test_get_sequence(mock_uniprot):
     """
 
     mock_uniprot.get_dataset_entry.return_value = test_data
-    provider = UniprotSequenceProvider()
-    sequence = provider.get_sequence('P01542')
+    sequence = UniprotSequenceProvider.get_sequence('P01542')
     eq_(sequence, 'TTCCPSIVARSNFNVCRLPGTPEALCATYTGCIIIPGATCPGDYAN')
 
 
@@ -83,6 +82,5 @@ def test_get_sequence_no_whitespace(mock_uniprot):
                "PAHVAT"
 
     mock_uniprot.get_dataset_entry.return_value = test_data
-    provider = UniprotSequenceProvider()
-    sequence = provider.get_sequence('P01542')
+    sequence = UniprotSequenceProvider.get_sequence('P01542')
     eq_(sequence, expected)

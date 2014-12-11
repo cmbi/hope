@@ -9,7 +9,8 @@ _log = logging.getLogger(__name__)
 
 
 class UniprotSequenceProvider(object):
-    def get_sequence(self, uniprot_id):
+    @staticmethod
+    def get_sequence(uniprot_id):
         """
         Gets the sequence from uniprot for the given :param:`uniprot_id`.
 

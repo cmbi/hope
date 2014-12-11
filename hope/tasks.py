@@ -135,10 +135,9 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     _log.info("Found {} features in whatif".format(len(features)))
 
     if source == 'yasara':
-        seq_provider = WhatifSequenceProvider()
+        source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
     else:
-        seq_provider = MrsSequenceProvider()
-    source_sequence = seq_provider.get_sequence(ac_code)
+        source_sequence = MrsSequenceProvider.get_sequence(ac_code)
 
     # Add features to database for source sequence
     print features[0]
@@ -164,10 +163,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Found {} features in uniprot".format(len(features)))
 
     # Get sequences
-    user_seq_provider = UserSequenceProvider()
-    sequence = user_seq_provider.get_sequence(report_id)
-    source_seq_provider = UniprotSequenceProvider()
-    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+    sequence = UserSequenceProvider.get_sequence(report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot')
@@ -184,8 +182,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
 
-    sq_provider = UniprotSequenceProvider()
-    sequence = sq_provider.get_sequence(uniprot_blast_hit['id'])
+    sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
     ft_provider = ReprofFeatureProvider()
     features = ft_provider.get_features(sequence)
@@ -193,10 +190,9 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Found {} features in reprof".format(len(features)))
 
     # Get sequences
-    user_seq_provider = UserSequenceProvider()
-    sequence = user_seq_provider.get_sequence(report_id)
-    source_seq_provider = UniprotSequenceProvider()
-    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+    sequence = UserSequenceProvider.get_sequence(report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot')
@@ -219,10 +215,8 @@ def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Found {} features in pisa".format(len(features)))
 
     # Get sequences
-    user_seq_provider = UserSequenceProvider()
-    sequence = user_seq_provider.get_sequence(report_id)
-    source_seq_provider = MrsSequenceProvider()
-    source_sequence = source_seq_provider.get_sequence(pdb_blast_hit['id'])
+    sequence = UserSequenceProvider.get_sequence(report_id)
+    source_sequence = MrsSequenceProvider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'pdb')
@@ -257,10 +251,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Found {} features in esp".format(len(features)))
 
     # Get sequences
-    user_seq_provider = UserSequenceProvider()
-    sequence = user_seq_provider.get_sequence(report_id)
-    source_seq_provider = UniprotSequenceProvider()
-    source_sequence = source_seq_provider.get_sequence(uniprot_blast_hit['id'])
+    sequence = UserSequenceProvider.get_sequence(report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot')
@@ -279,8 +272,7 @@ def get_hssp_features(structure_model_data, report_id):
 
     # Return either the model sequence or pdb_hit sequence as it's needed by
     # hssp.
-    whatif_sequence_provider = WhatifSequenceProvider()
-    sequence = whatif_sequence_provider.get_sequence(structure_model_data[0])
+    sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
 
     provider = HsspFeatureProvider()
     features = provider.get_features(sequence)
@@ -288,8 +280,7 @@ def get_hssp_features(structure_model_data, report_id):
     _log.info("Found {} features in hssp".format(len(features)))
 
     # Get sequences
-    user_seq_provider = UserSequenceProvider()
-    user_sequence = user_seq_provider.get_sequence(report_id)
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     # Add features to database for source sequence
     Gateway.insert_features(features, structure_model_data[1])

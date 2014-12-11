@@ -15,15 +15,14 @@ class Gateway(object):
     @classmethod
     def insert_sequence(cls, accession_code, source, report_id):
         if source == 'mrs' or source == 'pdb':
-            sequence_provider = MrsSequenceProvider()
+            raw_sequence = MrsSequenceProvider.get_sequence(accession_code)
         elif source == 'yasara':
-            sequence_provider = WhatifSequenceProvider()
+            raw_sequence = WhatifSequenceProvider.get_sequence(accession_code)
         elif source == 'swissprot' or source == 'uniprot':
-            sequence_provider = UniprotSequenceProvider()
+            raw_sequence = UniprotSequenceProvider.get_sequence(accession_code)
         else:
             raise ValueError("Unexpected sequence source '{}'".format(source))
 
-        raw_sequence = sequence_provider.get_sequence(accession_code)
         sequence = make_sequence(accession_code, raw_sequence, source)
         sequence['report_id'] = report_id
         return storage.insert('sequences', sequence)

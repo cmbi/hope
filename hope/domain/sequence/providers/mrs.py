@@ -8,7 +8,8 @@ _log = logging.getLogger(__name__)
 
 
 class MrsSequenceProvider(object):
-    def get_sequence(self, pdb_id):
+    @staticmethod
+    def get_sequence(pdb_id):
         """
         Gets the sequence from mrs for the given :param:`pdb_id`.
         """
