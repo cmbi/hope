@@ -1,11 +1,23 @@
 import xml.etree.ElementTree as ET
 
-from nose.tools import eq_, raises
+from nose.tools import eq_, raises, with_setup
 
+from hope.services.helpers.cache import cache_manager as cm
 from hope.services.pisa import PisaService
 from hope.services.types import ServiceError
 
 
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+
+
+def teardown():
+    cm.reset()
+
+
+@with_setup(setup, teardown)
 def test_get_interfaces_single():
     from hope.default_settings import PISA_URL
 
@@ -18,6 +30,7 @@ def test_get_interfaces_single():
     eq_(len(pdb_entries), 1)
 
 
+@with_setup(setup, teardown)
 def test_get_interfaces_multiple():
     from hope.default_settings import PISA_URL
 
@@ -30,6 +43,7 @@ def test_get_interfaces_multiple():
     eq_(len(pdb_entries), 2)
 
 
+@with_setup(setup, teardown)
 def test_get_assemblies_xml_single():
     from hope.default_settings import PISA_URL
 
@@ -42,6 +56,7 @@ def test_get_assemblies_xml_single():
     eq_(len(pdb_entries), 1)
 
 
+@with_setup(setup, teardown)
 def test_get_assemblies_xml_multiple():
     from hope.default_settings import PISA_URL
 
@@ -54,6 +69,7 @@ def test_get_assemblies_xml_multiple():
     eq_(len(pdb_entries), 2)
 
 
+@with_setup(setup, teardown)
 def test_get_assembly_pdb():
     from hope.default_settings import PISA_URL
 
@@ -64,6 +80,7 @@ def test_get_assembly_pdb():
 
 
 @raises(ServiceError)
+@with_setup(setup, teardown)
 def test_get_assembly_pdb_out_of_range():
     from hope.default_settings import PISA_URL
 

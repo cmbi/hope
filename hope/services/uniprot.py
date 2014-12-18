@@ -1,5 +1,8 @@
 import logging
+import os
 import requests
+import time
+from ftplib import FTP
 
 from hope.services.types import ServiceError
 
@@ -36,8 +39,17 @@ class UniprotService(object):
 
 
 class HumsavarService(object):
-    def __init__(self, url=None):
+    def __init__(self, url=None, output_dir=None):
         self._url = url
+        self._output_dir = output_dir
+
+    @property
+    def output_dir(self):
+        return self._output_dir
+
+    @output_dir.setter
+    def output_dir(self, output_dir):
+        self._output_dir = output_dir
 
     @property
     def url(self):
@@ -51,10 +63,36 @@ class HumsavarService(object):
         if self._url is None:
             raise ServiceError("HumsavarService hasn't been configured")
 
+        # Download the file
+        #
+        # Only download the file again if the modified time is older than a
+        # year.
+        filename = os.path.join(self._output_dir, 'humsavar.txt')
+
+        if not os.path.exists(filename):
+            self._download_humsavar(filename)
+        assert os.path.exists(filename)
+
+        mtime = os.path.getmtime(filename)
+        ntime = time.time()
+        if ntime - mtime >= 31536000:  # one year
+            self._download_humsavar(filename)
+
+        with open(filename, 'r') as f:
+            content = f.read()
+        return content
+
+    def _download_humsavar(self, filename):
         _log.info("Downloading latest humsavart.txt")
-        r = requests.get(self._url, stream=True)
-        r.raise_for_status()
-        return r.text
+
+        ftp_server, ftp_filename = self._url.split('/', 1)
+
+        ftp = FTP(ftp_server)
+        ftp.login()
+
+        with open(filename, 'wb') as f:
+            ftp.retrbinary("RETR {}".format(ftp_filename), f.write, 8 * 1024)
+
 
 uniprot = UniprotService()
 humsavar = HumsavarService()

@@ -91,6 +91,7 @@ def create_app(settings=None):
     yasara_script.url = app.config['YASARA_URL']
     yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     humsavar.url = app.config['HUMSAVAR_URL']
+    humsavar.output_dir = app.config['UNIPROT_OUTPUT_DIR']
     uniprot.url = app.config['UNIPROT_URL']
     interpro.url = app.config['INTERPRO_URL']
     reprof.url = app.config['REPROF_URL']
