@@ -1,7 +1,22 @@
 {% extends "base.html" %}
 
 {% block content %}
-
+<div class="jumbotron">
+  <h1>Welcome to HOPE!</h1>
+  <p>
+    HOPE is an easy-to-use web service that analyses the structural effects of
+    a point mutation in a protein sequence. Input your protein sequence and the
+    mutation and HOPE will collect and combine available information from a
+    series of web services and databases and will produce a report, complete
+    with results, figures and animations.
+  </p>
+  <p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('report.input') }}"
+       role="button">
+      Try HOPE
+    </a>
+  </p>
+</div>
 {% endblock %}
 
 {% block js %}
