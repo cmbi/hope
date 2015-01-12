@@ -13,6 +13,16 @@ def index():
     return render_template('dashboard/index.html')
 
 
+@bp.route('/about', methods=['GET'])
+def about():
+    return render_template('dashboard/about.html')
+
+
+@bp.route('/method', methods=['GET'])
+def method():
+    return render_template('dashboard/method.html')
+
+
 @bp.errorhandler(Exception)
 def exception_error_handler(error):  # pragma: no cover
     _log.error("Unhandled exception: {}".format(error))
