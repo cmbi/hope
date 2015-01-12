@@ -12,7 +12,7 @@ CELERY_TRACK_STARTED = True
 CELERYBEAT_SCHEDULE = {
     # Every day at midnight
     'remove_old_reports': {
-        'task': 'tasks.remove_old_reports',
+        'task': 'hope.tasks.remove_old_reports',
         'schedule': crontab(hour=0, minute=0)
     },
 }
