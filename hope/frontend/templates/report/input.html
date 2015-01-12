@@ -96,7 +96,10 @@
     for (var i = 1; i <= seq.length; i++) {
       // Add the link
       var res = seq.charAt(i-1);
-      var res_html = '<a id="' + res + i + '" href="#">' + res + '</a>';
+      var res_html = '<a id="' + res + i + '" href="#"' +
+                     '   data-toggle="tooltip" data-placement="top"' +
+                     '   title="Position: ' + i + '">'
+                      + res + '</a>';
       $('#wildtype_div').append(res_html);
 
       // Add a click handler to mark it as selected (and unmark the currently
@@ -111,6 +114,8 @@
         $('input#position').val(position);
       });
     }
+
+    $('[data-toggle="tooltip"]').tooltip();
   }
 
   function update_mutation_div() {
