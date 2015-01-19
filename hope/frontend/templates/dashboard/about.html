@@ -2,59 +2,63 @@
 
 {% block content %}
 
-<h3>Mission</h3>
+<div class="panel panel-default">
+  <div class="panel-body">
+    <h3>Mission</h3>
 
-<p>
-  HOPE is developed at the Centre for Molecular and Biomolecular Informatics
-  <a href="www.cmbi.umcn.nl">CMBI</a> at
-  <a href="www.ru.nl">Radboud University</a> in Nijmegen.
-</p>
+    <p>
+      HOPE is developed at the Centre for Molecular and Biomolecular Informatics
+      <a href="www.cmbi.umcn.nl">CMBI</a> at
+      <a href="www.ru.nl">Radboud University</a> in Nijmegen.
+    </p>
 
-<p>
-  Our mission is to build an automatic mutant analysis server that can provide
-  insight into the structural effects of a mutation. HOPE is aimed at users in
-  the (bio)medical field who wish to visualize and understand their mutation of
-  interest. We hope that these new insights can be used directly in a
-  publication and/or for intelligent design of further experiments.
-  The fact that a 3D analysis of a mutated protein structure can contribute to
-  a wide range of research fields is underlined by earlier projects in which
-  the structural analysis was performed manually. (Descriptions and
-  publications of these projects can be found
-  <a href="http://www.cmbi.ru.nl/~hvensela">here</a>.
-</p>
+    <p>
+      Our mission is to build an automatic mutant analysis server that can provide
+      insight into the structural effects of a mutation. HOPE is aimed at users in
+      the (bio)medical field who wish to visualize and understand their mutation of
+      interest. We hope that these new insights can be used directly in a
+      publication and/or for intelligent design of further experiments.
+      The fact that a 3D analysis of a mutated protein structure can contribute to
+      a wide range of research fields is underlined by earlier projects in which
+      the structural analysis was performed manually. (Descriptions and
+      publications of these projects can be found
+      <a href="http://www.cmbi.ru.nl/~hvensela">here</a>.
+    </p>
 
-<h3>Method</h3>
+    <h3>Method</h3>
 
-<p>
-  HOPE goes through a complex process to analyse the mutant of interest. More
-  information about this process can be found on the
-  <a href="{{ url_for('dashboard.method') }}">method page</a>.
-</p>
+    <p>
+      HOPE goes through a complex process to analyse the mutant of interest. More
+      information about this process can be found on the
+      <a href="{{ url_for('dashboard.method') }}">method page</a>.
+    </p>
 
-<p>
-  We tested Project HOPE by running a number of previously analyzed cases. We
-  compared HOPE's results with the results of our manual analysis and with the
-  results of the well-know PolyPhen and SIFT methods. A page with a summary of
-  these results can be found on
-  <a href="http://www.cmbi.ru.nl/~hvensela/HOPEresults">here</a>.
-<p>
+    <p>
+      We tested Project HOPE by running a number of previously analyzed cases. We
+      compared HOPE's results with the results of our manual analysis and with the
+      results of the well-know PolyPhen and SIFT methods. A page with a summary of
+      these results can be found on
+      <a href="http://www.cmbi.ru.nl/~hvensela/HOPEresults">here</a>.
+    <p>
 
-<h3>Citing HOPE</h3>
+    <h3>Citing HOPE</h3>
 
-{% include "_citation.html" %}
+    {% include "_citation.html" %}
 
-<h3>Informal Notice</h3>
+    <h3>Informal Notice</h3>
 
-<p>
-  Please express your gratitude for this free material by citing the above
-  article.
-</p>
+    <p>
+      Please express your gratitude for this free material by citing the above
+      article.
+    </p>
 
-<p>
-  The material provided is complete, correct to the best of our knowledge, and
-  holds all that is needed to start building your own HOPE server. If you do
-  so, please provide a link to the HOPE server. If you want to get a flying
-  start by getting access to the HOPE decision tree, feel free to contact us.
-</p>
+    <p>
+      The material provided is complete, correct to the best of our knowledge, and
+      holds all that is needed to start building your own HOPE server. If you do
+      so, please provide a link to the HOPE server. If you want to get a flying
+      start by getting access to the HOPE decision tree, feel free to contact us.
+    </p>
+  </div>
+</div>
 
 {% endblock %}
