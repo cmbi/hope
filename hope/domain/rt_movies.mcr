@@ -1,17 +1,20 @@
 # YASARA MACRO - MOVIES
-#makes turning and morphing gifs of both the wildtype and mutation of a certain residue.
-#Call from commandline: yasara /data/yasara/mcr/${this_file} "mutant='120'" "target='His'" "pdb='p63.pdb'" "fig='test'" 
-#So, this means Yasara, path to the macro, number of mutated residue (first residue gets nr 1),  three-letter-code for the target residue, name of the pdb pdb, standard name
+#makes turning and morphing gifs of both the wildtype and mutation of a certain
+#residue.  Call from commandline: yasara /data/yasara/mcr/${this_file}
+#"mutant='120'" "target='His'" "pdb='p63.pdb'" "fig='test'" So, this means
+#Yasara, path to the macro, number of mutated residue (first residue gets nr
+#1),  three-letter-code for the target residue, name of the pdb pdb, standard
+#name
 
 Processors 8
 
 # Do not wait for input on error
 OnError Exit
 
-if (target  == "Sec")
+if (target == "Sec" or target == "SEC")
   Exit
-  
-if (target  == "Pyl")
+
+if (target == "Pyl" or target == "PYL")
   Exit
 
 #Prepare scene
@@ -51,15 +54,19 @@ ZoomAtom Res (mutant), steps=0
 
 ###Be careful with prolines!
 
-#Check whether the mutated residue is a Pro, because for Prolines Yasara does not show the complete side chain with the "ShowAtom Sidechain CA" command only. Use "ShowRes" residue and delete CA+1 and CA+2
+#Check whether the mutated residue is a Pro, because for Prolines Yasara does
+#not show the complete side chain with the "ShowAtom Sidechain CA" command
+#only. Use "ShowRes" residue and delete CA+1 and CA+2
 typeMutant=SequenceRes (mutant) Mol (chain) obj 1
 if (typeMutant == "P" )
   ShowRes (mutant) obj 1
   CAposition = ListAtom CA res (mutant) Mol (chain) obj 1
   HideAtom (CAposition+1) obj 1
   Hideatom (CAposition+2) obj 1
-#check whether the new residue is a Pro, because for Prolines Yasara does not show the complete side chain with the "ShowAtom Sidechain CA" command only. Use "ShowRes" and delete CA+1 and CA+2
-if (target == "Pro" )
+#check whether the new residue is a Pro, because for Prolines Yasara does not
+#show the complete side chain with the "ShowAtom Sidechain CA" command only.
+#Use "ShowRes" and delete CA+1 and CA+2
+if (target == "Pro" or target == "PRO" )
   ShowRes (mutant) Mol (chain) obj 2
   CAposition = ListAtom CA res (mutant) obj 2
   HideAtom (CAposition+1) obj 2

@@ -10,7 +10,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
 from hope.domain.models import get_aa_code_for_letter
-from hope.domain import imager, modeler
+from hope.domain import imager, modeler, pdb
 from hope.domain.aligner import align_features
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
@@ -294,9 +294,19 @@ def create_stills(structure_model_data, report_id, position, mutant):
               structure_model_data[0], position, mutant))
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
+
+    # The position of the mutation selected by the user is normalised to between
+    # 1 and the length of the sequence. The downloaded structure or model may
+    # begin at a different position. Offset the position so yasara creates the
+    # correct images.
+    pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
+    _log.debug("PDB start position: {}".format(pdb_start_pos))
+    adjusted_position = position - (pdb_start_pos - 1)
+    _log.debug("Adjusted position: {}".format(adjusted_position))
     mutant_code = get_aa_code_for_letter(mutant)
 
-    image_files = imager.create_stills(pdb_content, position, mutant_code)
+    image_files = imager.create_stills(pdb_content, adjusted_position,
+                                       mutant_code)
     storage.update('reports', {'_id': report_id},
                    {'$set': {'stills': image_files}})
 
@@ -314,9 +324,19 @@ def create_movies(structure_model_data, report_id, position, mutant):
               structure_model_data[0], position, mutant))
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
+
+    # The position of the mutation selected by the user is normalised to between
+    # 1 and the length of the sequence. The downloaded structure or model may
+    # begin at a different position. Offset the position so yasara creates the
+    # correct images.
+    pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
+    _log.debug("PDB start position: {}".format(pdb_start_pos))
+    adjusted_position = position - (pdb_start_pos - 1)
+    _log.debug("Adjusted position: {}".format(adjusted_position))
     mutant_code = get_aa_code_for_letter(mutant)
 
-    image_files = imager.create_movies(pdb_content, position, mutant_code)
+    image_files = imager.create_movies(pdb_content, adjusted_position,
+                                       mutant_code)
     storage.update('reports', {'_id': report_id},
                    {'$set': {'movies': image_files}})
 

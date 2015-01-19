@@ -25,6 +25,7 @@ class WhatifService(object):
     @cm.cache('redis')
     def call(self, method, *args, **kwargs):
         _log.info("Calling whatif method '{}'".format(method))
+        _log.debug("args={}".format(args))
 
         if self._url is None:
             raise ServiceError("WhatifService hasn't been configured")

@@ -64,10 +64,10 @@ if (typeMutant == "P" )
 RayTrace (fig)overview_grey,X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
 #####
 
-if (target  == "Sec")
+if (target == "Sec" or target == "SEC")
   Exit
-  
-if (target  == "Pyl")
+
+if (target == "Pyl" or target == "PYL")
   Exit
 #Create image with mutant and wildtype shown
 DuplicateObj 1
@@ -80,7 +80,7 @@ ColRes (mutant) obj 1, green
 ShowAtom Sidechain CA Res (mutant) 
 
 #check whether the new residue is a Pro, because for Prolines Yasara does not show the complete side chain with the "ShowAtom Sidechain CA" command only. Use "ShowRes" and delete CA+1 and CA+2
-if (target == "Pro" )
+if (target == "Pro" or target == "PRO")
   ShowRes (mutant) obj 2
   CAposition = ListAtom CA res (mutant) obj 2
   HideAtom (CAposition+1) obj 2
