@@ -64,8 +64,14 @@ class ScriptService(object):
         output_path = os.path.join(self._output_dir, output_path)
         _log.debug("Yasara result files will be saved to '{}'".format(
             output_path))
-        if not os.path.exists(output_path):
+        # To workaround a race condition, try to create the path and if it
+        # fails, only re-raise if the folder exists. In python 3.2+ makedirs has
+        # an exists_ok option.
+        try:
             os.makedirs(output_path)
+        except OSError:
+            if not os.path.isdir(output_path):
+                raise
 
         payload = kwargs
         payload.update({'script': script_content})
