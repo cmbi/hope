@@ -52,6 +52,9 @@ class WhatifFeatureProvider(object):
             pos_from = residue1['number']
             pos_to = residue2['number']
 
+            if pos_from == pos_to:
+                _log.warn("Cysteine bridge uses only one amino acid")
+
             if WhatifFeatureProvider._include_residue(residue1):
                 if WhatifFeatureProvider._include_residue(residue2):
                     feature = make_contact_feature('DISULFID', 'whatif',
