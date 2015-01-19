@@ -43,10 +43,10 @@ class EspFeatureProvider(object):
             feature_id = fields[4]
 
             # Get population distribution in Note for later parsing
-            desc = '\t'.join(fields[5:])
+            pop_dist = '\t'.join(fields[5:])
 
             feature = make_point_feature('ESP_VARIANT', 'esp', pos)
-            feature['note'] = desc
+            feature['pop_dist'] = pop_dist
             feature['feature_id'] = feature_id
             feature['mutant'] = mutant
 
