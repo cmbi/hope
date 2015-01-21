@@ -1,4 +1,3 @@
-import datetime
 import logging
 
 from flask import Blueprint, redirect, render_template, url_for
@@ -8,7 +7,7 @@ from hope.storage import storage
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.models import get_aa_for_letter
-from hope.domain.report import create_report, get_report_status, recreate_report
+from hope.domain.report import create_report, recreate_report, get_status
 from hope.frontend.dashboard.forms import InputForm
 
 
@@ -21,28 +20,8 @@ bp = Blueprint('report', __name__, static_folder='/tmp/hope')
 def input():
     form = InputForm()
     if form.validate_on_submit():
-        # If an existing report exists that isn't older than 30 days, redirect
-        # to its progress page; otherwise, start a new job.
-        report = storage.find_one('reports', {
-            'sequence': form.sequence.data,
-            'position': form.position.data,
-            'mutant': form.mutation.data,
-            'created_on': {
-                '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
-            }
-        })
-        if report is not None:
-            _log.info("Found existing report: {}".format(report['_id']))
-
-            task_status = get_report_status(report)
-            if any([s == "FAILURE" for s in task_status.itervalues()]):
-                _log.info("Existing report failed. Recreating.")
-                recreate_report(report)
-            report_id = report['_id']
-        else:
-            report_id = create_report(form.sequence.data,
-                                      form.position.data,
-                                      form.mutation.data)
+        report_id = create_report(form.sequence.data, form.position.data,
+                                  form.mutant.data)
         return redirect(url_for('report.progress', report_id=report_id))
     return render_template("report/input.html", form=form)
 
@@ -54,7 +33,7 @@ def progress(report_id):
         raise ValueError("Report not found: {}".format(report_id))
 
     # If the report failed, try to recreate it.
-    task_status = get_report_status(report)
+    task_status = get_status(report)
     if any([s == "FAILURE" for s in task_status.itervalues()]):
         _log.info("Existing report failed. Recreating.")
         recreate_report(report)

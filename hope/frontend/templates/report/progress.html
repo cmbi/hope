@@ -49,13 +49,20 @@
         }
       }
 
+      function _to_title_case(str) {
+        str = str.replace(/_/g, " ");
+        return str.replace(/(?:^|\s)\w/g, function(match) {
+          return match.toUpperCase();
+        });
+      }
+
       var intervalId = setInterval(update_status, 10000);
 
       update_status();
 
       function update_status() {
         $.getJSON(
-          "{{ url_for('api.get_status', report_id=report_id) }}",
+          "{{ url_for('api.status', report_id=report_id) }}",
           function(data) {
             // Update the table
             rows = '';
@@ -63,7 +70,7 @@
             job_failed = false;
             for (var key in data) {
               status_class = _get_status_class(data[key])
-              rows += "<tr><td>" + key + "</td>" +
+              rows += "<tr><td>" + _to_title_case(key) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
                       data[key] + "</span></td></tr>";
               if (data[key] != "SUCCESS") {

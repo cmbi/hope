@@ -10,7 +10,31 @@ from hope.storage import storage
 _log = logging.getLogger(__name__)
 
 
-def get_report_status(report):
+def create_report(sequence, position, mutant):
+    # If an existing report exists that isn't older than 30 days, redirect
+    # to its progress page; otherwise, start a new job.
+    report = storage.find_one('reports', {
+        'sequence': sequence,
+        'position': position,
+        'mutant': mutant,
+        'created_on': {
+            '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
+        }
+    })
+    if report is not None:
+        _log.info("Found existing report: {}".format(report['_id']))
+
+        task_status = get_status(report)
+        if any([s == "FAILURE" for s in task_status.itervalues()]):
+            _log.info("Existing report failed. Recreating.")
+            recreate_report(report)
+        report_id = report['_id']
+    else:
+        report_id = _create_report(sequence, position, mutant)
+    return report_id
+
+
+def get_status(report):
     tasks = report['tasks']
 
     from hope.application import celery
@@ -24,29 +48,6 @@ def get_report_status(report):
             status = async_result.status
         statuses[task['name']] = status
     return statuses
-
-
-def create_report(sequence, position, mutation):
-    _log.info(("Creating report for sequence '{}' with mutation " +
-              "'{}' for wildtype '{}' at position '{}'").format(
-                  sequence[:20] + "...", mutation,
-                  sequence[position-1:position], position))
-
-    # Add the user sequence to the database and create a new report instance.
-    report_id = storage.insert('reports', make_report(sequence, position,
-                                                      mutation))
-    user_sequence = make_sequence(None, sequence, 'user')
-    user_sequence['report_id'] = report_id
-    storage.insert('sequences', user_sequence)
-
-    _log.info("Report id is '{}'".format(report_id))
-
-    workflow = _get_workflow(report_id, sequence, position, mutation)
-    result = workflow.delay()
-
-    _log.info("Workflow celery id is '{}'".format(result.id))
-
-    return report_id
 
 
 def recreate_report(report):
@@ -103,6 +104,29 @@ def recreate_report(report):
               "'{}' for wildtype '{}' at position '{}'").format(
                   sequence[:20] + "...", mutation,
                   sequence[position-1:position], position))
+
+    _log.info("Report id is '{}'".format(report_id))
+
+    workflow = _get_workflow(report_id, sequence, position, mutation)
+    result = workflow.delay()
+
+    _log.info("Workflow celery id is '{}'".format(result.id))
+
+    return report_id
+
+
+def _create_report(sequence, position, mutation):
+    _log.info(("Creating report for sequence '{}' with mutation " +
+              "'{}' for wildtype '{}' at position '{}'").format(
+                  sequence[:20] + "...", mutation,
+                  sequence[position-1:position], position))
+
+    # Add the user sequence to the database and create a new report instance.
+    report_id = storage.insert('reports', make_report(sequence, position,
+                                                      mutation))
+    user_sequence = make_sequence(None, sequence, 'user')
+    user_sequence['report_id'] = report_id
+    storage.insert('sequences', user_sequence)
 
     _log.info("Report id is '{}'".format(report_id))
 

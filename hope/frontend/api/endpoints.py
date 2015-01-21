@@ -2,11 +2,12 @@ import inspect
 import logging
 import re
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 from flask.json import jsonify
 from bson.objectid import ObjectId
 
-from hope.domain.report import get_report_status
+from hope.domain.report import create_report, get_status
+from hope.frontend.dashboard.forms import InputForm
 from hope.storage import storage
 
 
@@ -15,8 +16,32 @@ _log = logging.getLogger(__name__)
 bp = Blueprint('api', __name__, url_prefix='/api')
 
 
+@bp.route('/create/', methods=['POST'])
+def create():
+    """
+    Creates a report.
+
+    All parameters should be sent as form data.
+
+    :param sequence: The protein sequence.
+    :param position: The position of the mutation in the sequence.
+    :param mutant: The mutant amino acid letter.
+    :return: The id of the report.
+    """
+    form = InputForm(csrf_enabled=False)
+    form.sequence.data = request.form.get('sequence', None)
+    form.position.data = request.form.get('position', None, type=int)
+    form.mutation.data = request.form.get('mutant', None)
+    # TODO: fail if any of above are None
+    if form.validate_on_submit():
+        report_id = create_report(form.sequence.data, form.position.data,
+                                  form.mutation.data)
+        return jsonify({'id': str(report_id)}), 200
+    return jsonify(form.errors), 400
+
+
 @bp.route('/status/<report_id>/', methods=['GET'])
-def get_status(report_id):
+def status(report_id):
     """
     Get the status of a previous job submission.
 
@@ -24,14 +49,19 @@ def get_status(report_id):
     :return: Either PENDING, STARTED, SUCCESS, FAILURE, RETRY, or REVOKED.
     """
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    status = get_report_status(report)
+
+    if report is None:
+        _log.info("Report not found: {}".format(report_id))
+        return jsonify({'error': 'Report not found'}), 404
+
+    status = get_status(report)
 
     return jsonify(status)
 
 
 @bp.route('/', methods=['GET'])
 def api_doc():
-    fs = [get_status]
+    fs = [create, status]
     docs = {}
     for f in fs:
         src = inspect.getsourcelines(f)
@@ -45,5 +75,4 @@ def api_doc():
         method = m.group(2)
         docstring = inspect.getdoc(f)
         docs[url] = (method, docstring)
-
     return render_template('api/docs.html', docs=docs)
