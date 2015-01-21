@@ -27,7 +27,7 @@ class XsspService(object):
         self._url = url
 
     @cm.cache('redis')
-    def create(self, input_type, output_type, data, timeout=600,
+    def create(self, input_type, output_type, data, timeout=7200,
                http_timeout=90, poll=10):
         if self._url is None:
             raise ServiceError("XsspService hasn't been configured")

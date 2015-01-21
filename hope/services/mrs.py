@@ -24,7 +24,7 @@ class MrsBlastService(object):
         self._url = url
 
     @cm.cache('redis')
-    def blast(self, sequence, databank, timeout=600, soap_timeout=90, poll=10):
+    def blast(self, sequence, databank, timeout=7200, soap_timeout=90, poll=10):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
 
