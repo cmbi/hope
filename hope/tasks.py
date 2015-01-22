@@ -3,7 +3,7 @@ import logging
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
-from celery.signals import task_prerun
+from celery.signals import task_failure, task_prerun
 
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
@@ -29,6 +29,22 @@ from hope.storage import Gateway, storage
 
 
 _log = logging.getLogger(__name__)
+
+
+@task_failure.connect
+def task_failure_handler(task_id, exception, *args, **kwargs):
+    report = storage.find_one('reports', {'tasks.id': task_id})
+    workflow_id = report['workflow_id']
+
+    _log.info("Task {} failed. Revoking workflow {}".format(
+        task_id, workflow_id))
+
+    from hope.application import celery
+    for task in report['tasks']:
+        if task['id'] is None or task['id'] == task_id:
+            continue
+        async_result = celery.AsyncResult(task['id'])
+        async_result.revoke(terminate=True)
 
 
 @task_prerun.connect

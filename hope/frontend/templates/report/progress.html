@@ -46,6 +46,8 @@
           return 'label-danger';
         } else if (status == 'SUCCESS') {
           return 'label-success';
+        } else if (status == 'REVOKED') {
+          return 'label-material-brown';
         }
       }
 
@@ -71,6 +73,12 @@
             statuses = data['statuses'];
             for (var i = 0; i < statuses.length; i++) {
               var ts = statuses[i];
+
+              var status_text = ts.status;
+              if (status_text = 'REVOKED') {
+                status_text = 'CANCELLED';
+              }
+
               status_class = _get_status_class(ts.status)
               rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +

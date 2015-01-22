@@ -115,6 +115,10 @@ def recreate_report(report):
     workflow = _get_workflow(report_id, sequence, position, mutation)
     result = workflow.delay()
 
+    # Update the workflow id in the report
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'workflow_id': result.id}})
+
     _log.info("Workflow celery id is '{}'".format(result.id))
 
     return report_id
@@ -137,6 +141,10 @@ def _create_report(sequence, position, mutation):
 
     workflow = _get_workflow(report_id, sequence, position, mutation)
     result = workflow.delay()
+
+    # Add the workflow id to the report
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'workflow_id': result.id}})
 
     _log.info("Workflow celery id is '{}'".format(result.id))
 
