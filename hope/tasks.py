@@ -79,6 +79,10 @@ def blast_pdb(report_id, sequence, position):
     """
     _log.info("Blasting PDB")
     results = mrs_blast.blast(sequence, "pdb")
+
+    if 'hits' not in results:
+        return None
+
     best = select_best_pdb(results['hits'], position)
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
 
@@ -96,6 +100,10 @@ def blast_pdb(report_id, sequence, position):
 def blast_swissprot_uniprot(report_id, sequence, position):
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
+
+    if 'hits' not in results:
+        return None
+
     _log.info("Found {} hits in swissprot".format(len(results)))
     best_sprot = select_best_swissprot(results['hits'], position)
     _log.info("Best sprot is '{}'".format(best_sprot['id']
@@ -129,6 +137,9 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 @celery_app.task
 def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     _log.info("Getting structure features")
+
+    if pdb_blast_hit is None:
+        return None
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -172,6 +183,9 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Getting uniprot features")
 
+    if uniprot_blast_hit is None:
+        return
+
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
@@ -195,6 +209,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
 @celery_app.task
 def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Gettings reprof features")
+
+    if uniprot_blast_hit is None:
+        return
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -221,6 +238,9 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 @celery_app.task
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
+
+    if pdb_blast_hit is None:
+        return
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -257,6 +277,9 @@ def get_interpro_features(report_id, sequence):
 def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Getting esp features")
 
+    if uniprot_blast_hit is None:
+        return
+
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
@@ -278,6 +301,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_hssp_features(structure_model_data, report_id):
+    if structure_model_data is None:
+        return
+
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
@@ -304,6 +330,9 @@ def get_hssp_features(structure_model_data, report_id):
 
 @celery_app.task
 def create_stills(structure_model_data, report_id, position, mutant):
+    if structure_model_data is None:
+        return
+
     assert len(mutant) == 1
 
     # workaround celery bug
@@ -334,6 +363,9 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
 @celery_app.task
 def create_movies(structure_model_data, report_id, position, mutant):
+    if structure_model_data is None:
+        return
+
     assert len(mutant) == 1
 
     # workaround celery bug
