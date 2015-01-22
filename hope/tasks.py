@@ -78,7 +78,12 @@ def blast_pdb(report_id, sequence, position):
     :return: A single blast hit that has been chosen as the best.
     """
     _log.info("Blasting PDB")
-    results = mrs_blast.blast(sequence, "pdb")
+    try:
+        results = mrs_blast.blast(sequence, "pdb")
+    except Exception as e:
+        if "does not exist in database pdbfinder2" in e.message:
+            _log.warn(str(e))
+            return None
 
     if 'hits' not in results:
         return None
