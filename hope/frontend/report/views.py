@@ -21,7 +21,7 @@ def input():
     form = InputForm()
     if form.validate_on_submit():
         report_id = create_report(form.sequence.data, form.position.data,
-                                  form.mutant.data)
+                                  form.mutation.data)
         return redirect(url_for('report.progress', report_id=report_id))
     return render_template("report/input.html", form=form)
 
@@ -33,8 +33,9 @@ def progress(report_id):
         raise ValueError("Report not found: {}".format(report_id))
 
     # If the report failed, try to recreate it.
-    task_status = get_status(report)
-    if any([s == "FAILURE" for s in task_status.itervalues()]):
+    statuses = get_status(report)
+    status_values = [ts['status'] for ts in statuses]
+    if any([s == "FAILURE" for s in status_values]):
         _log.info("Existing report failed. Recreating.")
         recreate_report(report)
     return render_template("report/progress.html", report_id=report_id)

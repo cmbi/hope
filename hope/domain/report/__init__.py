@@ -38,15 +38,20 @@ def get_status(report):
     tasks = report['tasks']
 
     from hope.application import celery
-    statuses = {}
+    statuses = []
 
     for task in tasks:
+        t_status = {'name': task['name']}
+
         if task['id'] is None:
-            status = "PENDING"
+            t_status['status'] = "PENDING"
         else:
             async_result = celery.AsyncResult(task['id'])
-            status = async_result.status
-        statuses[task['name']] = status
+            t_status['status'] = async_result.status
+            if t_status['status'] == 'FAILURE':
+                t_status['error'] = str(async_result.info)
+
+        statuses.append(t_status)
     return statuses
 
 

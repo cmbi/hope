@@ -68,15 +68,17 @@
             rows = '';
             job_succeeded = true;
             job_failed = false;
-            for (var key in data) {
-              status_class = _get_status_class(data[key])
-              rows += "<tr><td>" + _to_title_case(key) + "</td>" +
+            statuses = data['statuses'];
+            for (var i = 0; i < statuses.length; i++) {
+              var ts = statuses[i];
+              status_class = _get_status_class(ts.status)
+              rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
-                      data[key] + "</span></td></tr>";
-              if (data[key] != "SUCCESS") {
+                      ts.status + "</span></td></tr>";
+              if (ts.status != "SUCCESS") {
                 job_succeeded = false;
               }
-              if (data[key] == "FAILURE") {
+              if (ts.status == "FAILURE") {
                 job_failed = true;
               }
             }

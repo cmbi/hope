@@ -54,9 +54,9 @@ def status(report_id):
         _log.info("Report not found: {}".format(report_id))
         return jsonify({'error': 'Report not found'}), 404
 
-    status = get_status(report)
+    statuses = get_status(report)
 
-    return jsonify(status)
+    return jsonify({'statuses': statuses})
 
 
 @bp.route('/', methods=['GET'])
