@@ -50,6 +50,6 @@ XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
 
 # Service Paths
-YASARA_OUTPUT_DIR = '/tmp/hope/yasara/'
-ESP_OUTPUT_DIR = '/tmp/hope/esp/'
-UNIPROT_OUTPUT_DIR = '/tmp/hope/uniprot'
+YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'
+ESP_OUTPUT_DIR = '/var/local/hope/esp/'
+UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot'
