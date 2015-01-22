@@ -34,8 +34,11 @@ def create():
     form.mutation.data = request.form.get('mutant', None)
     # TODO: fail if any of above are None
     if form.validate_on_submit():
-        report_id = create_report(form.sequence.data, form.position.data,
-                                  form.mutation.data)
+        try:
+            report_id = create_report(form.sequence.data, form.position.data,
+                                      form.mutation.data)
+        except ValueError as e:
+            return jsonify(str(e))
         return jsonify({'id': str(report_id)}), 200
     return jsonify(form.errors), 400
 

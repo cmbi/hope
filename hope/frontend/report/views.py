@@ -22,6 +22,7 @@ def input():
     if form.validate_on_submit():
         report_id = create_report(form.sequence.data, form.position.data,
                                   form.mutation.data)
+
         return redirect(url_for('report.progress', report_id=report_id))
     return render_template("report/input.html", form=form)
 
