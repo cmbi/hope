@@ -49,6 +49,12 @@ class HsspFeatureProvider(object):
         m_aligned = re.search(HsspFeatureProvider.RE_NUM_ALIGNED, hssp_data)
         num_aligned = None if not m_aligned else int(m_aligned.group(1))
 
+        # VARIABILITY_HSSP features are in the ignore list. Just don't make them
+        # here.
+        # var_features = map(partial(self._make_var_feature, num_aligned),
+        #                 re.finditer(self.RE_RI, hssp_data))
+        # assert None not in var_features
+
         pr_features = list(itertools.chain.from_iterable(
             map(partial(HsspFeatureProvider._make_profile_features,
                         num_aligned),
