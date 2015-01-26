@@ -66,3 +66,37 @@ def test_get_residue_dssp(mock_whatif):
     eq_(features[3]['type_'], 'HELIX')
     eq_(features[3]['beg'], 7)
     eq_(features[3]['end'], 10)
+
+
+@patch('hope.domain.features.providers.whatif.whatif')
+@with_setup(setup, teardown)
+def test_get_cysteine_metal(mock_whatif):
+    test_data = [
+        {'cysteine': [{'pdb_number': 1081, 'chain': 'A', 'insertion_code': None,
+                       'number': 130, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'A', 'insertion_code': None,
+                       'number': 419, 'model_number': 0, 'type': 'ZN'}]},
+        {'cysteine': [{'pdb_number': 1089, 'chain': 'A', 'insertion_code': None,
+                       'number': 138, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'A', 'insertion_code': None,
+                       'number': 419, 'model_number': 0, 'type': 'ZN'}]},
+        {'cysteine': [{'pdb_number': 1092, 'chain': 'A', 'insertion_code': None,
+                       'number': 141, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'A', 'insertion_code': None,
+                       'number': 419, 'model_number': 0, 'type': 'ZN'}]},
+        {'cysteine': [{'pdb_number': 1081, 'chain': 'B', 'insertion_code': None,
+                       'number': 338, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'B', 'insertion_code': None,
+                       'number': 424, 'model_number': 0, 'type': 'ZN'}]},
+        {'cysteine': [{'pdb_number': 1089, 'chain': 'B', 'insertion_code': None,
+                       'number': 346, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'B', 'insertion_code': None,
+                       'number': 424, 'model_number': 0, 'type': 'ZN'}]},
+        {'cysteine': [{'pdb_number': 1092, 'chain': 'B', 'insertion_code': None,
+                       'number': 349, 'model_number': 0, 'type': 'CYS'},
+                      {'pdb_number': 2162, 'chain': 'B', 'insertion_code': None,
+                       'number': 424, 'model_number': 0, 'type': 'ZN'}]}]
+    mock_whatif.call.return_value = test_data
+
+    features = WhatifFeatureProvider._get_cysteine_metal('4BUE')
+    eq_(len(features), 6)

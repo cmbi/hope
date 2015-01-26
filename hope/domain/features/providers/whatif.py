@@ -81,6 +81,8 @@ class WhatifFeatureProvider(object):
 
         cysteine_metals = whatif.call('ShowCysteineMetal', ac_code)
 
+        print cysteine_metals
+
         features = []
         for cysteine_metal in cysteine_metals:
             residue = cysteine_metal['cysteine'][0]
@@ -89,7 +91,7 @@ class WhatifFeatureProvider(object):
                 position = residue['number']
                 feature = make_point_feature('CYSTEINE_METAL_CONTACT',
                                              'whatif', position)
-                feature['note'] = metal['type_']
+                feature['note'] = metal['type']
                 features.append(feature)
 
         features = filter(lambda f: f is not None, features)

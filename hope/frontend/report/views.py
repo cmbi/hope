@@ -13,7 +13,7 @@ from hope.frontend.dashboard.forms import InputForm
 
 _log = logging.getLogger(__name__)
 
-bp = Blueprint('report', __name__, static_folder='/tmp/hope')
+bp = Blueprint('report', __name__, static_folder='/var/local/hope')
 
 
 @bp.route("/input", methods=['GET', 'POST'])
