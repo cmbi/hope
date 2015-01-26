@@ -28,7 +28,8 @@ def create_report(sequence, position, mutant):
         _log.info("Found existing report: {}".format(report['_id']))
 
         task_status = get_status(report)
-        if any([s == "FAILURE" for s in task_status.itervalues()]):
+        _log.info(task_status)
+        if any([s['status'] == "FAILURE" for s in task_status]):
             _log.info("Existing report failed. Recreating.")
             recreate_report(report)
         report_id = report['_id']
