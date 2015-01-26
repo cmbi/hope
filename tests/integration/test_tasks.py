@@ -31,7 +31,7 @@ def teardown():
 @with_setup(setup, teardown)
 def test_blast_pdb_entry_not_in_pdbfinder2(mock_mrs_blast):
     mock_mrs_blast.side_effect = Exception(
-        "Entry 1abc does not exist in database pdbfinder2")
+        "Entry 1abc does not exist in databank pdbfinder2")
 
     from hope.tasks import blast_pdb
     result = blast_pdb("fake-id", "fake-seq", 10)

@@ -84,6 +84,7 @@ def blast_pdb(report_id, sequence, position):
         if "does not exist in databank pdbfinder2" in e.message:
             _log.warn(str(e))
             return None
+        raise
 
     if 'hits' not in results:
         return None
