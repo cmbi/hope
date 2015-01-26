@@ -24,7 +24,7 @@ def residue_by_profile(type_, wildtype, features, profile_val):
     for f in fs:
         if f['mutant'] == wildtype.letter:
             continue
-        if 'value' in f and f['value'] >= profile_val:
+        if f['score'] >= profile_val:
             return f['mutant']
     return None
 
