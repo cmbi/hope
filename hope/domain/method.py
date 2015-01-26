@@ -150,8 +150,23 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         raise ValueError("Both pdb hits must have a 'hit_type' value")
 
     # Get data for each hit from pdbfinder2
-    h1_pdbf_entry = mrs_search.call('GetEntry', 'pdbfinder2', pdb_hit1['id'])
-    h2_pdbf_entry = mrs_search.call('GetEntry', 'pdbfinder2', pdb_hit2['id'])
+    try:
+        h1_pdbf_entry = mrs_search.call(
+            'GetEntry', 'pdbfinder2', pdb_hit1['id'])
+    except Exception as e:
+        if "does not exist in databank pdbfinder2" in e.message:
+            h1_pdbf_entry = ""
+        else:
+            raise
+
+    try:
+        h2_pdbf_entry = mrs_search.call(
+            'GetEntry', 'pdbfinder2', pdb_hit2['id'])
+    except Exception as e:
+        if "does not exist in databank pdbfinder2" in e.message:
+            h2_pdbf_entry = ""
+        else:
+            raise
 
     # If the second pdb hit has an experimental method of other, we know the
     # first pdb hit is better.
