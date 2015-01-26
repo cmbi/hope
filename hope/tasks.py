@@ -81,7 +81,7 @@ def blast_pdb(report_id, sequence, position):
     try:
         results = mrs_blast.blast(sequence, "pdb")
     except Exception as e:
-        if "does not exist in database pdbfinder2" in e.message:
+        if "does not exist in databank pdbfinder2" in e.message:
             _log.warn(str(e))
             return None
 
