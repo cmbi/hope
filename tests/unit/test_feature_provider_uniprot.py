@@ -179,3 +179,51 @@ def test_get_features(mock_uniprot):
     eq_(features[0]['references'], 'PubMed:2030914')
     eq_(features[1]['references'],
         'PubMed:2030914 ; 10.1101/gr.2596504')
+
+
+@patch('hope.domain.features.providers.uniprot.uniprot')
+def test_get_features_position_value_unknown(mock_uniprot):
+    # This is partial data from P22681. Data not required for the test has been
+    # removed and some data has been changed to suit the test.
+    test_data = """<?xml version="1.0" encoding="UTF-8"?>
+        <uniprot xmlns="http://uniprot.org/uniprot"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="">
+        <entry dataset="Swiss-Prot"
+               created="1991-08-01"
+               modified="2014-10-01"
+               version="178">
+            <feature type="signal peptide" evidence="5">
+                <location>
+                    <begin position="1"/>
+                    <end status="unknown"/>
+                </location>
+            </feature>
+            <feature type="propeptide" description="Activation peptide"
+                     id="PRO_0000025930">
+                <location>
+                    <begin status="unknown"/>
+                    <end position="124"/>
+                </location>
+            </feature>
+            <feature type="chain" description="Plasmepsin-2"
+                     id="PRO_0000025931">
+                <location>
+                    <begin position="125"/>
+                    <end position="453"/>
+                </location>
+            </feature>
+            <feature type="active site" evidence="6">
+                <location>
+                    <position position="158"/>
+                </location>
+            </feature>
+        </entry>
+        </uniprot>
+    """
+    mock_uniprot.get_dataset_entry.return_value = test_data
+
+    features = UniprotFeatureProvider.get_features('P46925')
+    eq_(len(features), 1)
+    eq_(features[0]['beg'], 158)
+    eq_(features[0]['end'], 158)
