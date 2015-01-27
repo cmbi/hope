@@ -45,6 +45,14 @@ def progress(report_id):
 @bp.route("/report/<report_id>", methods=['GET'])
 def report(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    # If the report failed, redirect to the progress page.
+    statuses = get_status(report)
+    status_values = [ts['status'] for ts in statuses]
+    if any([s == "FAILURE" for s in status_values]):
+        _log.info("Report failed, redirecting to progress page.")
+        return redirect(url_for('report.progress', report_id=report_id))
+
     sequence = storage.find_one('sequences', {'report_id': ObjectId(report_id),
                                               'source': 'user'})
     assert sequence is not None
