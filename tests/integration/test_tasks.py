@@ -39,6 +39,42 @@ def test_blast_pdb_entry_not_in_pdbfinder2(mock_mrs_blast):
 
 
 @with_setup(setup, teardown)
+def test_tasks_no_blast_hit():
+    """
+    Tests that tasks that use blast hits check correctly for None.
+    """
+    from hope.tasks import get_structure_features
+    result = get_structure_features([None], 'fake-id', 'fake-seq', 10)
+    eq_(result, None)
+
+    from hope.tasks import get_uniprot_features
+    result = get_uniprot_features([None], 'fake-id')
+    eq_(result, None)
+
+    from hope.tasks import get_reprof_features
+    result = get_reprof_features([None], 'fake-id')
+    eq_(result, None)
+
+    from hope.tasks import get_pisa_features
+    result = get_pisa_features([None], 'fake-id')
+    eq_(result, None)
+
+    from hope.tasks import get_esp_features
+    result = get_esp_features([None], 'fake-id')
+    eq_(result, None)
+
+    from hope.tasks import get_hssp_features
+    result = get_hssp_features([None], 'fake-id')
+    eq_(result, None)
+
+    from hope.tasks import create_stills
+    create_stills([None], 'fake-id', 10, 'P')
+
+    from hope.tasks import create_movies
+    create_movies([None], 'fake-id', 10, 'P')
+
+
+@with_setup(setup, teardown)
 def test_remove_old_reports():
     report1 = make_report("AMELK", 5, "G")
     report1['created_on'] = report1['created_on'] - datetime.timedelta(days=29)

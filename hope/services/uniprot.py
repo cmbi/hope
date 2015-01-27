@@ -83,7 +83,7 @@ class HumsavarService(object):
         return content
 
     def _download_humsavar(self, filename):
-        _log.info("Downloading latest humsavart.txt")
+        _log.info("Downloading latest humsavar.txt")
 
         ftp_server, ftp_filename = self._url.split('/', 1)
 

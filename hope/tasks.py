@@ -144,14 +144,13 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     _log.info("Getting structure features")
 
-    if pdb_blast_hit is None:
-        return None
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(pdb_blast_hit, list):
         pdb_blast_hit = pdb_blast_hit[0]
 
+    if pdb_blast_hit is None:
+        return None
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
@@ -189,13 +188,13 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Getting uniprot features")
 
-    if uniprot_blast_hit is None:
-        return
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
+
+    if uniprot_blast_hit is None:
+        return
 
     features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
 
@@ -216,13 +215,13 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
 def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Gettings reprof features")
 
-    if uniprot_blast_hit is None:
-        return
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
+
+    if uniprot_blast_hit is None:
+        return
 
     sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
@@ -245,13 +244,13 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
 
-    if pdb_blast_hit is None:
-        return
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(pdb_blast_hit, list):
         pdb_blast_hit = pdb_blast_hit[0]
+
+    if pdb_blast_hit is None:
+        return
 
     features = PisaFeatureProvider.get_features(pdb_blast_hit['id'])
 
@@ -283,13 +282,14 @@ def get_interpro_features(report_id, sequence):
 def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Getting esp features")
 
-    if uniprot_blast_hit is None:
-        return
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(uniprot_blast_hit, list):
         uniprot_blast_hit = uniprot_blast_hit[0]
+
+    if uniprot_blast_hit is None:
+        return
+
     features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
 
     _log.info("Found {} features in esp".format(len(features)))
@@ -307,13 +307,13 @@ def get_esp_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_hssp_features(structure_model_data, report_id):
-    if structure_model_data is None:
-        return
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
+
+    if structure_model_data is None:
+        return
 
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
@@ -336,15 +336,15 @@ def get_hssp_features(structure_model_data, report_id):
 
 @celery_app.task
 def create_stills(structure_model_data, report_id, position, mutant):
-    if structure_model_data is None:
-        return
-
     assert len(mutant) == 1
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
+
+    if structure_model_data is None:
+        return
 
     _log.info("Creating stills for '{}' at pos '{}' for mutant '{}'".format(
               structure_model_data[0], position, mutant))
@@ -369,15 +369,15 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
 @celery_app.task
 def create_movies(structure_model_data, report_id, position, mutant):
-    if structure_model_data is None:
-        return
-
     assert len(mutant) == 1
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
+
+    if structure_model_data is None:
+        return
 
     _log.info("Creating movies for '{}' at pos '{}' for mutant '{}'".format(
               structure_model_data[0], position, mutant))
