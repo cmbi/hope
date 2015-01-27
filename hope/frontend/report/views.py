@@ -1,6 +1,8 @@
 import logging
+import os
 
-from flask import Blueprint, redirect, render_template, url_for
+from flask import (Blueprint, current_app, redirect, render_template,
+                   send_from_directory, url_for)
 from bson.objectid import ObjectId
 
 from hope.storage import storage
@@ -13,7 +15,7 @@ from hope.frontend.dashboard.forms import InputForm
 
 _log = logging.getLogger(__name__)
 
-bp = Blueprint('report', __name__, static_folder='/var/local/hope')
+bp = Blueprint('report', __name__)
 
 
 @bp.route("/input", methods=['GET', 'POST'])
@@ -72,8 +74,16 @@ def report(report_id):
     mutant = get_aa_for_letter(report['mutant'])
     position = report['position']
 
-    images = {still.rsplit('_')[-1]: still for still in report['stills']}
-    movies = {movie.rsplit('_')[-1]: movie for movie in report['movies']}
+    # Collect the image and movie paths. The views need the last folder and
+    # filename only.
+    images = {still.rsplit('_')[-1]: os.path.join(
+        os.path.basename(os.path.dirname(still)),
+        os.path.basename(still))
+        for still in report['stills']}
+    movies = {movie.rsplit('_')[-1]: os.path.join(
+        os.path.basename(os.path.dirname(movie)),
+        os.path.basename(movie))
+        for movie in report['movies']}
 
     # Get all features affected by this mutation
     fs = storage.find('features', {'sequence_id': sequence['_id']})
@@ -111,3 +121,9 @@ def report(report_id):
                            features=features,
                            adjacent_features=adjacent_features,
                            images=images, movies=movies)
+
+
+@bp.route('/yasara/<path:filename>')
+def yasara_file(filename):
+    return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
+                               filename)
