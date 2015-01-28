@@ -1,8 +1,13 @@
+import logging
+
 from bson.objectid import ObjectId
 
 from hope.domain import aligner
 from hope.domain.models import get_aa_for_letter
 from hope.storage import storage
+
+
+_log = logging.getLogger(__name__)
 
 
 def blosum62(res1_letter, res2_letter):
@@ -15,8 +20,14 @@ def get_residue_function(domain_fts):
     return "unknown"
 
 
-def get_touched_domains(spatial_fts):
-    return []
+def get_touched_domains(spatial_fts, domain_fts):
+    for spatial_ft in spatial_fts:
+        pos_to = spatial_ft['pos_to']
+        touched_domains = filter(
+            lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
+        # TODO: Remove duplicates from touched domains.
+        #       Actually, don't add them in the first place.
+    _log.debug("Found {} unique contacted domains".format(len(touched_domains)))
 
 
 def residue_by_profile(type_, wildtype, features, profile_val):
