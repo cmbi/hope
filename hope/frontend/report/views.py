@@ -55,6 +55,11 @@ def report(report_id):
         _log.info("Report failed, redirecting to progress page.")
         return redirect(url_for('report.progress', report_id=report_id))
 
+    # If the report is still running, redirect to the progress page.
+    if any([s == "PENDING" or s == "STARTED" for s in status_values]):
+        _log.info("Report still running, redirecting to progress page.")
+        return redirect(url_for('report.progress', report_id=report_id))
+
     sequence = storage.find_one('sequences', {'report_id': ObjectId(report_id),
                                               'source': 'user'})
     assert sequence is not None
