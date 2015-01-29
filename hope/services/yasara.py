@@ -113,7 +113,7 @@ class ScriptService(object):
         # names are added, in new releases of yasara, hence the loop.
         error_filenames = ['yasara.err', 'errorexit.txt']
         for error_filename in error_filenames:
-            error_filepath = os.path.join(self.output_dir, error_filename)
+            error_filepath = os.path.join(output_path, error_filename)
             if error_filepath in extracted_files:
                 with open(error_filepath, "r") as f:
                     content = f.read()
