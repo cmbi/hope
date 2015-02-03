@@ -36,6 +36,7 @@ MONGODB_DB_NAME = 'hope'
 # Service URLs
 ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
+GO_URL = 'http://www.ebi.ac.uk/ontology-lookup/OntologyQuery.wsdl'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
@@ -48,6 +49,9 @@ UNIPROT_URL = 'http://www.uniprot.org'
 WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
+
+# Files
+#GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
 
 # Service Paths
 YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'

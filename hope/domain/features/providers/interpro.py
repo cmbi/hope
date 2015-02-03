@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 
 from hope.domain.factory import make_range_feature
+from hope.domain.go_terms.providers.ebi import GoTermProvider
 from hope.services.interpro import interpro
 
 
@@ -36,10 +37,16 @@ class InterproFeatureProvider(object):
             ipro_desc = entry_elem.get("desc")
 
             # Parse go data
+            go_term_provider = GoTermProvider()
             go_ac_codes = []
+            go_terms = []
             for go_xref_elem in entry_elem.findall('p:go-xref',
                                                    namespaces=ns_map):
-                go_ac_codes.append(go_xref_elem.get('id'))
+                go_id = go_xref_elem.get('id')
+                go_ac_codes.append(go_id)
+                term = go_term_provider.get_filtered_go_term(go_id)
+                if term is not None:
+                    go_terms.append(term)
 
             # Create one feature per domain residue range.
             for location_elem in match_elem.find('.//p:locations',
@@ -47,12 +54,12 @@ class InterproFeatureProvider(object):
                 beg = int(location_elem.get('start'))
                 end = int(location_elem.get('end'))
                 feature = make_range_feature('INTERPRO', 'interpro', beg, end)
-                feature['note'] = ipro_desc
-                feature['ac_code'] = ipro_ac_code
-                feature['go_ac_codes'] = go_ac_codes
                 if feature is not None:
+                    feature['note'] = ipro_desc
+                    feature['ac_code'] = ipro_ac_code
+                    feature['go_ac_codes'] = go_ac_codes
+                    feature['go_terms'] = go_terms
                     features.append(feature)
-
         features = InterproFeatureProvider._merge(features)
 
         _log.info("Got {} features from interpro".format(len(features)))
@@ -105,10 +112,11 @@ class InterproFeatureProvider(object):
                     # merged values.
                     feature = make_range_feature('INTERPRO', 'interpro',
                                                  rng_beg, rng_end)
+                    assert feature is not None
                     feature['note'] = pfs[0]['note']
                     feature['ac_code'] = pfs[0]['ac_code']
                     feature['go_ac_codes'] = go_ac_codes
-                    assert feature is not None
+                    feature['go_terms'] = pfs[0]['go_terms']
                     reduced.append(feature)
 
                     # Clear the previous values apart from the current one,

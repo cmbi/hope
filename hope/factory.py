@@ -73,32 +73,34 @@ def create_app(settings=None):
     toolbar.init_app(app)
 
     # Initialise services
-    from hope.services.helpers.cache import cache_manager as cm
-    from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search
-    from hope.services.whatif import whatif
-    from hope.services.yasara import yasara_script
-    from hope.services.uniprot import humsavar, uniprot
-    from hope.services.interpro import interpro
-    from hope.services.reprof import reprof
-    from hope.services.pisa import pisa
     from hope.services.esp import esp
+    from hope.services.ebi import go
+    from hope.services.helpers.cache import cache_manager as cm
+    from hope.services.interpro import interpro
+    from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search
+    from hope.services.pisa import pisa
+    from hope.services.reprof import reprof
+    from hope.services.uniprot import humsavar, uniprot
+    from hope.services.whatif import whatif
     from hope.services.xssp import xssp
+    from hope.services.yasara import yasara_script
     cm.load_config(app.config['CACHE_CONFIG'])
+    esp.output_dir = app.config['ESP_OUTPUT_DIR']
+    esp.url = app.config['ESP_URL']
+    go.url = app.config['GO_URL']
+    humsavar.output_dir = app.config['UNIPROT_OUTPUT_DIR']
+    humsavar.url = app.config['HUMSAVAR_URL']
+    interpro.url = app.config['INTERPRO_URL']
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_clustal.url = app.config['MRS_CLUSTAL_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
-    whatif.url = app.config['WHATIF_URL']
-    yasara_script.url = app.config['YASARA_URL']
-    yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
-    humsavar.url = app.config['HUMSAVAR_URL']
-    humsavar.output_dir = app.config['UNIPROT_OUTPUT_DIR']
-    uniprot.url = app.config['UNIPROT_URL']
-    interpro.url = app.config['INTERPRO_URL']
-    reprof.url = app.config['REPROF_URL']
     pisa.url = app.config['PISA_URL']
-    esp.url = app.config['ESP_URL']
-    esp.output_dir = app.config['ESP_OUTPUT_DIR']
+    reprof.url = app.config['REPROF_URL']
+    uniprot.url = app.config['UNIPROT_URL']
+    whatif.url = app.config['WHATIF_URL']
     xssp.url = app.config['XSSP_URL']
+    yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
+    yasara_script.url = app.config['YASARA_URL']
 
     # Database
     from hope.storage import storage

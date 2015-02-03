@@ -1,11 +1,12 @@
 from mock import patch
-from nose.tools import eq_
+from nose.tools import eq_, ok_
 
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 
 
 @patch('hope.domain.features.providers.interpro.interpro')
-def test_get_features(mock_interpro):
+@patch('hope.domain.features.providers.interpro.GoTermProvider')
+def test_get_features(mock_gtp, mock_interpro):
     # XML response from interpro with unrequired data removed.
     test_data = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <protein-matches
@@ -50,8 +51,21 @@ def test_get_features(mock_interpro):
         """
     mock_interpro.run.return_value = test_data
 
+    test_data2 = {
+        'id': 'GO:0070283',
+        'interesting_parents': [
+            {'id': 'GO:0003824',
+             'interesting_parents': [
+                 {'id': 'GO:0003674',
+                  'interesting_parents': [],
+                  'name': 'GO:0003674'}],
+             'name': 'GO:0003824'}],
+        'name': 'GO:0070283'}
+    mock_gtp.return_value.get_filtered_go_term.return_value = test_data2
+
     features = InterproFeatureProvider.get_features("dummy_sequence")
     eq_(len(features), 1)
     eq_(features[0]['beg'], 2)
     eq_(features[0]['end'], 46)
     eq_(features[0]['go_ac_codes'], ['GO:0006952'])
+    ok_('go_terms' in features[0])

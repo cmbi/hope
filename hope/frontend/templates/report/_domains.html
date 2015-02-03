@@ -77,7 +77,7 @@
 
 {% set spatial_fts = get_features("SPATIAL", features) %}
 {% set residue_function = get_residue_function(domain_fts) %}
-{% set touched_domains = get_touched_domains(spatial_fts) %}
+{% set touched_domains = get_touched_domains(spatial_fts, domain_fts) %}
 
 {% if touched_domains | length > 0 %}
   {% for touched_domain in touched_domains %}
