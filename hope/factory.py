@@ -74,7 +74,7 @@ def create_app(settings=None):
 
     # Initialise services
     from hope.services.esp import esp
-    from hope.services.go import go
+    from hope.services.ebi import go
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.interpro import interpro
     from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search

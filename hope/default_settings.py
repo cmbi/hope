@@ -50,6 +50,9 @@ WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://wiws.cmbi.ru.nl:8081/cgi-bin/yasara.cgi'
 
+# Files
+#GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
+
 # Service Paths
 YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'
 ESP_OUTPUT_DIR = '/var/local/hope/esp/'
