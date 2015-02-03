@@ -17,7 +17,28 @@ def blosum62(res1_letter, res2_letter):
 
 
 def get_residue_function(domain_fts):
-    return "unknown"
+    interpro_domains = set(
+        reduce(lambda acc, gac: acc.extend(gac['go_ac_codes']), domain_fts, []))
+
+    result = {}
+    for ip in interpro_domains:
+        go_terms = ip['go_terms']
+        go_terms.extend(reduce(
+            lambda acc, gt: acc.extend(gt['interesting_parents']),
+            go_terms, []))
+
+        for gt in go_terms:
+            category = 'unknown'
+            if 'activity' in gt['name']:
+                category = 'activity'
+            elif 'regulator' in gt['name']:
+                category = 'regulator'
+            elif 'inhibitor' in gt['name']:
+                category = 'inhibitor'
+            elif 'binding' in gt['name']:
+                category = 'binding'
+            result[ip] = category
+    return result
 
 
 def get_touched_domains(spatial_fts, domain_fts):
