@@ -48,3 +48,22 @@ def test_get_all_parents():
                 'GO:0034654', 'GO:0046483', 'GO:0016070', 'GO:0044238',
                 'GO:0044271', 'GO:0051252', 'GO:0044237', 'GO:0043170',
                 'GO:0010556', 'GO:0006351', 'GO:0019438'])
+
+
+@with_setup(setup, teardown)
+def test_get_filtered_go_term():
+    go_term_provider = GoTermProvider()
+    terms = go_term_provider.get_filtered_go_term('GO:0070283')
+
+    expected = {
+        'id': 'GO:0070283',
+        'interesting_parents': [{
+            'id': 'GO:0003824',
+            'interesting_parents': [{
+                'id': 'GO:0003674',
+                'interesting_parents': [],
+                'name': 'molecular_function'}],
+            'name': 'catalytic activity'}],
+        'name': 'radical SAM enzyme activity'}
+
+    eq_(terms, expected)

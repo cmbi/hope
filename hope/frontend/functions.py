@@ -25,9 +25,29 @@ def get_touched_domains(spatial_fts, domain_fts):
         pos_to = spatial_ft['pos_to']
         touched_domains = filter(
             lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
-        # TODO: Remove duplicates from touched domains.
-        #       Actually, don't add them in the first place.
+    # Remove duplicates from touched domains.
+    touched_domains = list(set(touched_domains))
     _log.debug("Found {} unique contacted domains".format(len(touched_domains)))
+
+    result = {}
+    for td in touched_domains:
+        go_terms = td['go_terms']
+        go_terms.extend(reduce(
+            lambda acc, gt: acc.extend(gt['interesting_parents']),
+            go_terms, []))
+
+        for gt in go_terms:
+            category = 'unknown'
+            if 'activity' in gt['name']:
+                category = 'activity'
+            elif 'regulator' in gt['name']:
+                category = 'regulator'
+            elif 'inhibitor' in gt['name']:
+                category = 'inhibitor'
+            elif 'binding' in gt['name']:
+                category = 'binding'
+            result[td] = category
+    return result
 
 
 def residue_by_profile(type_, wildtype, features, profile_val):
