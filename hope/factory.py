@@ -120,7 +120,8 @@ def create_app(settings=None):
                                          residue_by_profile,
                                          residue_by_blosum62,
                                          get_residue_function,
-                                         get_touched_domains)
+                                         get_touched_domains,
+                                         is_buried)
     app.jinja_env.globals['get_feature'] = get_feature
     app.jinja_env.globals['get_feature_mutant'] = get_feature_mutant
     app.jinja_env.globals['get_features'] = get_features
@@ -130,6 +131,7 @@ def create_app(settings=None):
     app.jinja_env.globals['residue_by_blosum62'] = residue_by_blosum62
     app.jinja_env.globals['get_residue_function'] = get_residue_function
     app.jinja_env.globals['get_touched_domains'] = get_touched_domains
+    app.jinja_env.globals['is_buried'] = is_buried
 
     # Register blueprints
     from hope.frontend.api.endpoints import bp as api_bp

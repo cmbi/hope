@@ -1,5 +1,155 @@
-<!-- TODO: Metal contacts -->
+<!-- Metal contacts -->
 
+{% set ft_metal = get_feature("METAL", features) %}
+{% set ft_ca_bind = get_feature("CA_BIND", features) %}
+{% set ft_cys_metal_contact = get_feature("CYSTEINE_METAL_CONTACT", features) %}
+
+{% if ft_metal or ft_ca_bind or ft_cys_metal_contact %}
+  {% set nb_ft_metal = get_feature("METAL", adjacent_features) %}
+  {% set nb_ft_ca_bind = get_feature("CA_BIND", adjacent_features) %}
+  {% set nb_ft_cys_metal_contact = get_feature("CYSTEINE_METAL_CONTACT", adjacent_features) %}
+  {% if nb_ft_metal or
+        nb_ft_ca_bind or
+        nb_cys_metal_contact %}
+    <p>
+      The mutated residue is not in contact with a metal, however, one of the
+      neighbouring residues does make a metal-contact that might be affected by
+      the mutation in its vicinity.
+    </p>
+  {% endif %}
+{% else %}
+  {% if ft_ca_bind %}
+    {% set note = "Calcium" %}
+  {% elif ft_cys_metal_contact %}
+    {% set note = ft_cys_metal_contact['note'] %}
+  {% elif ft_metal %}
+    {% set note = ft_metal['note'] %}
+  {% else %}
+    {% set note = "unspecified metal" %}
+  {% endif %}
+
+  {% if ft_cys_metal_contact %}
+    <p>
+      The cysteine residue that was originally located on this position was
+      involved in a metal contact with {{ note }}.
+    </p>
+  {% elif ft_metal %}
+    {% if ft_metal['source'] == 'whatif' %}
+      {% if ft_metal['score'] > 0.24 %}
+        <p>
+          In the 3D-structure can be seen that the wild-type was involved in a
+          metal-ion contact.
+        </p>
+      {% endif %}
+    {% elif ft_metal['source'] == 'uniprot' %}
+      <p>
+        In the Uniprot database is annotated that the wild-type was involved in
+        a metal-ion contact.
+      </p>
+    {% endif %}
+  {% endif %}
+
+  {% if wildtype.size != mutant.size %}
+    <!-- DUP: This block is duplicated from _amino_acids.html -->
+    <p>
+      {% if mutant.size < wildtype.size %}
+        The mutant residue is smaller than the wild-type residue.
+      {% elif mutant.size > wildtype.size %}
+        The mutant residue is bigger than the wild-type residue.
+      {% endif %}
+      This can disturb either the contacts with the other transmembrane
+      domains or with the lipid-membrane.
+    </p>
+    <p>
+      The size differences between the wild-type and mutant residue disturb the
+      interaction with the metal-ion: "{{ note }}".
+    </p>
+  {% endif %}
+
+  {% if wildtype.charge != mutant.charge %}
+    {# In case a positive charged is introduced (and the wildtype was not
+       already positive) there will be repulsion or in case the negative charge
+       is lost #}
+
+    {# 1 = positive, 2 = negative #}
+    {% if mutant.charge == 1 and wildtype.charge != 1 %}
+      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      <p>
+        {% if wildtype.charge.value == 3 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was neutral, the mutant residue is positively
+            charged.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was neutral, the mutant residue is negatively
+            charged.
+          {% endif %}
+        {% elif wildtype.charge == 1 %}
+          {% if mutant.charge == 3 %}
+            The wild-type residue was positively charged, the mutant residue is
+            neutral.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was positively charged, the mutant residue is
+            negatively charged.
+          {% endif %}
+        {% elif wildtype.charge == 2 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            positively charged.
+          {% elif mutant.charge == 3 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            neutral.
+          {% endif %}
+        {% endif %}
+        This can disturb the (ionic) interactions with the other transmembrane
+        helices.
+      </p>
+      <p>
+        Because a positive charge is introduced very close to the positively
+        charged metal "{{ note }}" there will be repulsion and destabilization
+        of the domain.
+      </p>
+    {% elif wildtype.charge == 2 and mutant.charge != 2 %}
+      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      <p>
+        {% if wildtype.charge.value == 3 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was neutral, the mutant residue is positively
+            charged.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was neutral, the mutant residue is negatively
+            charged.
+          {% endif %}
+        {% elif wildtype.charge == 1 %}
+          {% if mutant.charge == 3 %}
+            The wild-type residue was positively charged, the mutant residue is
+            neutral.
+          {% elif mutant.charge == 2 %}
+            The wild-type residue was positively charged, the mutant residue is
+            negatively charged.
+          {% endif %}
+        {% elif wildtype.charge == 2 %}
+          {% if mutant.charge == 1 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            positively charged.
+          {% elif mutant.charge == 3 %}
+            The wild-type residue was negatively charged, the mutant residue is
+            neutral.
+          {% endif %}
+        {% endif %}
+        This can disturb the (ionic) interactions with the other transmembrane
+        helices.
+      </p>
+      <p>
+        Because the negative charge is lost the interaction with the metal
+        "{{ note }}" will be less stable, this can disturb the domain.
+      </p>
+    {% endif %}
+  {% endif %}
+
+  {% if (wildtype.code == 'Cys' and 'iron' in note) %}
+    <p>A putative iron-sulfur cluster was disrupted.</p>
+  {% endif %}
+{% endif %}
 
 <!-- Disulfide bridges -->
 
@@ -20,7 +170,6 @@
     {% endif %}
   {% endif %}
 {% else %}
-  <!-- TODO: Why does it matter which source it came from? -->
   {% if ft_disulfid.source == 'whatif' %}
     <p>
       In the 3D-structure can be seen that this residue is involved in a
@@ -159,13 +308,10 @@
   {% endif %}
 {% endif %}
 
-<!-- TODO: Hydrogen bonds -->
+<!-- Hydrogen bonds -->
 
 {% set ft_hydrogen_bonds = get_features("HYDROGEN_BOND", features) %}
 {% for ft_hydrogen_bond in ft_hydrogen_bonds %}
-  <!-- TODO: The java code skipped remaining bonds if the current bond value > 3. Is that correct? -->
-
-  <!-- TODO: Is 'end' always the acceptor? -->
   {% if ft_hydrogen_bond.end %}
     <p>
       The wildtype residue forms a hydrogen bond with the {TODO: residue name}
@@ -190,9 +336,6 @@
 
 <!-- Bindings sites -->
 
-<!-- TODO: Copied from java code: -->
-<!-- TODO: ook de note uit SITE halen...nu werken we alleen maar met de note
-           uit BINDING -->
 {% set ft_binding = get_feature("BINDING", features) %}
 {% set ft_site = get_feature("SITE", features) %}
 
@@ -225,7 +368,6 @@
 {% endif %}
 
 <!-- Salt bridges -->
-<!-- TODO: The java code skipped remaining salt bridges if the current bridge value < 0.25. Is that correct? -->
 
 {% set ft_salt_bridges = get_features("SALT_BRIDGE", features) %}
 {% set num_salt_bridges = 0 %}
@@ -291,7 +433,6 @@
     </p>
   {% endif %}
 {% else %}
-  {# TODO: Why check on PDB if no multimer contact in PDB? #}
   {# Residue has no multimer contact in the PDB #}
   {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
     {% if ft_pisa_access_assembly.properties['value'] <

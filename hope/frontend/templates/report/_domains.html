@@ -36,41 +36,40 @@
   {% endif %}
 
   {# Process GO terms #}
-  {% if domain_ft['go_ac_codes'] | length > 0 %}
+
+  {% if domain_ft['terms'] | length > 0 %}
     <p>
       This domain is annotated with the following Gene-Ontology (GO) terms to
       indicate its function:
     </p>
-    {% for go_ac_code in domain_ft['go_ac_codes'] %}
+    {% set parent_terms = list() %}
+    {% for go_term in domain_ft['go_terms'] %}
       <p>
         More broadly speaking, these GO annotations indicate the domain has a
         function in
-        <a href="http://www.ebi.ac.uk/interpro/entry/{{ go_ac_code }}">
-          {{ go_ac_code }}
+        <a href="http://www.ebi.ac.uk/interpro/entry/{{ go_term['id'] }}">
+          {{ go_term['name'] }}
         </a>
       </p>
-      {# TODO: Get interesting parents #}
+
+      {# Get interesting parents #}
+
+      {{ parent_terms.extend(go_term['interesting_parents']) }}
     {% endfor %}
 
-    {# TODO: Print report about interesting parents #}
-    {# TODO: if there are go parents instead of if False #}
-    {% if False %}
+    {% if parent_terms | length > 0 %}
       <p>
         More broadly speaking, these GO annotations indicate the domain has a
         function in
       </p>
-      {% for parent_go_ac_code in parent_go_ac_codes %}
-        {# TODO: print parent go term name #}
-        <a href="http://www.ebi.ac.uk/interpro/entry/{{ parent_go_ac_code }}">
-          {{ parent_go_ac_code }}
+      {% for parent_term in parent_terms %}
+        <a href="http://www.ebi.ac.uk/interpro/entry/{{ parent_term['id'] }}">
+          {{ parent_term['name'] }}
         </a>
       {% endfor %}
     {% endif %}
   {% endif %}
 {% endfor %}
-
-{# TODO: Spatial Contacts #}
-{# TODO: Remove duplicate parts from sentences if possible #}
 
 {# Check whether the mutated residue is located on the surface where it can
    directly disturb binding #}
@@ -273,8 +272,7 @@
   {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
 
   {% if ft_solvent_access %}
-    {# TODO: If buried instead of if True #}
-    {% if True %}
+    {% if is_buried(features, wildtype) %}
       {% if residue_function == 'activity' %}
         <p>
           The mutated residue is located in a domain that is important for the

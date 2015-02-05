@@ -11,8 +11,7 @@
       {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
 
       {% if ft_solvent_access %}
-        {# TODO: If buried instead of if True #}
-        {% if True %}
+        {% if is_buried(features, wildtype) %}
           {% if mutant.charge.value == 3 %}
             <p>
               The charge of the buried wild-type residue is lost by this
@@ -86,8 +85,7 @@
       {% if ft_solvent_access %}
         {% if mutant.size > wildtype.size %}
           <p>The mutant residue is bigger than the wild-type residue.</p>
-          {# TODO: If buried instead of if True #}
-          {% if True %}
+          {% if is_buried(features, wildtype) %}
             <p>
               The wild-type residue was buried in the core of the protein. The
               mutant residue is bigger and probably will not fit.
@@ -101,8 +99,7 @@
           {% endif %}
         {% else %}
           <p>The mutant residue is smaller than the wild-type residue.</p>
-          {# TODO: If buried instead of if True #}
-          {% if True %}
+          {% if is_buried(features, wildtype) %}
             <p>
               The mutation will cause an empty space in the core of the
               protein.
@@ -125,15 +122,14 @@
       {% endif %}
     {% endif %}
 
-    <!-- TODO: Hydrophobicity report -->
+    <!-- Hydrophobicity report -->
     {% if wildtype.hydrophobicity != mutant.hydrophobicity and
           wildtype.letter != 'G' %}
       <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
       {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
       {% if ft_solvent_access %}
         {% if wildtype.hydrophobicity > mutant.hydrophobicity %}
-          {# TODO: If buried instead of if True #}
-          {% if True %}
+          {% if is_buried(features, wildtype) %}
             <p>
               The mutation will cause loss of hydrophobic interactions in the
               core of the protein.
@@ -145,8 +141,7 @@
             </p>
           {% endif %}
         {% else %}
-          {# TODO: If buried instead of if True #}
-          {% if True %}
+          {% if is_buried(features, wildtype) %}
             <p>
               The mutation will cause loss of hydrogenbonds in the core of the
               protein and as a result disturb correct folding.
@@ -154,8 +149,6 @@
           {% endif %}
         {% endif %}
 
-        {# TODO: Why does the user need to know DAS/Reprof was used? What does
-                 that mean? #}
         {% if ft_solvent_access.source == "reprof" %}
           <p>
             (Note: a DAS-server was used to predict whether this residue is
@@ -185,6 +178,55 @@
     simply not enough information about the protein yet, or this mutation is
     not important at all.
   </p>
-  {# TODO: Add torsion angles report #}
-  <p>TODO: Torsion angles report</p>
+
+  {# Torsion angles report #}
+
+  {% set ft_phis = get_feature("PHI", features) %}
+  {% set ft_psis = get_feature("PSI", features) %}
+  {% if ft_phis | length == 0 or ft_psis | length == 0 %}
+    {% if wildtype.code == 'gly' %}
+      <p>
+        the torsion angles for this residue are unusual. only glycine is
+        flexible enough to make these torsion angles, mutation into another
+        residue will force the local backbone into an incorrect conformation
+        and will disturb the local structure.
+      </p>
+    {% elif wildtype.code == 'pro' %}
+      <p>
+        prolines are known to have a very rigid structure, sometimes forcing
+        the the backbone in a specific conformation. possibly, your mutation
+        changes a proline with such a function into another residue, thereby
+        disturbing the local structure.
+      </p>
+    {% endif %}
+  {% else %}
+    {% set phi_val = ft_phis[0]['score'] %}
+    {% set psi_val = ft_psis[0]['score'] %}
+
+    {% if wildtype.code == 'gly' %}
+    {# if ((!regularHelix(phi, psi)) and
+           (!betaSheet(phi, psi)) and
+           (!leftHandedHelix(phi, psi))) #}
+      {% if not (((phi > -100) and (phi < -40)) and ((psi > -65) and (psi < -40))) and
+            not (((phi > -120) and (phi < -60)) and ((psi > 120) and (psi < 170))) and
+            not (((phi > 40) and (phi < 70)) and ((psi > 10) and (psi < 50))) %}
+        <p>
+          The torsion angles for this residue are unusual. Only glycine is
+          flexible enough to make these torsion angles, mutation into another
+          residue will force the local backbone into an incorrect
+          conformation and will disturb the local structure. 
+        </p>
+      {% endif %}
+    {% elif wildtype.code == 'pro' %}
+      {% if (((phi >= -55) and (phi <= 65)) and (((psi >= -50) and (psi <= -40)) or
+             ((psi >= 130) and (psi <= 140)))) %}
+        <p>
+          The torsion angles for the wild-type residue are within the small
+          range for proline allowed angles. Possibly, the proline is required
+          at this position for rigidity and stabilization of the structure.
+          Mutation into a more flexible residue will destabilize the structure.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
 {% endif %}

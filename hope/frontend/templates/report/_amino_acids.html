@@ -41,8 +41,6 @@
     {% endif %}
   </p>
 
-    <!-- TODO: write jinja2 tests is_positively_charged, etc -->
-
   <p>
     {% if wildtype.charge.value == 3 %}
       {% if mutant.charge == 1 %}
@@ -71,8 +69,6 @@
     {% endif %}
   </p>
   <p>
-    <!-- TODO: jinja2 test -->
-    <!-- wildtype is more_hydrophobic_than(mutant) -->
     {% if wildtype.letter != 'G' or wildtype.letter != 'G' %}
       {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
         The wild-type residue is more hydrophobic than the mutant residue.

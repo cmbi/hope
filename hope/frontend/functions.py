@@ -42,10 +42,12 @@ def get_residue_function(domain_fts):
 
 
 def get_touched_domains(spatial_fts, domain_fts):
+    touched_domains = []
     for spatial_ft in spatial_fts:
         pos_to = spatial_ft['pos_to']
         touched_domains = filter(
             lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
+
     # Remove duplicates from touched domains.
     touched_domains = list(set(touched_domains))
     _log.debug("Found {} unique contacted domains".format(len(touched_domains)))
@@ -124,3 +126,63 @@ def get_num_transmem_helices(report_id):
     num = storage.find('features', {'sequence_id': s['_id'],
                                     'type_': 'TRANSMEM'}).count()
     return num
+
+
+def is_buried(wildtype_aa, features):
+    # TODO: It's odd passing features to this function. It checks if the residue
+    # is buried inside the protein. All these report functions need organising.
+
+    # Retrieve the accessibility data from PISA
+    pao_features = get_features('PDB_ACCESS_CHAINONLY', features)
+
+    if len(pao_features) != 0:
+        # I'm not sure how many there should be. I'm assuming only one. Add a
+        # log message to find out.
+        if len(pao_features) > 1:
+            _log.warn("Found {} PDB_ACCESS_CHAINONLY features.")
+        accessibility = pao_features[0]['score']
+
+        if wildtype_aa.code in ['Ala', 'Gly']:
+            return accessibility <= 4.5
+        elif wildtype_aa.code in ['Cys', 'Ser']:
+            return accessibility <= 6.5
+        elif wildtype_aa.code in ['Pro', 'Val']:
+            return accessibility <= 7.0
+        elif wildtype_aa.code in ['Thr']:
+            return accessibility <= 7.5
+        elif wildtype_aa.code in ['Asn', 'Asp']:
+            return accessibility <= 8.0
+        elif wildtype_aa.code in ['Ile', 'Leu', 'Met']:
+            return accessibility <= 9.0
+        elif wildtype_aa.code in ['His', 'Lys', 'Arg']:
+            return accessibility <= 10.0
+        elif wildtype_aa.code in ['Gln', 'Glu']:
+            return accessibility <= 11.0
+        elif wildtype_aa.code in ['Tyr', 'Phe']:
+            return accessibility <= 12.0
+        elif wildtype_aa.code in ['Trp']:
+            return accessibility <= 15.0
+        else:
+            assert False
+
+    # Retrieve the accessibility data
+    sa_features = get_features('SOLVENT_ACCESS', features)
+    if len(sa_features) == 0:
+        return None
+
+    # I'm not sure how many there should be. I'm assuming only one. Add a
+    # log message to find out.
+    if len(sa_features) > 1:
+        _log.warn("Found {} SOLVENT_ACCESS features.")
+    accessibility = sa_features[0]['score']
+
+    if sa_features[0].source == 'whatif':
+        # If the accessibility is less then 25 square Angstrom (WhatIf scale)
+        # the residue is buried
+        return accessibility <= 25.0
+    elif sa_features[0].source == 'reprof':
+        # If the accessibility is less then 50 on the DAS scale the residue is
+        # buried
+        return accessibility <= 50.0
+    else:
+        return None
