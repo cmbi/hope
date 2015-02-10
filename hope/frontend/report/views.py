@@ -1,7 +1,7 @@
 import logging
 import os
 
-from flask import (Blueprint, current_app, redirect, render_template,
+from flask import (abort, Blueprint, current_app, redirect, render_template,
                    send_from_directory, url_for)
 from bson.objectid import ObjectId
 
@@ -47,6 +47,8 @@ def progress(report_id):
 @bp.route("/report/<report_id>", methods=['GET'])
 def report(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    if report is None:
+        abort(404)
 
     # If the report failed, redirect to the progress page.
     statuses = get_status(report)
