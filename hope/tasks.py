@@ -91,6 +91,8 @@ def blast_pdb(report_id, sequence, position):
 
     best = select_best_pdb(results['hits'], position)
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
+    if best is None:
+        return None
 
     # Add sequence to database
     Gateway.insert_sequence(best['id'], 'pdb', report_id)
@@ -129,6 +131,8 @@ def blast_swissprot_uniprot(report_id, sequence, position):
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
+    if best is None:
+        return None
 
     # Add sequence to database
     Gateway.insert_sequence(best['id'], 'uniprot', report_id)
