@@ -74,9 +74,14 @@
 {# Check whether the mutated residue is located on the surface where it can
    directly disturb binding #}
 
+{# TODO: Fix get_residue_function #}
+
 {% set spatial_fts = get_features("SPATIAL", features) %}
-{% set residue_function = get_residue_function(domain_fts) %}
-{% set touched_domains = get_touched_domains(spatial_fts, domain_fts) %}
+{# {% set residue_function = get_residue_function(domain_fts) %} #}
+{# {% set touched_domains = get_touched_domains(spatial_fts, domain_fts) %} #}
+
+{% set residue_function = [] %}
+{% set touched_domains = [] %}
 
 {% if touched_domains | length > 0 %}
   {% for touched_domain in touched_domains %}
