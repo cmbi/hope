@@ -7,7 +7,7 @@ CELERY_DEFAULT_QUEUE = 'hope'
 CELERY_QUEUES = (
     Queue('hope', Exchange('hope'), routing_key='hope'),
 )
-CELERY_RESULT_BACKEND = 'redis://localhost/1'
+CELERY_RESULT_BACKEND = 'redis://localhost/2'
 CELERY_TRACK_STARTED = True
 CELERYBEAT_SCHEDULE = {
     # Every day at midnight
