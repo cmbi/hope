@@ -4,7 +4,7 @@
 
 {% from "form_macros.html" import render_form_errors %}
 
-<div id="pdb_id_not_found" class="alert alert-danger alert-dismissible hidden"
+<div id="id_not_found" class="alert alert-danger alert-dismissible hidden"
      role="alert">
   <button type="button" class="close" data-dismiss="alert" aria-label="Close">
     <span aria-hidden="true">&times;</span>
@@ -181,26 +181,41 @@
     });
 
     $('#seq_next_btn').click(function() {
-      // If the user entered a pdb id, get the sequence.
-      $('#pdb_id_not_found').addClass("hidden");
-      var pdb_id = $('#sequence').val();
-      var re_pdb_id = /[0-9][a-zA-Z0-9]{3}/;
-      var sequence_not_found = false;
-      if (pdb_id.match(re_pdb_id)) {
+      // Check if the user entered a pdb id or uniprot id, and if so, lookup
+      // the sequence.
+      $('#id_not_found').addClass("hidden");
+
+      var accession_code = $('#sequence').val();
+      var re_pdb_id = /^[0-9][a-zA-Z0-9]{3}$/;
+      var re_uniprot_id = /^[a-zA-Z][a-zA-Z0-9]{5}$/;
+      var sequence_found = false;
+      if (accession_code.match(re_pdb_id)) {
         $.ajax({
-          url: "{{ url_for('report.get_sequence') }}?pdb_id=" + pdb_id,
+          url: "{{ url_for('report.get_sequence') }}?pdb_id=" + accession_code,
           success: function(sequence) {
             $('#sequence').val(sequence);
+            sequence_found = true;
           },
           error: function(error) {
-            $('#pdb_id_not_found').removeClass("hidden");
-            sequence_not_found = true;
+            $('#id_not_found').removeClass("hidden");
+          },
+          async: false,
+        })
+      } else if (accession_code.match(re_uniprot_id)) {
+        $.ajax({
+          url: "{{ url_for('report.get_sequence') }}?uniprot_id=" + accession_code,
+          success: function(sequence) {
+            $('#sequence').val(sequence);
+            sequence_found = true;
+          },
+          error: function(error) {
+            $('#id_not_found').removeClass("hidden");
           },
           async: false,
         })
       }
 
-      if (sequence_not_found) {
+      if (!sequence_found) {
         return;
       }
 
