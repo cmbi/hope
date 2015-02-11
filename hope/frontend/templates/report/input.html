@@ -4,6 +4,14 @@
 
 {% from "form_macros.html" import render_form_errors %}
 
+<div id="pdb_id_not_found" class="alert alert-danger alert-dismissible hidden"
+     role="alert">
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  <strong>Error!</strong> Sequence not found.
+</div>
+
 {{ render_form_errors(form) }}
 
 <form id='hope_form' method="post" action="{{ url_for('report.input') }}"
@@ -173,6 +181,29 @@
     });
 
     $('#seq_next_btn').click(function() {
+      // If the user entered a pdb id, get the sequence.
+      $('#pdb_id_not_found').addClass("hidden");
+      var pdb_id = $('#sequence').val();
+      var re_pdb_id = /[0-9][a-zA-Z0-9]{3}/;
+      var sequence_not_found = false;
+      if (pdb_id.match(re_pdb_id)) {
+        $.ajax({
+          url: "{{ url_for('report.get_sequence') }}?pdb_id=" + pdb_id,
+          success: function(sequence) {
+            $('#sequence').val(sequence);
+          },
+          error: function(error) {
+            $('#pdb_id_not_found').removeClass("hidden");
+            sequence_not_found = true;
+          },
+          async: false,
+        })
+      }
+
+      if (sequence_not_found) {
+        return;
+      }
+
       $('#acc_sequence').collapse('hide');
       $('#acc_wildtype').collapse('show');
       update_wildtype_div();

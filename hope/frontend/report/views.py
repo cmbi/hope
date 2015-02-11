@@ -2,13 +2,14 @@ import logging
 import os
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
-                   send_from_directory, url_for)
+                   request, send_from_directory, url_for)
 from bson.objectid import ObjectId
 
 from hope.storage import storage
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.models import get_aa_for_letter
+from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.domain.report import create_report, recreate_report, get_status
 from hope.frontend.dashboard.forms import InputForm
 
@@ -128,6 +129,13 @@ def report(report_id):
                            features=features,
                            adjacent_features=adjacent_features,
                            images=images, movies=movies)
+
+
+@bp.route('/get_sequence')
+def get_sequence():
+    pdb_id = request.args.get('pdb_id')
+    sequence = MrsSequenceProvider.get_sequence(pdb_id)
+    return sequence
 
 
 @bp.route('/yasara/<path:filename>')
