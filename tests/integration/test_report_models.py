@@ -1,0 +1,172 @@
+from nose.tools import ok_, eq_, raises
+
+from hope.domain.factory import make_sequence
+from hope.frontend.report.models import Sequence
+from hope.storage import storage
+
+
+class TestSequence(object):
+    def setup(self):
+        storage.uri = 'mongodb://localhost'
+        storage.db_name = 'hope_test'
+        storage.connect()
+
+    def teardown(self):
+        storage.remove('reports')
+        storage.remove('sequences')
+        storage.remove('features')
+
+    def test_create_sequence(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+
+        # Run test
+        sequence = Sequence(str(sequence_id))
+
+        # Check results
+        eq_(len(sequence), 46)
+
+    def test_get_residue(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"pos_from": 8, "pos_to": 9, "sequence_id": sequence_id},
+            {"pos_from": 9, "pos_to": 11, "sequence_id": sequence_id},
+            {"pos_from": 10, "pos_to": 11, "sequence_id": sequence_id},
+            {"pos_from": 9, "pos_to": 10, "sequence_id": sequence_id},
+            {"beg": 8, "end": 9, "sequence_id": sequence_id},
+            {"beg": 9, "end": 11, "sequence_id": sequence_id},
+            {"beg": 10, "end": 11, "sequence_id": sequence_id},
+            {"beg": 9, "end": 10, "sequence_id": sequence_id},
+            {"position": 9, 'sequence_id': sequence_id},
+            {"position": 10, 'sequence_id': sequence_id},
+            {"position": 11, 'sequence_id': sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(str(sequence_id))
+        residue = sequence.get_residue(10)
+
+        # Check results
+        eq_(residue.amino_acid.letter, 'R')
+        eq_(len(residue.features), 5)
+
+    @raises(ValueError)
+    def test_get_residue_position_too_low(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        sequence.get_residue(0)
+
+    @raises(ValueError)
+    def test_get_residue_position_too_high(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        sequence.get_residue(47)
+
+
+class TestResidue(object):
+    def setup(self):
+        storage.uri = 'mongodb://localhost'
+        storage.db_name = 'hope_test'
+        storage.connect()
+
+    def teardown(self):
+        storage.remove('reports')
+        storage.remove('sequences')
+        storage.remove('features')
+
+    def test_has_feature(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        ok_(residue.has_feature("INTERPRO"))
+        eq_(residue.has_feature("DOESNT_EXIST"), False)
+
+    def test_get_features(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+            {"position": 10, "type_": "MUTAGEN", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        features = residue.get_features("INTERPRO")
+        eq_(len(features), 1)
+        eq_(features[0]['position'], 10)
+        eq_(features[0]['type_'], "INTERPRO")
+        eq_(features[0]['sequence_id'], sequence_id)
+
+    def test_get_feature(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        feature = residue.get_feature("INTERPRO")
+        eq_(feature['position'], 10)
+        eq_(feature['type_'], "INTERPRO")
+        eq_(feature['sequence_id'], sequence_id)
+
+    def test_get_feature_not_found(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        feature = residue.get_feature("MUTAGEN")
+        eq_(feature, None)
+
+    @raises(Exception)
+    def test_get_feature_not_unique(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        residue.get_feature("INTERPRO")
