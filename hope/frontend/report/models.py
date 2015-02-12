@@ -4,6 +4,21 @@ from hope.domain.models import get_aa_for_letter
 from hope.storage import storage
 
 
+class Report(object):
+    def __init__(self, report_id):
+        self._report_id = report_id
+        self._sequences = storage.find('sequences', {'report_id': report_id})
+
+    def get_sequence(self, source):
+        sequences = filter(lambda s: s['source'] == source, self._sequences)
+        if len(sequences) == 0:
+            return None
+        elif len(sequences) > 1:
+            raise Exception("Found more than one '{}' sequence".format(source))
+        else:
+            return sequences[0]
+
+
 class Sequence(object):
     def __init__(self, sequence_id):
         sequence = storage.find_one('sequences', {'_id': ObjectId(sequence_id)})

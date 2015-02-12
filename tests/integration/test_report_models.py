@@ -1,8 +1,72 @@
 from nose.tools import ok_, eq_, raises
 
-from hope.domain.factory import make_sequence
-from hope.frontend.report.models import Sequence
+from hope.domain.factory import make_report, make_sequence
+from hope.frontend.report.models import Report, Sequence
 from hope.storage import storage
+
+
+class TestReport(object):
+    def setup(self):
+        storage.uri = 'mongodb://localhost'
+        storage.db_name = 'hope_test'
+        storage.connect()
+
+    def teardown(self):
+        storage.remove('reports')
+        storage.remove('sequences')
+        storage.remove('features')
+
+    def test_get_sequence(self):
+        # Create test data
+        raw_report = make_report(
+            'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
+        report_id = storage.insert('reports', raw_report)
+
+        raw_sequence = make_sequence(
+            None, 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
+        raw_sequence['report_id'] = report_id
+        sequence_id = storage.insert('sequences', raw_sequence)
+
+        # Run test
+        report = Report(report_id)
+        sequence = report.get_sequence('user')
+
+        assert sequence is not None
+        eq_(sequence['_id'], sequence_id)
+
+    def test_get_sequence_not_found(self):
+        # Create test data
+        raw_report = make_report(
+            'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
+        report_id = storage.insert('reports', raw_report)
+
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        raw_sequence['report_id'] = report_id
+        storage.insert('sequences', raw_sequence)
+
+        # Run test
+        report = Report(report_id)
+        sequence = report.get_sequence('user')
+
+        eq_(sequence, None)
+
+    @raises(Exception)
+    def test_get_sequence_not_unique(self):
+        # Create test data
+        raw_report = make_report(
+            'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
+        report_id = storage.insert('reports', raw_report)
+
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
+        raw_sequence['report_id'] = report_id
+        storage.insert('sequences', raw_sequence)
+        storage.insert('sequences', raw_sequence)
+
+        # Run test
+        report = Report(report_id)
+        report.get_sequence('user')
 
 
 class TestSequence(object):
