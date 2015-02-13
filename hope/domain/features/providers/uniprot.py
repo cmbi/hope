@@ -2,7 +2,7 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.domain.factory import make_range_feature
+from hope.domain.factory import make_contact_feature, make_range_feature
 from hope.services.uniprot import uniprot, humsavar
 
 
@@ -59,7 +59,7 @@ class UniprotFeatureProvider(object):
             # Get optional values
             feature_id = feature_elem.get('id')
             desc = feature_elem.get('description')
-            variation = feature_elem.findtext('variation', namespaces=ns_map)
+            variation = feature_elem.findtext('u:variation', namespaces=ns_map)
             ref = feature_elem.get('ref', None)
             if ref is not None:
                 ref_keys = map(int, ref.split(' '))
@@ -91,7 +91,11 @@ class UniprotFeatureProvider(object):
                     features.append(feature)
                     continue
 
-            feature = make_range_feature(type_, 'uniprot', beg, end)
+            if type_ == 'DISULFIDE_BOND':
+                feature = make_contact_feature(type_, 'uniprot', beg, end)
+            else:
+                feature = make_range_feature(type_, 'uniprot', beg, end)
+
             if feature is not None:
                 feature['note'] = desc
                 feature['variation'] = variation

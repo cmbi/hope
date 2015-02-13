@@ -175,10 +175,12 @@ def test_get_features(mock_uniprot):
     features = UniprotFeatureProvider.get_features('P22681')
     eq_(len(features), 2)
     eq_(features[0]['type_'], 'SEQUENCE_CONFLICT')
-    eq_(features[1]['type_'], 'SEQUENCE_CONFLICT')
     eq_(features[0]['references'], 'PubMed:2030914')
+    eq_(features[0]['variation'], 'T')
+    eq_(features[1]['type_'], 'SEQUENCE_CONFLICT')
     eq_(features[1]['references'],
         'PubMed:2030914 ; 10.1101/gr.2596504')
+    eq_(features[1]['variation'], 'T')
 
 
 @patch('hope.domain.features.providers.uniprot.uniprot')
@@ -227,3 +229,28 @@ def test_get_features_position_value_unknown(mock_uniprot):
     eq_(len(features), 1)
     eq_(features[0]['beg'], 158)
     eq_(features[0]['end'], 158)
+
+
+@patch('hope.domain.features.providers.uniprot.uniprot')
+def test_get_features_disulfid_bond(mock_uniprot):
+    test_xml = """<?xml version='1.0' encoding='UTF-8'?>
+        <uniprot xmlns="http://uniprot.org/uniprot"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="http://uniprot.org/uniprot http://www.uniprot.org/support/docs/uniprot.xsd">
+            <entry dataset="Swiss-Prot" created="1986-07-21"
+                   modified="2015-01-07" version="94">
+                <accession>P01542</accession>
+                <name>CRAM_CRAAB</name>
+                <feature type="disulfide bond" evidence="3">
+                    <location>
+                        <begin position="16"/>
+                        <end position="26"/>
+                    </location>
+                </feature>
+            </entry>
+        </uniprot>"""
+    mock_uniprot.get_dataset_entry.return_value = test_xml
+    features = UniprotFeatureProvider.get_features('CRAM_CRAAB')
+    eq_(len(features), 1)
+    eq_(features[0]['pos_from'], 16)
+    eq_(features[0]['pos_to'], 26)
