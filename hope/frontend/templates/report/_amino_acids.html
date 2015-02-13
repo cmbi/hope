@@ -1,6 +1,6 @@
 <p>
-  You are interested in the mutation of a {{ wildtype.name }} into a
-  {{ mutant.name }} at position {{ position }}.
+  You are interested in the mutation of a {{ report.wildtype.name }} into a
+  {{ report.mutant.name }} at position {{ position }}.
 </p>
 <p>
   The figure below shows the schematic structures of the original (left) and
@@ -12,7 +12,7 @@
 <div class="row">
   <div class="col-sm-4 col-md-4 col-lg-4">
     <img src="{{ url_for('static',
-                   filename='images/aa/' + wildtype.code|lower + '.jpg') }}">
+                   filename='images/aa/' + report.wildtype.code|lower + '.jpg') }}">
   </div>
   <div class="col-sm-4 col-md-4 col-lg-4">
     <img src="{{ url_for('static',
@@ -20,13 +20,13 @@
   </div>
   <div class="col-sm-4 col-md-4 col-lg-4">
     <img src="{{ url_for('static',
-                   filename='images/aa/' + mutant.code|lower + '.jpg') }}">
+                   filename='images/aa/' + report.mutant.code|lower + '.jpg') }}">
   </div>
 </div>
 
-{% if wildtype.charge != mutant.charge or
-      wildtype.hydrophobicity != mutant.hydrophobicity or
-      wildtype.size != mutant.size %}
+{% if report.wildtype.charge != report.mutant.charge or
+      report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
+      report.wildtype.size != report.mutant.size %}
   <p>
     Each amino acid has its own specific size, charge, and
     hydrophobicity-value. The original wild-type residue and newly introduced
@@ -34,43 +34,43 @@
   </p>
 
   <p>
-    {% if mutant.size < wildtype.size %}
+    {% if report.mutant.size < report.wildtype.size %}
       The mutant residue is smaller than the wild-type residue.
-    {% elif mutant.size > wildtype.size %}
+    {% elif report.mutant.size > report.wildtype.size %}
       The mutant residue is bigger than the wild-type residue.
     {% endif %}
   </p>
 
   <p>
-    {% if wildtype.charge.value == 3 %}
-      {% if mutant.charge == 1 %}
+    {% if report.wildtype.charge.value == 3 %}
+      {% if report.mutant.charge == 1 %}
         The wild-type residue was neutral, the mutant residue is positively
         charged.
-      {% elif mutant.charge == 2 %}
+      {% elif report.mutant.charge == 2 %}
         The wild-type residue was neutral, the mutant residue is negatively
         charged.
       {% endif %}
-    {% elif wildtype.charge == 1 %}
-      {% if mutant.charge == 3 %}
+    {% elif report.wildtype.charge == 1 %}
+      {% if report.mutant.charge == 3 %}
         The wild-type residue was positively charged, the mutant residue is
         neutral.
-      {% elif mutant.charge == 2 %}
+      {% elif report.mutant.charge == 2 %}
         The wild-type residue was positively charged, the mutant residue is
         negatively charged.
       {% endif %}
-    {% elif wildtype.charge == 2 %}
-      {% if mutant.charge == 1 %}
+    {% elif report.wildtype.charge == 2 %}
+      {% if report.mutant.charge == 1 %}
         The wild-type residue was negatively charged, the mutant residue is
         positively charged.
-      {% elif mutant.charge == 3 %}
+      {% elif report.mutant.charge == 3 %}
         The wild-type residue was negatively charged, the mutant residue is
         neutral.
       {% endif %}
     {% endif %}
   </p>
   <p>
-    {% if wildtype.letter != 'G' or wildtype.letter != 'G' %}
-      {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+    {% if report.wildtype.letter != 'G' or report.wildtype.letter != 'G' %}
+      {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
         The wild-type residue is more hydrophobic than the mutant residue.
       {% else %}
         The mutant residue is more hydrophobic than the wild-type residue.
@@ -78,7 +78,7 @@
     {% endif %}
   </p>
   <p>
-    {% if mutant.code == 'SEC' or mutant.code == 'PYL' %}
+    {% if report.mutant.code == 'SEC' or report.mutant.code == 'PYL' %}
       Note that you are mutating the wild-type residue into a residue-type that
       is considered non-natural. The program cannot generate close-up pictures
       for these amino acids, but 2 overview pictures will be available.

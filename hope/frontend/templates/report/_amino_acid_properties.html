@@ -1,23 +1,23 @@
-{% if wildtype.charge != mutant.charge or
-      wildtype.hydrophobicity != mutant.hydrophobicity or
-      wildtype.size != mutant.size %}
+{% if report.wildtype.charge != report.mutant.charge or
+      report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
+      report.wildtype.size != report.mutant.size %}
 
     <!-- Charge report -->
-    {% if wildtype.charge != mutant.charge %}
+    {% if report.wildtype.charge != report.mutant.charge %}
       <p>
         There is a difference in charge between the wild-type and mutant amino
         acid.
       <p/>
-      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
 
       {% if ft_solvent_access %}
-        {% if is_buried(features, wildtype) %}
-          {% if mutant.charge.value == 3 %}
+        {% if is_buried(features, report.wildtype) %}
+          {% if report.mutant.charge.value == 3 %}
             <p>
               The charge of the buried wild-type residue is lost by this
               mutation.
             </p>
-          {% elif wildtype.charge.value == 3 %}
+          {% elif report.wildtype.charge.value == 3 %}
             <p>
               The mutant residue introduces a charge in a buried residue which
               can lead to protein folding problems.
@@ -30,12 +30,12 @@
             </p>
           {% endif %}
         {% else %}
-          {% if mutant.charge.value == 3 %}
+          {% if report.mutant.charge.value == 3 %}
             <p>
               The charge of the wild-type residue is lost by this mutation.
               This can cause loss of interactions with other molecules.
             </p>
-          {% elif wildtype.charge.value == 3 %}
+          {% elif report.wildtype.charge.value == 3 %}
             <p>
               The mutant residue introduces a charge in a buried residue which
               can lead to protein folding problems.
@@ -57,12 +57,12 @@
           {% endif %}
         {% endif %}
       {% else %}
-        {% if mutant.charge.value == 3 %}
+        {% if report.mutant.charge.value == 3 %}
           <p>
             The charge of the wild-type residue will be lost, this can cause
             loss of interactions with other molecules or residues.
           </p>
-        {% elif wildtype.charge.value == 3 %}
+        {% elif report.wildtype.charge.value == 3 %}
           <p>
             The mutation introduces a charge, this can cause repulsion of
             ligands or other residues with the same charge.
@@ -78,14 +78,14 @@
     {% endif %}
 
     <!-- Size report -->
-    {% if wildtype.size != mutant.size %}
+    {% if report.wildtype.size != report.mutant.size %}
       <p>The wild-type and mutant amino acids differ in size.</p>
-      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
 
       {% if ft_solvent_access %}
-        {% if mutant.size > wildtype.size %}
+        {% if report.mutant.size > report.wildtype.size %}
           <p>The mutant residue is bigger than the wild-type residue.</p>
-          {% if is_buried(features, wildtype) %}
+          {% if is_buried(features, report.wildtype) %}
             <p>
               The wild-type residue was buried in the core of the protein. The
               mutant residue is bigger and probably will not fit.
@@ -99,7 +99,7 @@
           {% endif %}
         {% else %}
           <p>The mutant residue is smaller than the wild-type residue.</p>
-          {% if is_buried(features, wildtype) %}
+          {% if is_buried(features, report.wildtype) %}
             <p>
               The mutation will cause an empty space in the core of the
               protein.
@@ -111,7 +111,7 @@
           {% endif %}
         {% endif %}
       {% else %}
-        {% if mutant.size > wildtype.size %}
+        {% if report.mutant.size > report.wildtype.size %}
           <p>The mutant residue is bigger, this might lead to bumps.</p>
         {% else %}
           <p>
@@ -123,13 +123,13 @@
     {% endif %}
 
     <!-- Hydrophobicity report -->
-    {% if wildtype.hydrophobicity != mutant.hydrophobicity and
-          wildtype.letter != 'G' %}
+    {% if report.wildtype.hydrophobicity != report.mutant.hydrophobicity and
+          report.wildtype.letter != 'G' %}
       <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
-      {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
       {% if ft_solvent_access %}
-        {% if wildtype.hydrophobicity > mutant.hydrophobicity %}
-          {% if is_buried(features, wildtype) %}
+        {% if report.wildtype.hydrophobicity > report.mutant.hydrophobicity %}
+          {% if is_buried(features, report.wildtype) %}
             <p>
               The mutation will cause loss of hydrophobic interactions in the
               core of the protein.
@@ -141,7 +141,7 @@
             </p>
           {% endif %}
         {% else %}
-          {% if is_buried(features, wildtype) %}
+          {% if is_buried(features, report.wildtype) %}
             <p>
               The mutation will cause loss of hydrogenbonds in the core of the
               protein and as a result disturb correct folding.
@@ -156,7 +156,7 @@
           </p>
         {% endif %}
       {% else %}
-        {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+        {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
           <p>
             Hydrophobic interactions, either in the core of the protein or on
             the surface, will be lost.
@@ -181,17 +181,17 @@
 
   {# Torsion angles report #}
 
-  {% set ft_phis = get_feature("PHI", features) %}
-  {% set ft_psis = get_feature("PSI", features) %}
-  {% if ft_phis | length == 0 or ft_psis | length == 0 %}
-    {% if wildtype.code == 'gly' %}
+  {% set ft_phi = residue.get_feature("PHI") %}
+  {% set ft_psi = residue.get_feature("PSI") %}
+  {% if not ft_phi or not ft_psi %}
+    {% if report.wildtype.code == 'gly' %}
       <p>
         the torsion angles for this residue are unusual. only glycine is
         flexible enough to make these torsion angles, mutation into another
         residue will force the local backbone into an incorrect conformation
         and will disturb the local structure.
       </p>
-    {% elif wildtype.code == 'pro' %}
+    {% elif report.wildtype.code == 'pro' %}
       <p>
         prolines are known to have a very rigid structure, sometimes forcing
         the the backbone in a specific conformation. possibly, your mutation
@@ -200,10 +200,10 @@
       </p>
     {% endif %}
   {% else %}
-    {% set phi_val = ft_phis[0]['score'] %}
-    {% set psi_val = ft_psis[0]['score'] %}
+    {% set phi_val = ft_phi['score'] %}
+    {% set psi_val = ft_psi['score'] %}
 
-    {% if wildtype.code == 'gly' %}
+    {% if report.wildtype.code == 'gly' %}
     {# if ((!regularHelix(phi, psi)) and
            (!betaSheet(phi, psi)) and
            (!leftHandedHelix(phi, psi))) #}
@@ -217,7 +217,7 @@
           conformation and will disturb the local structure. 
         </p>
       {% endif %}
-    {% elif wildtype.code == 'pro' %}
+    {% elif report.wildtype.code == 'pro' %}
       {% if (((phi >= -55) and (phi <= 65)) and (((psi >= -50) and (psi <= -40)) or
              ((psi >= 130) and (psi <= 140)))) %}
         <p>

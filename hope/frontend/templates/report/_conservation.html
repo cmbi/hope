@@ -1,10 +1,10 @@
 {% set ft_profilehssp = get_feature("PROFILE_HSSP", features) %}
 {% if ft_profilehssp %}
-  {% set val_wt = get_feature_mutant("PROFILE_HSSP", wildtype.letter,
+  {% set val_wt = get_feature_mutant("PROFILE_HSSP", report.wildtype.letter,
                                      features)['value'] or 0 %}
-  {% set val_mt = get_feature_mutant("PROFILE_HSSP", mutant.letter,
+  {% set val_mt = get_feature_mutant("PROFILE_HSSP", report.mutant.letter,
                                      features)['value'] or 0 %}
-  {# Check the profile_hssp value of the wildtype, at 1 the position is
+  {# Check the profile_hssp value of the report.wildtype, at 1 the position is
      completely conserved. #}
 
   {% if val_wt == 100 %}
@@ -12,7 +12,7 @@
       Only this residue type was found at this position. Mutation of a 100%
       conserved residue is usually damaging for the protein.
     </p>
-    {% if blosum62(wildtype.letter, mutant.letter) > 0 %}
+    {% if blosum62(report.wildtype.letter, report.mutant.letter) > 0 %}
       <p>
         The mutant residue, however, has some properties in common with the
         wild-type residue. This mutation might occur in some rare cases, but
@@ -34,7 +34,7 @@
         mutant residue than with the wild-type residue. It is probably unlikely
         that your mutation of interest will be damaging for the protein.
       </p>
-    {% elif residue_by_profile("PROFILE_HSSP", wildtype, features, 50) %}
+    {% elif residue_by_profile("PROFILE_HSSP", report.wildtype, features, 50) %}
       <p>
         Another residue type was observed more often at this position in other
         homologous sequences. This means that other homologous proteins exist
@@ -48,9 +48,9 @@
           protein.
         </p>
       {% else %}
-        {% if blosum62(residue_by_profile("PROFILE_HSSP", wildtype,
+        {% if blosum62(residue_by_profile("PROFILE_HSSP", report.wildtype,
                                           features, 50),
-                       mutant.letter) > 0 %}
+                       report.mutant.letter) > 0 %}
           <p>
             Your mutant residue type is similar to the residue type that was
             observed often in other proteins. This makes it likely that your
@@ -90,7 +90,7 @@
         same residue type as your mutant at this position and this mutation is
         possibly not damaging to the protein.
       </p>
-    {% elif reside_by_blosum62("PROFILE_HSSP", wildtype, features, 0) %}
+    {% elif reside_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
       <p>
         Your mutant residue was not among the other residue types observed at
         this position in other, homologous proteins. However, residues that
@@ -107,7 +107,7 @@
       </p>
     {% endif %}
   {% else %}
-    {# Remaining case which handles wildtype aminoacids between 0.5 and 0.75
+    {# Remaining case which handles report.wildtype aminoacids between 0.5 and 0.75
        conservation scores #}
     <p>
       The wild-type residue occurs often at this position in the sequence, but
@@ -120,7 +120,7 @@
         mutation can occur at this position and is probably not damaging to the
         protein.
       </p>
-    {% elif residue_by_blosum("PROFILE_HSSP", wildtype, features, 0) %}
+    {% elif residue_by_blosum("PROFILE_HSSP", report.wildtype, features, 0) %}
       <p>
         Your mutant residue was not among the other residue types observed at
         this position in other, homologous sequences. However, residues with
@@ -136,8 +136,7 @@
     {% endif %}
   {% endif %}
 {% else %}
-  {# TODO: if neighbors.hasMinimumConservation(90) instead of False #}
-  {% if False %}
+  {% if residue.near_conserved_position(90) %}
     <p>Your mutant residue is located near a highly conserved position.</p>
   {% endif %}
 {% endif %}
