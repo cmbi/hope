@@ -51,6 +51,44 @@ class TestReport(object):
 
         eq_(sequence, None)
 
+    def test_get_stills(self):
+        # Create test data
+        raw_report = make_report(
+            'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
+        raw_report['stills'] = [
+            "../../var/local/hope/yasara//106ALA_zoom.png",
+            "../../var/local/hope/yasara//106ALA_zoom2.png",
+            "../../var/local/hope/yasara//106ALA_overview_grey.png",
+            "../../var/local/hope/yasara//106ALA_zoom3.png",
+            "../../var/local/hope/yasara//106ALA_overview.png"
+        ]
+        report_id = storage.insert('reports', raw_report)
+
+        # Run test
+        report = Report(report_id)
+        stills = report.get_stills()
+        eq_(stills, {'zoom3.png': 'yasara/106ALA_zoom3.png',
+                     'overview.png': 'yasara/106ALA_overview.png',
+                     'grey.png': 'yasara/106ALA_overview_grey.png',
+                     'zoom.png': 'yasara/106ALA_zoom.png',
+                     'zoom2.png': 'yasara/106ALA_zoom2.png'})
+
+    def test_get_movies(self):
+        # Create test data
+        raw_report = make_report(
+            'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
+        raw_report['movies'] = [
+            "../../var/local/hope/yasara//106ALA_morphing.gif",
+            "../../var/local/hope/yasara//106ALA_turning.gif"
+        ]
+        report_id = storage.insert('reports', raw_report)
+
+        # Run test
+        report = Report(report_id)
+        movies = report.get_movies()
+        eq_(movies, {'morphing.gif': 'yasara/106ALA_morphing.gif',
+                     'turning.gif': 'yasara/106ALA_turning.gif'})
+
     @raises(Exception)
     def test_get_sequence_not_unique(self):
         # Create test data
@@ -62,6 +100,10 @@ class TestReport(object):
             '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
         raw_sequence['report_id'] = report_id
         storage.insert('sequences', raw_sequence)
+
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
+        raw_sequence['report_id'] = report_id
         storage.insert('sequences', raw_sequence)
 
         # Run test
@@ -234,3 +276,44 @@ class TestResidue(object):
         sequence = Sequence(sequence_id)
         residue = sequence.get_residue(10)
         residue.get_feature("INTERPRO")
+
+    def test_get_adjacent_feature(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+            {"position": 9, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        feature = residue.get_adjacent_feature("INTERPRO")
+        eq_(feature['position'], 9)
+        eq_(feature['type_'], 'INTERPRO')
+        eq_(feature['sequence_id'], sequence_id)
+
+    def test_get_adjacent_features(self):
+        # Create test data
+        raw_sequence = make_sequence(
+            '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'pdb')
+        sequence_id = storage.insert('sequences', raw_sequence)
+        storage.insert('features', [
+            {"position": 11, "type_": "INTERPRO", "sequence_id": sequence_id},
+            {"position": 10, "type_": "INTERPRO", "sequence_id": sequence_id},
+            {"position": 9, "type_": "INTERPRO", "sequence_id": sequence_id},
+        ])
+
+        # Run test
+        sequence = Sequence(sequence_id)
+        residue = sequence.get_residue(10)
+        features = residue.get_adjacent_features("INTERPRO")
+        eq_(len(features), 2)
+        eq_(features[0]['position'], 9)
+        eq_(features[0]['type_'], 'INTERPRO')
+        eq_(features[0]['sequence_id'], sequence_id)
+        eq_(features[1]['position'], 11)
+        eq_(features[1]['type_'], 'INTERPRO')
+        eq_(features[1]['sequence_id'], sequence_id)

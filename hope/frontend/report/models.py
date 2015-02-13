@@ -1,28 +1,63 @@
+import os
+import logging
+
 from bson.objectid import ObjectId
 
 from hope.domain.models import get_aa_for_letter
 from hope.storage import storage
 
 
+_log = logging.getLogger(__name__)
+
+
 class Report(object):
     def __init__(self, report_id):
         self._report_id = report_id
-        self._sequences = storage.find('sequences', {'report_id': report_id})
+        self._report = storage.find_one('reports',
+                                        {'_id': ObjectId(report_id)})
+        self._mutant = get_aa_for_letter(self._report['mutant'])
+        position = self._report['position']
+        self._wildtype = get_aa_for_letter(self._report['sequence'][position])
+
+    @property
+    def mutant(self):
+        return self._mutant
+
+    @property
+    def wildtype(self):
+        return self._wildtype
 
     def get_sequence(self, source):
-        sequences = filter(lambda s: s['source'] == source, self._sequences)
-        if len(sequences) == 0:
-            return None
-        elif len(sequences) > 1:
-            raise Exception("Found more than one '{}' sequence".format(source))
-        else:
-            return sequences[0]
+        _log.info("Getting '{}' sequence".format(source))
+
+        sequence = storage.find_one('sequences',
+                                    {'report_id': ObjectId(self._report_id),
+                                     'source': source})
+        return Sequence(sequence['_id'])
+
+    def get_stills(self):
+        stills = {
+            still.rsplit('_')[-1]: os.path.join(
+                os.path.basename(os.path.dirname(still)),
+                os.path.basename(still))
+            for still in self._report['stills']}
+        return stills
+
+    def get_movies(self):
+        movies = {
+            movie.rsplit('_')[-1]: os.path.join(
+                os.path.basename(os.path.dirname(movie)),
+                os.path.basename(movie))
+            for movie in self._report['movies']}
+        return movies
 
 
 class Sequence(object):
     def __init__(self, sequence_id):
         sequence = storage.find_one('sequences', {'_id': ObjectId(sequence_id)})
-        self._residues = map(lambda aa: Residue(aa), sequence['residues'])
+        self._residues = map(lambda aa, pos: Residue(aa, pos, self),
+                             sequence['residues'],
+                             range(1, len(sequence['residues']) + 1))
         self._sequence_id = sequence_id
 
     def __len__(self):
@@ -35,6 +70,7 @@ class Sequence(object):
         This function triggers the loading of features that apply to this
         residue (within the context of the current job) from the database.
         """
+        _log.info("Getting residue at position {}".format(position))
 
         # User position is given, which is one-based. Adjust for zero-based
         # indexes.
@@ -62,9 +98,11 @@ class Sequence(object):
 
 
 class Residue(object):
-    def __init__(self, amino_acid_letter):
+    def __init__(self, amino_acid_letter, position, sequence):
         self._amino_acid = get_aa_for_letter(amino_acid_letter)
         self._features = []
+        self._position = position
+        self._sequence = sequence
 
     @property
     def features(self):
@@ -78,7 +116,11 @@ class Residue(object):
         return any(map(lambda f: f['type_'] == type_, self._features))
 
     def get_feature(self, type_):
+        _log.info("Getting '{}' features".format(type_))
+
         features = filter(lambda f: f['type_'] == type_, self._features)
+        _log.warn(features)
+
         if len(features) == 0:
             return None
         elif len(features) > 1:
@@ -88,3 +130,170 @@ class Residue(object):
 
     def get_features(self, type_):
         return filter(lambda f: f['type_'] == type_, self._features)
+
+    def get_adjacent_feature(self, type_):
+        _log.info("Getting adjacent '{}' feature".format(type_))
+
+        try:
+            residue_l = self._sequence.get_residue(self._position-1)
+        except ValueError:
+            residue_l = None
+
+        try:
+            residue_r = self._sequence.get_residue(self._position+1)
+        except ValueError:
+            residue_r = None
+
+        features = []
+        if residue_l:
+            features_l = residue_l.get_feature(type_)
+            if features_l:
+                features.append(features_l)
+        if residue_r:
+            features_r = residue_r.get_feature(type_)
+            if features_r:
+                features.append(residue_r.get_feature(type_))
+
+        if len(features) == 0:
+            return None
+        elif len(features) > 1:
+            raise Exception("Found more than one '{}' feature".format(type_))
+        else:
+            return features[0]
+
+    def get_adjacent_features(self, type_):
+        try:
+            residue_l = self._sequence.get_residue(self._position-1)
+        except ValueError:
+            residue_l = None
+
+        try:
+            residue_r = self._sequence.get_residue(self._position+1)
+        except ValueError:
+            residue_r = None
+
+        features = []
+        if residue_l:
+            features.extend(residue_l.get_features(type_))
+        if residue_r:
+            features.extend(residue_r.get_features(type_))
+
+        return features
+
+    def get_function(self):
+        domains = self.get_features("INTERPRO")
+
+        function = 'unknown'
+        if len(domains) > 0:
+            # Check domain function from GO terms
+            # Gather all direct GO annotations and GO-parents for this residue.
+            go_annotations = []
+            for domain in domains:
+                go_annotations.extend(domain['go_terms'])
+                for term in domain['go_terms']:
+                    go_annotations.extend(term['interesting_parents'])
+
+            for term in go_annotations:
+                if 'activity' in term['name']:
+                    function = 'activity'
+                elif 'regulator' in term['name']:
+                    function = 'regulator'
+                elif 'inhibitor' in term['name']:
+                    function = 'inhibitor'
+                elif 'binding' in term['name']:
+                    function = 'binding'
+
+        return function
+
+    def is_buried(self):
+        pao_feature = self.get_feature("PDB_ACCESS_CHAINONLY")
+
+        if pao_feature:
+            accessibility = pao_feature['score']
+
+            if self.amino_acid.code in ['Ala', 'Gly']:
+                return accessibility <= 4.5
+            elif self.amino_acid.code in ['Cys', 'Ser']:
+                return accessibility <= 6.5
+            elif self.amino_acid.code in ['Pro', 'Val']:
+                return accessibility <= 7.0
+            elif self.amino_acid.code in ['Thr']:
+                return accessibility <= 7.5
+            elif self.amino_acid.code in ['Asn', 'Asp']:
+                return accessibility <= 8.0
+            elif self.amino_acid.code in ['Ile', 'Leu', 'Met']:
+                return accessibility <= 9.0
+            elif self.amino_acid.code in ['His', 'Lys', 'Arg']:
+                return accessibility <= 10.0
+            elif self.amino_acid.code in ['Gln', 'Glu']:
+                return accessibility <= 11.0
+            elif self.amino_acid.code in ['Tyr', 'Phe']:
+                return accessibility <= 12.0
+            elif self.amino_acid.code in ['Trp']:
+                return accessibility <= 15.0
+            else:
+                assert False
+        else:
+            # Retrieve the accessibility data
+            sa_feature = self.get_feature('SOLVENT_ACCESS')
+            if sa_feature.source == 'whatif':
+                # If the accessibility is less then 25 square Angstrom (WhatIf
+                # scale) the residue is buried
+                return accessibility <= 25.0
+            elif sa_feature.source == 'reprof':
+                # If the accessibility is less then 50 on the DAS scale the
+                # residue is buried
+                return accessibility <= 50.0
+            else:
+                return None
+
+    def get_touched_domains(self):
+        touched_domains = []
+
+        spatial_fts = self.get_features("SPATIAL")
+        domain_fts = self.get_features("INTERPRO")
+        for spatial_ft in spatial_fts:
+            pos_to = spatial_ft['pos_to']
+            touched_domains = filter(
+                lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
+
+        _log.debug("Found {} unique contacted domains".format(
+            len(touched_domains)))
+
+        result = []
+        for td in touched_domains:
+            go_terms = td['go_terms']
+
+            for gt in go_terms:
+                if gt['interesting_parents']:
+                    go_terms.extend(gt['interesting_parents'])
+
+                category = 'unknown'
+                if 'activity' in gt['name']:
+                    category = 'activity'
+                elif 'regulator' in gt['name']:
+                    category = 'regulator'
+                elif 'inhibitor' in gt['name']:
+                    category = 'inhibitor'
+                elif 'binding' in gt['name']:
+                    category = 'binding'
+                result.append(category)
+        return result
+
+    def near_conserved_position(self, minimum_conservation):
+        features = self.get_adjacent_features("PROFILE_HSSP")
+        features = filter(lambda f: f['mutant'] == self._amino_acid.letter,
+                          features)
+        for feature in features:
+            if feature['score'] >= minimum_conservation:
+                return True
+        return False
+
+    def in_structural_element(self, name, pos_from, pos_to):
+        features = self.get_features(name)
+        for feature in features:
+            d = feature['beg'] - 1
+            dp = self.position - d
+            if dp >= pos_from and dp <= pos_to:
+                return True
+        return False

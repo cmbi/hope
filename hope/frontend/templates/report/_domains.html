@@ -1,6 +1,6 @@
 {# Interpro #}
 
-{% set domain_fts = get_features("INTERPRO", features) %}
+{% set domain_fts = residue.get_features("INTERPRO") %}
 
 {% for domain_ft in domain_fts %}
   <p>
@@ -74,14 +74,9 @@
 {# Check whether the mutated residue is located on the surface where it can
    directly disturb binding #}
 
-{# TODO: Fix get_residue_function #}
-
-{% set spatial_fts = get_features("SPATIAL", features) %}
-{# {% set residue_function = get_residue_function(domain_fts) %} #}
-{# {% set touched_domains = get_touched_domains(spatial_fts, domain_fts) %} #}
-
-{% set residue_function = [] %}
-{% set touched_domains = [] %}
+{% set spatial_fts = residue.get_features("SPATIAL") %}
+{% set residue_function = residue.get_function() %}
+{% set touched_domains = residue.get_touched_domains() %}
 
 {% if touched_domains | length > 0 %}
   {% for touched_domain in touched_domains %}
@@ -277,7 +272,7 @@
   {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
 
   {% if ft_solvent_access %}
-    {% if is_buried(features, wildtype) %}
+    {% if residue.is_buried() %}
       {% if residue_function == 'activity' %}
         <p>
           The mutated residue is located in a domain that is important for the

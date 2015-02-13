@@ -1,13 +1,13 @@
 <!-- Metal contacts -->
 
-{% set ft_metal = get_feature("METAL", features) %}
-{% set ft_ca_bind = get_feature("CA_BIND", features) %}
-{% set ft_cys_metal_contact = get_feature("CYSTEINE_METAL_CONTACT", features) %}
+{% set ft_metal = residue.get_feature("METAL") %}
+{% set ft_ca_bind = residue.get_feature("CA_BIND") %}
+{% set ft_cys_metal_contact = residue.get_feature("CYSTEINE_METAL_CONTACT") %}
 
 {% if ft_metal or ft_ca_bind or ft_cys_metal_contact %}
-  {% set nb_ft_metal = get_feature("METAL", adjacent_features) %}
-  {% set nb_ft_ca_bind = get_feature("CA_BIND", adjacent_features) %}
-  {% set nb_ft_cys_metal_contact = get_feature("CYSTEINE_METAL_CONTACT", adjacent_features) %}
+  {% set nb_ft_metal = residue.get_adjacent_feature("METAL") %}
+  {% set nb_ft_ca_bind = residue.get_adjacent_feature("CA_BIND") %}
+  {% set nb_ft_cys_metal_contact = residue.get_adjacent_feature("CYSTEINE_METAL_CONTACT") %}
   {% if nb_ft_metal or
         nb_ft_ca_bind or
         nb_cys_metal_contact %}
@@ -49,12 +49,12 @@
     {% endif %}
   {% endif %}
 
-  {% if wildtype.size != mutant.size %}
+  {% if residue.amino_acid.size != report.mutant.size %}
     <!-- DUP: This block is duplicated from _amino_acids.html -->
     <p>
-      {% if mutant.size < wildtype.size %}
+      {% if report.mutant.size < residue.amino_acid.size %}
         The mutant residue is smaller than the wild-type residue.
-      {% elif mutant.size > wildtype.size %}
+      {% elif report.mutant.size > residue.amino_acid.size %}
         The mutant residue is bigger than the wild-type residue.
       {% endif %}
       This can disturb either the contacts with the other transmembrane
@@ -66,36 +66,36 @@
     </p>
   {% endif %}
 
-  {% if wildtype.charge != mutant.charge %}
+  {% if residue.amino_acid.charge != report.mutant.charge %}
     {# In case a positive charged is introduced (and the wildtype was not
        already positive) there will be repulsion or in case the negative charge
        is lost #}
 
     {# 1 = positive, 2 = negative #}
-    {% if mutant.charge == 1 and wildtype.charge != 1 %}
+    {% if report.mutant.charge == 1 and residue.amino_acid.charge != 1 %}
       <!-- DUP: This block is duplicated from _amino_acids.html -->
       <p>
-        {% if wildtype.charge.value == 3 %}
-          {% if mutant.charge == 1 %}
+        {% if residue.amino_acid.charge.value == 3 %}
+          {% if report.mutant.charge == 1 %}
             The wild-type residue was neutral, the mutant residue is positively
             charged.
-          {% elif mutant.charge == 2 %}
+          {% elif report.mutant.charge == 2 %}
             The wild-type residue was neutral, the mutant residue is negatively
             charged.
           {% endif %}
-        {% elif wildtype.charge == 1 %}
-          {% if mutant.charge == 3 %}
+        {% elif residue.amino_acid.charge == 1 %}
+          {% if report.mutant.charge == 3 %}
             The wild-type residue was positively charged, the mutant residue is
             neutral.
-          {% elif mutant.charge == 2 %}
+          {% elif report.mutant.charge == 2 %}
             The wild-type residue was positively charged, the mutant residue is
             negatively charged.
           {% endif %}
-        {% elif wildtype.charge == 2 %}
-          {% if mutant.charge == 1 %}
+        {% elif residue.amino_acid.charge == 2 %}
+          {% if report.mutant.charge == 1 %}
             The wild-type residue was negatively charged, the mutant residue is
             positively charged.
-          {% elif mutant.charge == 3 %}
+          {% elif report.mutant.charge == 3 %}
             The wild-type residue was negatively charged, the mutant residue is
             neutral.
           {% endif %}
@@ -108,30 +108,30 @@
         charged metal "{{ note }}" there will be repulsion and destabilization
         of the domain.
       </p>
-    {% elif wildtype.charge == 2 and mutant.charge != 2 %}
+    {% elif residue.amino_acid.charge == 2 and report.mutant.charge != 2 %}
       <!-- DUP: This block is duplicated from _amino_acids.html -->
       <p>
-        {% if wildtype.charge.value == 3 %}
-          {% if mutant.charge == 1 %}
+        {% if residue.amino_acid.charge.value == 3 %}
+          {% if report.mutant.charge == 1 %}
             The wild-type residue was neutral, the mutant residue is positively
             charged.
-          {% elif mutant.charge == 2 %}
+          {% elif report.mutant.charge == 2 %}
             The wild-type residue was neutral, the mutant residue is negatively
             charged.
           {% endif %}
-        {% elif wildtype.charge == 1 %}
-          {% if mutant.charge == 3 %}
+        {% elif residue.amino_acid.charge == 1 %}
+          {% if report.mutant.charge == 3 %}
             The wild-type residue was positively charged, the mutant residue is
             neutral.
-          {% elif mutant.charge == 2 %}
+          {% elif report.mutant.charge == 2 %}
             The wild-type residue was positively charged, the mutant residue is
             negatively charged.
           {% endif %}
-        {% elif wildtype.charge == 2 %}
-          {% if mutant.charge == 1 %}
+        {% elif residue.amino_acid.charge == 2 %}
+          {% if report.mutant.charge == 1 %}
             The wild-type residue was negatively charged, the mutant residue is
             positively charged.
-          {% elif mutant.charge == 3 %}
+          {% elif report.mutant.charge == 3 %}
             The wild-type residue was negatively charged, the mutant residue is
             neutral.
           {% endif %}
@@ -146,22 +146,22 @@
     {% endif %}
   {% endif %}
 
-  {% if (wildtype.code == 'Cys' and 'iron' in note) %}
+  {% if (residue.amino_acid.code == 'Cys' and 'iron' in note) %}
     <p>A putative iron-sulfur cluster was disrupted.</p>
   {% endif %}
 {% endif %}
 
 <!-- Disulfide bridges -->
 
-{% set ft_disulfid = get_feature("DISULFID", features) %}
+{% set ft_disulfid = residue.get_feature("DISULFID") %}
 
 {% if not ft_disulfid %}
-  {% set ft_disulfid_adj = get_feature("DISULFID", adjacent_features) %}
+  {% set ft_disulfid_adj = residue.get_adjacent_feature("DISULFID") %}
 
   {% if ft_disulfid_adj %}
-    {% if wildtype.charge != mutant.charge or
-          wildtype.hydrophobicity != mutant.hydrophobicity or
-          wildtype.size != mutant.size %}
+    {% if residue.amino_acid.charge != report.mutant.charge or
+          residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+          residue.amino_acid.size != report.mutant.size %}
       <p>
         The mutated residue is located very close to a residue that makes a
         cysteine bond. This cysteine bond itself is not mutated but could be
@@ -188,9 +188,9 @@
     </p>
   {% endif %}
 
-  {% if wildtype.charge != mutant.charge or
-        wildtype.hydrophobicity != mutant.hydrophobicity or
-        wildtype.size != mutant.size %}
+  {% if residue.amino_acid.charge != report.mutant.charge or
+        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+        residue.amino_acid.size != report.mutant.size %}
     <p>
       Together with loss of the cysteine bond, the differences between the old
       and new residue can cause destabilization of the structure.
@@ -200,14 +200,14 @@
 
 <!-- Ligand contacts -->
 
-{% set ft_ligand = get_feature("LIGAND", features) %}
-{% set ft_ligand_adj = get_feature("LIGAND", adjacent_features) %}
+{% set ft_ligand = residue.get_feature("LIGAND") %}
+{% set ft_ligand_adj = residue.get_adjacent_feature("LIGAND") %}
 
 {% if not ft_ligand %}
   {% if ft_ligand_adj %}
-    {% if wildtype.charge != mutant.charge or
-          wildtype.hydrophobicity != mutant.hydrophobicity or
-          wildtype.size != mutant.size %}
+    {% if residue.amino_acid.charge != report.mutant.charge or
+          residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+          residue.amino_acid.size != report.mutant.size %}
       <p>
         The mutated residue is not in direct contact with a ligand, however,
         the mutation could affect the local stability which in turn could
@@ -226,9 +226,9 @@
     </a>
   {% endif %}
 
-  {% if wildtype.charge != mutant.charge or
-        wildtype.hydrophobicity != mutant.hydrophobicity or
-        wildtype.size != mutant.size %}
+  {% if residue.amino_acid.charge != report.mutant.charge or
+        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+        residue.amino_acid.size != report.mutant.size %}
     <p>
       The difference in properties between wild-type and mutation can easily
       cause loss of interactions with the ligand. Because ligand binding is
@@ -240,15 +240,15 @@
 
 <!-- DNA Interactions -->
 
-{% set ft_protein_nucleic = get_feature("PROTEIN_NUCLEIC", features) %}
-{% set ft_dna_bind = get_feature("DNA_BIND", features) %}
+{% set ft_protein_nucleic = residue.get_feature("PROTEIN_NUCLEIC") %}
+{% set ft_dna_bind = residue.get_adjacent_feature("DNA_BIND") %}
 
 {% if ft_protein_nucleic or ft_dna_bind %}
-  {% set ft_protein_nucleic_adj = get_feature("PROTEIN_NUCLEIC", adjacent_features) %}
-  {% set ft_dna_bind_adj = get_feature("DNA_BIND", adjacent_features) %}
-  {% if wildtype.charge != mutant.charge or
-        wildtype.hydrophobicity != mutant.hydrophobicity or
-        wildtype.size != mutant.size %}
+  {% set ft_protein_nucleic_adj = residue.get_adjacent_feature("PROTEIN_NUCLEIC") %}
+  {% set ft_dna_bind_adj = residue.get_adjacent_feature("DNA_BIND") %}
+  {% if residue.amino_acid.charge != report.mutant.charge or
+        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+        residue.amino_acid.size != report.mutant.size %}
     <p>
       The mutated residue did not interact with DNA, however, one of its
       neighbor residues was found to interact with DNA. This interaction might
@@ -258,9 +258,9 @@
 {% elif ft_protein_nucleic %}
   {% if ft_protein_nucleic.source != "whatif" or
         ft_protein_nucleic.properties['value'] >= 0.25 %}
-    {% if wildtype.charge != mutant.charge or
-          wildtype.hydrophobicity != mutant.hydrophobicity or
-          wildtype.size != mutant.size %}
+    {% if residue.amino_acid.charge != report.mutant.charge or
+          residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+          residue.amino_acid.size != report.mutant.size %}
       <p>
         The residue has DNA interactions or is located in a DNA binding region.
         The differences in properties between wild-type and mutant residue can
@@ -284,8 +284,8 @@
 
 <!-- Nucleotide interactions -->
 
-{% set ft_np_bind = get_feature("NP_BIND", features) %}
-{% set ft_np_bind_adj = get_feature("NP_BIND", adjacent_features) %}
+{% set ft_np_bind = residue.get_feature("NP_BIND") %}
+{% set ft_np_bind_adj = residue.get_adjacent_feature("NP_BIND") %}
 
 {% if not ft_np_bind %}
   {% if ft_np_bind_adj %}
@@ -296,9 +296,9 @@
     </p>
   {% endif %}
 {% else %}
-  {% if wildtype.charge != mutant.charge or
-        wildtype.hydrophobicity != mutant.hydrophobicity or
-        wildtype.size != mutant.size %}
+  {% if residue.amino_acid.charge != report.mutant.charge or
+        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+        residue.amino_acid.size != report.mutant.size %}
     <p>
       These differences in properties between wild-type and mutant residue can
       easily cause loss of interactions with the nucleotide
@@ -310,16 +310,16 @@
 
 <!-- Hydrogen bonds -->
 
-{% set ft_hydrogen_bonds = get_features("HYDROGEN_BOND", features) %}
+{% set ft_hydrogen_bonds = residue.get_features("HYDROGEN_BOND") %}
 {% for ft_hydrogen_bond in ft_hydrogen_bonds %}
-  {% if ft_hydrogen_bond.end %}
-    <p>
-      The wildtype residue forms a hydrogen bond with the {TODO: residue name}
-      on position {{ ft_hydrogen_bond.end }}.
-    </p>
-  {% endif %}
+  {% set pos_to_res = user_sequence.get_residue(ft_hydrogen_bond['pos_to']) %}
+  <p>
+    The wildtype residue forms a hydrogen bond with the
+    {{ pos_to_res.amino_acid.name }} at position
+    {{ ft_hydrogen_bond['pos_to'] }}.
+  </p>
 
-  {% if wildtype.size != mutant.size %}
+  {% if residue.amino_acid.size != report.mutant.size %}
     <p>
       The size difference between wild-type and mutant residue makes that the
       new residue is not in the correct position to make the same hydrogenbond
@@ -327,7 +327,7 @@
     </p>
   {% endif %}
 
-  {% if wildtype.hydrophobicity != mutant.hydrophobicity %}
+  {% if residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity %}
     <p>
       The difference in hydrophobicity will affect hydrogenbond formation.
     </p>
@@ -336,26 +336,34 @@
 
 <!-- Bindings sites -->
 
-{% set ft_binding = get_feature("BINDING", features) %}
-{% set ft_site = get_feature("SITE", features) %}
+{% set ft_binding = residue.get_feature("BINDING") %}
+{% set ft_site = residue.get_feature("SITE") %}
 
 {% if not ft_binding or not ft_site %}
-  {% set ft_binding_adj = get_feature("BINDING", adjacent_features) %}
-  {% set ft_site_adj = get_feature("SITE", adjacent_features) %}
+  {% set ft_binding_adj = residue.get_adjacent_feature("BINDING") %}
+  {% set ft_site_adj = residue.get_adjacent_feature("SITE") %}
   {% if ft_binding_adj or ft_site_adj %}
-    {% if wildtype.charge != mutant.charge or
-          wildtype.hydrophobicity != mutant.hydrophobicity or
-          wildtype.size != mutant.size %}
+    {% if residue.amino_acid.charge != report.mutant.charge or
+          residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+          residue.amino_acid.size != report.mutant.size %}
       <p>
-        The residue is annotated in the Uniprot database as being a binding
-        site or special site with remark "TODO: binding note". The differences
-        in properties between wild-type and mutant residue can disturb this
-        binding site.
+        Residues in the vicinity of the mutated residue are annotated in the
+        Uniprot database as being a binding site. The mutation could affect the
+        local structure and as a consequence affect this binding site.
       </p>
     {% endif %}
   {% endif %}
 {% else %}
-
+  {% if residue.amino_acid.charge != report.mutant.charge or
+        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+        residue.amino_acid.size != report.mutant.size %}
+    <p>
+      The residue is annotated in the Uniprot database as being a binding
+      site or special site with remark {{ ft_binding_adj['note'] }}. The
+      differences in properties between wild-type and mutant residue can
+      disturb this binding site.
+    </p>
+  {% endif %}
 {% endif %}
 
 <!-- Cross links -->
@@ -369,18 +377,20 @@
 
 <!-- Salt bridges -->
 
-{% set ft_salt_bridges = get_features("SALT_BRIDGE", features) %}
+{% set ft_salt_bridges = residue.get_features("SALT_BRIDGE") %}
 {% set num_salt_bridges = 0 %}
 {% for ft_salt_bridge in ft_salt_bridges %}
+  {% set pos_to_res = user_sequence.get_residue(ft_salt_bridge['pos_to']) %}
   <p>
-    The wildtype residue forms a salt bridge with the {TODO: residue name} on
-    position {{ ft_salt_bridge.end }}.
+    The wildtype residue forms a salt bridge with the
+    {{ pos_to_res.amino_acid.name }} at position
+    {{ ft_salt_bridge['pos_to'] }}.
   </p>
   {% set num_salt_bridges = num_salt_bridges + 1 %}
 {% endfor %}
 
 {% if num_salt_bridges > 0 %}
-  {% if wildtype.charge != mutant.charge %}
+  {% if residue.amino_acid.charge != report.mutant.charge %}
     <p>
       The difference in charge will disturb the ionic interaction made by the
       original, wild-type residue.
@@ -390,7 +400,7 @@
 
 <!-- Lipid Contacts -->
 
-{% set ft_lipid = get_features("LIPID", features) %}
+{% set ft_lipid = residue.get_features("LIPID") %}
 
 {% if ft_lipid %}
   <p>
@@ -401,9 +411,9 @@
 
 <!-- Multimer Contacts -->
 
-{% set ft_multimer = get_features("MULTIMER", features) %}
-{% set ft_pisa_access_assembly = get_features("PISA_ACCESS_ASSEMBLY", features) %}
-{% set ft_pdb_access_chain_only = get_features("PDB_ACCESS_CHAIN_ONLY", features) %}
+{% set ft_multimer = residue.get_features("MULTIMER") %}
+{% set ft_pisa_access_assembly = residue.get_features("PISA_ACCESS_ASSEMBLY") %}
+{% set ft_pdb_access_chain_only = residue.get_features("PDB_ACCESS_CHAIN_ONLY") %}
 
 {% if ft_multimer %}
   {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
@@ -446,8 +456,8 @@
   {% endif %}
 {% endif %}
 
-{% if wildtype.size != mutant.size %}
-  {% if wildtype.size > mutant.size %}
+{% if residue.amino_acid.size != report.mutant.size %}
+  {% if residue.amino_acid.size > report.mutant.size %}
     <p>
       The mutation introduces a smaller residue at this position. The new
       residue might be too small to make multimer contacts.
@@ -461,8 +471,8 @@
 {% endif %}
 
 
-{% if wildtype.hydrophobicity != mutant.hydrophobicity %}
-  {% if wildtype.hydrophobicity.value > mutant.hydrophobicity.value %}
+{% if residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity %}
+  {% if residue.amino_acid.hydrophobicity.value > report.mutant.hydrophobicity.value %}
     <p>
       The mutation introduces a less hydrophobic residue. Sometimes,
       hydrophobicity is important for multimerisation and therefore this
@@ -477,9 +487,9 @@
   {% endif %}
 {% endif %}
 
-{% if wildtype.charge != mutant.charge %}
+{% if residue.amino_acid.charge != report.mutant.charge %}
   {% if num_salt_bridges > 0 %}
-    {% if mutant.charge.value == 3 %}
+    {% if report.mutant.charge.value == 3 %}
       <p>
         This residue is involved in an ionic interaction, which might be
         important for multimerisation. This interaction is lost by this

@@ -32,7 +32,6 @@ def create():
     form.sequence.data = request.form.get('sequence', None)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
-    # TODO: fail if any of above are None
     if form.validate_on_submit():
         try:
             report_id = create_report(form.sequence.data, form.position.data,
