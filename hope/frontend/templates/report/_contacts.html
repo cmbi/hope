@@ -4,7 +4,7 @@
 {% set ft_ca_bind = residue.get_feature("CA_BIND") %}
 {% set ft_cys_metal_contact = residue.get_feature("CYSTEINE_METAL_CONTACT") %}
 
-{% if ft_metal or ft_ca_bind or ft_cys_metal_contact %}
+{% if not ft_metal or not ft_ca_bind or not ft_cys_metal_contact %}
   {% set nb_ft_metal = residue.get_adjacent_feature("METAL") %}
   {% set nb_ft_ca_bind = residue.get_adjacent_feature("CA_BIND") %}
   {% set nb_ft_cys_metal_contact = residue.get_adjacent_feature("CYSTEINE_METAL_CONTACT") %}
@@ -57,8 +57,6 @@
       {% elif report.mutant.size > residue.amino_acid.size %}
         The mutant residue is bigger than the wild-type residue.
       {% endif %}
-      This can disturb either the contacts with the other transmembrane
-      domains or with the lipid-membrane.
     </p>
     <p>
       The size differences between the wild-type and mutant residue disturb the
@@ -442,6 +440,55 @@
       crystallographic contacts that are not biolgically relevant.)
     </p>
   {% endif %}
+
+  {% if residue.amino_acid.size != report.mutant.size %}
+    {% if residue.amino_acid.size > report.mutant.size %}
+      <p>
+        The mutation introduces a smaller residue at this position. The new
+        residue might be too small to make multimer contacts.
+      </p>
+    {% else %}
+      <p>
+        The mutation introduces a bigger residue at this position, this can
+        disturb the multimeric interactions.
+      </p>
+    {% endif %}
+  {% endif %}
+
+  {% if residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity %}
+    {% if residue.amino_acid.hydrophobicity.value > report.mutant.hydrophobicity.value %}
+      <p>
+        The mutation introduces a less hydrophobic residue. Sometimes,
+        hydrophobicity is important for multimerisation and therefore this
+        mutation could affect the multimer contacts.
+      </p>
+    {% else %}
+      <p>
+        A more hydrophobic residue is introduced here. Any hydrogenbonds that
+        could be made by the wildtype residue to other monomers will be lost now
+        and affect the multimeric contacts.
+      </p>
+    {% endif %}
+  {% endif %}
+
+  {% if residue.amino_acid.charge != report.mutant.charge %}
+    {% if num_salt_bridges > 0 %}
+      {% if report.mutant.charge.value == 3 %}
+        <p>
+          This residue is involved in an ionic interaction, which might be
+          important for multimerisation. This interaction is lost by this
+          mutation.
+        </p>
+      {% else %}
+        <p>
+          This residue is involved in an ionic interaction, which might be
+          important for multimerisation. The mutation introduces a residue with
+          the opposite charge here which will not only cause loss of the ionic
+          interaction, but can also cause repulsion with the interaction partner.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
 {% else %}
   {# Residue has no multimer contact in the PDB #}
   {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
@@ -456,52 +503,3 @@
   {% endif %}
 {% endif %}
 
-{% if residue.amino_acid.size != report.mutant.size %}
-  {% if residue.amino_acid.size > report.mutant.size %}
-    <p>
-      The mutation introduces a smaller residue at this position. The new
-      residue might be too small to make multimer contacts.
-    </p>
-  {% else %}
-    <p>
-      The mutation introduces a bigger residue at this position, this can
-      disturb the multimeric interactions.
-    </p>
-  {% endif %}
-{% endif %}
-
-
-{% if residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity %}
-  {% if residue.amino_acid.hydrophobicity.value > report.mutant.hydrophobicity.value %}
-    <p>
-      The mutation introduces a less hydrophobic residue. Sometimes,
-      hydrophobicity is important for multimerisation and therefore this
-      mutation could affect the multimer contacts.
-    </p>
-  {% else %}
-    <p>
-      A more hydrophobic residue is introduced here. Any hydrogenbonds that
-      could be made by the wildtype residue to other monomers will be lost now
-      and affect the multimeric contacts.
-    </p>
-  {% endif %}
-{% endif %}
-
-{% if residue.amino_acid.charge != report.mutant.charge %}
-  {% if num_salt_bridges > 0 %}
-    {% if report.mutant.charge.value == 3 %}
-      <p>
-        This residue is involved in an ionic interaction, which might be
-        important for multimerisation. This interaction is lost by this
-        mutation.
-      </p>
-    {% else %}
-      <p>
-        This residue is involved in an ionic interaction, which might be
-        important for multimerisation. The mutation introduces a residue with
-        the opposite charge here which will not only cause loss of the ionic
-        interaction, but can also cause repulsion with the interaction partner.
-      </p>
-    {% endif %}
-  {% endif %}
-{% endif %}

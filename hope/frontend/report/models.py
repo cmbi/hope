@@ -16,12 +16,17 @@ class Report(object):
         self._report = storage.find_one('reports',
                                         {'_id': ObjectId(report_id)})
         self._mutant = get_aa_for_letter(self._report['mutant'])
-        position = self._report['position']
-        self._wildtype = get_aa_for_letter(self._report['sequence'][position])
+        self._position = self._report['position']
+        self._wildtype = get_aa_for_letter(
+            self._report['sequence'][self._position-1])
 
     @property
     def mutant(self):
         return self._mutant
+
+    @property
+    def position(self):
+        return self._position
 
     @property
     def wildtype(self):
@@ -119,7 +124,6 @@ class Residue(object):
         _log.info("Getting '{}' features".format(type_))
 
         features = filter(lambda f: f['type_'] == type_, self._features)
-        _log.warn(features)
 
         if len(features) == 0:
             return None
