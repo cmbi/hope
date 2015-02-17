@@ -199,18 +199,21 @@
 
 <!-- regionReport -->
 
-{% set ft_region = residue.get_feature("REGION") %}
-{% if ft_region %}
-  {% if report.wildtype.charge != report.mutant.charge or
-        report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
-        report.wildtype.size != report.mutant.size %}
-    <p>
-      The mutation is located within a stretch of residues annotated in Uniprot
-      as a special region: "{{ ft_region['note'] }}". The differences in amino
-      acid properties can disturb this region and disturb its function.
-    </p>
+{% set ft_regions = residue.get_features("REGION") %}
+{% for ft_region in ft_regions %}
+  {% if ft_region %}
+    {% if report.wildtype.charge != report.mutant.charge or
+          report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
+          report.wildtype.size != report.mutant.size %}
+      <p>
+        The mutation is located within a stretch of residues annotated in
+        Uniprot as a special region: "{{ ft_region['note'] }}". The differences
+        in amino acid properties can disturb this region and disturb its
+        function.
+      </p>
+    {% endif %}
   {% endif %}
-{% endif %}
+{% endfor %}
 
 <!-- zincFingerReport -->
 

@@ -76,20 +76,21 @@ class UniprotFeatureProvider(object):
                     entry = UniprotFeatureProvider._get_humsavar_entry(
                         feature_id)
 
-                    # DISEASE types have the name of the disease.
-                    if entry['type_of_variant'].upper() == 'DISEASE':
-                        desc = entry['disease_name']
+                    if entry is not None:
+                        # DISEASE types have the name of the disease.
+                        if entry['type_of_variant'].upper() == 'DISEASE':
+                            desc = entry['disease_name']
 
-                    feature = make_range_feature('EXPASY_VARIANT', 'uniprot',
-                                                 beg, end)
-                    feature['note'] = desc
-                    feature['variation'] = variation
-                    feature['references'] = refs
-                    feature['feature_id'] = feature_id
-                    feature['mutant'] = entry['aa_change']
-                    feature['severity'] = entry['type_of_variant'].upper()
-                    features.append(feature)
-                    continue
+                        feature = make_range_feature(
+                            'EXPASY_VARIANT', 'uniprot', beg, end)
+                        feature['note'] = desc
+                        feature['variation'] = variation
+                        feature['references'] = refs
+                        feature['feature_id'] = feature_id
+                        feature['mutant'] = entry['aa_change']
+                        feature['severity'] = entry['type_of_variant'].upper()
+                        features.append(feature)
+                        continue
 
             if type_ == 'DISULFIDE_BOND':
                 feature = make_contact_feature(type_, 'uniprot', beg, end)
@@ -131,6 +132,8 @@ class UniprotFeatureProvider(object):
 
     @staticmethod
     def _get_humsavar_entry(feature_id):
+        _log.info("Getting humsavar entry for '{}'".format(feature_id))
+
         humsavar_text = humsavar.get_humsavar()
 
         re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+' + feature_id + \

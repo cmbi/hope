@@ -127,6 +127,9 @@ def create_app(settings=None):
     app.jinja_env.globals['residue_by_blosum62'] = residue_by_blosum62
     app.jinja_env.globals['get_touched_domains'] = get_touched_domains
 
+    # Backported from jinja 2.8.
+    app.jinja_env.tests['equalto'] = lambda value, other: value == other
+
     # Register blueprints
     from hope.frontend.api.endpoints import bp as api_bp
     from hope.frontend.dashboard.views import bp as dashboard_bp
