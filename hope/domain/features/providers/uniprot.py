@@ -72,7 +72,7 @@ class UniprotFeatureProvider(object):
             # Sequence variants can be parsed from humsavar; otherwise, create
             # the feature here.
             if type_ == 'SEQUENCE_VARIANT':
-                if feature_id is not None and feature_id[0:3] == 'VAR_':
+                if feature_id is not None and feature_id[0:4] == 'VAR_':
                     entry = UniprotFeatureProvider._get_humsavar_entry(
                         feature_id)
 

@@ -60,8 +60,19 @@ class HumsavarService(object):
         self._url = url
 
     def get_humsavar(self):
-        if self._url is None:
+        if self._url is None or self._output_dir is None:
             raise ServiceError("HumsavarService hasn't been configured")
+
+        # Create output_dir if it doesn't exist.
+        #
+        # To workaround a race condition, try to create the path and if it
+        # fails, only re-raise if the folder exists. In python 3.2+ makedirs has
+        # an exists_ok option.
+        try:
+            os.makedirs(self._output_dir)
+        except OSError:
+            if not os.path.isdir(self._output_dir):
+                raise
 
         # Download the file
         #
