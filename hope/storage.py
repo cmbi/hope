@@ -1,5 +1,6 @@
 import logging
 
+from bson.objectid import ObjectId
 from pymongo import MongoClient
 
 from hope.domain.factory import make_sequence
@@ -28,12 +29,13 @@ class Gateway(object):
         return storage.insert('sequences', sequence)
 
     @classmethod
-    def insert_features(cls, features, source):
+    def insert_features(cls, features, source, report_id):
         if len(features) == 0:
             return
 
         # Get the sequence id
-        sequence = storage.find_one('sequences', {'source': source})
+        sequence = storage.find_one(
+            'sequences', {'source': source, 'report_id': ObjectId(report_id)})
 
         # Set the sequence id on each feature
         map(lambda f: f.update({'sequence_id': sequence['_id']}), features)

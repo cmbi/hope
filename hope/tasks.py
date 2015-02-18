@@ -181,10 +181,10 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 
     # Add features to database for source sequence
     print features[0]
-    Gateway.insert_features(features, source)
+    Gateway.insert_features(features, source, report_id)
     print features[0]
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
     return ac_code, source
 
 
@@ -210,9 +210,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot')
+    Gateway.insert_features(features, 'uniprot', report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task
@@ -239,9 +239,9 @@ def get_reprof_features(uniprot_blast_hit, report_id):
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot')
+    Gateway.insert_features(features, 'uniprot', report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task
@@ -265,9 +265,9 @@ def get_pisa_features(pdb_blast_hit, report_id):
     source_sequence = MrsSequenceProvider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, 'pdb')
+    Gateway.insert_features(features, 'pdb', report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task
@@ -279,7 +279,7 @@ def get_interpro_features(report_id, sequence):
     _log.info("Found {} features in interpro".format(len(features)))
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, 'user')
+    Gateway.insert_features(features, 'user', report_id)
 
 
 @celery_app.task
@@ -304,9 +304,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot')
+    Gateway.insert_features(features, 'uniprot', report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task
@@ -333,9 +333,9 @@ def get_hssp_features(structure_model_data, report_id):
     user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, structure_model_data[1])
+    Gateway.insert_features(features, structure_model_data[1], report_id)
     aligned_features = align_features(user_sequence, sequence, features)
-    Gateway.insert_features(aligned_features, 'user')
+    Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task
