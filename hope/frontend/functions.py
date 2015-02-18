@@ -8,6 +8,9 @@ _log = logging.getLogger(__name__)
 
 
 def blosum62(res1_letter, res2_letter):
+    if res1_letter is None or res2_letter is None:
+        return None
+
     res1 = get_aa_for_letter(res1_letter)
     res2 = get_aa_for_letter(res2_letter)
     return aligner.blosum62(res1, res2)
@@ -45,9 +48,8 @@ def get_touched_domains(spatial_fts, domain_fts):
     return result
 
 
-def residue_by_profile(type_, wildtype, features, profile_val):
-    fs = get_features(type_, features)
-    for f in fs:
+def residue_by_profile(wildtype, features, profile_val):
+    for f in features:
         if f['mutant'] == wildtype.letter:
             continue
         if f['score'] >= profile_val:
