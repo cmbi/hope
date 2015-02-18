@@ -4,13 +4,13 @@
 
 {% for domain_ft in domain_fts %}
   <p>
-    This residue is part of an interpro domain named {{ domain_ft['name'] }}.
-    <a href="http://www.ebi.ac.uk/interpro/entry/{{ domain_ft['ac_code'] }}">
+    This residue is part of an interpro domain named {{ domain_ft['note'] }}
+    (<a href="http://www.ebi.ac.uk/interpro/entry/{{ domain_ft['ac_code'] }}">
       {{ domain_ft['ac_code'] }}
-    </a>
+    </a>).
   </p>
 
-  {% if domain_ft['name'] == "SH2 motif" %}
+  {% if domain_ft['note'] == "SH2 motif" %}
     <p>
       The SH2 domains are known to recognize phosphorylated tyrosines, which
       initiates a series of downstream reactions. A mutation in such a
@@ -18,7 +18,7 @@
     </p>
   {% endif %}
 
-  {% if "Cadherin" in domain_ft['name'] %}
+  {% if "Cadherin" in domain_ft['note'] %}
     <p>
       Cadherin domains are know to form homo-dimeric interactions which are
       important for cell-cell interactions. A mutation in such a domain might
@@ -26,7 +26,7 @@
     </p>
   {% endif %}
 
-  {% if "Immunoglobulin" in domain_ft['name'] %}
+  {% if "Immunoglobulin" in domain_ft['note'] %}
     <p>
       Immunoglobulin(-like) domains are involved in a wide variety of functions
       which usually requires interaction of the intact domain with another
@@ -269,7 +269,7 @@
     {% endif %}
   {% endfor %}
 {% else %}
-  {% set ft_solvent_access = get_feature("SOLVENT_ACCESS", features) %}
+  {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
 
   {% if ft_solvent_access %}
     {% if residue.is_buried() %}

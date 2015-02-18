@@ -240,14 +240,15 @@ class Residue(object):
         else:
             # Retrieve the accessibility data
             sa_feature = self.get_feature('SOLVENT_ACCESS')
-            if sa_feature.source == 'whatif':
+            print sa_feature
+            if sa_feature['source'] == 'whatif':
                 # If the accessibility is less then 25 square Angstrom (WhatIf
                 # scale) the residue is buried
-                return accessibility <= 25.0
-            elif sa_feature.source == 'reprof':
+                return sa_feature['score'] <= 25.0
+            elif sa_feature['source'] == 'reprof':
                 # If the accessibility is less then 50 on the DAS scale the
                 # residue is buried
-                return accessibility <= 50.0
+                return sa_feature['score'] <= 50.0
             else:
                 return None
 

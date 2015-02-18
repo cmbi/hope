@@ -11,7 +11,7 @@
       {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
 
       {% if ft_solvent_access %}
-        {% if is_buried(features, report.wildtype) %}
+        {% if residue.is_buried() %}
           {% if report.mutant.charge.value == 3 %}
             <p>
               The charge of the buried wild-type residue is lost by this
@@ -85,7 +85,7 @@
       {% if ft_solvent_access %}
         {% if report.mutant.size > report.wildtype.size %}
           <p>The mutant residue is bigger than the wild-type residue.</p>
-          {% if is_buried(features, report.wildtype) %}
+          {% if residue.is_buried() %}
             <p>
               The wild-type residue was buried in the core of the protein. The
               mutant residue is bigger and probably will not fit.
@@ -99,7 +99,7 @@
           {% endif %}
         {% else %}
           <p>The mutant residue is smaller than the wild-type residue.</p>
-          {% if is_buried(features, report.wildtype) %}
+          {% if residue.is_buried() %}
             <p>
               The mutation will cause an empty space in the core of the
               protein.
@@ -129,7 +129,7 @@
       {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
       {% if ft_solvent_access %}
         {% if report.wildtype.hydrophobicity > report.mutant.hydrophobicity %}
-          {% if is_buried(features, report.wildtype) %}
+          {% if residue.is_buried() %}
             <p>
               The mutation will cause loss of hydrophobic interactions in the
               core of the protein.
@@ -141,7 +141,7 @@
             </p>
           {% endif %}
         {% else %}
-          {% if is_buried(features, report.wildtype) %}
+          {% if residue.is_buried() %}
             <p>
               The mutation will cause loss of hydrogenbonds in the core of the
               protein and as a result disturb correct folding.

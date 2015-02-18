@@ -331,11 +331,11 @@ class WhatifFeatureProvider(object):
             residue = residue_val['residue']
             position = residue['number']
             if WhatifFeatureProvider._include_residue(residue) and \
-               residue_val['status'] == 'T':
+               residue_val['status'] is True:
                 # T when all atoms in this residue are OK, F when one or more
                 # are not OK - GV.
-                feature = make_point_feature('SOLVENT_ACCESS', position,
-                                             'whatif')
+                feature = make_point_feature('SOLVENT_ACCESS', 'whatif',
+                                             position)
                 feature['score'] = residue_val['access_tot']
                 features.append(feature)
         features = filter(lambda f: f is not None, features)
