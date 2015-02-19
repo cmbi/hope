@@ -7,8 +7,8 @@ from bson.objectid import ObjectId
 from hope.storage import storage
 from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
-from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
+from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.report import create_report, recreate_report, get_status
 from hope.frontend.report.models import Report
 from hope.frontend.dashboard.forms import InputForm
@@ -91,13 +91,23 @@ def report(report_id):
 
 @bp.route('/get_sequence')
 def get_sequence():
+    """
+    Gets the sequence for the given pdb_id or uniprot_id, passed as a form
+    argument.
+
+    Unknown amino acids are removed from the sequence before it's returned.
+    """
+
     pdb_id = request.args.get('pdb_id', None)
     uniprot_id = request.args.get('uniprot_id', None)
 
     if pdb_id:
-        sequence = MrsSequenceProvider.get_sequence(pdb_id)
+        sequence = WhatifSequenceProvider.get_sequence(pdb_id)
     elif uniprot_id:
         sequence = UniprotSequenceProvider.get_sequence(uniprot_id)
+
+    sequence = filter(lambda r: r != 'X', sequence)
+
     return sequence
 
 
