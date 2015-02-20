@@ -69,6 +69,8 @@ assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC,
 assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHILIC,
                   _AMINO_ACIDS)) == 7
 
+assert Hydrophobicity.HYDROPHILIC.value < Hydrophobicity.NEUTRAL.value
+assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value
 
 def get_aa_for_letter(letter):
     matches = filter(lambda aa: aa.letter == letter, _AMINO_ACIDS)

@@ -128,7 +128,7 @@
       <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
       {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
       {% if ft_solvent_access %}
-        {% if report.wildtype.hydrophobicity > report.mutant.hydrophobicity %}
+        {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
           {% if residue.is_buried() %}
             <p>
               The mutation will cause loss of hydrophobic interactions in the
