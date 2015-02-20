@@ -1,4 +1,4 @@
-<!-- nextToActiveSiteReport -->
+{# nextToActiveSiteReport #}
 
 {% set ft_active_site = residue.get_adjacent_feature("ACT_SITE") %}
 {% if ft_active_site %}
@@ -13,7 +13,7 @@
   {% endif %}
 {% endif %}
 
-<!-- transMembraneDomainReport -->
+{# transMembraneDomainReport #}
 
 {% set ft_transmem = residue.get_feature("TRANSMEM") %}
 {% if ft_transmem %}
@@ -33,7 +33,7 @@
     for 1 or more domains.#}
   {% if residue.get_features('TRANSMEM') | length > 1 %}
     {% if report.wildtype.charge != report.mutant.charge %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if report.wildtype.charge.value == 3 %}
           {% if report.mutant.charge == 1 %}
@@ -65,7 +65,7 @@
       </p>
     {% endif %}
     {% if report.wildtype.size != report.mutant.size %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if report.mutant.size < report.wildtype.size %}
           The mutant residue is smaller than the wild-type residue.
@@ -77,7 +77,7 @@
       </p>
     {% endif %}
     {% if report.wildtype.hydrophobicity != report.mutant.hydrophobicity %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if report.wildtype.letter != 'G' or report.wildtype.letter != 'G' %}
           {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
@@ -93,7 +93,7 @@
   {% else %}
     {# Only one transmembrane domain #}
     {% if report.wildtype.size != report.mutant.size %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if report.mutant.size < report.wildtype.size %}
           The mutant residue is smaller than the wild-type residue.
@@ -104,7 +104,7 @@
       </p>
     {% endif %}
     {% if report.wildtype.hydrophobicity != report.mutant.hydrophobicity %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if report.wildtype.letter != 'G' or report.wildtype.letter != 'G' %}
           {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
@@ -120,7 +120,7 @@
   {% endif %}
 {% endif %}
 
-<!-- intraMembraneDomainReport -->
+{# intraMembraneDomainReport #}
 
 {% set ft_intramem = residue.get_feature("INTRAMEM") %}
 {% if ft_intramem %}
@@ -166,7 +166,7 @@
   {% endif %}
 {% endif %}
 
-<!-- domainReport -->
+{# domainReport #}
 
 {% set ft_domain = residue.get_feature("DOMAIN") %}
 {% if ft_domain %}
@@ -182,7 +182,7 @@
   {% endif %}
 {% endif %}
 
-<!-- motifReport -->
+{# motifReport #}
 
 {% set ft_motif = residue.get_feature("MOTIF") %}
 {% if ft_motif %}
@@ -197,7 +197,7 @@
   {% endif %}
 {% endif %}
 
-<!-- regionReport -->
+{# regionReport #}
 
 {% set ft_regions = residue.get_features("REGION") %}
 {% for ft_region in ft_regions %}
@@ -215,7 +215,7 @@
   {% endif %}
 {% endfor %}
 
-<!-- zincFingerReport -->
+{# zincFingerReport #}
 
 {% set ft_znfing = residue.get_feature("ZN_FING") %}
 {% if ft_region %}
@@ -230,7 +230,7 @@
   {% endif %}
 {% endif %}
 
-<!-- signalPeptideReport -->
+{# signalPeptideReport #}
 
 {% set ft_signal = residue.get_feature("SIGNAL") %}
 {% if ft_signal %}
@@ -258,7 +258,7 @@
   {% endif %}
 {% endif %}
 
-<!-- transitPeptideReport -->
+{# transitPeptideReport #}
 
 {% set ft_transitpeptide = residue.get_feature("TRANSIT_PEPTIDE") %}
 {% if ft_transitpeptide %}
@@ -272,7 +272,7 @@
   </p>
 {% endif %}
 
-<!-- repeatReport -->
+{# repeatReport #}
 
 {% set ft_repeat = residue.get_feature("REPEAT") %}
 {% if ft_repeat %}
@@ -288,7 +288,7 @@
   {% endif %}
 {% endif %}
 
-<!-- topologicalDomainReport -->
+{# topologicalDomainReport #}
 
 {% set ft_topodom = residue.get_feature("TOPO_DOM") %}
 {% if ft_topodom %}
@@ -307,7 +307,7 @@
   {% endif %}
 {% endif %}
 
-<!-- prolineEffectReport -->
+{# prolineEffectReport #}
 
 {% if report.mutant.letter != 'P' %}
   {% if report.wildtype.letter == 'P' %}
@@ -407,7 +407,7 @@
   {% endif %}
 {% endif %}
 
-<!-- glycineEffectReport -->
+{# glycineEffectReport #}
 
 {% if report.wildtype.letter == 'G' %}
   <p>

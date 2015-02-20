@@ -1,4 +1,4 @@
-<!-- Metal contacts -->
+{# Metal contacts #}
 
 {% set ft_metal = residue.get_feature("METAL") %}
 {% set ft_ca_bind = residue.get_feature("CA_BIND") %}
@@ -50,7 +50,7 @@
   {% endif %}
 
   {% if residue.amino_acid.size != report.mutant.size %}
-    <!-- DUP: This block is duplicated from _amino_acids.html -->
+    {# DUP: This block is duplicated from _amino_acids.html #}
     <p>
       {% if report.mutant.size < residue.amino_acid.size %}
         The mutant residue is smaller than the wild-type residue.
@@ -71,7 +71,7 @@
 
     {# 1 = positive, 2 = negative #}
     {% if report.mutant.charge == 1 and residue.amino_acid.charge != 1 %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if residue.amino_acid.charge.value == 3 %}
           {% if report.mutant.charge == 1 %}
@@ -107,7 +107,7 @@
         of the domain.
       </p>
     {% elif residue.amino_acid.charge == 2 and report.mutant.charge != 2 %}
-      <!-- DUP: This block is duplicated from _amino_acids.html -->
+      {# DUP: This block is duplicated from _amino_acids.html #}
       <p>
         {% if residue.amino_acid.charge.value == 3 %}
           {% if report.mutant.charge == 1 %}
@@ -149,7 +149,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Disulfide bridges -->
+{# Disulfide bridges #}
 
 {% set ft_disulfid = residue.get_feature("DISULFID") %}
 
@@ -196,7 +196,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Ligand contacts -->
+{# Ligand contacts #}
 
 {% set ft_ligand = residue.get_feature("LIGAND") %}
 {% set ft_ligand_adj = residue.get_adjacent_feature("LIGAND") %}
@@ -236,7 +236,7 @@
   {% endif %}
 {% endif %}
 
-<!-- DNA Interactions -->
+{# DNA Interactions #}
 
 {% set ft_protein_nucleic = residue.get_feature("PROTEIN_NUCLEIC") %}
 {% set ft_dna_bind = residue.get_adjacent_feature("DNA_BIND") %}
@@ -280,7 +280,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Nucleotide interactions -->
+{# Nucleotide interactions #}
 
 {% set ft_np_bind = residue.get_feature("NP_BIND") %}
 {% set ft_np_bind_adj = residue.get_adjacent_feature("NP_BIND") %}
@@ -306,7 +306,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Hydrogen bonds -->
+{# Hydrogen bonds #}
 
 {% set ft_hydrogen_bonds = residue.get_features("HYDROGEN_BOND") %}
 {% for ft_hydrogen_bond in ft_hydrogen_bonds %}
@@ -332,7 +332,7 @@
   {% endif %}
 {% endfor %}
 
-<!-- Bindings sites -->
+{# Bindings sites #}
 
 {% set ft_binding = residue.get_feature("BINDING") %}
 {% set ft_site = residue.get_feature("SITE") %}
@@ -364,7 +364,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Cross links -->
+{# Cross links #}
 
 {% set ft_crosslink = get_feature("CROSSLINK", features) %}
 {% if ft_crosslink %}
@@ -373,7 +373,7 @@
   </p>
 {% endif %}
 
-<!-- Salt bridges -->
+{# Salt bridges #}
 
 {% set ft_salt_bridges = residue.get_features("SALT_BRIDGE") %}
 {% set num_salt_bridges = 0 %}
@@ -396,7 +396,7 @@
   {% endif %}
 {% endif %}
 
-<!-- Lipid Contacts -->
+{# Lipid Contacts #}
 
 {% set ft_lipid = residue.get_features("LIPID") %}
 
@@ -407,7 +407,7 @@
   </p>
 {% endif %}
 
-<!-- Multimer Contacts -->
+{# Multimer Contacts #}
 
 {% set ft_multimer = residue.get_features("MULTIMER") %}
 {% set ft_pisa_access_assembly = residue.get_features("PISA_ACCESS_ASSEMBLY") %}

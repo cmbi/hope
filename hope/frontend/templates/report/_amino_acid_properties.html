@@ -2,7 +2,7 @@
       report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
       report.wildtype.size != report.mutant.size %}
 
-    <!-- Charge report -->
+    {# Charge report #}
     {% if report.wildtype.charge != report.mutant.charge %}
       <p>
         There is a difference in charge between the wild-type and mutant amino
@@ -77,7 +77,7 @@
       {% endif %}
     {% endif %}
 
-    <!-- Size report -->
+    {# Size report #}
     {% if report.wildtype.size != report.mutant.size %}
       <p>The wild-type and mutant amino acids differ in size.</p>
       {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
@@ -122,7 +122,7 @@
       {% endif %}
     {% endif %}
 
-    <!-- Hydrophobicity report -->
+    {# Hydrophobicity report #}
     {% if report.wildtype.hydrophobicity != report.mutant.hydrophobicity and
           report.wildtype.letter != 'G' %}
       <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
