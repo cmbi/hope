@@ -210,30 +210,32 @@ class Residue(object):
         return function
 
     def is_buried(self):
+        _log.debug("Checking if {} is buried".format(self.amino_acid.code))
+
         pao_feature = self.get_feature("PDB_ACCESS_CHAINONLY")
 
         if pao_feature:
             accessibility = pao_feature['score']
 
-            if self.amino_acid.code in ['Ala', 'Gly']:
+            if self.amino_acid.code in ['ALA', 'GLY']:
                 return accessibility <= 4.5
-            elif self.amino_acid.code in ['Cys', 'Ser']:
+            elif self.amino_acid.code in ['CYS', 'SER']:
                 return accessibility <= 6.5
-            elif self.amino_acid.code in ['Pro', 'Val']:
+            elif self.amino_acid.code in ['PRO', 'VAL']:
                 return accessibility <= 7.0
-            elif self.amino_acid.code in ['Thr']:
+            elif self.amino_acid.code in ['THR']:
                 return accessibility <= 7.5
-            elif self.amino_acid.code in ['Asn', 'Asp']:
+            elif self.amino_acid.code in ['ASN', 'ASP']:
                 return accessibility <= 8.0
-            elif self.amino_acid.code in ['Ile', 'Leu', 'Met']:
+            elif self.amino_acid.code in ['ILE', 'LEU', 'MET']:
                 return accessibility <= 9.0
-            elif self.amino_acid.code in ['His', 'Lys', 'Arg']:
+            elif self.amino_acid.code in ['HIS', 'LYS', 'ARG']:
                 return accessibility <= 10.0
-            elif self.amino_acid.code in ['Gln', 'Glu']:
+            elif self.amino_acid.code in ['GLN', 'GLU']:
                 return accessibility <= 11.0
-            elif self.amino_acid.code in ['Tyr', 'Phe']:
+            elif self.amino_acid.code in ['TYR', 'PHE']:
                 return accessibility <= 12.0
-            elif self.amino_acid.code in ['Trp']:
+            elif self.amino_acid.code in ['TRP']:
                 return accessibility <= 15.0
             else:
                 assert False
