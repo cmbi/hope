@@ -1,7 +1,6 @@
 import logging
 
 from hope.domain import aligner
-from hope.domain.models import get_aa_for_letter
 
 
 _log = logging.getLogger(__name__)
@@ -10,10 +9,7 @@ _log = logging.getLogger(__name__)
 def blosum62(res1_letter, res2_letter):
     if res1_letter is None or res2_letter is None:
         return None
-
-    res1 = get_aa_for_letter(res1_letter)
-    res2 = get_aa_for_letter(res2_letter)
-    return aligner.blosum62(res1, res2)
+    return aligner.blosum62(res1_letter, res2_letter)
 
 
 def get_touched_domains(spatial_fts, domain_fts):
