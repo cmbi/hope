@@ -42,7 +42,7 @@
         with that other residue type than with the wild-type residue in your
         protein sequence.
       </p>
-      {% if ft_profilehssp_mt and ft_profilehssp_mt['value'] > 0 %}
+      {% if ft_profilehssp_mt and ft_profilehssp_mt['score'] > 0 %}
         <p>
           Your mutant residue was also found on this position. Based on the
           conservation information the mutation is probably not damaging to the
@@ -78,7 +78,7 @@
         mutation is possibly damaging to the protein.
       </p>
     {% endif %}
-  {% elif val_wt > 75 %}
+  {% elif ft_profilehssp_wt['score'] > 75 %}
     <p>
       The wild-type residue is very conserved, but a few other residue types
       have been observed at this position too.
@@ -90,7 +90,7 @@
         same residue type as your mutant at this position and this mutation is
         possibly not damaging to the protein.
       </p>
-    {% elif reside_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
+    {% elif residue_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
       <p>
         Your mutant residue was not among the other residue types observed at
         this position in other, homologous proteins. However, residues that
