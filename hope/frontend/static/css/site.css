@@ -63,6 +63,10 @@ a.amino_acid.selected > div.thumbnail {
 
 /* pagination */
 
+.pagination {
+  margin: 0;
+}
+
 .pagination-page-info {
     padding: .6em;
     padding-left: 0;
