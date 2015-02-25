@@ -98,6 +98,18 @@ def test_create_alignment_lookup():
     eq_(lt[10].user_sequence_pos, 5)
 
 
+def test_create_alignment_lookup_src_shorter():
+    usr_alignment = 'QQQQQAMELKRRRRR'
+    src_alignment = '-----AMELK-----'
+    lt = _create_alignment_lookup(usr_alignment, src_alignment)
+    eq_(len(lt), 5)
+    eq_(lt[1].user_sequence_pos, 6)
+    eq_(lt[2].user_sequence_pos, 7)
+    eq_(lt[3].user_sequence_pos, 8)
+    eq_(lt[4].user_sequence_pos, 9)
+    eq_(lt[5].user_sequence_pos, 10)
+
+
 @patch('hope.domain.aligner.mrs_clustal')
 def test_get_aligned_pos(mock_mrs_clustal):
     alignment = {
@@ -120,5 +132,64 @@ def test_get_aligned_pos(mock_mrs_clustal):
                 "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
                 "VTDSCGTELLVL"
     position = 70
+    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    eq_(aligned_position, 149)
+
+
+@patch('hope.domain.aligner.mrs_clustal')
+def test_get_aligned_pos_3M6O(mock_mrs_clustal):
+    alignment = {
+        'sequence1': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLN' +
+                     'VQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRP' +
+                     'QSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIR' +
+                     'EELEALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
+                     'VDAMFDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKY' +
+                     'SDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQ' +
+                     'HEYDHLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEAMEIV' +
+                     'EYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLNVQLM' +
+                     'VFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQSVK' +
+                     'IDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELE' +
+                     'ALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNLVDAM' +
+                     'FDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKL' +
+                     'VPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQHEYD' +
+                     'HLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA',
+        'sequence2': '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '--------------GLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
+                     'VDAMFDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKY' +
+                     'SDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQ' +
+                     'HEYDHLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA----' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '----------------------------------------------------' +
+                     '--------------------------------------------'
+    }
+    mock_mrs_clustal.clustalw.return_value = alignment
+
+    sequence1 = "MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLNVQLMV" +\
+                "FNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDI" +\
+                "TGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTG" +\
+                "LPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQ" +\
+                "VGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQ" +\
+                "SVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELEAL" +\
+                "EKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKT" +\
+                "DMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPG" +\
+                "IYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLD" +\
+                "SIREELEALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNLVD" +\
+                "AMFDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPF" +\
+                "DEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFF" +\
+                "DRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA"
+    sequence2 = "MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDGIGLSAPQVGLNVQLMV" +\
+                "FNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDI" +\
+                "TGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTG" +\
+                "LPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDGIGLSAPQ" +\
+                "VGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQ" +\
+                "SVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELEAL" +\
+                "EKKYEEKTGLPSPERVEA"
+    position = 100
     aligned_position = get_aligned_position(sequence1, sequence2, position)
     eq_(aligned_position, 149)

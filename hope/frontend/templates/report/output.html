@@ -37,14 +37,21 @@
         <header><h3>Amino Acid Properties</h3></header>
         {% include "report/_amino_acid_properties.html" %}
       </section>
+
+      {% if report.get_stills()|length != 0 %}
       <section>
         <header><h3>Images</h3></header>
         {% include "report/_images.html" %}
       </section>
+      {% endif %}
+
+      {% if report.get_movies()|length != 0 %}
       <section>
         <header><h3>Movies</h3></header>
         {% include "report/_movies.html" %}
       </section>
+      {% endif %}
+
       <section>
         <header><h3>Citation</h3></header>
         {% include "_citation.html" %}

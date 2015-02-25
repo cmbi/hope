@@ -202,9 +202,13 @@ def get_aligned_position(sequence1, sequence2, position):
     _log.debug("Sequence2 Alignment: {}".format(alignment['sequence2']))
 
     # Create alignment lookup table
-    lt = _create_alignment_lookup(alignment['sequence2'],
-                                  alignment['sequence1'])
-    return lt[position].user_sequence_pos
+    lt = _create_alignment_lookup(alignment['sequence1'],
+                                  alignment['sequence2'])
+
+    for k, v in lt.iteritems():
+        if v.user_sequence_pos == position:
+            return k
+    return None
 
 
 def _create_alignment_lookup(user_alignment, source_alignment):

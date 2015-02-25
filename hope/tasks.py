@@ -361,6 +361,12 @@ def create_stills(structure_model_data, report_id, position, mutant):
     stmo_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             position)
+
+    if aligned_position is None:
+        _log.info("Position not found in model/structure." +
+                  "Skipping image creation.")
+        return
+
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
     mutant_code = get_aa_code_for_letter(mutant)
@@ -397,6 +403,12 @@ def create_movies(structure_model_data, report_id, position, mutant):
     stmo_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             position)
+
+    if aligned_position is None:
+        _log.info("Position not found in model/structure." +
+                  "Skipping movie creation.")
+        return
+
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
     mutant_code = get_aa_code_for_letter(mutant)

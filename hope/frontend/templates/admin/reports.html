@@ -8,8 +8,8 @@
     <thead>
       <tr>
         <th class="col-sm-2">Id</th>
-        <th class="col-sm-2">Date</th>
-        <th class="col-sm-6">Sequence</th>
+        <th class="col-sm-5">Date</th>
+        <th class="col-sm-5">Sequence</th>
         <th class="col-sm-0">Mutation</th>
         <th class="col-sm-0">Status</th>
         <th></th>
@@ -24,7 +24,9 @@
               {{ report.created_on.isoformat() }}
             </time>
           </td>
-          <td style="font-family: monospace;">{{ report.sequence[0:29] }}...</td>
+          <td style="font-family: monospace;">
+            {{ report.sequence[0:10] }}...
+          </td>
           <td>
             {{ report.sequence[report.position-1] }}{{ report.position }}{{ report.mutant }}
           </td>
