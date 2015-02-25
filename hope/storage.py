@@ -111,6 +111,14 @@ class Storage(object):
         _log.info("Removing documents from '{}'".format(collection))
         return self._db[collection].remove(spec_or_id)
 
+    def aggregate(self, collection, stages):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
+        _log.info("Aggregating documents in '{}'".format(collection))
+        cursor = self._db[collection].aggregate(stages)
+        return [d for d in cursor['result']]
+
     def find(self, collection, selector):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")

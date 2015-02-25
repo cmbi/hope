@@ -131,9 +131,11 @@ def create_app(settings=None):
     app.jinja_env.tests['equalto'] = lambda value, other: value == other
 
     # Register blueprints
+    from hope.frontend.admin.views import bp as admin_bp
     from hope.frontend.api.endpoints import bp as api_bp
     from hope.frontend.dashboard.views import bp as dashboard_bp
     from hope.frontend.report.views import bp as report_bp
+    app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(report_bp)
