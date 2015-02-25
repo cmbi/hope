@@ -191,6 +191,22 @@ def align_features(user_sequence, source_sequence, source_features):
     return aligned_features
 
 
+def get_aligned_position(sequence1, sequence2, position):
+    alignment = mrs_clustal.clustalw(
+        'ClustalW',
+        [{'id': 'sequence1', 'sequence': sequence1},
+         {'id': 'sequence2', 'sequence': sequence2}],
+        5, 2.5)
+    assert len(alignment['sequence1']) == len(alignment['sequence2'])
+    _log.debug("Sequence1 Alignment: {}".format(alignment['sequence1']))
+    _log.debug("Sequence2 Alignment: {}".format(alignment['sequence2']))
+
+    # Create alignment lookup table
+    lt = _create_alignment_lookup(alignment['sequence2'],
+                                  alignment['sequence1'])
+    return lt[position].user_sequence_pos
+
+
 def _create_alignment_lookup(user_alignment, source_alignment):
     """
     Creates an alignment lookup table mapping positions in the user sequence to

@@ -1,7 +1,8 @@
 from mock import patch
 from nose.tools import eq_, with_setup
 
-from hope.domain.aligner import align_features, _create_alignment_lookup
+from hope.domain.aligner import (align_features, get_aligned_position,
+                                 _create_alignment_lookup)
 from hope.services.helpers.cache import cache_manager as cm
 
 
@@ -81,10 +82,6 @@ def test_align_features_key_error(mock_mrs_clustal):
                       "NSWSGLSKQIQLAQGNNGIFRTPIVLVDNKGNRVQITNVTSKVVTSNIQLLLN" +\
                       "TRNIAEGDNGDVSTTHGFSSY"
 
-    from hope.services.mrs import mrs_clustal
-    from hope.default_settings import MRS_CLUSTAL_URL
-    mrs_clustal.url = MRS_CLUSTAL_URL
-
     aligned_features = align_features(user_sequence, source_sequence, features)
     eq_(len(aligned_features), 0)
 
@@ -99,3 +96,29 @@ def test_create_alignment_lookup():
     eq_(lt[8].user_sequence_pos, 3)
     eq_(lt[9].user_sequence_pos, 4)
     eq_(lt[10].user_sequence_pos, 5)
+
+
+@patch('hope.domain.aligner.mrs_clustal')
+def test_get_aligned_pos(mock_mrs_clustal):
+    alignment = {
+        'sequence1': '----------------------------------------------------' +
+                     '------------------------DCCIIRVSLDVDNGNMYKSILVTSQDKA' +
+                     'PAVIRKAMDKHN--LE-EEEPEDYELLQILSDDRKLKIPENANVFYAMNSTA' +
+                     'NYD----FVLKKRT-------------',
+        'sequence2': 'IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQN' +
+                     'GSVYTLTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRS' +
+                     'SMVKFHCYTNHSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNI' +
+                     'QYEDNGIYFCKQKCNVTDSCGTELLVL'
+    }
+
+    mock_mrs_clustal.clustalw.return_value = alignment
+
+    sequence1 = "DCCIIRVSLDVDNGNMYKSILVTSQDKAPAVIRKAMDKHNLEEEEPEDYELLQILSDD" +\
+                "RKLKIPENANVFYAMNSTANYDFVLKKRT"
+    sequence2 = "IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQNGSVYT" +\
+                "LTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRSSMVKFHCYTN" +\
+                "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
+                "VTDSCGTELLVL"
+    position = 70
+    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    eq_(aligned_position, 149)
