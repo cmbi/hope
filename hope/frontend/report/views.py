@@ -35,14 +35,17 @@ def progress(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
         raise ValueError("Report not found: {}".format(report_id))
-
-    # If the report failed, try to recreate it.
-    statuses = get_status(report)
-    status_values = [ts['status'] for ts in statuses]
-    if any([s == "FAILURE" for s in status_values]):
-        _log.info("Existing report failed. Recreating.")
-        recreate_report(report)
     return render_template("report/progress.html", report_id=report_id)
+
+
+@bp.route("/retry/<report_id>", methods=['GET'])
+def retry(report_id):
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    if report is None:
+        raise ValueError("Report not found: {}".format(report_id))
+
+    recreate_report(report)
+    return redirect(url_for('report.progress', report_id=report_id))
 
 
 @bp.route("/report/<report_id>", methods=['GET'])

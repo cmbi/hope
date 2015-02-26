@@ -28,9 +28,16 @@
   </a>
 </div>
 
-<div id="report_fail" class="alert alert-danger hidden" role="alert">
-  HOPE failed to create your report. The system administrator has been
-  notified.
+
+<div id="report_fail" class="hidden">
+  <div class="alert alert-danger" role="alert">
+    HOPE failed to create your report. The system administrator has been
+    notified.
+  </div>
+  <a class="btn btn-primary btn-sm pull-right"
+     href="{{ url_for('report.retry', report_id=report_id) }}">
+    <i class="fa fa-refresh"> Retry</i>
+  </a>
 </div>
 {% endblock %}
 

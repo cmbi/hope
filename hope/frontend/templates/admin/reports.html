@@ -9,10 +9,10 @@
       <tr>
         <th class="col-sm-2">Id</th>
         <th class="col-sm-5">Date</th>
-        <th class="col-sm-5">Sequence</th>
+        <th class="col-sm-4">Sequence</th>
         <th class="col-sm-0">Mutation</th>
         <th class="col-sm-0">Status</th>
-        <th></th>
+        <th class="col-sm-1"></th>
       </tr>
     </thead>
     <tbody>
@@ -47,8 +47,15 @@
               <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-book'></>
               </a>
+            {% elif report.status == "STARTED" %}
+              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-tasks'></>
+              </a>
             {% elif report.status == "FAILURE" %}
-            <a href="{{ url_for('admin.errors', report_id=report._id.__str__()) }}">
+              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-tasks'></>
+              </a>
+              <a href="{{ url_for('admin.errors', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-exclamation-sign'></>
               </a>
             {% endif %}
