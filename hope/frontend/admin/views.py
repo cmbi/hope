@@ -36,8 +36,6 @@ def reports():
         statuses = get_status(report)
         status_values = [ts['status'] for ts in statuses]
 
-        print status_values
-
         # The order of the if statements below is important
         if all([s == "SUCCESS" for s in status_values]):
             report['status'] = "SUCCESS"
