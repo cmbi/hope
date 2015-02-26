@@ -4,6 +4,8 @@
 
 * sudo apt-get install redis-server
 * sudo apt-get install mongodb-server
+* npm
+* bower
 
 ## Installation
 

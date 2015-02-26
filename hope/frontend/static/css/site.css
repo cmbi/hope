@@ -67,17 +67,27 @@ a.amino_acid.selected > div.thumbnail {
   margin: 0;
 }
 
+.pagination > li.active > a, .pagination > li.active > a:hover {
+  background-color: #673ab7 !important;
+  border-color: #673ab7 !important;
+  color: #fff !important;
+}
+
+.pagination > li > a, .pagination > li > a:hover {
+  color: #673ab7 !important;
+}
+
 .pagination-page-info {
-    padding: .6em;
-    padding-left: 0;
-    width: 40em;
-    margin: .5em;
-    margin-left: 0;
-    font-size: 12px;
+  padding: .6em;
+  padding-left: 0;
+  width: 40em;
+  margin: .5em;
+  margin-left: 0;
+  font-size: 12px;
 }
 
 .pagination-page-info b {
-    color: black;
-    padding-left: 2px;
-    padding: .1em .25em;
+  color: black;
+  padding-left: 2px;
+  padding: .1em .25em;
 }
