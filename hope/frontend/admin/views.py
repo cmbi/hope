@@ -36,6 +36,8 @@ def reports():
         statuses = get_status(report)
         status_values = [ts['status'] for ts in statuses]
 
+        print status_values
+
         # The order of the if statements below is important
         if all([s == "SUCCESS" for s in status_values]):
             report['status'] = "SUCCESS"
@@ -46,6 +48,8 @@ def reports():
                 report['status'] = "STARTED"
             elif all([s == "PENDING" for s in status_values]):
                 report['status'] = "PENDING"
+            elif any([s == "SUCCESS" for s in status_values]):
+                report['status'] = "STARTED"
             else:
                 raise ValueError("Unexpected report status")
     return render_template('admin/reports.html', reports=reports,
