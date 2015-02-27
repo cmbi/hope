@@ -54,23 +54,32 @@ _AMINO_ACIDS = (
               Charge.NEUTRAL, Hydrophobicity.NEUTRAL, 9),
     AminoAcid('VAL', 'V', 'Valine',
               Charge.NEUTRAL, Hydrophobicity.HYDROPHOBIC, 4),
+
+    # Non standard
+    AminoAcid('SEC', 'U', 'Selenocysteine',
+              Charge.NEUTRAL, Hydrophobicity.HYDROPHOBIC, 4),
+    AminoAcid('PYL', 'O', 'Pyrrolysine',
+              Charge.NEUTRAL, Hydrophobicity.NEUTRAL, 10),
+
+    # Unknown
     AminoAcid('OTH', 'X', 'Other',
               Charge.NEUTRAL, Hydrophobicity.NEUTRAL, 0)
 )
 
-assert len(_AMINO_ACIDS) == 21
-assert len(filter(lambda aa: aa.charge == Charge.NEUTRAL, _AMINO_ACIDS)) == 17
+assert len(_AMINO_ACIDS) == 23
+assert len(filter(lambda aa: aa.charge == Charge.NEUTRAL, _AMINO_ACIDS)) == 19
 assert len(filter(lambda aa: aa.charge == Charge.POSITIVE, _AMINO_ACIDS)) == 2
 assert len(filter(lambda aa: aa.charge == Charge.NEGATIVE, _AMINO_ACIDS)) == 2
 assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.NEUTRAL,
-                  _AMINO_ACIDS)) == 5
+                  _AMINO_ACIDS)) == 6
 assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC,
-                  _AMINO_ACIDS)) == 9
+                  _AMINO_ACIDS)) == 10
 assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHILIC,
                   _AMINO_ACIDS)) == 7
 
 assert Hydrophobicity.HYDROPHILIC.value < Hydrophobicity.NEUTRAL.value
 assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value
+
 
 def get_aa_for_letter(letter):
     matches = filter(lambda aa: aa.letter == letter, _AMINO_ACIDS)
