@@ -19,6 +19,13 @@ def create_app(settings=None):
     else:  # pragma: no cover
         app.config.from_envvar('HOPE_SETTINGS')  # pragma: no cover
 
+    # Set the jinja extensions
+    app.jinja_options = {
+        'extensions': ['jinja2.ext.autoescape',
+                       'jinja2.ext.with_',
+                       'jinja2.ext.do']
+    }
+
     # Set the maximum content length to 150MB. This is to allow large PDB files
     # to be sent in post requests. The largest PDB file found to date is 109MB
     # in size.

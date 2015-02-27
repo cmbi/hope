@@ -1,73 +1,86 @@
 {# Interpro #}
 
 {% set domain_fts = residue.get_features("INTERPRO") %}
+{% set processed_domains = [] %}
+
 
 {% for domain_ft in domain_fts %}
-  <p>
-    This residue is part of an interpro domain named {{ domain_ft['note'] }}
-    (<a href="http://www.ebi.ac.uk/interpro/entry/{{ domain_ft['ac_code'] }}">
-      {{ domain_ft['ac_code'] }}
-    </a>).
-  </p>
-
-  {% if domain_ft['note'] == "SH2 motif" %}
+  {% if domain_ft['ac_code'] not in processed_domains %}
     <p>
-      The SH2 domains are known to recognize phosphorylated tyrosines, which
-      initiates a series of downstream reactions. A mutation in such a
-      regulatory domain might affect the function.
+      This residue is part of an interpro domain named
+      <code>{{ domain_ft['note']|title }}</code>
+      (<a href="http://www.ebi.ac.uk/interpro/entry/{{ domain_ft['ac_code'] }}">
+        {{ domain_ft['ac_code'] }}
+      </a>).
     </p>
-  {% endif %}
 
-  {% if "Cadherin" in domain_ft['note'] %}
-    <p>
-      Cadherin domains are know to form homo-dimeric interactions which are
-      important for cell-cell interactions. A mutation in such a domain might
-      affect these interactions.
-    </p>
-  {% endif %}
-
-  {% if "Immunoglobulin" in domain_ft['note'] %}
-    <p>
-      Immunoglobulin(-like) domains are involved in a wide variety of functions
-      which usually requires interaction of the intact domain with another
-      protein/molecule. A mutation in such a domain could disturb this
-      interaction.
-    </p>
-  {% endif %}
-
-  {# Process GO terms #}
-
-  {% if domain_ft['terms'] | length > 0 %}
-    <p>
-      This domain is annotated with the following Gene-Ontology (GO) terms to
-      indicate its function:
-    </p>
-    {% set parent_terms = list() %}
-    {% for go_term in domain_ft['go_terms'] %}
+    {% if domain_ft['note'] == "SH2 motif" %}
       <p>
-        More broadly speaking, these GO annotations indicate the domain has a
-        function in
-        <a href="http://www.ebi.ac.uk/interpro/entry/{{ go_term['id'] }}">
-          {{ go_term['name'] }}
-        </a>
+        The SH2 domains are known to recognize phosphorylated tyrosines, which
+        initiates a series of downstream reactions. A mutation in such a
+        regulatory domain might affect the function.
       </p>
-
-      {# Get interesting parents #}
-
-      {{ parent_terms.extend(go_term['interesting_parents']) }}
-    {% endfor %}
-
-    {% if parent_terms | length > 0 %}
-      <p>
-        More broadly speaking, these GO annotations indicate the domain has a
-        function in
-      </p>
-      {% for parent_term in parent_terms %}
-        <a href="http://www.ebi.ac.uk/interpro/entry/{{ parent_term['id'] }}">
-          {{ parent_term['name'] }}
-        </a>
-      {% endfor %}
     {% endif %}
+
+    {% if "Cadherin" in domain_ft['note'] %}
+      <p>
+        Cadherin domains are know to form homo-dimeric interactions which are
+        important for cell-cell interactions. A mutation in such a domain might
+        affect these interactions.
+      </p>
+    {% endif %}
+
+    {% if "Immunoglobulin" in domain_ft['note'] %}
+      <p>
+        Immunoglobulin(-like) domains are involved in a wide variety of functions
+        which usually requires interaction of the intact domain with another
+        protein/molecule. A mutation in such a domain could disturb this
+        interaction.
+      </p>
+    {% endif %}
+
+    {# Process GO terms #}
+
+    {% if domain_ft['go_terms'] | length > 0 %}
+      <p>
+        This domain is annotated with the following Gene-Ontology (GO) terms to
+        indicate its function:
+
+        <ul>
+        {% set parent_terms = [] %}
+        {% for go_term in domain_ft['go_terms'] %}
+          <li>
+            <code>{{ go_term['name']|title }}</code>
+            (<a href="http://www.ebi.ac.uk/interpro/entry/{{ go_term['id'] }}">
+              {{ go_term['id'] }}
+            </a>)
+          </li>
+          {# Get interesting parents #}
+
+          {% do parent_terms.extend(go_term['interesting_parents']) %}
+        {% endfor %}
+        </ul>
+      </p>
+
+      {% if parent_terms | length > 0 %}
+        <p>
+          More broadly speaking, these GO annotations indicate the domain has a
+          function in:
+        </p>
+        <ul>
+        {% for parent_term in parent_terms %}
+          <li>
+            <code>{{ parent_term['name']|title }}</code>
+            (<a href="http://www.ebi.ac.uk/interpro/entry/{{ parent_term['id'] }}">
+              {{ parent_term['id'] }}
+            </a>)
+          </li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+
+    {% do processed_domains.append(domain_ft['ac_code']) %}
   {% endif %}
 {% endfor %}
 
