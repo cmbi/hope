@@ -1,3 +1,5 @@
+import datetime
+
 from celery.schedules import crontab
 from kombu import Exchange, Queue
 
@@ -8,6 +10,7 @@ CELERY_QUEUES = (
     Queue('hope', Exchange('hope'), routing_key='hope'),
 )
 CELERY_RESULT_BACKEND = 'redis://localhost/2'
+CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
 CELERYBEAT_SCHEDULE = {
     # Every day at midnight

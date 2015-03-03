@@ -5,6 +5,7 @@ SECRET_KEY = 'development_key'
 # Debug toolbar
 DEBUG_TB_ENABLED = DEBUG
 DEBUG_TB_INTERCEPT_REDIRECTS = False
+DEBUG_TB_PROFILER_ENABLED = True
 
 # Email logging settings
 MAIL_SERVER = "131.174.165.22"

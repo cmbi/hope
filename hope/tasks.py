@@ -10,7 +10,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
 from hope.domain.models import get_aa_code_for_letter
-from hope.domain import imager, modeler, pdb
+from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
@@ -180,9 +180,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         source_sequence = MrsSequenceProvider.get_sequence(ac_code)
 
     # Add features to database for source sequence
-    print features[0]
     Gateway.insert_features(features, source, report_id)
-    print features[0]
     aligned_features = align_features(sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
     return ac_code, source

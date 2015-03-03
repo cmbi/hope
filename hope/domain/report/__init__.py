@@ -39,6 +39,7 @@ def create_report(sequence, position, mutant):
 
 
 def get_status(report):
+    _log.info("Getting status for report {}".format(report['_id']))
     tasks = report['tasks']
 
     from hope.application import celery
