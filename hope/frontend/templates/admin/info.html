@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel panel-default">
+  <div class="panel-heading">Properties</div>
+
+  <table class="table table-bordered table-hover">
+    <tbody>
+      <tr>
+        <th>ID</th>
+        <td>{{ report['_id'] }}</td>
+      </tr>
+      <tr>
+        <th>Sequence</th>
+        <td style="font-family: monospace;">
+          {{ report['sequence'][:49] }}...
+        </td>
+      </tr>
+      <tr>
+        <th>Mutation</th>
+        <td>
+          {{ report['sequence'][report['position']-1] }}
+          {{ report['position'] }}
+          {{ report['mutant'] }}
+        </td>
+      </tr>
+      <tr>
+        <th>Best PDB</th>
+        <td>{{ report['best_blast_pdb']['id'] }}</td>
+      </tr>
+      <tr>
+        <th>Best SU</th>
+        <td>{{ report['best_blast_su']['id'] }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="panel-heading">Features ({{ pagination.total }})</div>
+
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th class="col-sm-4">Type</th>
+        <th class="col-sm-2">Source</th>
+        <th class="col-sm-2">Position</th>
+        <th class="col-sm-0">Score</th>
+        <th class="col-sm-4">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for feature in features %}
+      <tr>
+        <td>{{ feature['type_'] }}</td>
+        <td>{{ feature['source'] }}</td>
+        {% if 'position' in feature %}
+          <td>{{ feature['position'] }}</td>
+        {% elif 'pos_from' in feature %}
+          <td>
+            {{ feature['pos_from'] }} - {{ feature['pos_to'] }} (contact)
+          </td>
+        {% elif 'beg' in feature %}
+          <td>
+            {{ feature['beg'] }} - {{ feature['end'] }} (range)
+          </td>
+        {% endif %}
+        <td>{{ feature['score'] }}</td>
+        <td>{{ feature['note'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="panel-footer">
+    {{ pagination.links }}
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+{% endblock %}

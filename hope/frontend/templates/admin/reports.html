@@ -43,6 +43,9 @@
             <span class='label {{status_class}}'>{{ report.status }}</span>
           </td>
           <td>
+            <a href="{{ url_for('admin.info', report_id=report._id.__str__()) }}">
+              <span class='glyphicon glyphicon-info-sign'></>
+            </a>
             {% if report.status == "SUCCESS" %}
               <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-book'></>
@@ -78,10 +81,6 @@
     $(document).ready(function() {
       $('time').each(function() {
         var dts = $(this).text().trim();
-        console.log(dts);
-        console.log(moment());
-        console.log(moment(dts));
-        console.log(moment(dts).fromNow());
         $(this).text(moment(dts).calendar());
       });
     });
