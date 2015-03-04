@@ -70,10 +70,12 @@ def info(report_id):
         'sequences', {'report_id': report['_id'], 'source': 'user'})
 
     total = len(storage.find('features', {'sequence_id': user_sequence['_id']}))
-    features = storage.aggregate('features',
-                                 [{'$sort': {'type_': 1}},
-                                  {'$skip': offset},
-                                  {'$limit': limit}])
+    features = storage.aggregate(
+        'features',
+        [{'$match': {'sequence_id': user_sequence['_id']}},
+         {'$sort': {'type_': 1}},
+         {'$skip': offset},
+         {'$limit': limit}])
 
     pagination = Pagination(page=page, total=total, per_page=per_page,
                             record_name='reports', bs_version=3)

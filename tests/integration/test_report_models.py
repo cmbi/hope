@@ -159,7 +159,12 @@ class TestSequence(object):
 
         # Check results
         eq_(residue.amino_acid.letter, 'R')
-        eq_(len(residue.features), 5)
+        eq_(len(residue.features), 6)
+
+        # Get the residue again, nothing should have changed.
+        residue = sequence.get_residue(10)
+        eq_(residue.amino_acid.letter, 'R')
+        eq_(len(residue.features), 6)
 
     @raises(ValueError)
     def test_get_residue_position_too_low(self):
