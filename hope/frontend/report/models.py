@@ -1,3 +1,4 @@
+import itertools
 import os
 import logging
 
@@ -291,9 +292,18 @@ class Residue(object):
         return result
 
     def near_conserved_position(self, minimum_conservation):
-        features = self.get_adjacent_features("PROFILE_HSSP")
-        features = filter(lambda f: f['mutant'] == self._amino_acid.letter,
-                          features)
+        res_l = self._sequence.get_residue(self._position - 1)
+        res_l_features = res_l.get_features("PROFILE_HSSP")
+        res_l_features = filter(
+            lambda f: f['mutant'] == res_l.amino_acid.letter, res_l_features)
+
+        res_r = self._sequence.get_residue(self._position + 1)
+        res_r_features = res_r.get_features("PROFILE_HSSP")
+        res_r_features = filter(
+            lambda f: f['mutant'] == res_r.amino_acid.letter, res_r_features)
+
+        features = itertools.chain(res_l_features, res_r_features)
+
         for feature in features:
             if feature['score'] >= minimum_conservation:
                 return True
