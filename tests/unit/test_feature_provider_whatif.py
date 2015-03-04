@@ -251,3 +251,93 @@ def test_get_torsion_angles(mock_whatif):
 
     # Since OMEGA is in the ignore list, only 92 features should be created.
     eq_(len(features), 92)
+
+
+@patch('hope.domain.features.providers.whatif.whatif')
+@with_setup(setup, teardown)
+def test_get_hydrogen_bonds_1crn_c26w(mock_whatif):
+    test_data = [
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 26, 'type': 'CYS'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 22, 'type': 'PRO'}}],
+         'hydrogenbond_parameter': [3.0761, 2.092, 12.4448, 22.9814]},
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 26, 'type': 'CYS'}}],
+         'hydrogenbond_parameter': [3.0252, 2.2518, 46.8339, 42.0891]},
+        {'atom': [{'atom_type': 'OG1',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 26, 'type': 'CYS'}}],
+         'hydrogenbond_parameter': [2.7371, 1.7827, 21.665, 46.4369]}]
+    mock_whatif.call.return_value = test_data
+
+    features = WhatifFeatureProvider._get_hydrogen_bonds('1CRN')
+    eq_(len(features), 6)
+    eq_(len(
+        filter(lambda f: f['type_'] == 'HYDROGEN_BOND', features)), 1)
+    eq_(len(
+        filter(lambda f: f['type_'] == 'BACKBONE_HYDROGEN_BOND', features)), 5)
+    eq_(features[0]['score'], 3.0761)
+    eq_(features[1]['score'], 3.0761)
+    eq_(features[2]['score'], 3.0252)
+    eq_(features[3]['score'], 3.0252)
+    eq_(features[4]['score'], 2.7371)
+    eq_(features[5]['score'], 2.7371)
+
+
+@patch('hope.domain.features.providers.whatif.whatif')
+@with_setup(setup, teardown)
+def test_get_hydrogen_bonds_1crn_t30w(mock_whatif):
+    test_data = [
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 26, 'type': 'CYS'}}],
+         'hydrogenbond_parameter': [3.0252, 2.2518, 46.8339, 42.0891]},
+        {'atom': [{'atom_type': 'OG1',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 26, 'type': 'CYS'}}],
+         'hydrogenbond_parameter': [2.7371, 1.7827, 21.665, 46.4369]},
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 27, 'type': 'ALA'}}],
+         'hydrogenbond_parameter': [3.1906, 2.41, 45.6102, 80.1138]},
+        {'atom': [{'atom_type': 'OG1',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}},
+                  {'atom_type': 'O',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 27, 'type': 'ALA'}}],
+         'hydrogenbond_parameter': [3.4529, 2.4532, 1.4881, 72.4737]},
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 32, 'type': 'CYS'}},
+                  {'atom_type': 'OG1',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 30, 'type': 'THR'}}],
+         'hydrogenbond_parameter': [3.1281, 2.1488, 14.1203, 63.7673]}]
+    mock_whatif.call.return_value = test_data
+
+    features = WhatifFeatureProvider._get_hydrogen_bonds('1CRN')
+    eq_(len(features), 10)
+    eq_(len(
+        filter(lambda f: f['type_'] == 'HYDROGEN_BOND', features)), 3)
+    eq_(len(
+        filter(lambda f: f['type_'] == 'BACKBONE_HYDROGEN_BOND', features)), 7)

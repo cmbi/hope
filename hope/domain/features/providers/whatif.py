@@ -81,8 +81,6 @@ class WhatifFeatureProvider(object):
 
         cysteine_metals = whatif.call('ShowCysteineMetal', ac_code)
 
-        print cysteine_metals
-
         features = []
         for cysteine_metal in cysteine_metals:
             residue = cysteine_metal['cysteine'][0]
@@ -138,14 +136,14 @@ class WhatifFeatureProvider(object):
                                                'whatif', donor['number'],
                                                acceptor['number'])
                 feature['note'] = donor_atom_type
-                feature['score'] = params[1]
+                feature['score'] = params[0]
                 features.append(feature)
             else:
                 feature = make_contact_feature('HYDROGEN_BOND', 'whatif',
                                                donor['number'],
                                                acceptor['number'])
                 feature['note'] = donor_atom_type
-                feature['score'] = params[1]
+                feature['score'] = params[0]
                 features.append(feature)
 
             #  Check if the acceptor atom is part of the backbone
@@ -154,14 +152,14 @@ class WhatifFeatureProvider(object):
                                                'whatif', acceptor['number'],
                                                donor['number'])
                 feature['note'] = acceptor_atom_type
-                feature['score'] = params[1]
+                feature['score'] = params[0]
                 features.append(feature)
             else:
                 feature = make_contact_feature('HYDROGEN_BOND', 'whatif',
                                                acceptor['number'],
                                                donor['number'])
                 feature['note'] = acceptor_atom_type
-                feature['score'] = params[1]
+                feature['score'] = params[0]
                 features.append(feature)
 
         features = filter(lambda f: f is not None, features)

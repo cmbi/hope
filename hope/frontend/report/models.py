@@ -59,53 +59,57 @@ class Report(object):
 
 class Sequence(object):
     def __init__(self, sequence_id):
+        self._id = sequence_id
         sequence = storage.find_one('sequences', {'_id': ObjectId(sequence_id)})
         self._residues = map(lambda aa, pos: Residue(aa, pos, self),
                              sequence['residues'],
                              range(1, len(sequence['residues']) + 1))
-        self._sequence_id = sequence_id
 
     def __len__(self):
         return len(self._residues)
 
+    @property
+    def id(self):
+        return self._id
+
     def get_residue(self, position):
         """
         Gets the residue at the given :param:`position`.
-
-        This function triggers the loading of features that apply to this
-        residue (within the context of the current job) from the database.
         """
         _log.info("Getting residue at position {}".format(position))
 
         # User position is given, which is one-based. Adjust for zero-based
         # indexes.
-        #
-        # The mongo query doesn't need to adjust the position as the database
-        # indexes are one-based.
         if position-1 < 0 or position-1 > len(self._residues) - 1:
             raise ValueError("Invalid position: {}".format(position))
 
         residue = self._residues[position-1]
-        features = storage.find(
-            'features',
-            {
-                'sequence_id': ObjectId(self._sequence_id),
-                '$or': [
-                    {'position': position},
-                    {'beg': {'$lte': position}, 'end': {'$gte': position}},
-                    {'pos_from': position}
-                ]
-            }
-        )
-        residue.features.extend(features)
 
         return residue
 
 
 class Residue(object):
     def __init__(self, amino_acid_letter, position, sequence):
+        """
+        This function triggers the loading of features that apply to this
+        residue (within the context of the current job) from the database.
+        """
         self._amino_acid = get_aa_for_letter(amino_acid_letter)
-        self._features = []
+
+        # The mongo query doesn't need to adjust the position as the database
+        # indexes are one-based.
+        self._features = storage.find(
+            'features',
+            {
+                'sequence_id': ObjectId(sequence.id),
+                '$or': [
+                    {'position': position},
+                    {'beg': {'$lte': position}, 'end': {'$gte': position}},
+                    {'pos_from': position},
+                    {'pos_to': position}
+                ]
+            }
+        )
         self._position = position
         self._sequence = sequence
 

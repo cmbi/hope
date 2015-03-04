@@ -151,7 +151,7 @@
 
 {# Disulfide bridges #}
 
-{% set ft_disulfid = residue.get_feature("DISULFID") %}
+{% set ft_disulfid = residue.get_features("DISULFID")[0] %}
 
 {% if not ft_disulfid %}
   {% set ft_disulfid_adj = residue.get_adjacent_feature("DISULFID") %}
@@ -308,29 +308,34 @@
 
 {# Hydrogen bonds #}
 
-{% set ft_hydrogen_bonds = residue.get_features("HYDROGEN_BOND") %}
-{% for ft_hydrogen_bond in ft_hydrogen_bonds %}
-  {% set pos_to_res = user_sequence.get_residue(ft_hydrogen_bond['pos_to']) %}
+{% set ft_hydrogen_bonds = residue.get_features("HYDROGEN_BOND")|selectattr('score', 'lte', '3.5') %}
+{% set ft_hydrogen_bonds = ft_hydrogen_bonds|rejectattr('note', 'in', ['O', 'N']) %}
+{% set ft_hydrogen_bonds = ft_hydrogen_bonds|selectattr('pos_from', 'equalto', report.position)|list %}
+
+{% if ft_hydrogen_bonds|length > 0 %}
   <p>
-    The wildtype residue forms a hydrogen bond with the
-    {{ pos_to_res.amino_acid.name }} at position
-    {{ ft_hydrogen_bond['pos_to'] }}.
+    The wildtype residue forms a hydrogen bond with:
+    {% for ft_hydrogen_bond in ft_hydrogen_bonds %}
+      {% set pos_to_res = user_sequence.get_residue(ft_hydrogen_bond['pos_to']) %}
+      {{ pos_to_res.amino_acid.name }} at position
+      {{ ft_hydrogen_bond['pos_to'] }},
+    {% endfor %}
   </p>
 
   {% if residue.amino_acid.size != report.mutant.size %}
     <p>
-      The size difference between wild-type and mutant residue makes that the
-      new residue is not in the correct position to make the same hydrogenbond
-      as the original wild-type residue did.
+      The size difference between wild-type and mutant residue makes that
+      the new residue is not in the correct position to make the same
+      hydrogenbond as the original wild-type residue did.
     </p>
   {% endif %}
 
   {% if residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity %}
     <p>
-      The difference in hydrophobicity will affect hydrogenbond formation.
+      The difference in hydrophobicity will affect hydrogen bond formation.
     </p>
   {% endif %}
-{% endfor %}
+{% endif %}
 
 {# Bindings sites #}
 

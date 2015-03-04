@@ -25,3 +25,9 @@ def test_get_solvent_accessibility():
     eq_(len(features), 46)
     eq_(features[0]['source'], 'whatif')
     eq_(features[0]['position'], 1)
+
+
+@with_setup(setup, teardown)
+def test_get_cysteine_bridges():
+    features = WhatifFeatureProvider._get_cysteine_bridges('1ejg')
+    eq_(len(features), 3)

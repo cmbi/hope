@@ -136,6 +136,8 @@ def create_app(settings=None):
 
     # Backported from jinja 2.8.
     app.jinja_env.tests['equalto'] = lambda value, other: value == other
+    app.jinja_env.tests['lte'] = lambda value, other: value <= other
+    app.jinja_env.tests['in'] = lambda value, other: value in other
 
     # Register blueprints
     from hope.frontend.admin.views import bp as admin_bp
