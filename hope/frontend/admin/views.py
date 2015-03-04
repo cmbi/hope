@@ -1,7 +1,7 @@
 import logging
 
 from bson.objectid import ObjectId
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, render_template, request
 from flask.ext.paginate import Pagination
 
 from hope.storage import storage
@@ -69,19 +69,26 @@ def info(report_id):
     user_sequence = storage.find_one(
         'sequences', {'report_id': report['_id'], 'source': 'user'})
 
-    total = len(storage.find('features', {'sequence_id': user_sequence['_id']}))
-    features = storage.aggregate(
-        'features',
-        [{'$match': {'sequence_id': user_sequence['_id']}},
-         {'$sort': {'type_': 1}},
-         {'$skip': offset},
-         {'$limit': limit}])
+    q = request.args.get('q', '')
+    qs = {}
+    try:
+        qs = _parse_filter(q)
+        qs['$and'].append({'sequence_id': user_sequence['_id']})
+    except Exception as e:
+        flash(str(e), 'danger')
+        qs['$and'] = [{'sequence_id': user_sequence['_id']}]
+
+    total = len(storage.find('features', qs))
+    features = storage.aggregate('features', [{'$match': qs},
+                                              {'$sort': {'type_': 1}},
+                                              {'$skip': offset},
+                                              {'$limit': limit}])
 
     pagination = Pagination(page=page, total=total, per_page=per_page,
                             record_name='reports', bs_version=3)
 
     return render_template('admin/info.html', report=report, features=features,
-                           pagination=pagination)
+                           pagination=pagination, q=q)
 
 
 @bp.route('/errors/<report_id>/', methods=['GET'])
@@ -91,3 +98,37 @@ def errors(report_id):
     statuses = filter(lambda ts: ts['status'] == 'FAILURE', statuses)
 
     return render_template('admin/errors.html', failures=statuses)
+
+
+def _parse_filter(q):
+    qs = []
+    if q != '':
+        filters = q.split(' ')
+        for f in filters:
+            if ':' in f:
+                exp = f.split(':')
+                context = exp[0]
+                stmt = exp[1]
+
+                if context == "type":
+                    qs.append({'type_': stmt})
+                elif context == "position":
+                    stmt = int(stmt)
+                    qs.append({'$or': [
+                        {'position': stmt},
+                        {'beg': {'$lte': stmt}, 'end': {'$gte': stmt}},
+                        {'pos_from': stmt},
+                        {'pos_to': stmt}
+                    ]})
+                elif context == "source" or context == "note":
+                    qs.append({context: stmt})
+                elif context == "score":
+                    stmt = float(stmt)
+                    qs.append({context: stmt})
+                else:
+                    raise Exception("{} is not a valid filter".format(f))
+            else:
+                qs.append({'type_': f})
+
+    qs = {'$and': qs}
+    return qs

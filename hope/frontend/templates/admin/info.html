@@ -37,12 +37,19 @@
 
   <div class="panel-heading">Features ({{ pagination.total }})</div>
 
+  <form action="{{ url_for('admin.info', report_id=report._id.__str__()) }}"
+        method='GET'>
+    <input name="q" class="form-control" placeholder=" Filter"
+           type="text" value='{{ q if q }}'
+           style="padding-left: 5px;">
+  </form>
+
   <table class="table table-bordered table-hover">
     <thead>
       <tr>
         <th class="col-sm-4">Type</th>
-        <th class="col-sm-2">Source</th>
-        <th class="col-sm-2">Position</th>
+        <th class="col-sm-1">Source</th>
+        <th class="col-sm-3">Position</th>
         <th class="col-sm-0">Score</th>
         <th class="col-sm-4">Notes</th>
       </tr>

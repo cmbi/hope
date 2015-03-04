@@ -135,8 +135,10 @@
       </p>
     {% endif %}
   {% endif %}
-{% else %}
-  {% if residue.near_conserved_position(90) %}
-    <p>Your mutant residue is located near a highly conserved position.</p>
-  {% endif %}
+{% endif %}
+
+{{ residue.near_conserved_position(90) }}
+
+{% if residue.near_conserved_position(90) %}
+  <p>Your mutant residue is located near a highly conserved position.</p>
 {% endif %}
