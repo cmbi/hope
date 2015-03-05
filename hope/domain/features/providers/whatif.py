@@ -283,7 +283,7 @@ class WhatifFeatureProvider(object):
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']
-            if 'residues' in residue:
+            if 'residues' in residue_val:
                 contact_residues = residue_val['residues']
                 if len(contact_residues) == 0:
                     continue

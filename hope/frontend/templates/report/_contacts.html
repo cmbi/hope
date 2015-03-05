@@ -381,19 +381,22 @@
 {# Salt bridges #}
 
 {% set ft_salt_bridges = residue.get_features("SALT_BRIDGE") %}
-{% set num_salt_bridges = 0 %}
-{% for ft_salt_bridge in ft_salt_bridges %}
-  {% set pos_to_res = user_sequence.get_residue(ft_salt_bridge['pos_to']) %}
-  <p>
-    The wildtype residue forms a salt bridge with the
-    {{ pos_to_res.amino_acid.name }} at position
-    {{ ft_salt_bridge['pos_to'] }}.
-  </p>
-  {% set num_salt_bridges = num_salt_bridges + 1 %}
-{% endfor %}
+{% set ft_salt_bridges = ft_salt_bridges|selectattr('pos_from', 'equalto', report.position)|list %}
 
-{% if num_salt_bridges > 0 %}
-  {% if residue.amino_acid.charge != report.mutant.charge %}
+<p>
+  {% if ft_salt_bridges|length > 1 %}
+      The wildtype residue forms a salt bridge with:
+  {% endif %}
+
+  {% for ft_salt_bridge in ft_salt_bridges %}
+    {% set pos_to_res = user_sequence.get_residue(ft_salt_bridge['pos_to']) %}
+      {{ pos_to_res.amino_acid.name }} at position
+      {{ ft_salt_bridge['pos_to'] }},
+  {% endfor %}
+</p>
+
+{% if ft_salt_bridges|length > 0 %}
+  {% if residue.amino_acid.charge.value != report.mutant.charge.value %}
     <p>
       The difference in charge will disturb the ionic interaction made by the
       original, wild-type residue.
