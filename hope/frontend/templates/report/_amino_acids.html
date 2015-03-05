@@ -37,26 +37,26 @@
 
   <p>
     {% if report.wildtype.charge.value == 3 %}
-      {% if report.mutant.charge == 1 %}
+      {% if report.mutant.charge.value == 1 %}
         The wild-type residue was neutral, the mutant residue is positively
         charged.
-      {% elif report.mutant.charge == 2 %}
+      {% elif report.mutant.charge.value == 2 %}
         The wild-type residue was neutral, the mutant residue is negatively
         charged.
       {% endif %}
-    {% elif report.wildtype.charge == 1 %}
-      {% if report.mutant.charge == 3 %}
+    {% elif report.wildtype.charge.value == 1 %}
+      {% if report.mutant.charge.value == 3 %}
         The wild-type residue was positively charged, the mutant residue is
         neutral.
-      {% elif report.mutant.charge == 2 %}
+      {% elif report.mutant.charge.value == 2 %}
         The wild-type residue was positively charged, the mutant residue is
         negatively charged.
       {% endif %}
-    {% elif report.wildtype.charge == 2 %}
-      {% if report.mutant.charge == 1 %}
+    {% elif report.wildtype.charge.value == 2 %}
+      {% if report.mutant.charge.value == 1 %}
         The wild-type residue was negatively charged, the mutant residue is
         positively charged.
-      {% elif report.mutant.charge == 3 %}
+      {% elif report.mutant.charge.value == 3 %}
         The wild-type residue was negatively charged, the mutant residue is
         neutral.
       {% endif %}
