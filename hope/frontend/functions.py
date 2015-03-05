@@ -12,38 +12,6 @@ def blosum62(res1_letter, res2_letter):
     return aligner.blosum62(res1_letter, res2_letter)
 
 
-def get_touched_domains(spatial_fts, domain_fts):
-    touched_domains = []
-    for spatial_ft in spatial_fts:
-        pos_to = spatial_ft['pos_to']
-        touched_domains = filter(
-            lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
-
-    # Remove duplicates from touched domains.
-    touched_domains = list(set(touched_domains))
-    _log.debug("Found {} unique contacted domains".format(len(touched_domains)))
-
-    result = {}
-    for td in touched_domains:
-        go_terms = td['go_terms']
-        go_terms.extend(reduce(
-            lambda acc, gt: acc.extend(gt['interesting_parents']),
-            go_terms, []))
-
-        for gt in go_terms:
-            category = 'unknown'
-            if 'activity' in gt['name']:
-                category = 'activity'
-            elif 'regulator' in gt['name']:
-                category = 'regulator'
-            elif 'inhibitor' in gt['name']:
-                category = 'inhibitor'
-            elif 'binding' in gt['name']:
-                category = 'binding'
-            result[td] = category
-    return result
-
-
 def residue_by_profile(wildtype, features, profile_val):
     for f in features:
         if f['mutant'] == wildtype.letter:
@@ -64,25 +32,6 @@ def residue_by_blosum62(type_, wildtype, features, blosum62_val):
         if score > blosum62_val:
             return True
     return False
-
-
-def get_feature(type_, features):
-    features = filter(lambda f: f['type_'] == type_, features)
-
-    if len(features) == 0:
-        return None
-    else:
-        return features[0]
-
-
-def get_feature_mutant(type_, mutant, features):
-    features = filter(lambda f: f['type_'] == type_ and f['mutant'] == mutant,
-                      features)
-
-    if len(features) == 0:
-        return None
-    else:
-        return features[0]
 
 
 def get_features(type_, features):

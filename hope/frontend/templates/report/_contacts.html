@@ -371,7 +371,7 @@
 
 {# Cross links #}
 
-{% set ft_crosslink = get_feature("CROSSLINK", features) %}
+{% set ft_crosslink = residue.get_feature("CROSSLINK") %}
 {% if ft_crosslink %}
   <p>
     The difference in residue properties will disturb a crosslink.

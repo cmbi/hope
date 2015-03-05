@@ -96,26 +96,14 @@ class Residue(object):
         residue (within the context of the current job) from the database.
         """
         self._amino_acid = get_aa_for_letter(amino_acid_letter)
-
-        # The mongo query doesn't need to adjust the position as the database
-        # indexes are one-based.
-        self._features = storage.find(
-            'features',
-            {
-                'sequence_id': ObjectId(sequence.id),
-                '$or': [
-                    {'position': position},
-                    {'beg': {'$lte': position}, 'end': {'$gte': position}},
-                    {'pos_from': position},
-                    {'pos_to': position}
-                ]
-            }
-        )
+        self._features = None
         self._position = position
         self._sequence = sequence
 
     @property
     def features(self):
+        if self._features is None:
+            self._load_features()
         return self._features
 
     @property
@@ -123,12 +111,12 @@ class Residue(object):
         return self._amino_acid
 
     def has_feature(self, type_):
-        return any(map(lambda f: f['type_'] == type_, self._features))
+        return any(map(lambda f: f['type_'] == type_, self.features))
 
     def get_feature(self, type_):
-        _log.info("Getting '{}' features".format(type_))
+        _log.info("Getting '{}' feature".format(type_))
 
-        features = filter(lambda f: f['type_'] == type_, self._features)
+        features = filter(lambda f: f['type_'] == type_, self.features)
 
         if len(features) == 0:
             return None
@@ -138,7 +126,9 @@ class Residue(object):
             return features[0]
 
     def get_features(self, type_):
-        return filter(lambda f: f['type_'] == type_, self._features)
+        _log.info("Getting '{}' features".format(type_))
+
+        return filter(lambda f: f['type_'] == type_, self.features)
 
     def get_adjacent_feature(self, type_):
         _log.info("Getting adjacent '{}' feature".format(type_))
@@ -171,6 +161,8 @@ class Residue(object):
             return features[0]
 
     def get_adjacent_features(self, type_):
+        _log.info("Getting adjacent '{}' features".format(type_))
+
         try:
             residue_l = self._sequence.get_residue(self._position-1)
         except ValueError:
@@ -317,3 +309,20 @@ class Residue(object):
             if dp >= pos_from and dp <= pos_to:
                 return True
         return False
+
+    def _load_features(self):
+        # The mongo query doesn't need to adjust the position as the database
+        # indexes are one-based.
+        self._features = storage.find(
+            'features',
+            {
+                'sequence_id': ObjectId(self._sequence.id),
+                '$or': [
+                    {'position': self._position},
+                    {'beg': {'$lte': self._position},
+                     'end': {'$gte': self._position}},
+                    {'pos_from': self._position},
+                    {'pos_to': self._position}
+                ]
+            }
+        )

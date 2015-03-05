@@ -120,19 +120,14 @@ def create_app(settings=None):
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
 
     # Register function to be used from templates
-    from hope.frontend.functions import (get_feature, get_features,
-                                         get_feature_mutant,
+    from hope.frontend.functions import (get_features,
                                          blosum62,
                                          residue_by_profile,
-                                         residue_by_blosum62,
-                                         get_touched_domains)
-    app.jinja_env.globals['get_feature'] = get_feature
-    app.jinja_env.globals['get_feature_mutant'] = get_feature_mutant
+                                         residue_by_blosum62)
     app.jinja_env.globals['get_features'] = get_features
     app.jinja_env.globals['blosum62'] = blosum62
     app.jinja_env.globals['residue_by_profile'] = residue_by_profile
     app.jinja_env.globals['residue_by_blosum62'] = residue_by_blosum62
-    app.jinja_env.globals['get_touched_domains'] = get_touched_domains
 
     # Backported from jinja 2.8.
     app.jinja_env.tests['equalto'] = lambda value, other: value == other
