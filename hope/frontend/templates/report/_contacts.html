@@ -418,15 +418,15 @@
 {# Multimer Contacts #}
 
 {% set ft_multimer = residue.get_features("MULTIMER") %}
-{% set ft_pisa_access_assembly = residue.get_features("PISA_ACCESS_ASSEMBLY") %}
-{% set ft_pdb_access_chain_only = residue.get_features("PDB_ACCESS_CHAIN_ONLY") %}
+{% set ft_pisa_access_assembly = residue.get_feature("PISA_ACCESS_ASSEMBLY") %}
+{% set ft_pdb_access_chain_only = residue.get_feature("PDB_ACCESS_CHAINONLY") %}
 
 {% if ft_multimer %}
   {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
     {# There is also a multimercontact in the PISA assembly, get the values
        and compare #}
-    {% if ft_pisa_access_assembly.properties['value'] <
-          ft_pdb_access_chain_only.properties['value'] %}
+    {% if ft_pisa_access_assembly['score'] <
+          ft_pdb_access_chain_only['score'] %}
       <p>
         In both the PDB-file and in the PISA-assembly, this residue was found
         to be involved in a multimer contact. The PISA-database contains
@@ -500,13 +500,26 @@
 {% else %}
   {# Residue has no multimer contact in the PDB #}
   {% if ft_pisa_access_assembly and ft_pdb_access_chain_only %}
-    {% if ft_pisa_access_assembly.properties['value'] <
-          ft_pdb_access_chain_only.properties['value'] %}
+    {% if ft_pisa_access_assembly['score'] < ft_pdb_access_chain_only['score'] %}
       <p>
         According to the PISA-database, the mutated residue is involved in a
         multimer contact. The PISA-database contains protein assemblies that
         are highly likely to be biologically relevant.
       </p>
+    {% endif %}
+
+    {% if residue.amino_acid.size != report.mutant.size %}
+      {% if residue.amino_acid.size > report.mutant.size %}
+        <p>
+          The mutation introduces a smaller residue at this position. The new
+          residue might be too small to make multimer contacts.
+        </p>
+      {% else %}
+        <p>
+          The mutation introduces a bigger residue at this position, this can
+          disturb the multimeric interactions.
+        </p>
+      {% endif %}
     {% endif %}
   {% endif %}
 {% endif %}
