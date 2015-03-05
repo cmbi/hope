@@ -63,11 +63,13 @@
     {% endif %}
   </p>
   <p>
-    {% if report.wildtype.letter != 'G' or report.wildtype.letter != 'G' %}
-      {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
-        The wild-type residue is more hydrophobic than the mutant residue.
-      {% else %}
-        The mutant residue is more hydrophobic than the wild-type residue.
+    {% if report.wildtype.hydrophobicity.value != report.mutant.hydrophobicity.value %}
+      {% if report.wildtype.letter != 'G' or report.mutant.letter != 'G' %}
+        {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
+          The wild-type residue is more hydrophobic than the mutant residue.
+        {% else %}
+          The mutant residue is more hydrophobic than the wild-type residue.
+        {% endif %}
       {% endif %}
     {% endif %}
   </p>
