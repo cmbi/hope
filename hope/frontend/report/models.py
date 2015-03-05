@@ -281,7 +281,7 @@ class Residue(object):
                 elif 'binding' in gt['name']:
                     category = 'binding'
                 result.append(category)
-        return result
+        return list(set(result))
 
     def near_conserved_position(self, minimum_conservation):
         res_l = self._sequence.get_residue(self._position - 1)

@@ -1,3 +1,4 @@
+import itertools
 import logging
 import xml.etree.ElementTree as ET
 from collections import defaultdict
@@ -83,43 +84,60 @@ class InterproFeatureProvider(object):
             fs = sorted(fs, cmp=lambda f1, f2: cmp(f1['beg'], f2['beg']))
 
             # Check if features overlap
-            pfs = []
-            for f in fs:
-                if len(pfs) == 0:
-                    pfs.append(f)
-                    continue
+            if len(fs) == 1:
+                reduced.append(fs[0])
+            else:
+                pfs = []
+                for i, f in enumerate(fs):
+                    _log.debug("Iteration {}".format(i))
+                    _log.debug([pf['ac_code'] for pf in pfs])
 
-                # If the current feature overlaps the previous, it can be merged
-                # with it; otherwise, merge all features in pfs.
-                pf = pfs[-1]
-                if f['beg'] >= pf['beg'] and f['beg'] <= pf['end'] or \
-                   f['end'] <= pf['end'] and f.beg <= pf['end']:
-                    pfs.append(f)
-                    continue
-                else:
-                    # Get the range of the merged feature
-                    rng_beg = min([a['beg'] for a in pfs])
-                    rng_end = max([a['end'] for a in pfs])
+                    if len(pfs) == 0:
+                        pfs.append(f)
+                        continue
 
-                    # Merge the go ids, ensuring there are no duplicates
-                    go_ac_codes = []
-                    for pf in pfs:
-                        for go_ac_code in pf['go_ac_codes']:
-                            if go_ac_code not in go_ac_codes:
-                                go_ac_codes.append(go_ac_code)
+                    # If the current feature overlaps the previous, it can be
+                    # merged with it; otherwise, merge all features in pfs.
+                    pf = pfs[-1]
+                    _log.debug("Prev: {}, {}".format(pf['beg'], pf['end']))
+                    _log.debug("Curr: {}, {}".format(f['beg'], f['end']))
+                    if f['beg'] >= pf['beg'] and f['beg'] <= pf['end'] or \
+                       f['end'] <= pf['end'] and f['end'] <= pf['beg'] or \
+                       f['beg'] == pf['end'] + 1:
+                        mf = InterproFeatureProvider._merge_features(pf, f)
+                        pfs.remove(pf)
+                        pfs.append(mf)
+                        continue
+                    else:
+                        pfs.append(f)
+                reduced.extend(pfs)
 
-                    # Features are immutable, so create a new one with the
-                    # merged values.
-                    feature = make_range_feature('INTERPRO', 'interpro',
-                                                 rng_beg, rng_end)
-                    assert feature is not None
-                    feature['note'] = pfs[0]['note']
-                    feature['ac_code'] = pfs[0]['ac_code']
-                    feature['go_ac_codes'] = go_ac_codes
-                    feature['go_terms'] = pfs[0]['go_terms']
-                    reduced.append(feature)
-
-                    # Clear the previous values apart from the current one,
-                    # which serves as the first value for the the next merging.
-                    pfs = [f]
+        _log.info("Merged {} INTERPRO features into {}".format(
+            len(features), len(reduced)))
         return reduced
+
+    @staticmethod
+    def _merge_features(f1, f2):
+        _log.debug("Merging f1 ({},{}) with f2 ({}, {})".format(
+            f1['beg'], f1['end'], f2['beg'], f2['end']))
+
+        # Get the range of the merged feature
+        rng_beg = min(f1['beg'], f2['beg'])
+        rng_end = max(f1['end'], f2['end'])
+
+        # Merge the go ids, ensuring there are no duplicates
+        m_go_ac_codes = list(set(itertools.chain(f1['go_ac_codes'],
+                                                 f2['go_ac_codes'])))
+        m_go_terms = f1['go_terms']
+
+        # Features are immutable, so create a new one with the
+        # merged values.
+        feature = make_range_feature('INTERPRO', 'interpro', rng_beg, rng_end)
+        assert feature is not None
+        feature['note'] = f1['note']
+        feature['ac_code'] = f1['ac_code']
+        feature['go_ac_codes'] = m_go_ac_codes
+        feature['go_terms'] = m_go_terms
+
+        _log.debug("Result: {}, {}".format(feature['beg'], feature['end']))
+        return feature
