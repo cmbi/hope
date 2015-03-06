@@ -205,12 +205,14 @@
   {% set psi_val = ft_psi['score'] %}
 
   {% if report.wildtype.code == 'GLY' %}
-  {# if ((!regularHelix(phi, psi)) and
-          (!betaSheet(phi, psi)) and
-          (!leftHandedHelix(phi, psi))) #}
-    {% if not (((phi_val > -100) and (phi_val < -40)) and ((psi_val > -65) and (psi_val < -40))) and
-          not (((phi_val > -120) and (phi_val < -60)) and ((psi_val > 120) and (psi_val < 170))) and
-          not (((phi_val > 40) and (phi_val < 70)) and ((psi_val > 10) and (psi_val < 50))) %}
+    {% set is_regular_helix = ((phi_val > -100 and phi_val < -40) and
+                               (psi_val > -65 and psi_val < -40)) %}
+    {% set is_beta_sheet = ((phi_val > -120 and phi_val < -60) and
+                            (psi_val > 120 and psi_val < 170)) %}
+    {% set is_left_handed_helix = ((phi_val > 40 and phi_val < 70) and
+                                   (psi_val > 10 and psi_val < 50)) %}
+
+    {% if not is_regular_helix and not is_beta_sheet and not is_left_handed_helix %}
       <p>
         The torsion angles for this residue are unusual. Only glycine is
         flexible enough to make these torsion angles, mutation into another

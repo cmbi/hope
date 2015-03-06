@@ -120,7 +120,7 @@
         mutation can occur at this position and is probably not damaging to the
         protein.
       </p>
-    {% elif residue_by_blosum("PROFILE_HSSP", report.wildtype, features, 0) %}
+    {% elif residue_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
       <p>
         Your mutant residue was not among the other residue types observed at
         this position in other, homologous sequences. However, residues with
