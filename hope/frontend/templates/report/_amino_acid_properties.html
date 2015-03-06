@@ -178,55 +178,55 @@
     simply not enough information about the protein yet, or this mutation is
     not important at all.
   </p>
+{% endif %}
 
-  {# Torsion angles report #}
+{# Torsion angles report #}
 
-  {% set ft_phi = residue.get_feature("PHI") %}
-  {% set ft_psi = residue.get_feature("PSI") %}
-  {% if not ft_phi or not ft_psi %}
-    {% if report.wildtype.code == 'gly' %}
+{% set ft_phi = residue.get_feature("PHI") %}
+{% set ft_psi = residue.get_feature("PSI") %}
+{% if not ft_phi or not ft_psi %}
+  {% if report.wildtype.code == 'GLY' %}
+    <p>
+      the torsion angles for this residue are unusual. only glycine is
+      flexible enough to make these torsion angles, mutation into another
+      residue will force the local backbone into an incorrect conformation
+      and will disturb the local structure.
+    </p>
+  {% elif report.wildtype.code == 'PRO' %}
+    <p>
+      prolines are known to have a very rigid structure, sometimes forcing
+      the the backbone in a specific conformation. possibly, your mutation
+      changes a proline with such a function into another residue, thereby
+      disturbing the local structure.
+    </p>
+  {% endif %}
+{% else %}
+  {% set phi_val = ft_phi['score'] %}
+  {% set psi_val = ft_psi['score'] %}
+
+  {% if report.wildtype.code == 'GLY' %}
+  {# if ((!regularHelix(phi, psi)) and
+          (!betaSheet(phi, psi)) and
+          (!leftHandedHelix(phi, psi))) #}
+    {% if not (((phi_val > -100) and (phi_val < -40)) and ((psi_val > -65) and (psi_val < -40))) and
+          not (((phi_val > -120) and (phi_val < -60)) and ((psi_val > 120) and (psi_val < 170))) and
+          not (((phi_val > 40) and (phi_val < 70)) and ((psi_val > 10) and (psi_val < 50))) %}
       <p>
-        the torsion angles for this residue are unusual. only glycine is
+        The torsion angles for this residue are unusual. Only glycine is
         flexible enough to make these torsion angles, mutation into another
-        residue will force the local backbone into an incorrect conformation
-        and will disturb the local structure.
-      </p>
-    {% elif report.wildtype.code == 'pro' %}
-      <p>
-        prolines are known to have a very rigid structure, sometimes forcing
-        the the backbone in a specific conformation. possibly, your mutation
-        changes a proline with such a function into another residue, thereby
-        disturbing the local structure.
+        residue will force the local backbone into an incorrect
+        conformation and will disturb the local structure.
       </p>
     {% endif %}
-  {% else %}
-    {% set phi_val = ft_phi['score'] %}
-    {% set psi_val = ft_psi['score'] %}
-
-    {% if report.wildtype.code == 'gly' %}
-    {# if ((!regularHelix(phi, psi)) and
-           (!betaSheet(phi, psi)) and
-           (!leftHandedHelix(phi, psi))) #}
-      {% if not (((phi > -100) and (phi < -40)) and ((psi > -65) and (psi < -40))) and
-            not (((phi > -120) and (phi < -60)) and ((psi > 120) and (psi < 170))) and
-            not (((phi > 40) and (phi < 70)) and ((psi > 10) and (psi < 50))) %}
-        <p>
-          The torsion angles for this residue are unusual. Only glycine is
-          flexible enough to make these torsion angles, mutation into another
-          residue will force the local backbone into an incorrect
-          conformation and will disturb the local structure. 
-        </p>
-      {% endif %}
-    {% elif report.wildtype.code == 'pro' %}
-      {% if (((phi >= -55) and (phi <= 65)) and (((psi >= -50) and (psi <= -40)) or
-             ((psi >= 130) and (psi <= 140)))) %}
-        <p>
-          The torsion angles for the wild-type residue are within the small
-          range for proline allowed angles. Possibly, the proline is required
-          at this position for rigidity and stabilization of the structure.
-          Mutation into a more flexible residue will destabilize the structure.
-        </p>
-      {% endif %}
+  {% elif report.wildtype.code == 'PRO' %}
+    {% if (((phi >= -55) and (phi <= 65)) and (((psi >= -50) and (psi <= -40)) or
+            ((psi >= 130) and (psi <= 140)))) %}
+      <p>
+        The torsion angles for the wild-type residue are within the small
+        range for proline allowed angles. Possibly, the proline is required
+        at this position for rigidity and stabilization of the structure.
+        Mutation into a more flexible residue will destabilize the structure.
+      </p>
     {% endif %}
   {% endif %}
 {% endif %}
