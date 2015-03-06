@@ -26,6 +26,34 @@
         protein.
       </p>
     {% endif %}
+  {% elif ft_profilehssp_wt['score'] > 75 %}
+    <p>
+      The wild-type residue is very conserved, but a few other residue types
+      have been observed at this position too.
+    </p>
+    {% if ft_profilehssp_mt and ft_profilehssp_mt['score'] > 0 %}
+      <p>
+        Your mutant residue was among the residues at this position observed in
+        other sequences. This means that homologous proteins exist with the
+        same residue type as your mutant at this position and this mutation is
+        possibly not damaging to the protein.
+      </p>
+    {% elif residue_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
+      <p>
+        Your mutant residue was not among the other residue types observed at
+        this position in other, homologous proteins. However, residues that
+        have some properties in common with your mutated residue were observed.
+        This means that in some rare cases your mutation might occur without
+        damaging the protein.
+      </p>
+    {% else %}
+      <p>
+        Neither your mutant residue nor another residue type with similar
+        properties was observed at this position in other homologous sequences.
+        Based on conservation scores this mutation is probably damaging to the
+        protein.
+      </p>
+    {% endif %}
   {% elif ft_profilehssp_wt['score'] < 50 %}
     <p>The wild-type residue is not conserved at this position.</p>
     {% if ft_profilehssp_mt and ft_profilehssp_mt['score'] > 50 %}
@@ -78,37 +106,9 @@
         mutation is possibly damaging to the protein.
       </p>
     {% endif %}
-  {% elif ft_profilehssp_wt['score'] > 75 %}
-    <p>
-      The wild-type residue is very conserved, but a few other residue types
-      have been observed at this position too.
-    </p>
-    {% if ft_profilehssp_mt and ft_profilehssp_mt['score'] > 0 %}
-      <p>
-        Your mutant residue was among the residues at this position observed in
-        other sequences. This means that homologous proteins exist with the
-        same residue type as your mutant at this position and this mutation is
-        possibly not damaging to the protein.
-      </p>
-    {% elif residue_by_blosum62("PROFILE_HSSP", report.wildtype, features, 0) %}
-      <p>
-        Your mutant residue was not among the other residue types observed at
-        this position in other, homologous proteins. However, residues that
-        have some properties in common with your mutated residue were observed.
-        This means that in some rare cases your mutation might occur without
-        damaging the protein.
-      </p>
-    {% else %}
-      <p>
-        Neither your mutant residue nor another residue type with similar
-        properties was observed at this position in other homologous sequences.
-        Based on conservation scores this mutation is probably damaging to the
-        protein.
-      </p>
-    {% endif %}
   {% else %}
-    {# Remaining case which handles report.wildtype aminoacids between 0.5 and 0.75
-       conservation scores #}
+    {# Remaining case which handles report.wildtype aminoacids between 0.5 and
+       0.75 conservation scores #}
     <p>
       The wild-type residue occurs often at this position in the sequence, but
       other residues have also been observed here.

@@ -1,7 +1,7 @@
 from mock import patch
 from nose.tools import eq_, with_setup
 
-from hope.tasks import blast_pdb, blast_swissprot_uniprot
+from hope.tasks import blast_pdb, blast_swissprot_uniprot, get_hssp_features
 
 from hope.services.helpers.cache import cache_manager as cm
 
@@ -80,3 +80,27 @@ def test_blast_swissprot_uniprot_best_is_none(mock_select_best_uniprot,
     position = 10
     result = blast_swissprot_uniprot('fake-id', 'fake-seq', position)
     eq_(result, None)
+
+
+@patch('hope.tasks.align_features')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.UserSequenceProvider')
+@patch('hope.tasks.WhatifSequenceProvider')
+@patch('hope.tasks.HsspFeatureProvider')
+@with_setup(setup, teardown)
+def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
+                           mock_gateway, mock_align_features):
+    mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
+
+    get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
+
+    mock_whatif_sp.get_sequence.assert_called_with('2RHW')
+    mock_hssp_fp.get_features.assert_called_with('pdb_id', '2RHW')
+
+    mock_whatif_sp.reset_mock()
+    mock_hssp_fp.reset_mock()
+
+    get_hssp_features(('fake-whatif-id', 'yasara'), 'fake-report-id')
+
+    mock_whatif_sp.get_sequence.assert_called_with('fake-whatif-id')
+    mock_hssp_fp.get_features.assert_called_with('sequence', 'fake-sequence')

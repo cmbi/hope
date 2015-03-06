@@ -319,11 +319,17 @@ def get_hssp_features(structure_model_data, report_id):
 
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
-    # Return either the model sequence or pdb_hit sequence as it's needed by
-    # hssp.
-    sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
-
-    features = HsspFeatureProvider.get_features(sequence)
+    # Get the HSSP features using either the PDB id as input, or the model's
+    # sequence.
+    if structure_model_data[1] == 'pdb':
+        sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+        features = HsspFeatureProvider.get_features('pdb_id',
+                                                    structure_model_data[0])
+    elif structure_model_data[1] == 'yasara':
+        sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+        features = HsspFeatureProvider.get_features('sequence', sequence)
+    else:
+        assert False
 
     _log.info("Found {} features in hssp".format(len(features)))
 

@@ -23,12 +23,12 @@ class HsspFeatureProvider(object):
                        r'([\d]+).*')
 
     @staticmethod
-    def get_features(sequence):
-        assert sequence is not None
-        _log.info("Getting features for '{}...' from XSSP".format(
-            sequence[0:9]))
+    def get_features(input_type, input_data):
+        assert input_data is not None
 
-        hssp_data = xssp.create('sequence', 'hssp_stockholm', sequence)
+        _log.info("Getting features for '{}' from XSSP".format(input_type))
+
+        hssp_data = xssp.create(input_type, 'hssp_stockholm', input_data)
         features = HsspFeatureProvider._parse(hssp_data)
 
         return features
