@@ -101,8 +101,8 @@ def align_features(user_sequence, source_sequence, source_features):
          {'id': 'source', 'sequence': source_sequence}],
         5, 2.5)
     assert len(alignment['user']) == len(alignment['source'])
-    _log.debug("User Alignment: {}".format(alignment['user']))
-    _log.debug("Source Alignment: {}".format(alignment['source']))
+    _log.debug("Usr Alignment: {}".format(alignment['user']))
+    _log.debug("Src Alignment: {}".format(alignment['source']))
 
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['user'], alignment['source'])
@@ -122,6 +122,10 @@ def align_features(user_sequence, source_sequence, source_features):
                     del new_feature['_id']
                 new_feature['position'] += offset
                 aligned_features.append(new_feature)
+            else:
+                _log.debug("Point feature not mapped to user " +
+                           "sequence: {} {}".format(feature['type_'],
+                                                    feature['position']))
         elif 'pos_from' in feature and 'pos_to' in feature:
             _log.debug("Processing contact feature: {}".format(
                 feature['type_']))
@@ -129,16 +133,30 @@ def align_features(user_sequence, source_sequence, source_features):
             pos_from = feature['pos_from']
             pos_to = feature['pos_to']
 
-            if pos_from in lt and lt[pos_from].above_threshold and \
-               pos_to in lt and lt[pos_to].above_threshold:
+            # A contact feature must always have a from position in the
+            # alignment. The to position is optional. This allows contacts to
+            # be included that begin in the protein but connect outside, e.g.
+            # 2Z0Z.
+            if pos_from in lt and lt[pos_from].above_threshold:
                 from_offset = lt[pos_from].user_sequence_pos - pos_from
-                to_offset = lt[pos_to].user_sequence_pos - pos_to
                 new_feature = copy.copy(feature)
                 if '_id' in new_feature:
                     del new_feature['_id']
                 new_feature['pos_from'] += from_offset
-                new_feature['pos_to'] += to_offset
+                if pos_to in lt and lt[pos_to].above_threshold:
+                    to_offset = lt[pos_to].user_sequence_pos - pos_to
+                    new_feature['pos_to'] += to_offset
+                else:
+                    new_feature['pos_to'] = None
+
                 aligned_features.append(new_feature)
+            else:
+                _log.debug("Contact feature not mapped to user " +
+                           "sequence: {} {}-{}".format(feature['type_'],
+                                                       feature['pos_from'],
+                                                       feature['pos_to']))
+
+
         elif 'beg' in feature and 'end' in feature:
             assert feature['beg'] != 0 and feature['end'] != 0
 
@@ -204,7 +222,6 @@ def get_aligned_position(sequence1, sequence2, position):
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['sequence1'],
                                   alignment['sequence2'])
-
     for k, v in lt.iteritems():
         if v.user_sequence_pos == position:
             return k
@@ -234,6 +251,8 @@ def _create_alignment_lookup(user_alignment, source_alignment):
     Moreover, if the residue in the source alignment isn't present in the user
     alignment, no entry exists in the lookup table at that position.
     """
+    _log.debug("Creating alignment lookup table")
+
     assert len(user_alignment) == len(source_alignment)
 
     AlignmentMap = namedtuple('AlignmentMap',

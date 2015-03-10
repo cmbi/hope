@@ -36,10 +36,15 @@ class Report(object):
     def get_sequence(self, source):
         _log.info("Getting '{}' sequence".format(source))
 
-        sequence = storage.find_one('sequences',
-                                    {'report_id': ObjectId(self._report_id),
-                                     'source': source})
-        return Sequence(sequence['_id'])
+        sequences = storage.find('sequences',
+                                {'report_id': ObjectId(self._report_id),
+                                 'source': source})
+
+        if len(sequences) == 0:
+            return None
+        if len(sequences) > 1:
+            raise Exception("Found more than one '{}' sequence".format(source))
+        return Sequence(sequences[0]['_id'])
 
     def get_stills(self):
         stills = {

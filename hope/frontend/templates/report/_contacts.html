@@ -313,14 +313,19 @@
 {% set ft_hydrogen_bonds = ft_hydrogen_bonds|selectattr('pos_from', 'equalto', report.position)|list %}
 
 {% if ft_hydrogen_bonds|length > 0 %}
-  <p>
-    The wildtype residue forms a hydrogen bond with:
-    {% for ft_hydrogen_bond in ft_hydrogen_bonds %}
-      {% set pos_to_res = user_sequence.get_residue(ft_hydrogen_bond['pos_to']) %}
-      {{ pos_to_res.amino_acid.name }} at position
-      {{ ft_hydrogen_bond['pos_to'] }},
-    {% endfor %}
-  </p>
+  {% set ft_hydrogen_bonds_valid = ft_hydrogen_bonds|rejectattr('pos_to', 'none')|list %}
+  {% if ft_hydrogen_bonds_valid|length > 0 %}
+    <p>
+      The wildtype residue forms a hydrogen bond with:
+      {% for ft_hydrogen_bond in ft_hydrogen_bonds_valid %}
+        {% if ft_hydrogen_bond['pos_to'] is not none %}
+          {% set pos_to_res = user_sequence.get_residue(ft_hydrogen_bond['pos_to']) %}
+          {{ pos_to_res.amino_acid.name }} at position
+          {{ ft_hydrogen_bond['pos_to'] }},
+        {% endif %}
+      {% endfor %}
+    </p>
+  {% endif %}
 
   {% if residue.amino_acid.size != report.mutant.size %}
     <p>

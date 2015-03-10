@@ -37,6 +37,10 @@ class Gateway(object):
         sequence = storage.find_one(
             'sequences', {'source': source, 'report_id': ObjectId(report_id)})
 
+        if sequence is None:
+            raise Exception("'{}' sequence with id {} not found".format(
+                        source, report_id))
+
         # Set the sequence id on each feature
         map(lambda f: f.update({'sequence_id': sequence['_id']}), features)
 

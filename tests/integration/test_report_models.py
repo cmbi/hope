@@ -32,7 +32,7 @@ class TestReport(object):
         sequence = report.get_sequence('user')
 
         assert sequence is not None
-        eq_(sequence['_id'], sequence_id)
+        eq_(sequence.id, sequence_id)
 
     def test_get_sequence_not_found(self):
         # Create test data
@@ -96,15 +96,15 @@ class TestReport(object):
             'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 10, 'P')
         report_id = storage.insert('reports', raw_report)
 
-        raw_sequence = make_sequence(
+        raw_sequence1 = make_sequence(
             '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
-        raw_sequence['report_id'] = report_id
-        storage.insert('sequences', raw_sequence)
+        raw_sequence1['report_id'] = report_id
+        storage.insert('sequences', raw_sequence1)
 
-        raw_sequence = make_sequence(
+        raw_sequence2 = make_sequence(
             '1CRN', 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN', 'user')
-        raw_sequence['report_id'] = report_id
-        storage.insert('sequences', raw_sequence)
+        raw_sequence2['report_id'] = report_id
+        storage.insert('sequences', raw_sequence2)
 
         # Run test
         report = Report(report_id)

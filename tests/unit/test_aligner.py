@@ -153,11 +153,11 @@ def test_get_aligned_pos_3M6O(mock_mrs_clustal):
                      'FDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKL' +
                      'VPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQHEYD' +
                      'HLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA',
-        'sequence2': '----------------------------------------------------' +
-                     '----------------------------------------------------' +
-                     '----------------------------------------------------' +
-                     '--------------GLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
-                     'VDAMFDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKY' +
+        'sequence2': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDGIGLSAPQVGLN' +
+                     'VQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRP' +
+                     'QSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIR' +
+                     'EELEALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
+                     'VDAMFDVMYKTDGIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKY' +
                      'SDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQ' +
                      'HEYDHLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA----' +
                      '----------------------------------------------------' +
@@ -192,4 +192,11 @@ def test_get_aligned_pos_3M6O(mock_mrs_clustal):
                 "EKKYEEKTGLPSPERVEA"
     position = 100
     aligned_position = get_aligned_position(sequence1, sequence2, position)
-    eq_(aligned_position, 149)
+    eq_(aligned_position, 100)
+
+
+def test_create_alignment_lookup_2Z0Z():
+    usr_alignment = 'MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVREGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP'
+    src_alignment = 'MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVREGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP'
+    lt = _create_alignment_lookup(usr_alignment, src_alignment)
+    eq_(len(lt), 194)

@@ -4,7 +4,7 @@ from mock import patch
 from nose.tools import eq_, with_setup
 
 from hope.default_settings import MONGODB_URI
-from hope.domain.factory import make_report
+from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
 
@@ -25,6 +25,8 @@ def setup():
 
 def teardown():
     storage.remove('reports', {})
+    storage.remove('sequences', {})
+    storage.remove('features', {})
 
 
 @patch('hope.tasks.mrs_blast.blast')
@@ -87,6 +89,73 @@ def test_remove_old_reports():
     eq_(len(storage.find('reports', {})), 3)
 
     from hope.tasks import remove_old_reports
-    remove_old_reports.delay()
+    remove_old_reports()
 
     eq_(len(storage.find('reports', {})), 1)
+
+
+@with_setup(setup, teardown)
+def test_get_structure_features():
+    test_blast_hit = {
+        "hit_type" : "STRUCTURE",
+        "sequenceId" : "A",
+        "hsps" : [
+            {
+                "queryStart" : 1, "bitScore" : 394,
+                "positive" : 194, "subjectStart" : 1,
+                "subjectLength" : 194, "score" : 1011,
+                "gaps" : 0, "expect" : 9.158872112842061e-110,
+                "midline" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                            "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                            "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                            "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                            "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                            "RLYGASGNP",
+                "queryAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                   "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                   "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                   "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                   "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                   "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                   "ARLEARLYGASGNP",
+                "identity" : 194,
+                "subjectAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                     "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                     "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                     "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                     "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                     "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                     "YSVLKEEWPGVKARLEARLYGASGNP"
+                }
+            ],
+        "id" : "2Z0Z",
+        "title" : "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                  " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                  " putative uncharacterized protein ttha1799;" +
+                  " EC: 2.3.1.128"}
+    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYR" + \
+                    "FLSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGK" + \
+                    "EVAGRISVIAPEPEHAKLELGTMLFKPFWGSPANKE" + \
+                    "AKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEAL" + \
+                    "GAVREGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" + \
+                    "ARLEARLYGASGNP"
+    report = make_report("AMELK", 39, 'R')
+    report_id = storage.insert('reports', report)
+    user_sequence = make_sequence('2Z0Z', test_sequence, 'user')
+    user_sequence['report_id'] = report_id
+    pdb_sequence = make_sequence('2Z0Z', test_sequence, 'pdb')
+    pdb_sequence['report_id'] = report_id
+    user_sequence_id = storage.insert('sequences', user_sequence)
+    pdb_sequence_id = storage.insert('sequences', pdb_sequence)
+
+    eq_(len(storage.find('reports', {})), 1)
+    eq_(len(storage.find('sequences', {})), 2)
+
+    from hope.tasks import get_structure_features
+    ac_code, source = get_structure_features(test_blast_hit, report_id,
+                                             test_sequence, 39)
+    eq_(ac_code, '2Z0Z')
+    eq_(source, 'pdb')
+
+    features = storage.find('features', {'sequence_id': user_sequence_id})
+    eq_(len(features), 1692)

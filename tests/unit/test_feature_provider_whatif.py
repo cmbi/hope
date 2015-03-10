@@ -345,6 +345,24 @@ def test_get_hydrogen_bonds_1crn_t30w(mock_whatif):
 
 @patch('hope.domain.features.providers.whatif.whatif')
 @with_setup(setup, teardown)
+def test_get_hydrogen_bonds_2Z0Z_s39r(mock_whatif):
+    test_data = [
+        {'atom': [{'atom_type': 'N',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 39, 'type': 'SER'}},
+                  {'atom_type': 'O1',
+                   'residue': {'chain': 'A', 'model_number': 0,
+                               'number': 196, 'type': 'SO4'}}],
+         'hydrogenbond_parameter': [2.8601000000000001, 1.8748,
+                                    12.173400000000001, 19.973299999999998]},]
+    mock_whatif.call.return_value = test_data
+
+    features = WhatifFeatureProvider._get_hydrogen_bonds('2Z0Z')
+    eq_(len(features), 2)
+
+
+@patch('hope.domain.features.providers.whatif.whatif')
+@with_setup(setup, teardown)
 def test_get_salt_bridge_4nvb(mock_whatif):
     test_data = [
             {'residue': {'chain': 'A',
