@@ -106,7 +106,6 @@ def align_features(user_sequence, source_sequence, source_features):
 
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['user'], alignment['source'])
-
     aligned_features = []
     for feature in source_features:
         if 'position' in feature:

@@ -43,6 +43,74 @@ def test_align_features(mock_mrs_clustal):
 
 @patch('hope.domain.aligner.mrs_clustal')
 @with_setup(setup, teardown)
+def test_align_features_3imo_torsion_angles(mock_mrs_clustal):
+    alignment = {'user': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +\
+                         'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +\
+                         'HGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHG' +\
+                         'IGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKE' +\
+                         'VLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE--' +\
+                         '-------------------------------------------------' +\
+                         '-------------------------------------------------' +\
+                         '-------------------------------------------------' +\
+                         '-------------------------------------------------' +\
+                         '--------------------------------------------',
+                 'source': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNS' +\
+                           'GTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGG' +\
+                           'TFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGL' +\
+                           'DPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESY' +\
+                           'VIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFT' +\
+                           'NFQMKKYENVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV' +\
+                           'KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDF' +\
+                           'ARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSD' +\
+                           'LKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGI' +\
+                           'PQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSP' +\
+                           'KNQVAYFTNFQMKKY'}
+
+    mock_mrs_clustal.clustalw.return_value = alignment
+
+    features = [
+        {'class_': 'variable', 'position': 94, 'score': 170.828,
+         'source': 'whatif', 'type_': 'PHI'},
+        {'class_': 'variable', 'position': 94, 'score': -153.8448,
+         'source': 'whatif', 'type_': 'PSI'},
+        {'class_': 'variable', 'position': 95, 'score': -113.4379,
+         'source': 'whatif', 'type_': 'PHI'},
+        {'class_': 'variable', 'position': 95, 'score': 142.5199,
+         'source': 'whatif', 'type_': 'PSI'}]
+
+    user_sequence = 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPG' +\
+                    'VGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHS' +\
+                    'KTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYD' +\
+                    'VWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDW' +\
+                    'NTFFGGPLPSPKNQVAYFTNFQMKKYE'
+    source_sequence = 'TNVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSA' +\
+                      'NPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAAS' +\
+                      'GYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDF' +\
+                      'KNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSP' +\
+                      'DLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYELEHHHHHHTNVISTLD' +\
+                      'LNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFS' +\
+                      'FSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTG' +\
+                      'ASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDV' +\
+                      'WNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFD' +\
+                      'WNTFFGGPLPSPKNQVAYFTNFQMKKYELEHHHHHH'
+    a_features = align_features(user_sequence, source_sequence, features)
+    eq_(len(a_features), 4)
+    eq_(a_features[0]['position'], 94)
+    eq_(a_features[0]['type_'], 'PHI')
+    eq_(a_features[0]['score'], 170.828)
+    eq_(a_features[1]['position'], 94)
+    eq_(a_features[1]['type_'], 'PSI')
+    eq_(a_features[1]['score'], -153.8448)
+    eq_(a_features[2]['position'], 95)
+    eq_(a_features[2]['type_'], 'PHI')
+    eq_(a_features[2]['score'], -113.4379)
+    eq_(a_features[3]['position'], 95)
+    eq_(a_features[3]['type_'], 'PSI')
+    eq_(a_features[3]['score'], 142.5199)
+
+
+@patch('hope.domain.aligner.mrs_clustal')
+@with_setup(setup, teardown)
 def test_align_features_key_error(mock_mrs_clustal):
     """
     Tests that a KeyError is not given when accessing the lookup table used

@@ -346,6 +346,7 @@ class WhatifFeatureProvider(object):
         _log.info("Getting torsion angles")
 
         residue_vals = whatif.call('ResidueTorsionsBB', ac_code)
+
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']

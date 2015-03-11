@@ -174,10 +174,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 
     _log.info("Found {} features in whatif".format(len(features)))
 
-    if source == 'yasara':
-        source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
-    else:
-        source_sequence = MrsSequenceProvider.get_sequence(ac_code)
+    source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
     # Add features to database for source sequence
     Gateway.insert_features(features, source, report_id)

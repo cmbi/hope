@@ -255,6 +255,37 @@ def test_get_torsion_angles(mock_whatif):
 
 @patch('hope.domain.features.providers.whatif.whatif')
 @with_setup(setup, teardown)
+def test_get_torsion_angles_3gne(mock_whatif):
+    test_data = [
+        {'angles': {'omega': -170.9481, 'phi': 170.828, 'psi': -153.8448},
+         'residue': {'chain': 'A', 'model_number': 0, 'number': 94,
+                     'pdb_number': 95, 'type': 'GLY'}},
+        {'angles': {'omega': 173.5919, 'phi': -113.4379, 'psi': 142.5199},
+         'residue': {'chain': 'A', 'model_number': 0, 'number': 95,
+                     'pdb_number': 96, 'type': 'THR'}}]
+
+    mock_whatif.call.return_value = test_data
+
+    features = WhatifFeatureProvider._get_torsion_angles('3GNE')
+
+    # Since OMEGA is in the ignore list, only 4 features should be created.
+    eq_(len(features), 4)
+    eq_(features[0]['type_'], 'PHI')
+    eq_(features[0]['score'], 170.828)
+    eq_(features[0]['position'], 94)
+    eq_(features[1]['type_'], 'PSI')
+    eq_(features[1]['score'], -153.8448)
+    eq_(features[1]['position'], 94)
+    eq_(features[2]['type_'], 'PHI')
+    eq_(features[2]['score'], -113.4379)
+    eq_(features[2]['position'], 95)
+    eq_(features[3]['type_'], 'PSI')
+    eq_(features[3]['score'], 142.5199)
+    eq_(features[3]['position'], 95)
+
+
+@patch('hope.domain.features.providers.whatif.whatif')
+@with_setup(setup, teardown)
 def test_get_hydrogen_bonds_1crn_c26w(mock_whatif):
     test_data = [
         {'atom': [{'atom_type': 'N',

@@ -95,7 +95,7 @@ def test_remove_old_reports():
 
 
 @with_setup(setup, teardown)
-def test_get_structure_features():
+def test_get_structure_features_2z0z():
     test_blast_hit = {
         "hit_type" : "STRUCTURE",
         "sequenceId" : "A",
@@ -159,3 +159,82 @@ def test_get_structure_features():
 
     features = storage.find('features', {'sequence_id': user_sequence_id})
     eq_(len(features), 1692)
+
+
+@with_setup(setup, teardown)
+def test_get_structure_features_3im0():
+    test_blast_hit = {
+        "hit_type" : "STRUCTURE",
+        "sequenceId" : "A",
+        "hsps" : [
+            {
+                "queryStart" : 1,
+                "bitScore" : 479,
+                "positive" : 243,
+                "subjectStart" : 2,
+                "subjectLength" : 252,
+                "score" : 1232,
+                "gaps" : 0,
+                "expect" : 3.493751990017262e-135,
+                "midline" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE",
+                "queryAlignment" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARggkhggtfighgAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE",
+                "identity" : 243,
+                "subjectAlignment" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE"
+            }
+        ],
+        "id" : "3GNE",
+        "title" : "gnl|pdb|3GNE|A crystal structure of alginate lyase val-1 from chlorella virus (LYASE 17-MAR-09 3GNE ); val-1; EC: 4.2.2.3"
+    }
+    test_seq_3im0 = "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANP" +\
+                    "GVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQ" +\
+                    "HSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNAL" +\
+                    "KYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLIS" +\
+                    "RFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE"
+    test_seq_3gne = "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANP" +\
+                    "GVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQ" +\
+                    "HSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNAL" +\
+                    "KYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLIS" +\
+                    "RFDWNTFFGGPLPSPKNQVAYFTNFQMKKYENVISTLDLNLLTKGGGSWNVDG" +\
+                    "VNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFA" +\
+                    "WEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYI" +\
+                    "YPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIP" +\
+                    "QLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYF" +\
+                    "TNFQMKKY"
+
+    report = make_report(test_seq_3im0, 39, 'R')
+
+    report_id = storage.insert('reports', report)
+    user_sequence = make_sequence('3im0', test_seq_3im0, 'user')
+    user_sequence['report_id'] = report_id
+    pdb_sequence = make_sequence('3gne', test_seq_3gne, 'pdb')
+    pdb_sequence['report_id'] = report_id
+    user_sequence_id = storage.insert('sequences', user_sequence)
+    pdb_sequence_id = storage.insert('sequences', pdb_sequence)
+
+    eq_(len(storage.find('reports', {})), 1)
+    eq_(len(storage.find('sequences', {})), 2)
+
+    from hope.tasks import get_structure_features
+    ac_code, source = get_structure_features(test_blast_hit, report_id,
+                                             test_seq_3gne, 94)
+    eq_(ac_code, '3GNE')
+    eq_(source, 'pdb')
+
+    # The source sequence must be taken from the same source as the blast. An
+    # error was caused by the task using mrs instead of whatif. See #170.
+
+    features = storage.find('features', {
+        'sequence_id': user_sequence_id,
+        'type_': 'PHI',
+        'position': 94,
+    })
+    eq_(len(features), 1)
+    eq_(features[0]['score'], 170.828)
+
+    features = storage.find('features', {
+        'sequence_id': user_sequence_id,
+        'type_': 'PSI',
+        'position': 94,
+    })
+    eq_(len(features), 1)
+    eq_(features[0]['score'], -153.84479999999999)
