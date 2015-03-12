@@ -82,7 +82,7 @@ assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value
 
 
 def get_aa_for_letter(letter):
-    matches = filter(lambda aa: aa.letter == letter, _AMINO_ACIDS)
+    matches = filter(lambda aa: aa.letter == letter.upper(), _AMINO_ACIDS)
     if len(matches) == 0:
         raise ValueError("'{}' is not an amino acid".format(letter))
     assert len(matches) == 1
@@ -90,7 +90,7 @@ def get_aa_for_letter(letter):
 
 
 def get_aa_for_code(code):
-    matches = filter(lambda aa: aa.code == code, _AMINO_ACIDS)
+    matches = filter(lambda aa: aa.code == code.upper(), _AMINO_ACIDS)
     if len(matches) == 0:
         _log.warn("'{}' is not an amino acid".format(code))
         return filter(lambda aa: aa.letter == 'X', _AMINO_ACIDS)[0]
