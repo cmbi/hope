@@ -49,9 +49,10 @@
       <tr>
         <th class="col-sm-4">Type</th>
         <th class="col-sm-1">Source</th>
-        <th class="col-sm-3">Position</th>
+        <th class="col-sm-3">Source Position</th>
+        <th class="col-sm-2">User Position</th>
         <th class="col-sm-0">Score</th>
-        <th class="col-sm-4">Notes</th>
+        <th class="col-sm-3">Notes</th>
       </tr>
     </thead>
     <tbody>
@@ -59,6 +60,19 @@
       <tr>
         <td>{{ feature['type_'] }}</td>
         <td>{{ feature['source'] }}</td>
+
+        {% if 'source_position' in feature %}
+          <td>{{ feature['source_position'] }}</td>
+        {% elif 'source_pos_from' in feature %}
+          <td>
+            {{ feature['source_pos_from'] }} - {{ feature['source_pos_to'] }} (contact)
+          </td>
+        {% elif 'source_beg' in feature %}
+          <td>
+            {{ feature['source_beg'] }} - {{ feature['source_end'] }} (range)
+          </td>
+        {% endif %}
+
         {% if 'position' in feature %}
           <td>{{ feature['position'] }}</td>
         {% elif 'pos_from' in feature %}

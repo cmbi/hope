@@ -120,6 +120,7 @@ def align_features(user_sequence, source_sequence, source_features):
                 if '_id' in new_feature:
                     del new_feature['_id']
                 new_feature['position'] += offset
+                new_feature['source_position'] = feature['position']
                 aligned_features.append(new_feature)
             else:
                 _log.debug("Point feature not mapped to user " +
@@ -147,6 +148,8 @@ def align_features(user_sequence, source_sequence, source_features):
                     new_feature['pos_to'] += to_offset
                 else:
                     new_feature['pos_to'] = None
+                new_feature['source_pos_from'] = feature['pos_from']
+                new_feature['source_pos_to'] = feature['pos_to']
 
                 aligned_features.append(new_feature)
             else:
@@ -200,6 +203,8 @@ def align_features(user_sequence, source_sequence, source_features):
                     del new_feature['_id']
                 new_feature['beg'] = start_pos
                 new_feature['end'] = end_pos
+                new_feature['source_beg'] = feature['beg']
+                new_feature['source_end'] = feature['end']
                 aligned_features.append(new_feature)
         else:
             assert False
