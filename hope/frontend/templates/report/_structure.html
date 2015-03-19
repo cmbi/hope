@@ -448,19 +448,45 @@
 
 {# secondary structure report #}
 
-{% set ft_helix = residue.get_features("HELIX")|first|default(None) %}
-{% if ft_helix %}
-  {% if report.mutant.letter == 'P' %}
-    {% if residue.in_structural_element("HELIX", 1, 3) %}
-      {% set ft_proline_mut = residue.get_feature("PROLINE_MUTATION") %}
-      {% if ft_proline_mut and ft_proline_mut['score'] > 0.5 %}
+{% if is_empty %}
+  {% set ft_helix = residue.get_features("HELIX")|first|default(None) %}
+  {% if ft_helix %}
+    {% if report.mutant.letter == 'P' %}
+      {% if residue.in_structural_element("HELIX", 1, 3) %}
+        {% set ft_proline_mut = residue.get_feature("PROLINE_MUTATION") %}
+        {% if ft_proline_mut and ft_proline_mut['score'] > 0.5 %}
+          <p>
+            The proline is introduced at the start of an \u03B1-helix. This
+            stabilizes the structure because prolines can force the backbone of
+            the protein in the right conformation to make an \u03B1-helix.
+          </p>
+        {% endif %}
+      {% else %}
+        {% if ft_helix['source'] == 'whatif' %}
+          <p>
+            In the 3D-structure can be seen that the wild-type residue is located
+            in an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == 'uniprot' %}
+          <p>
+            The wild-type residue is located in a region annotated in Uniprot to
+            form an \u03B1-helix.
+          </p>
+        {% elif ft_helix['source'] == 'reprof' %}
+          <p>
+            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            located in an \u03B1-helix.
+          </p>
+        {% endif %}
         <p>
-          The proline is introduced at the start of an \u03B1-helix. This
-          stabilizes the structure because prolines can force the backbone of
-          the protein in the right conformation to make an \u03B1-helix.
+          Proline disrupts an \u03B1-helix when not located at one of the first 3
+          positions of that helix. In case of the mutation at hand, the helix
+          will be disturbed and this can have severe effects on the structure of
+          the protein.
         </p>
+        <img src="{{ url_for('static', filename='images/aa/proline_in_helix.jpg') }}">
       {% endif %}
-    {% else %}
+    {% elif report.wildtype.letter in 'AMELK' and not mutant.letter in 'AMELK' %}
       {% if ft_helix['source'] == 'whatif' %}
         <p>
           In the 3D-structure can be seen that the wild-type residue is located
@@ -478,91 +504,67 @@
         </p>
       {% endif %}
       <p>
-        Proline disrupts an \u03B1-helix when not located at one of the first 3
-        positions of that helix. In case of the mutation at hand, the helix
-        will be disturbed and this can have severe effects on the structure of
-        the protein.
-      </p>
-      <img src="{{ url_for('static', filename='images/aa/proline_in_helix.jpg') }}">
-    {% endif %}
-  {% elif report.wildtype.letter in 'AMELK' and not mutant.letter in 'AMELK' %}
-    {% if ft_helix['source'] == 'whatif' %}
-      <p>
-        In the 3D-structure can be seen that the wild-type residue is located
-        in an \u03B1-helix.
-      </p>
-    {% elif ft_helix['source'] == 'uniprot' %}
-      <p>
-        The wild-type residue is located in a region annotated in Uniprot to
-        form an \u03B1-helix.
-      </p>
-    {% elif ft_helix['source'] == 'reprof' %}
-      <p>
-        The wild-type residue is predicted (by the PHDsec DAS-server) to be
-        located in an \u03B1-helix.
-      </p>
-    {% endif %}
-    <p>
-      The mutation converts the wild-type residue in a residue that does not
-      prefer \u03B1-helices as secondary structure.
-    </p>
-  {% endif %}
-{% endif %}
-
-{% set ft_strand = residue.get_features("STRAND")|first|default(None) %}
-{% if ft_strand %}
-  {% if report.wildtype.letter in 'VITWYF' and
-        not report.mutant.letter in 'VITWYF' %}
-    {% if ft_strand['source'] == 'whatif' %}
-      <p>
-        In the 3D-structure can be seen that the wild-type residue is located
-        in its preferred secondary structure, a \u03B2-strand. The mutant
-        residue prefers to be in another secondary structure, therefore the
-        local conformation will be slightly destabilized.
-      </p>
-    {% elif ft_strand['source'] == 'uniprot' %}
-      <p>
-        The wild-type residue is annotated in Uniprot to be located in its
-        preferred secondary structure, a \u03B2-strand. The mutant residue
-        prefers to be in another secondary structure, therefore the local
-        conformation will be slightly destabilized.
-      </p>
-    {% elif ft_strand['source'] == 'reprof' %}
-      <p>
-        The wild-type residue is predicted (by the PHDsec DAS-server) to be
-        located in its preferred secondary structure, a \u03B2-strand. The
-        mutant residue prefers to be in another secondary structure, therefore
-        the local conformation will be slightly destabilized.
+        The mutation converts the wild-type residue in a residue that does not
+        prefer \u03B1-helices as secondary structure.
       </p>
     {% endif %}
   {% endif %}
-{% endif %}
 
-{% set ft_turn = residue.get_features("TURN")|first|default(None) %}
-{% if ft_turn %}
-  {% if report.wildtype.letter in 'DGPNS' and
-        not report.mutant.letter in 'DGPNS' %}
-    {% if ft_turn['source'] == 'whatif' %}
-      <p>
-        In the 3D-structure can be seen that the wild-type residue is located
-        in its preferred secondary structure, a turn. The mutant residue
-        prefers to be in another secondary structure, therefore the local
-        conformation will be slightly destabilized.
-      </p>
-    {% elif ft_turn['source'] == 'uniprot' %}
-      <p>
-        The wild-type residue is annotated in Uniprot to be located in its
-        preferred secondary structure, a turn. The mutant residue prefers to be
-        in another secondary structure, therefore the local conformation will
-        be slightly destabilized.
-      </p>
-    {% elif ft_turn['source'] == 'reprof' %}
-      <p>
-        The wild-type residue is predicted (by the PHDsec DAS-server) to be
-        located in its preferred secondary structure, a turn. The mutant
-        residue prefers to be in another secondary structure, therefore the
-        local conformation will be slightly destabilized.
-      </p>
+  {% set ft_strand = residue.get_features("STRAND")|first|default(None) %}
+  {% if ft_strand %}
+    {% if report.wildtype.letter in 'VITWYF' and
+          not report.mutant.letter in 'VITWYF' %}
+      {% if ft_strand['source'] == 'whatif' %}
+        <p>
+          In the 3D-structure can be seen that the wild-type residue is located
+          in its preferred secondary structure, a \u03B2-strand. The mutant
+          residue prefers to be in another secondary structure, therefore the
+          local conformation will be slightly destabilized.
+        </p>
+      {% elif ft_strand['source'] == 'uniprot' %}
+        <p>
+          The wild-type residue is annotated in Uniprot to be located in its
+          preferred secondary structure, a \u03B2-strand. The mutant residue
+          prefers to be in another secondary structure, therefore the local
+          conformation will be slightly destabilized.
+        </p>
+      {% elif ft_strand['source'] == 'reprof' %}
+        <p>
+          The wild-type residue is predicted (by the PHDsec DAS-server) to be
+          located in its preferred secondary structure, a \u03B2-strand. The
+          mutant residue prefers to be in another secondary structure, therefore
+          the local conformation will be slightly destabilized.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+
+  {% set ft_turn = residue.get_features("TURN")|first|default(None) %}
+  {% if ft_turn %}
+    {% if report.wildtype.letter in 'DGPNS' and
+          not report.mutant.letter in 'DGPNS' %}
+      {% if ft_turn['source'] == 'whatif' %}
+        <p>
+          In the 3D-structure can be seen that the wild-type residue is located
+          in its preferred secondary structure, a turn. The mutant residue
+          prefers to be in another secondary structure, therefore the local
+          conformation will be slightly destabilized.
+        </p>
+      {% elif ft_turn['source'] == 'uniprot' %}
+        <p>
+          The wild-type residue is annotated in Uniprot to be located in its
+          preferred secondary structure, a turn. The mutant residue prefers to be
+          in another secondary structure, therefore the local conformation will
+          be slightly destabilized.
+        </p>
+      {% elif ft_turn['source'] == 'reprof' %}
+        <p>
+          The wild-type residue is predicted (by the PHDsec DAS-server) to be
+          located in its preferred secondary structure, a turn. The mutant
+          residue prefers to be in another secondary structure, therefore the
+          local conformation will be slightly destabilized.
+        </p>
+      {% endif %}
     {% endif %}
   {% endif %}
 {% endif %}
