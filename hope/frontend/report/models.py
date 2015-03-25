@@ -315,7 +315,7 @@ class Residue(object):
                 return True
         return False
 
-    def has_modifications(self):
+    def has_modification(self):
         # Post-translational modifications are only valid on surface residues
         if self.is_buried():
             return False
