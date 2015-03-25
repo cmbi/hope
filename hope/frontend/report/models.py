@@ -36,9 +36,9 @@ class Report(object):
     def get_sequence(self, source):
         _log.info("Getting '{}' sequence".format(source))
 
-        sequences = storage.find('sequences',
-                                {'report_id': ObjectId(self._report_id),
-                                 'source': source})
+        sequences = storage.find(
+            'sequences', {'report_id': ObjectId(self._report_id),
+                          'source': source})
 
         if len(sequences) == 0:
             return None
@@ -314,6 +314,19 @@ class Residue(object):
             if dp >= pos_from and dp <= pos_to:
                 return True
         return False
+
+    def has_modifications(self):
+        # Post-translational modifications are only valid on surface residues
+        if self.is_buried():
+            return False
+
+        has_phos = self.has_feature("PHOSPHORYLATION")
+        has_gly_site = self.has_feature("GLY_SITE")
+        has_mod_res = self.has_feature("MOD_RES")
+
+        return has_phos or has_gly_site or has_mod_res or \
+            self.amino_acid.code == 'Pyl' or \
+            self.amino_acid.code == 'Sec'
 
     def _load_features(self):
         # The mongo query doesn't need to adjust the position as the database

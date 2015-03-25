@@ -1,0 +1,66 @@
+{# post-translational modification #}
+
+{% set ft_mod_res = residue.get_feature("MOD_RES") %}
+
+{% if mod_res %}
+  <p>
+    The original wild-type residue is annotated in Uniprot as being modified
+    into a <code>{{ mod_res.note }}</code>. This modification can be important
+    for protein function, mutation into another residue type might disturb the
+    modification and consequently the function of the residue.
+  </p>
+{% endif %}
+
+{% if residue.has_feature("GLY_SITE") %}
+<p>
+  {% if report.wildtype.code == 'Asn' %}
+    The wild-type asparagine is a putative N-glycosylation site, the mutation
+    will disturb this site and consequently the function of the
+    post-translational modification.
+  {% elif report.wildtype.code == 'Ser' or report.wildtype.code == 'Thr' %}
+    The wild-type residue is a putative O-glycosylation site, the mutation will
+    disturb this site and consequently the function of the post-translational
+    modification.
+  {% else %}
+    The wild-type residue probably glycosylated. Mutation into another residue
+    disturbs this glycosylation site and consequently the function of the
+    post-translational modification.
+  {% endif %}
+</p>
+{% endif %}
+
+{% set ft_phos = residue.get_feature("PHOSPHORYLATION") %}
+
+{% if ft_phos %}
+  {% if ft.source == 'reprof' %}
+    <p>
+      The wild-type residue is predicted (by the NetPhos-DAS server) to be a
+      phosphorylation site.
+    </p>
+  {% endif %}
+
+  <p>
+  {% if report.mutant.code == 'Ser' or report.mutant.code == 'Thr' or
+        report.mutant.code == 'Tyr' %}
+    The mutation introduces a residue that can also be phosphorylated, but
+    another residue type can still disturb the phosphorylation process because
+    the recognition site differs from normal.
+  {% else %}
+    Only serine, threonine and tyrosine residues can be phosphorylated,
+    mutation into another residue type will disturb this modification.
+  {% endif %}
+  </p>
+{% endif %}
+
+{# non-standard amino acid report #}
+
+{% if report.wildtype.charge != report.mutant.charge or
+      report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
+      report.wildtype.size != report.mutant.size %}
+  <p>
+    The residue at this position is annotated in UniProt as being the
+    non-standard amino acid: {{ residue.note }}. This residue might have a
+    special function in the protein. Mutation into any other residue type will
+    abolish this site and the special function.
+  </p>
+{% endif %}
