@@ -16,7 +16,7 @@ AminoAcid = namedtuple('AminoAcid', ['code', 'letter', 'name', 'charge',
 _AMINO_ACIDS = (
     AminoAcid('ALA', 'A', 'Alanine',
               Charge.NEUTRAL, Hydrophobicity.HYDROPHOBIC, 2),
-    AminoAcid('ARG', 'R', 'Arganine',
+    AminoAcid('ARG', 'R', 'Arginine',
               Charge.POSITIVE, Hydrophobicity.HYDROPHILIC, 9),
     AminoAcid('ASN', 'N', 'Asparagine',
               Charge.NEUTRAL, Hydrophobicity.HYDROPHILIC, 6),

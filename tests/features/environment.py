@@ -1,6 +1,5 @@
 import os
 
-from hope.default_settings import MONGODB_DB_NAME, MONGODB_URI
 from hope.storage import storage
 
 
@@ -19,20 +18,22 @@ def before_all(context):
     #
     #          run() got multiple values for keyword argument 'header'
     #
-    #      I guess the error is in celery, but haven't done enough research to
-    #      check.
+    #      Mocking cannot be used in the behave tests until this has been fixed
+    #      because celery has to be run as a separate process.
+    #
+    #      See: https://github.com/celery/celery/issues/2546
     celery.conf.update({'TESTING': True, 'CELERY_ALWAYS_EAGER': False})
 
     context.flask_app = app
     context.celery_app = celery
     context.app = context.flask_app.test_client()
 
-    storage.db_name = MONGODB_DB_NAME
-    storage.uri = MONGODB_URI
+    storage.db_name = app.config['MONGODB_DB_NAME']
+    storage.uri = app.config['MONGODB_URI']
     storage.connect()
 
-
-def after_feature(context, feature):
-    storage.remove('reports', {})
-    storage.remove('sequences', {})
-    storage.remove('features', {})
+    # Disable cache
+    from hope.services.helpers.cache import cache_manager as cm
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })

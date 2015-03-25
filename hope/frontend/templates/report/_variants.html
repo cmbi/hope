@@ -11,7 +11,8 @@
     </p>
     {% if v['note'] %}
       <p>
-        The effect of this variant is annotated as "{{ v['note'] }}".
+        The effect of this variant is annotated as:
+        <code>{{ v['note'] }}</code>.
       </p>
     {% endif %}
     {% if v['beg'] != v['end'] %}
@@ -31,7 +32,10 @@
     </p>
   {% endif %}
   {% if variant['note'] %}
-    <p>The effect of this variant is annotated as "{{ variant['note'] }}".</p>
+    <p>
+      The effect of this variant is annotated as
+      <code>{{ variant['note'] }}</code>.
+    </p>
   {% endif %}
   {% if variant['beg'] != variant['end'] %}
     <p>The variant is part of a variation that spans multiple residues.</p>
@@ -70,25 +74,26 @@
   {% if exp_variant['note'] == '' %}
     <p>
       This mutation matches a previously described variant, with the following
-      description "Undefined effect".
+      description: <code>Undefined effect</code>.
     </p>
   {% else %}
     <p>
       This mutation matches a previously described variant, with the following
-      description "{{ exp_variant['note'] }}".
+      description: <code>{{ exp_variant['note'] }}</code>.
     </p>
   {% endif %}
   <p>
     See the ExPASy site about this variant:
     <a href="http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?{{ exp_variant['feature_id'] }}">
       {{ exp_variant['feature_id'] }}
-    </a>
+    </a>.
   </p>
   {% if exp_variant['severity'] == "UNCLASSIFIED" %}
     <p>The severity of this variant is unknown.</p>
   {% else %}
     <p>
-      The variant is annotated with severity: "{{ exp_variant['severity'] }}".
+      The variant is annotated with severity:
+      <code>{{ exp_variant['severity'] }}</code>.
     </p>
   {% endif %}
   {% if variant['beg'] != variant['end'] %}
@@ -112,7 +117,7 @@
 {# Mutagenesis #}
 
 {% set mutg_variants = residue.get_features("MUTAGEN") %}
-{% set mutg_variant = exp_variants|selectattr(
+{% set mutg_variant = mutg_variants|selectattr(
    'variation', 'equalto', report.mutant.letter)|first|default(None) %}
 
 {% if not mutg_variant %}
@@ -120,21 +125,21 @@
     <p>
       Mutagenesis experiments have been performed on this position. Mutation of
       the wild-type residue into an {{ v['mutation'] }} has the following
-      effect: "{{ v['notes'] }}".
+      effect: <code>{{ v['notes'] }}</code>.
     </p>
   {% endfor %}
 {% else %}
   <p>
     Your mutation of interest matches a previously described mutation, produced
     by mutagenesis. The effect of this experiment is annotated as
-    "{{ mutg_variant['note'] }}".
+    <code>{{ mutg_variant['note'] }}</code>.
   </p>
 {% endif %}
 
 {# Sequence Conflict #}
 
 {% set sc_variants = residue.get_features("SEQUENCE_CONFLICT") %}
-{% set sc_variant = exp_variants|selectattr(
+{% set sc_variant = sc_variants|selectattr(
    'variation', 'equalto', report.mutant.letter)|first|default(None) %}
 
 {% if not sc_variant %}
@@ -161,10 +166,10 @@
 {% else %}
   <p>
     Be careful, a sequence conflict is known at this position, it is annotated
-    in Uniprot as "{{ sc_variant['note'] }}". The conflict residue matches your mutant of interest.
-    We cannot be sure which residue is the original wild-type residue.
-    Preceding results are calculated with the wild-type residue as was known in
-    the uniprot-database.
+    in Uniprot as <code>{{ sc_variant['note'] }}</code>. The conflict residue
+    matches your mutant of interest. We cannot be sure which residue is the
+    original wild-type residue. Preceding results are calculated with the
+    wild-type residue as was known in the uniprot-database.
   </p>
   {% if sc_variant['references'] %}
     DOI:
@@ -184,7 +189,7 @@
 {% if unsure_variant %}
   <p>
     The wild-type residue at this position is annotated in Uniprot as being
-    uncertain: "{{ unsure_variant['note'] }}". Preceding results are calculated
-    with the wild-type residue known in the uniprot-database.
+    uncertain: <code>{{ unsure_variant['note'] }}</code>. Preceding results are
+    calculated with the wild-type residue known in the uniprot-database.
   </p>
 {% endif %}
