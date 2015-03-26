@@ -213,8 +213,8 @@ Feature: Report for P51659
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description "Undefined effect." See the ExPASy site about this variant:
-      VAR_014872 . The variant is annotated with severity: "POLYMORPHISM".
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_014872 . The variant is annotated with severity: POLYMORPHISM.
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -275,8 +275,8 @@ Feature: Report for P51659
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description "Undefined effect." See the ExPASy site about this variant:
-      VAR_052310 . The variant is annotated with severity: "POLYMORPHISM".
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_052310 . The variant is annotated with severity:  POLYMORPHISM.
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -342,15 +342,472 @@ Feature: Report for P51659
     And the section 'Modifications' should contain:
       """
       The original wild-type residue is annotated in UniProt as being modified
-      into a "Phosphothreonine". This modification can be important for protein
+      into a Phosphothreonine. This modification can be important for protein
       function, mutation into another residue type might disturb the
       modification and consequently the function of the residue.
       """
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description "Undefined effect." See the ExPASy site about this variant:
-      VAR_024625 . The variant is annotated with severity: "POLYMORPHISM".
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_024625 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is smaller than the wild-type residue. This will cause a possible loss of
+      external interactions.
+      """
+
+  Scenario: Mutation A427V
+    Given the mutation 'A427V'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a alanine into a valine at
+      position 427. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is bigger than the wild-type residue. The report
+      will evaluate the effect of the mutation on the following features:
+      Contacts made by the mutated residue, structural domains in which the
+      residue is located, modifications on this residue and known variants for
+      this residue. A feature will only be shown when information is available.
+      A short conclusion based on just the amino acid properties is shown
+      always.  In case a 3D-structure/model is available you will also find
+      images and animations in the report.
+      """
+    And the section 'Contacts' is not included
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a stretch of residues annotated in UniProt
+      as a special region: Enoyl-CoA hydratase 2. The differences in amino
+      acid properties can disturb this region and disturb its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wildtype residue was not conserved and the mutant residue was
+      observed at this position too. This indicates that the mutation can occur
+      without damaging the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_052311 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is bigger than the wild-type residue. The wild-type residue was buried in
+      the core of the protein (or protein-complex). The mutant residue is
+      bigger and probably will not fit.
+      """
+
+  Scenario: Mutation A491T
+    Given the mutation 'A491T'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a alanine into a threonine at
+      position 491. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is bigger than the wild-type residue. The wild-type
+      residue is more hydrophobic than the mutant residue. The report will
+      evaluate the effect of the mutation on the following features: Contacts
+      made by the mutated residue, structural domains in which the residue is
+      located, modifications on this residue and known variants for this
+      residue. A feature will only be shown when information is available.  A
+      short conclusion based on just the amino acid properties is shown always.
+      In case a 3D-structure/model is available you will also find images and
+      animations in the report.
+      """
+    And the section 'Contacts' should contain:
+      """
+      According to the PISA-database, the mutated residue is involved in a
+      multimer contact. The PISA-database contains protein assemblies that are
+      highly likely to be biologically relevant. The mutation introduces a
+      bigger residue at this position, this can disturb the multimeric
+      interactions. The mutation introduces a less hydrophobic residue.
+      Sometimes, hydrophobicity is important for multimerisation and therefore
+      this mutation could affect the multimer contacts.
+      """
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a domain, annotated in UniProt as:
+      MaoC-like. The mutation introduces an amino acid with different
+      properties, which can disturb this domain and abolish its function. The
+      mutation is located within a stretch of residues annotated in UniProt as
+      a special region: Enoyl-CoA hydratase 2. The differences in amino acid
+      properties can disturb this region and disturb its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wildtype residue was observed often at this position but the mutant
+      residue was observed at this position too. This indicates that the
+      mutation can occur without damaging the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_052312 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is bigger than the wild-type residue. The residue is located on the
+      surface of the protein, mutation of this residue can disturb interactions
+      with other molecules or other parts of the protein. The hydrophobicity of
+      the wild-type and mutant residue differs. The mutation might cause loss
+      of hydrophobic interactions with other molecules on the surface of the
+      protein.
+      """
+
+  Scenario: Mutation W511R
+    Given the mutation 'W511R'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a tryptophan into a arginine at
+      position 511. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is smaller than the wild-type residue. The wild-type
+      residue was neutral, the mutant residue is positively charged. The
+      wild-type residue is more hydrophobic than the mutant residue. The report
+      will evaluate the effect of the mutation on the following features:
+      Contacts made by the mutated residue, structural domains in which the
+      residue is located, modifications on this residue and known variants for
+      this residue. A feature will only be shown when information is available.
+      A short conclusion based on just the amino acid properties is shown
+      always.  In case a 3D-structure/model is available you will also find
+      images and animations in the report.
+      """
+    And the section 'Contacts' should contain:
+      """
+      According to the PISA-database, the mutated residue is involved in a
+      multimer contact. The PISA-database contains protein assemblies that are
+      highly likely to be biologically relevant. The mutation introduces a
+      smaller residue at this position. The new residue might be too small to
+      make multimer contacts. The mutation introduces a less hydrophobic
+      residue. Sometimes, hydrophobicity is important for multimerisation and
+      therefore this mutation could affect the multimer contacts.
+      """
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a domain, annotated in UniProt as:
+      MaoC-like. The mutation introduces an amino acid with different
+      properties, which can disturb this domain and abolish its function. The
+      mutation is located within a stretch of residues annotated in UniProt as
+      a special region: Enoyl-CoA hydratase 2 ; (3R)-3-hydroxydecanoyl -CoA
+      binding. The differences in amino acid properties can disturb this
+      region and disturb its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The mutant residue was found at this position even more often than the
+      wildtype residue. This indicates that the mutation can occur without
+      damaging the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_014873 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      There is a difference in charge between the wild-type and mutant amino
+      acid. The mutation introduces a charge at this position, this can cause
+      repulsion between the mutant residue and neighboring residues. The
+      wild-type and mutant amino acids differ in size. The mutant residue is
+      smaller than the wild-type residue. This will cause a possible loss of
+      external interactions. The hydrophobicity of the wild-type and mutant
+      residue differs. The mutation might cause loss of hydrophobic
+      interactions with other molecules on the surface of the protein.
+      """
+
+  Scenario: Mutation I559V
+    Given the mutation 'I559V'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a isoleucine into a valine at
+      position 559. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is bigger than the wild-type residue. The wild-type
+      residue is more hydrophobic than the mutant residue. The report will
+      evaluate the effect of the mutation on the following features: Contacts
+      made by the mutated residue, structural domains in which the residue is
+      located, modifications on this residue and known variants for this
+      residue. A feature will only be shown when information is available.  A
+      short conclusion based on just the amino acid properties is shown always.
+      In case a 3D-structure/model is available you will also find images and
+      animations in the report.
+      """
+    And the section 'Contacts' is not included
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a domain, annotated in UniProt as:
+      MaoC-like. The mutation introduces an amino acid with different
+      properties, which can disturb this domain and abolish its function. The
+      mutation is located within a stretch of residues annotated in UniProt as
+      a special region: Enoyl-CoA hydratase 2. The differences in amino acid
+      properties can disturb this region and disturb its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wildtype residue was observed often at this position but the mutant
+      residue was observed at this position too. This indicates that the
+      mutation can occur without damaging the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_014874 . The variant is annotated with severity:  POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is smaller than the wild-type residue. The mutation will cause an empty
+      space in the core of the protein (or protein-complex).
+      """
+
+  Scenario: Mutation A606S
+    Given the mutation 'A606S'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a alanine into a serine at
+      position 606. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is bigger than the wild-type residue. The wild-type
+      residue is more hydrophobic than the mutant residue. The report will
+      evaluate the effect of the mutation on the following features: Contacts
+      made by the mutated residue, structural domains in which the residue is
+      located, modifications on this residue and known variants for this
+      residue. A feature will only be shown when information is available.  A
+      short conclusion based on just the amino acid properties is shown always.
+      In case a 3D-structure/model is available you will also find images and
+      animations in the report.
+      """
+    And the section 'Contacts' is not included
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a stretch of residues annotated in UniProt
+      as a special region: Enoyl-CoA hydratase 2. The differences in amino
+      acid properties can disturb this region and disturb its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wildtype residue was not conserved and the mutant residue was
+      observed at this position too. This indicates that the mutation can occur
+      without damaging the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_052313 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is bigger than the wild-type residue. The residue is located on the
+      surface of the protein, mutation of this residue can disturb interactions
+      with other molecules or other parts of the protein. The hydrophobicity of
+      the wild-type and mutant residue differs. The mutation might cause loss
+      of hydrophobic interactions with other molecules on the surface of the
+      protein.
+      """
+
+  Scenario: Mutation T687I
+    Given the mutation 'T687I'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a threonine into a isoleucine at
+      position 687. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is bigger than the wild-type residue. The wild-type
+      residue is more hydrophobic than the mutant residue. The report will
+      evaluate the effect of the mutation on the following features: Contacts
+      made by the mutated residue, structural domains in which the residue is
+      located, modifications on this residue and known variants for this
+      residue. A feature will only be shown when information is available.  A
+      short conclusion based on just the amino acid properties is shown always.
+      In case a 3D-structure/model is available you will also find images and
+      animations in the report.
+      """
+    And the section 'Contacts' should contain:
+      """
+      The size difference between wild-type and mutant residue makes that the
+      new residue is not in the correct position to make the same hydrogenbond
+      as the original wild-type residue did. The difference in hydrophobicity
+      will affect hydrogenbond formation.
+      """
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a domain, annotated in UniProt as: SCP2.
+      The mutation introduces an amino acid with different properties, which
+      can disturb this domain and abolish its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wild-type residue occurs often at this position in the sequence, but
+      other residues have also been observed here. Your mutant residue is among
+      the other residue types that have been observed at this position in
+      homologous sequences. This means that this mutation can occur at this
+      position and is probably not damaging to the protein.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Undefined effect. See the ExPASy site about this variant:
+      VAR_052314 . The variant is annotated with severity: POLYMORPHISM.
+      """
+    And the section 'Amino Acid Properties' should contain:
+      """
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is bigger than the wild-type residue. The wild-type residue was buried in
+      the core of the protein. The mutant residue is bigger and probably will
+      not fit. The hydrophobicity of the wild-type and mutant residue differs.
+      The mutation will cause loss of hydrogenbonds in the core of the protein
+      and as a result disturb correct folding.
+      """
+
+  Scenario: Mutation M728V
+    Given the mutation 'M728V'
+    When the report is created
+    Then the section 'Method' should contain:
+      """
+      The exact 3D-structure of your protein of interest is unknown. However,
+      HOPE is able to build a model of your protein of interest based on a
+      homologous structure. The model will be build using the Yasara & WHAT IF
+      Twinset.
+      """
+    And the section 'Amino Acids' should contain:
+      """
+      You are interested in the mutation of a methionine into a valine at
+      position 728. The figure below shows the schematic structures of the
+      original (left) and the mutant (right) amino acid. The backbone, which is
+      the same for each amino acid, is colored red. The side chain, unique for
+      each amino acid, is colored black. Each amino acid has its own specific
+      size, charge, and hydrophobicity-value. The original wild-type residue
+      and newly introduced mutant residue often differ in these properties.
+      The mutant residue is smaller than the wild-type residue. The report will
+      evaluate the effect of the mutation on the following features: Contacts
+      made by the mutated residue, structural domains in which the residue is
+      located, modifications on this residue and known variants for this
+      residue. A feature will only be shown when information is available.  A
+      short conclusion based on just the amino acid properties is shown always.
+      In case a 3D-structure/model is available you will also find images and
+      animations in the report.
+      """
+    And the section 'Contacts' should contain:
+      """
+      The mutated residue is not in direct contact with a ligand, however, the
+      mutation could affect the local stability which in turn could affect the
+      ligand-contacts made by one of the neighboring residues.
+      """
+    And the section 'Structure' should contain:
+      """
+      The mutation is located within a domain, annotated in UniProt as: SCP2.
+      The mutation introduces an amino acid with different properties, which
+      can disturb this domain and abolish its function.
+      """
+    And the section 'Conservation' should contain:
+      """
+      The wild-type residue is not conserved at this position. Your mutant
+      residue is among the observed residue types at this position in other,
+      homologous sequences. This sometimes suggests that this variant is not
+      damaging for the protein's structure and function, but in this case you
+      have already established that the mutation is deleterious.
+      """
+    And the section 'Domains' is not included
+    And the section 'Modifications' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description Undefined effect. See the ExPASy site about this variant:
+      VAR_052315 . The variant is annotated with severity: POLYMORPHISM.
       """
     And the section 'Amino Acid Properties' should contain:
       """
