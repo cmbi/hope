@@ -13,11 +13,6 @@ MAIL_SMTP_PORT = 25
 MAIL_FROM = "hope@cmbi.umcn.nl"
 MAIL_TO = ["Jon.Black@radboudumc.nl"]
 
-# Cache (dogpile)
-CACHE_CONFIG = {
-    'redis': {'redis.backend': 'dogpile.cache.null'}
-}
-
 # Database
 MONGODB_URI = 'mongodb://localhost'
 MONGODB_DB_NAME = 'test'
