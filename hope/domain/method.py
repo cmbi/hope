@@ -18,13 +18,13 @@ _log = logging.getLogger(__name__)
 
 
 def select_best_pdb(blast_hits, position):
-    _log.info("Selecting the best PDB")
+    _log.info("Selecting the best PDB for position {}".format(position))
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
     filtered_hits = filter(partial(_is_position_inside_alignment, position),
                            blast_hits)
-    filtered_hits = filter(_has_required_modeling_percentage, blast_hits)
+    filtered_hits = filter(_has_required_modeling_percentage, filtered_hits)
     if len(filtered_hits) == 0:
         return None
 
@@ -97,9 +97,14 @@ def _is_position_inside_alignment(position, blast_hit):
     alignment_query_start = blast_hit['hsps'][0]['queryStart']
     alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment']) - 1
     alignment_query_end = alignment_query_start + alignment_query_length
+
     if position >= alignment_query_start and position <= alignment_query_end:
+        _log.debug("Position is inside alignment for '{}'".format(
+            blast_hit['id']))
         return True
     else:
+        _log.debug("Position is not inside alignment for '{}'".format(
+            blast_hit['id']))
         return False
 
 
