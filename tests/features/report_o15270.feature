@@ -4,29 +4,31 @@ Feature: Report for O15270
   Background: Setup
     Given the uniprot id 'O15270'
 
-  Scenario: Mutation V2303M
-    Given the mutation 'V2303M'
+  Scenario: Mutation G382V
+    Given the mutation 'G382V'
     When the report is created
     Then the section 'Method' should contain:
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 2BWN . More information
-      about your protein of interest can be found in UniProt entry SPTC2_HUMAN.
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 2W8J. More information
+      about your protein of interest can be found in UniProt entry:
+      SPTC2_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
-      You are interested in the mutation of a valine into a methionine at
-      position 2303. The figure below shows the schematic structures of the
+      You are interested in the mutation of a glycine into a valine at
+      position 382. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
       each amino acid, is colored black. Each amino acid has its own specific
       size, charge, and hydrophobicity-value. The original wild-type residue
       and newly introduced mutant residue often differ in these properties.
-      The mutant residue is bigger than the wild-type residue. The report will
+      The mutant residue is bigger than the wild-type residue.  The mutant
+      residue is more hydrophobic than the wild-type residue.  The report will
       evaluate the effect of the mutation on the following features: Contacts
       made by the mutated residue, structural domains in which the residue is
       located, modifications on this residue and known variants for this
@@ -83,16 +85,17 @@ Feature: Report for O15270
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 2BWN . More information
-      about your protein of interest can be found in UniProt entry SPTC2_HUMAN.
+      IF Web services, the UniProt database,  and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 2W8J. More information
+      about your protein of interest can be found in UniProt entry:
+      SPTC2_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
       You are interested in the mutation of a valine into a methionine at
-      position 2303. The figure below shows the schematic structures of the
+      position 359. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
       each amino acid, is colored black. Each amino acid has its own specific
@@ -138,16 +141,17 @@ Feature: Report for O15270
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 2BWN . More information
-      about your protein of interest can be found in UniProt entry SPTC2_HUMAN.
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 2W8J. More information
+      about your protein of interest can be found in UniProt entry:
+      SPTC2_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
       You are interested in the mutation of a isoleucine into a phenylalanine
-      at position 2303. The figure below shows the schematic structures of the
+      at position 504. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
       each amino acid, is colored black. Each amino acid has its own specific
