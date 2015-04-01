@@ -11,11 +11,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -75,11 +75,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -182,11 +182,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -287,11 +287,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -385,11 +385,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -449,11 +449,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -548,11 +548,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -617,11 +617,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -695,11 +695,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -801,10 +801,10 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
       information about your protein of interest can be found in UniProt entry
       PH4H_HUMAN.
       """
@@ -871,11 +871,11 @@ Feature: Report for P00439
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
-      information about your protein of interest can be found in UniProt entry
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
+      possible modelling template, HOPE identified PDB: 1PHZ. More
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:

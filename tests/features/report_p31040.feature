@@ -11,11 +11,11 @@ Feature: Report for P31040
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, the Uniprot database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1ZOY. More information
-      about your protein of interest can be found in Uniprot DHSA_HUMAN.
+      about your protein of interest can be found in Uniprot entry: DHSA_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -203,11 +203,11 @@ Feature: Report for P31040
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, the Uniprot database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1ZOY. More information
-      about your protein of interest can be found in Uniprot DHSA_HUMAN.
+      about your protein of interest can be found in Uniprot entry: DHSA_HUMAN.
       """
     And the section 'Amino Acids' is not included
     And the section 'Active Sites' is not included
@@ -240,11 +240,11 @@ Feature: Report for P31040
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, the Uniprot database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1ZOY. More information
-      about your protein of interest can be found in Uniprot DHSA_HUMAN.
+      about your protein of interest can be found in Uniprot entry: DHSA_HUMAN.
       """
     And the section 'Amino Acids' is not included
     And the section 'Active Sites' is not included

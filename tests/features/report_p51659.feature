@@ -422,7 +422,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
@@ -495,7 +495,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
@@ -571,7 +571,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
@@ -631,7 +631,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
@@ -692,7 +692,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
@@ -760,7 +760,7 @@ Feature: Report for P51659
       """
       The exact 3D-structure of your protein of interest is unknown. However,
       HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be build using the Yasara & WHAT IF
+      homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset.
       """
     And the section 'Amino Acids' should contain:
