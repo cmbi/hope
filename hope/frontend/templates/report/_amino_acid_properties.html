@@ -221,8 +221,9 @@
       </p>
     {% endif %}
   {% elif report.wildtype.code == 'PRO' %}
-    {% if (((phi >= -55) and (phi <= 65)) and (((psi >= -50) and (psi <= -40)) or
-            ((psi >= 130) and (psi <= 140)))) %}
+    {% if (((phi_val >= -55) and (phi_val <= 65)) and
+          (((psi_val >= -50) and (psi_val <= -40)) or
+           ((psi_val >= 130) and (psi_val <= 140)))) %}
       <p>
         The torsion angles for the wild-type residue are within the small
         range for proline allowed angles. Possibly, the proline is required
