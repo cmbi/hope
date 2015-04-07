@@ -49,7 +49,7 @@ Feature: Report for O15270
       """
     And the section 'Structure' should contain:
       """
-      The wild-type residue was a glycine, the most flexible residue of all.
+      The wild-type residue is a glycine, the most flexible of all residues.
       This flexibility might be necessary for the protein's function. Mutation
       of this glycine can abolish this function.
       """
@@ -66,9 +66,9 @@ Feature: Report for O15270
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Hereditary sensory and autonomic neuropathy type 1C (HSAN1C)
+      description: Neuropathy, hereditary sensory and autonomic, 1C (HSAN1C)
       [MIM:613640] . See the ExPASy site about this variant: VAR_064799 . The
-      variant is annotated with severity: DISEASE.
+      variant is annotated with severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -122,16 +122,16 @@ Feature: Report for O15270
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Hereditary sensory and autonomic neuropathy type 1C (HSAN1C)
+      description: Neuropathy, hereditary sensory and autonomic, 1C (HSAN1C)
       [MIM:613640] . See the ExPASy site about this variant: VAR_064798 . The
-      variant is annotated with severity: DISEASE.
+      variant is annotated with severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
-      The wild-type and new mutant amino acids differ in size. The mutant
-      residue is bigger than the wild-type residue. The wild-type residue was
-      buried in the core of the protein. The mutant residue is bigger and
-      probably will not fit.
+      The wild-type and mutant amino acids differ in size. The mutant residue
+      is bigger than the wild-type residue. The wild-type residue was buried in
+      the core of the protein. The mutant residue is bigger and probably will
+      not fit.
       """
 
   Scenario: Mutation I504F
@@ -179,13 +179,13 @@ Feature: Report for O15270
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Hereditary sensory and autonomic neuropathy type 1C (HSAN1C)
+      description: Neuropathy, hereditary sensory and autonomic, 1C (HSAN1C)
       [MIM:613640] . See the ExPASy site about this variant: VAR_064800 . The
-      variant is annotated with severity: DISEASE.
+      variant is annotated with severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
-      The wild-type and new mutant amino acids differ in size. The mutant
+      The wild-type and mutant amino acids differ in size. The mutant
       residue is bigger than the wild-type residue. The residue is located on
       the surface of the protein, mutation of this residue can disturb
       interactions with other molecules or other parts of the protein.

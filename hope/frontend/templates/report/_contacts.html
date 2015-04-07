@@ -43,7 +43,7 @@
       {% endif %}
     {% elif ft_metal['source'] == 'uniprot' %}
       <p>
-        In the Uniprot database is annotated that the wild-type was involved in
+        In the UniProt database is annotated that the wild-type was involved in
         a metal-ion contact.
       </p>
     {% endif %}
@@ -178,7 +178,7 @@
     </p>
   {% elif ft_disulfid.source == 'uniprot' %}
     <p>
-      The wild-type residue is annotated in Uniprot to be involved in a
+      The wild-type residue is annotated in UniProt to be involved in a
       cysteine bridge, which is important for stability of the protein. Only
       cysteines can make these type of bonds, the mutation causes loss of this
       interaction and will have a severe effect on the 3D-structure of the
@@ -267,7 +267,7 @@
       </p>
       {% if ft_dna_bind %}
         <p>
-          The wild-type residue was annotated in the Uniprot database to be
+          The wild-type residue was annotated in the UniProt database to be
           involved in DNA interaction type: "{{ ft_dna_bind.note }}".
         </p>
       {% elif ft_protein_nucleic %}
@@ -356,7 +356,7 @@
           residue.amino_acid.size != report.mutant.size %}
       <p>
         Residues in the vicinity of the mutated residue are annotated in the
-        Uniprot database as being a binding site. The mutation could affect the
+        UniProt database as being a binding site. The mutation could affect the
         local structure and as a consequence affect this binding site.
       </p>
     {% endif %}
@@ -366,7 +366,7 @@
         residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
         residue.amino_acid.size != report.mutant.size %}
     <p>
-      The residue is annotated in the Uniprot database as being a binding
+      The residue is annotated in the UniProt database as being a binding
       site or special site with remark {{ ft_binding_adj['note'] }}. The
       differences in properties between wild-type and mutant residue can
       disturb this binding site.

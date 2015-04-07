@@ -14,14 +14,14 @@ Feature: Report for P00439
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ . More
+      possible modelling template, HOPE identified PDB: 1PHZ. More
       information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      PH4H_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
-      You are interested in the mutation of a phenylalinine into a leucine at
-      position 56. The figure below shows the schematic structures of the
+      You are interested in the mutation of a phenylalanine into a leucine at
+      position 55. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
       each amino acid, is colored black. Each amino acid has its own specific
@@ -40,7 +40,7 @@ Feature: Report for P00439
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in UniProt as: "ACT".
+      The mutation is located within a domain, annotated in UniProt as: ACT .
       The mutation introduces an amino acid with different properties, which
       can disturb this domain and abolish its function.
       """
@@ -57,9 +57,9 @@ Feature: Report for P00439
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Phenylketonuria (PKU) [MIM:261600]. See the ExPASy site
-      about this variant: VAR_000879 . The variant is annotated with severity:
-      DISEASE.
+      description: Hyperphenylalaninemia (HPA) [MIM:261600] . See the ExPASy
+      site about this variant: VAR_000879 . The variant is annotated with
+      severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -77,10 +77,10 @@ Feature: Report for P00439
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database and a series of DAS-servers. As a
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1PHZ. More
       information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      PH4H_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -114,7 +114,7 @@ Feature: Report for P00439
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in UniProt as: "ACT".
+      The mutation is located within a domain, annotated in UniProt as: ACT .
       The mutation introduces an amino acid with different properties, which
       can disturb this domain and abolish its function.
       """
@@ -128,43 +128,49 @@ Feature: Report for P00439
       """
     And the section 'Domains' should contain:
       """
-      This residue is part of an interpro domain named "Aromatic amino acid
-      hydroxylase" ( IPR001273 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: monooxygenase activity
-      ( GO:0004497 ). iron ion binding ( GO:0005506 ). More broadly speaking,
-      these GO annotations indicate the domain has a function in ion binding (
-      GO:0043167 ). oxidoreductase activity ( GO:0016491 ). This residue is
-      part of an interpro domain named "ACT domain" ( IPR002912 ). This domain
-      is annotated with the following Gene-Ontology (GO) terms to indicate its
-      function: amino acid binding ( GO:0016597 ). More broadly speaking, these
-      GO annotations indicate the domain has a function in carboxylic acid
-      binding ( GO:0031406 ). This residue is part of an interpro domain named
-      "Phenylalanine-4-hydroxylase, tetrameric form" ( IPR005961 ). This domain
-      is annotated with the following Gene-Ontology (GO) terms to indicate its
-      function: phenylalanine 4-monooxygenase activity ( GO:0004505 ). More
+      This residue is part of an interpro domain named Act Domain ( IPR002912
+      ).  This domain is annotated with the following Gene-Ontology (GO) terms
+      to indicate its function: Amino Acid Binding ( GO:0016597 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Carboxylic Acid Binding ( GO:0031406 ) This residue is part of an
+      interpro domain named Tyrosine 3-Monooxygenase-Like ( IPR019773 ).  This
+      domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Oxidoreductase Activity, Acting On Paired Donors,
+      With Incorporation Or Reduction Of Molecular Oxygen, Reduced Pteridine As
+      One Donor, And Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More
       broadly speaking, these GO annotations indicate the domain has a function
-      in oxidoreductase activity ( GO:0016491 ). This residue is part of an
-      interpro domain named "Tyrosine 3-monooxygenase-like" ( IPR019773 ). This
-      domain is annotated with the following Gene- Ontology (GO) terms to
-      indicate its function: oxidoreductase activity, acting on paired donors,
-      with incorporation or reduction of molecular oxygen, reduced pteridine as
-      one donor, and incorporation of one atom of oxygen ( GO:0016714 ). More
-      broadly speaking, these GO annotations indicate the domain has a function
-      in oxidoreductase activity ( GO:0016491 ). The mutated residue is located
-      in a domain that is important for the main activity of the protein. The
-      residue is located on the surface and was not found to be in contact with
-      other domains of which the function is known. However, contacts with
-      other molecules or domains is possible and might be affected by this
-      mutation.
+      in: Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Phenylalanine-4-Hydroxylase, Tetrameric Form (
+      IPR005961 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Phenylalanine 4-Monooxygenase
+      Activity ( GO:0004505 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) This residue is part of an interpro domain named Aromatic
+      Amino Acid Hydroxylase ( IPR001273 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Monooxygenase Activity ( GO:0004497 ) Iron Ion Binding ( GO:0005506 )
+      More broadly speaking, these GO annotations indicate the domain has a
+      function in: Oxidoreductase Activity ( GO:0016491 ) Ion Binding (
+      GO:0043167 ) The mutated residue is located in a domain that is important
+      for binding of other molecules. The mutated residue is in contact with
+      residues in another domain. It is possible that the mutation disturbs
+      these contacts.  The mutated residue is located in a domain that is
+      important for binding of other molecules and in contact with residues in
+      a domain that is also important for binding. The mutation might disturb
+      the interaction between these two domains and as such affect the function
+      of the protein.  The mutated residue is located in a domain that is
+      important for binding of other molecules and in contact with residues in
+      a domain that is important for the activity of the protein.  The mutation
+      might affect this interaction and thereby disturb signal transfer from
+      binding domain to the activity domain.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
-      A mutation to "Threonine" was found at this position. This variant
-      differs from your mutation but can still be interesting. See the ExPASy
-      site about this variant: VAR_000883 . A mutation to "Asparagine" was
-      found at this position. This variant differs from your mutation but can
-      still be interesting. See the ExPASy site about this variant: VAR_000882.
+      This mutation matches a previously described variant, with the following
+      description: Phenylketonuria (PKU) [MIM:261600] . See the ExPASy site
+      about this variant: VAR_067997 . The variant is annotated with severity:
+      DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -180,14 +186,12 @@ Feature: Report for P00439
     When the report is created
     Then the section 'Method' should contain:
       """
-      The exact 3D-structure of your protein of interest is unknown. However,
-      HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be built using the Yasara & WHAT IF
-      Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      The 3D-structure of your protein of interest is known. Information from
+      this 3D-structure will be obtained using WHAT IF Web services, the
+      UniProt database and a series of DAS-servers. The structural information
+      was obtained from the analysis of PDB: 1DMW. Annotations about this
+      protein were obtained from UniProt entry PH4H_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -198,77 +202,86 @@ Feature: Report for P00439
       each amino acid, is colored black. Each amino acid has its own specific
       size, charge, and hydrophobicity-value. The original wild-type residue
       and newly introduced mutant residue often differ in these properties.
-      The mutant residue is smaller than the wild-type residue. The report will
-      evaluate the effect of the mutation on the following features: Contacts
-      made by the mutated residue, structural domains in which the residue is
-      located, modifications on this residue and known variants for this
-      residue. A feature will only be shown when information is available. A
-      short conclusion based on just the amino acid properties is shown always.
-      In case a 3D-structure/model is available you will also find images and
-      animations in the report.
+      The mutant residue is smaller than the wild-type residue. The wild-type
+      residue was neutral, the mutant residue is negatively charged. The report
+      will evaluate the effect of the mutation on the following features:
+      Contacts made by the mutated residue, structural domains in which the
+      residue is located, modifications on this residue and known variants for
+      this residue. A feature will only be shown when information is available.
+      A short conclusion based on just the amino acid properties is shown
+      always.  In case a 3D-structure/model is available you will also find
+      images and animations in the report.
       """
     And the section 'Active Sites' is not included
-    And the section 'Contacts' should contain:
-      """
-      The size difference between wild-type and mutant residue makes that the
-      new residue is not in the correct position to make the same hydrogenbond
-      as the original wild-type residue did.
-      """
+    #And the section 'Contacts' should contain:
+      #"""
+      #The size difference between wild-type and mutant residue makes that the
+      #new residue is not in the correct position to make the same hydrogenbond
+      #as the original wild-type residue did.
+      #"""
     And the section 'Structure' is not included
-    And the section 'Conservation' should contain:
-      """
-      The wild-type residue occurs often at this position in the sequence, but
-      other residues have also been observed here. Your mutant residue was not
-      among the other residue types observed at this position in other,
-      homologous sequences. However, residues with similar properties have been
-      observed, so it is possible that your mutant residue is accepted here
-      too. Your mutant residue is located near a highly conserved position.
-      """
+    #And the section 'Conservation' should contain:
+      #"""
+      #The wild-type residue occurs often at this position in the sequence, but
+      #other residues have also been observed here. Your mutant residue was not
+      #among the other residue types observed at this position in other,
+      #homologous sequences. However, residues with similar properties have been
+      #observed, so it is possible that your mutant residue is accepted here
+      #too. Your mutant residue is located near a highly conserved position.
+      #"""
     And the section 'Domains' should contain:
       """
-      This residue is part of an interpro domain named "Aromatic amino acid
-      hydroxylase" ( IPR001273 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: monooxygenase activity
-      ( GO:0004497 ). iron ion binding ( GO:0005506 ). More broadly speaking,
-      these GO annotations indicate the domain has a function in ion binding (
-      GO:0043167 ). oxidoreductase activity ( GO:0016491 ). This residue is
-      part of an interpro domain named "Phenylalanine-4-hydroxylase, tetrameric
-      form" ( IPR005961 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: phenylalanine
-      4-monooxygenase activity ( GO:0004505 ). More broadly speaking, these GO
-      annotations indicate the domain has a function in oxidoreductase activity
-      ( GO:0016491 ). This residue is part of an interpro domain named
-      "Tyrosine 3-monooxygenase- like" ( IPR019773 ). This domain is annotated
-      with the following Gene-Ontology (GO) terms to indicate its function:
-      oxidoreductase activity, acting on paired donors, with incorporation or
-      reduction of molecular oxygen, reduced pteridine as one donor, and
-      incorporation of one atom of oxygen ( GO:0016714 ). More broadly
-      speaking, these GO annotations indicate the domain has a function in
-      oxidoreductase activity ( GO:0016491 ). This residue is part of an
-      interpro domain named "Aromatic amino acid hydroxylase, C-terminal" (
-      IPR019774 ). This domain is annotated with the following Gene-Ontology
-      (GO) terms to indicate its function: oxidoreductase activity, acting on
-      paired donors, with incorporation or reduction of molecular oxygen,
-      reduced pteridine as one donor, and incorporation of one atom of oxygen (
-      GO:0016714 ). More broadly speaking, these GO annotations indicate the
-      domain has a function in oxidoreductase activity ( GO:0016491 ). The
-      mutated residue is located in a domain that is important for the main
-      activity of the protein. The residue is located on the surface and was
-      not found to be in contact with other domains of which the function is
-      known. However, contacts with other molecules or domains is possible and
-      might be affected by this mutation.
+      This residue is part of an interpro domain named Tyrosine
+      3-Monooxygenase-Like ( IPR019773 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity, Acting On Paired Donors, With Incorporation Or
+      Reduction Of Molecular Oxygen, Reduced Pteridine As One Donor, And
+      Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase, C-Terminal (
+      IPR019774 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity, Acting On
+      Paired Donors, With Incorporation Or Reduction Of Molecular Oxygen,
+      Reduced Pteridine As One Donor, And Incorporation Of One Atom Of Oxygen (
+      GO:0016714 ) More broadly speaking, these GO annotations indicate the
+      domain has a function in: Oxidoreductase Activity ( GO:0016491 ) This
+      residue is part of an interpro domain named Phenylalanine-4-Hydroxylase,
+      Tetrameric Form ( IPR005961 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Phenylalanine 4-Monooxygenase Activity ( GO:0004505 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase ( IPR001273 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Monooxygenase Activity ( GO:0004497 ) Iron Ion
+      Binding ( GO:0005506 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) Ion Binding ( GO:0043167 ) The mutated residue is located in
+      a domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
-      A mutation to "Glutamine" was found at this position. This variant
-      differs from your mutation but can still be interesting. See the ExPASy
-      site about this variant: VAR_068001 . A mutation to "Aspartic acid" was
-      found at this position. This variant differs from your mutation but can
-      still be interesting. See the ExPASy site about this variant: VAR_011569
-      . A mutation to "Arginine" was found at this position. This variant
-      differs from your mutation but can still be interesting. See the ExPASy
-      site about this variant: VAR_000907.
+       A mutation to aspartic acid was found at this position. The variant
+       differs from your mutation but can still be interesting. The effect of
+       this variant is annotated as: Hyperphenylalaninemia (HPA) [MIM:261600].
+       A mutation to glutamine was found at this position. The variant differs
+       from your mutation but can still be interesting. The effect of this
+       variant is annotated as: Phenylketonuria (PKU) [MIM:261600]. A mutation
+       to arginine was found at this position. The variant differs from your
+       mutation but can still be interesting. The effect of this variant is
+       annotated as: Phenylketonuria (PKU) [MIM:261600].
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -285,14 +298,12 @@ Feature: Report for P00439
     When the report is created
     Then the section 'Method' should contain:
       """
-      The exact 3D-structure of your protein of interest is unknown. However,
-      HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be built using the Yasara & WHAT IF
-      Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      The 3D-structure of your protein of interest is known. Information from
+      this 3D-structure will be obtained using WHAT IF Web services, the
+      UniProt database and a series of DAS-servers. The structural information
+      was obtained from the analysis of PDB: 1DMW. Annotations about this
+      protein were obtained from UniProt entry PH4H_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -330,45 +341,52 @@ Feature: Report for P00439
       """
     And the section 'Domains' should contain:
       """
-      This residue is part of an interpro domain named "Aromatic amino acid
-      hydroxylase" ( IPR001273 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: monooxygenase activity
-      ( GO:0004497 ). iron ion binding ( GO:0005506 ). More broadly speaking,
-      these GO annotations indicate the domain has a function in ion binding (
-      GO:0043167 ). oxidoreductase activity ( GO:0016491 ). This residue is
-      part of an interpro domain named "Phenylalanine-4-hydroxylase, tetrameric
-      form" ( IPR005961 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: phenylalanine
-      4-monooxygenase activity ( GO:0004505 ). More broadly speaking, these GO
-      annotations indicate the domain has a function in oxidoreductase activity
-      ( GO:0016491 ). This residue is part of an interpro domain named
-      "Tyrosine 3-monooxygenase-like" ( IPR019773 ). This domain is annotated
-      with the following Gene-Ontology (GO) terms to indicate its function:
-      oxidoreductase activity, acting on paired donors, with incorporation or
-      reduction of molecular oxygen, reduced pteridine as one donor, and
-      incorporation of one atom of oxygen ( GO:0016714 ). More broadly
-      speaking, these GO annotations indicate the domain has a function in
-      oxidoreductase activity ( GO:0016491 ). This residue is part of an
-      interpro domain named "Aromatic amino acid hydroxylase, C-terminal" (
-      IPR019774 ). This domain is annotated with the following Gene-Ontology
-      (GO) terms to indicate its function: oxidoreductase activity, acting on
-      paired donors, with incorporation or reduction of molecular oxygen,
-      reduced pteridine as one donor, and incorporation of one atom of oxygen (
-      GO:0016714 ). More broadly speaking, these GO annotations indicate the
-      domain has a function in oxidoreductase activity ( GO:0016491 ). The
-      mutated residue is located in a domain that is important for the main
-      activity of the protein. The residue is located on the surface and was
-      not found to be in contact with other domains of which the function is
-      known. However, contacts with other molecules or domains is possible and
-      might be affected by this mutation.
+      This residue is part of an interpro domain named Tyrosine
+      3-Monooxygenase-Like ( IPR019773 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity, Acting On Paired Donors, With Incorporation Or
+      Reduction Of Molecular Oxygen, Reduced Pteridine As One Donor, And
+      Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase, C-Terminal (
+      IPR019774 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity, Acting On
+      Paired Donors, With Incorporation Or Reduction Of Molecular Oxygen,
+      Reduced Pteridine As One Donor, And Incorporation Of One Atom Of Oxygen (
+      GO:0016714 ) More broadly speaking, these GO annotations indicate the
+      domain has a function in: Oxidoreductase Activity ( GO:0016491 ) This
+      residue is part of an interpro domain named Phenylalanine-4-Hydroxylase,
+      Tetrameric Form ( IPR005961 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Phenylalanine 4-Monooxygenase Activity ( GO:0004505 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase ( IPR001273 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Monooxygenase Activity ( GO:0004497 ) Iron Ion
+      Binding ( GO:0005506 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) Ion Binding ( GO:0043167 ) The mutated residue is located in
+      a domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description "Phenylketonuria (PKU) [MIM:261600]" See the ExPASy site
+      description: Phenylketonuria (PKU) [MIM:261600] . See the ExPASy site
       about this variant: VAR_068004 . The variant is annotated with severity:
-      "DISEASE".
+      DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -383,14 +401,12 @@ Feature: Report for P00439
     When the report is created
     Then the section 'Method' should contain:
       """
-      The exact 3D-structure of your protein of interest is unknown. However,
-      HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be built using the Yasara & WHAT IF
-      Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      The 3D-structure of your protein of interest is known. Information from
+      this 3D-structure will be obtained using WHAT IF Web services, the
+      UniProt database and a series of DAS-servers. The structural information
+      was obtained from the analysis of PDB: 1DMW. Annotations about this
+      protein were obtained from UniProt entry PH4H_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -423,14 +439,54 @@ Feature: Report for P00439
       mutation is probably damaging to the protein. Your mutant residue is
       located near a highly conserved position.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      This residue is part of an interpro domain named Tyrosine
+      3-Monooxygenase-Like ( IPR019773 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity, Acting On Paired Donors, With Incorporation Or
+      Reduction Of Molecular Oxygen, Reduced Pteridine As One Donor, And
+      Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase, C-Terminal (
+      IPR019774 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity, Acting On
+      Paired Donors, With Incorporation Or Reduction Of Molecular Oxygen,
+      Reduced Pteridine As One Donor, And Incorporation Of One Atom Of Oxygen (
+      GO:0016714 ) More broadly speaking, these GO annotations indicate the
+      domain has a function in: Oxidoreductase Activity ( GO:0016491 ) This
+      residue is part of an interpro domain named Phenylalanine-4-Hydroxylase,
+      Tetrameric Form ( IPR005961 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Phenylalanine 4-Monooxygenase Activity ( GO:0004505 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase ( IPR001273 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Monooxygenase Activity ( GO:0004497 ) Iron Ion
+      Binding ( GO:0005506 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) Ion Binding ( GO:0043167 ) The mutated residue is located in
+      a domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
+      """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Phenylketonuria (PKU) [MIM:261600]. See the ExPASy site
-      about this variant: VAR_000988 . The variant is annotated with severity:
-      DISEASE.
+      description: Hyperphenylalaninemia (HPA) [MIM:261600] . See the ExPASy
+      site about this variant: VAR_000988 . The variant is annotated with
+      severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -447,14 +503,12 @@ Feature: Report for P00439
     When the report is created
     Then the section 'Method' should contain:
       """
-      The exact 3D-structure of your protein of interest is unknown. However,
-      HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be built using the Yasara & WHAT IF
-      Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      The 3D-structure of your protein of interest is known. Information from
+      this 3D-structure will be obtained using WHAT IF Web services, the
+      UniProt database and a series of DAS-servers. The structural information
+      was obtained from the analysis of PDB: 1DMW. Annotations about this
+      protein were obtained from UniProt entry PH4H_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -477,10 +531,10 @@ Feature: Report for P00439
     And the section 'Active Sites' is not included
     And the section 'Contacts' should contain:
       """
-      Residue forms a hydrogen bond with the Glycine on position 307. The size
-      difference between wild-type and mutant residue makes that the new
-      residue is not in the correct position to make the same hydrogenbond as
-      the original wild-type residue did.
+      The wild-type residue forms a hydrogen bond with: glycine at position
+      307, The size difference between wild-type and mutant residue makes that
+      the new residue is not in the correct position to make the same hydrogen
+      bond as the original wild-type residue did.
       """
     And the section 'Structure' is not included
     And the section 'Conservation' should contain:
@@ -494,44 +548,52 @@ Feature: Report for P00439
       """
     And the section 'Domains' should contain:
       """
-      This residue is part of an interpro domain named "Aromatic amino acid
-      hydroxylase" ( IPR001273 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: monooxygenase activity
-      ( GO:0004497 ). iron ion binding ( GO:0005506 ). More broadly speaking,
-      these GO annotations indicate the domain has a function in ion binding (
-      GO:0043167 ). oxidoreductase activity ( GO:0016491 ). This residue is
-      part of an interpro domain named "Phenylalanine-4-hydroxylase, tetrameric
-      form" ( IPR005961 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: phenylalanine
-      4-monooxygenase activity ( GO:0004505 ). More broadly speaking, these GO
-      annotations indicate the domain has a function in oxidoreductase activity
-      ( GO:0016491 ). This residue is part of an interpro domain named
-      "Tyrosine 3-monooxygenase-like" ( IPR019773 ). This domain is annotated
-      with the following Gene-Ontology (GO) terms to indicate its function:
-      oxidoreductase activity, acting on paired donors, with incorporation or
-      reduction of molecular oxygen, reduced pteridine as one donor, and
-      incorporation of one atom of oxygen ( GO:0016714 ). More broadly
-      speaking, these GO annotations indicate the domain has a function in
-      oxidoreductase activity ( GO: 0016491 ). This residue is part of an
-      interpro domain named "Aromatic amino acid hydroxylase, C-terminal" (
-      IPR019774 ). This domain is annotated with the following Gene-Ontology
-      (GO) terms to indicate its function: oxidoreductase activity, acting on
-      paired donors, with incorporation or reduction of molecular oxygen,
-      reduced pteridine as one donor, and incorporation of one atom of oxygen (
-      GO:0016714 ). More broadly speaking, these GO annotations indicate the
-      domain has a function in oxidoreductase activity ( GO:0016491 ). The
-      mutated residue is located in a domain that is important for the main
-      activity of the protein. The differences between the wild-type and mutant
-      residue can disturb the core structure of this important domain and
-      thereby affect the catalytic activity.
+      This residue is part of an interpro domain named Tyrosine
+      3-Monooxygenase-Like ( IPR019773 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity, Acting On Paired Donors, With Incorporation Or
+      Reduction Of Molecular Oxygen, Reduced Pteridine As One Donor, And
+      Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase, C-Terminal (
+      IPR019774 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity, Acting On
+      Paired Donors, With Incorporation Or Reduction Of Molecular Oxygen,
+      Reduced Pteridine As One Donor, And Incorporation Of One Atom Of Oxygen (
+      GO:0016714 ) More broadly speaking, these GO annotations indicate the
+      domain has a function in: Oxidoreductase Activity ( GO:0016491 ) This
+      residue is part of an interpro domain named Phenylalanine-4-Hydroxylase,
+      Tetrameric Form ( IPR005961 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Phenylalanine 4-Monooxygenase Activity ( GO:0004505 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase ( IPR001273 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Monooxygenase Activity ( GO:0004497 ) Iron Ion
+      Binding ( GO:0005506 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) Ion Binding ( GO:0043167 ) The mutated residue is located in
+      a domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Hyperphenylalaninemia (HPA) [MIM:261600]. See the ExPASy
+      description: Hyperphenylalaninemia (HPA) [MIM:261600] . See the ExPASy
       site about this variant: VAR_068005 . The variant is annotated with
-      severity: DISEASE. .
+      severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -546,14 +608,12 @@ Feature: Report for P00439
     When the report is created
     Then the section 'Method' should contain:
       """
-      The exact 3D-structure of your protein of interest is unknown. However,
-      HOPE is able to build a model of your protein of interest based on a
-      homologous structure. The model will be built using the Yasara & WHAT IF
-      Twinset. Structural information was collected using information from WHAT
-      IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
-      PH4H_HUMAN.
+      The 3D-structure of your protein of interest is known. Information from
+      this 3D-structure will be obtained using WHAT IF Web services, the
+      UniProt database and a series of DAS-servers. The structural information
+      was obtained from the analysis of PDB: 1DMW. Annotations about this
+      protein were obtained from UniProt entry PH4H_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -592,14 +652,54 @@ Feature: Report for P00439
       mutation of interest will be damaging for the protein. Your mutant
       residue is located near a highly conserved position.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      This residue is part of an interpro domain named Tyrosine
+      3-Monooxygenase-Like ( IPR019773 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity, Acting On Paired Donors, With Incorporation Or
+      Reduction Of Molecular Oxygen, Reduced Pteridine As One Donor, And
+      Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase, C-Terminal (
+      IPR019774 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity, Acting On
+      Paired Donors, With Incorporation Or Reduction Of Molecular Oxygen,
+      Reduced Pteridine As One Donor, And Incorporation Of One Atom Of Oxygen (
+      GO:0016714 ) More broadly speaking, these GO annotations indicate the
+      domain has a function in: Oxidoreductase Activity ( GO:0016491 ) This
+      residue is part of an interpro domain named Phenylalanine-4-Hydroxylase,
+      Tetrameric Form ( IPR005961 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Phenylalanine 4-Monooxygenase Activity ( GO:0004505 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Aromatic Amino Acid Hydroxylase ( IPR001273 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Monooxygenase Activity ( GO:0004497 ) Iron Ion
+      Binding ( GO:0005506 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) Ion Binding ( GO:0043167 ) The mutated residue is located in
+      a domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
+      """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Hyperphenylalaninemia (HPA) [MIM:261600]. See the ExPASy
+      description: Hyperphenylalaninemia (HPA) [MIM:261600] . See the ExPASy
       site about this variant: VAR_068006 . The variant is annotated with
-      severity: DISEASE.
+      severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
@@ -805,7 +905,7 @@ Feature: Report for P00439
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry
+      information about your protein of interest can be found in UniProt entry:
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -875,7 +975,7 @@ Feature: Report for P00439
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1PHZ. More
-      information about your protein of interest can be found in UniProt entry:
+      information about your protein of interest can be found in UniProt entry
       PH4H_HUMAN.
       """
     And the section 'Amino Acids' should contain:

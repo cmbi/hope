@@ -16,6 +16,7 @@ Feature: Report for P28062
       IF Web services, the UniProt database and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 3UNF. More information
       about your protein of interest can be found in UniProt entry: PSB8_HUMAN.
+      See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -101,6 +102,7 @@ Feature: Report for P28062
       IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 3UNF. More information
       about your protein of interest can be found in UniProt entry: PSB8_HUMAN.
+      See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -180,6 +182,7 @@ Feature: Report for P28062
       IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 3UNF. More information
       about your protein of interest can be found in UniProt entry: PSB8_HUMAN.
+      See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -190,7 +193,7 @@ Feature: Report for P28062
       each amino acid, is colored black. Each amino acid has its own specific
       size, charge, and hydrophobicity-value. The original wild-type residue
       and newly introduced mutant residue often differ in these properties.
-      The mutant residue is bigger than the wild-type residue. The report
+      The mutant residue is smaller than the wild-type residue. The report
       will evaluate the effect of the mutation on the following features:
       Contacts made by the mutated residue, structural domains in which the
       residue is located, modifications on this residue and known variants for
@@ -201,10 +204,10 @@ Feature: Report for P28062
       """
     And the section 'Contacts' should contain:
       """
-      The wild-type residue forms a hydrogen bond with the Threonine on position
-      73. The size difference between wild-type and mutant residue makes that
+      The wild-type residue forms a hydrogen bond with: threonine at position
+      73, The size difference between wild-type and mutant residue makes that
       the new residue is not in the correct position to make the same
-      hydrogenbond as the original wild-type residue did. Residues in the
+      hydrogen bond as the original wild-type residue did. Residues in the
       vicinity of the mutated residue are annotated in the UniProt database as
       being a binding site. The mutation could affect the local structure and
       as a consequence affect this binding site.

@@ -12,13 +12,13 @@ Feature: Report for P00374
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
       UniProt database and a series of DAS-servers. The structural information
-      was obtained from the analysis of PDB: 3FS6 . Annotations about this
-      protein were obtained from UniProt entry: DYR_HUMAN . See the method page for
+      was obtained from the analysis of PDB: 1KMV. Annotations about this
+      protein were obtained from UniProt entry DYR_HUMAN. See the method page for
       more information.
       """
     And the section 'Amino Acids' should contain:
       """
-      You are interested in the mutation of a leucine into a phenylalinine at
+      You are interested in the mutation of a leucine into a phenylalanine at
       position 80. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
@@ -46,7 +46,7 @@ Feature: Report for P00374
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "DHFR".
+      The mutation is located within a domain, annotated in UniProt as: DHFR .
       The mutation introduces an amino acid with different properties, which
       can disturb this domain and abolish its function.
       """
