@@ -6,40 +6,34 @@
 {% if not variant %}
   {% for v in variants %}
     <p>
-      A mutation to "{{ v['variation']}}" was found at this position. The
-      variant differs from your mutation but can still be interesting.
-    </p>
-    {% if v['note'] %}
-      <p>
+      A mutation to "{{ v['mutant'].name|lower}}" was found at this position.
+      The variant differs from your mutation but can still be interesting.
+      {% if v['note'] %}
         The effect of this variant is annotated as:
         <code>{{ v['note'] }}</code>.
-      </p>
-    {% endif %}
-    {% if v['beg'] != v['end'] %}
-      <p>The variant is part of a variation that spans multiple residues.</p>
-    {% endif %}
+      {% endif %}
+      {% if v['beg'] != v['end'] %}
+        The variant is part of a variation that spans multiple residues.
+      {% endif %}
+    </p>
   {% endfor %}
 {% else %}
   <p>
     Your mutation matches a previously described variant.
+    {% if variant['feature_id'] %}
+        See the ExPASy site about this variant: {}.
+        <a href="http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?{{ variant['feature_id'] }}">
+          {{ variant['feature_id'] }}
+        </a>
+    {% endif %}
+    {% if variant['note'] %}
+        The effect of this variant is annotated as:
+        <code>{{ variant['note'] }}</code>.
+    {% endif %}
+    {% if variant['beg'] != variant['end'] %}
+      The variant is part of a variation that spans multiple residues.
+    {% endif %}
   </p>
-  {% if variant['feature_id'] %}
-    <p>
-      See the ExPASy site about this variant: {}.
-      <a href="http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?{{ variant['feature_id'] }}">
-        {{ variant['feature_id'] }}
-      </a>
-    </p>
-  {% endif %}
-  {% if variant['note'] %}
-    <p>
-      The effect of this variant is annotated as
-      <code>{{ variant['note'] }}</code>.
-    </p>
-  {% endif %}
-  {% if variant['beg'] != variant['end'] %}
-    <p>The variant is part of a variation that spans multiple residues.</p>
-  {% endif %}
 {% endif %}
 
 {# Expasy Variant #}
@@ -50,25 +44,22 @@
 
 {% if not exp_variant %}
   {% for v in exp_variants %}
-    {% if exp_v_mutant == '' %}
-      <p>
+    <p>
+      {% if exp_v_mutant == '' %}
         A mutation to "Missing" was found at this position. The variant differs
         from your mutation but can still be interesting.
-      </p>
-    {% else %}
-      <p>
-        A mutation to {{ v['mutant'] }} was found at this position. The variant
-        differs from your mutation but can still be interesting.
-      </p>
-    {% endif %}
-    {% if v['note'] %}
-      <p>
-        The effect of this variant is annotated as "{{ v['note'] }}".
-      </p>
-    {% endif %}
-    {% if variant['beg'] != variant['end'] %}
-      <p>The variant is part of a variation that spans multiple residues.</p>
-    {% endif %}
+      {% else %}
+        A mutation to {{ v['mutant'].name|lower }} was found at this position.
+        The variant differs from your mutation but can still be interesting.
+      {% endif %}
+      {% if v['note'] %}
+        The effect of this variant is annotated as:
+        <code>{{ v['note'] }}</code>.
+      {% endif %}
+      {% if variant['beg'] != variant['end'] %}
+        The variant is part of a variation that spans multiple residues.
+      {% endif %}
+    </p>
   {% endfor %}
 {% else %}
   {% if exp_variant['note'] == '' %}
@@ -124,8 +115,8 @@
   {% for v in mutg_variants %}
     <p>
       Mutagenesis experiments have been performed on this position. Mutation of
-      the wild-type residue into an {{ v['mutation'] }} has the following
-      effect: <code>{{ v['notes'] }}</code>.
+      the wild-type residue into an {{ v['mutation'].name|lower }} has the
+      following effect: <code>{{ v['notes'] }}</code>.
     </p>
   {% endfor %}
 {% else %}

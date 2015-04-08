@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from mock import patch
 from nose.tools import eq_
 
+from hope.domain.models import get_aa_for_letter
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 
 
@@ -114,7 +115,7 @@ def test_get_references_no_dbreferences():
 
 
 @patch('hope.domain.features.providers.uniprot.uniprot')
-def test_get_features(mock_uniprot):
+def test_get_features_p22681(mock_uniprot):
     # This is partial data from P22681. Data not required for the test has been
     # removed and some data has been changed to suit the test.
     test_data = """<?xml version="1.0" encoding="UTF-8"?>
@@ -319,3 +320,90 @@ def test_get_features_disulfid_bond(mock_uniprot):
     eq_(len(features), 1)
     eq_(features[0]['pos_from'], 16)
     eq_(features[0]['pos_to'], 26)
+
+
+@patch('hope.domain.features.providers.uniprot.UniprotFeatureProvider._get_humsavar_entry')
+@patch('hope.domain.features.providers.uniprot.uniprot')
+def test_get_features_p00439(mock_uniprot, mock_get_humsavar_entry):
+    # This is partial data from P00439. Data not required for the test has been
+    # removed and some data has been changed to suit the test.
+    test_data = """<?xml version="1.0" encoding="UTF-8"?>
+        <uniprot xmlns="http://uniprot.org/uniprot"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="">
+          <entry dataset="Swiss-Prot"
+                 created="1986-07-20"
+                 modified="2015-03-03"
+                 version="196">
+
+            <feature type="sequence variant"
+                     description="In HPA."
+                     id="VAR_011569">
+              <original>H</original>
+              <variation>D</variation>
+              <location>
+                <position position="170"/>
+              </location>
+            </feature>
+            <feature type="sequence variant"
+                     description="In PKU; does not affect oligomerization."
+                     id="VAR_068001"
+                     evidence="15 25">
+              <original>H</original>
+              <variation>Q</variation>
+              <location>
+                <position position="170"/>
+              </location>
+            </feature>
+            <feature type="sequence variant"
+                     description="In PKU."
+                     id="VAR_000907">
+              <original>H</original>
+              <variation>R</variation>
+              <location>
+                <position position="170"/>
+              </location>
+            </feature>
+          </entry>
+        </uniprot>
+    """
+    mock_uniprot.get_dataset_entry.return_value = test_data
+
+    from hope.services.uniprot import humsavar
+    from hope.default_settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
+    humsavar.url = HUMSAVAR_URL
+    humsavar.output_dir = UNIPROT_OUTPUT_DIR
+
+    def get_response(k, *args, **kwargs):
+        r_map = {
+            'VAR_011569': {
+                'db_snp': '-', 'ft_id': 'VAR_011569',
+                'type_of_variant': 'Disease', 'swiss_prot_ac': 'P00439',
+                'disease_name': 'Hyperphenylalaninemia (HPA) [MIM:261600]',
+                'main_gene_name': 'PAH', 'aa_change': 'His170Asp'
+            },
+            'VAR_068001': {
+                'db_snp': '-', 'ft_id': 'VAR_068001',
+                'type_of_variant': 'Disease', 'swiss_prot_ac': 'P00439',
+                'disease_name': 'Phenylketonuria (PKU) [MIM:261600]',
+                'main_gene_name': 'PAH', 'aa_change': 'His170Gln'},
+            'VAR_000907': {
+                'db_snp': '-', 'ft_id': 'VAR_000907',
+                'type_of_variant': 'Disease', 'swiss_prot_ac': 'P00439',
+                'disease_name': 'Phenylketonuria (PKU) [MIM:261600]',
+                'main_gene_name': 'PAH', 'aa_change': 'His170Arg'},
+        }
+        return r_map.get(k)
+    mock_get_humsavar_entry.side_effect = get_response
+
+    features = UniprotFeatureProvider.get_features('P00439')
+    eq_(len(features), 3)
+    eq_(features[0]['type_'], 'EXPASY_VARIANT')
+    eq_(features[0]['variation'], 'D')
+    eq_(features[0]['mutant'], get_aa_for_letter('D'))
+    eq_(features[1]['type_'], 'EXPASY_VARIANT')
+    eq_(features[1]['variation'], 'Q')
+    eq_(features[1]['mutant'], get_aa_for_letter('Q'))
+    eq_(features[2]['type_'], 'EXPASY_VARIANT')
+    eq_(features[2]['variation'], 'R')
+    eq_(features[2]['mutant'], get_aa_for_letter('R'))

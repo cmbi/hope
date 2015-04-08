@@ -96,3 +96,12 @@ def test_insert_features():
 
     s2_fts = storage.find('features', {'sequence_id': ObjectId(s2_id)})
     eq_(len(s2_fts), 2)
+
+
+@with_setup(setup, teardown)
+def test_enum_transform():
+    from hope.domain.models import get_aa_for_letter
+    aa = get_aa_for_letter('G')
+    storage.insert('reports', {'aa': aa})
+    d = storage.find_one('reports', {})
+    eq_(d['aa'], aa)

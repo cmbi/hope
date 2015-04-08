@@ -91,6 +91,9 @@ class Storage(object):
         self._db = self._client[self._db_name]
         assert self._db is not None
 
+        from hope.domain.models import AminoAcidTransform
+        self.db.add_son_manipulator(AminoAcidTransform())
+
     def insert(self, collection, documents):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")

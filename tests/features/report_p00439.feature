@@ -275,13 +275,13 @@ Feature: Report for P00439
       """
        A mutation to aspartic acid was found at this position. The variant
        differs from your mutation but can still be interesting. The effect of
-       this variant is annotated as: Hyperphenylalaninemia (HPA) [MIM:261600].
+       this variant is annotated as: Hyperphenylalaninemia (HPA) [MIM:261600] .
        A mutation to glutamine was found at this position. The variant differs
        from your mutation but can still be interesting. The effect of this
-       variant is annotated as: Phenylketonuria (PKU) [MIM:261600]. A mutation
+       variant is annotated as: Phenylketonuria (PKU) [MIM:261600] . A mutation
        to arginine was found at this position. The variant differs from your
        mutation but can still be interesting. The effect of this variant is
-       annotated as: Phenylketonuria (PKU) [MIM:261600].
+       annotated as: Phenylketonuria (PKU) [MIM:261600] .
       """
     And the section 'Amino Acid Properties' should contain:
       """

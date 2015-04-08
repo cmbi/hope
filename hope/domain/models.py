@@ -2,6 +2,8 @@ import logging
 from collections import namedtuple
 from enum import Enum
 
+from bson.binary import Binary
+from pymongo.son_manipulator import SONManipulator
 
 __all__ = ['AminoAcid', 'Charge', 'Hydrophobicity']
 
@@ -106,3 +108,26 @@ def get_aa_code_for_letter(letter):
 def get_aa_letter_for_code(code):
     aa = get_aa_for_code(code)
     return aa.letter
+
+
+class AminoAcidTransform(SONManipulator):
+    """
+    Encoder and decoder for the AminoAcid type so it can be persisted to a
+    mongodb document store.
+    """
+
+    def transform_incoming(self, son, collection):
+        for (key, value) in son.items():
+            if isinstance(value, AminoAcid):
+                son[key] = Binary(value.letter, 128)
+            elif isinstance(value, dict):
+                son[key] = self.transform_incoming(value, collection)
+        return son
+
+    def transform_outgoing(self, son, collection):
+        for (key, value) in son.items():
+            if isinstance(value, Binary) and value.subtype == 128:
+                son[key] = get_aa_for_letter(value)
+            elif isinstance(value, dict):
+                son[key] = self.transform_outgoing(value, collection)
+        return son

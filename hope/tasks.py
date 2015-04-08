@@ -36,20 +36,21 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     """
     Cancel all running tasks when a task in the workflow fails.
     """
+    _log.info("Task {} failed: {}".format(task_id, exception))
+
     report = storage.find_one('reports', {'tasks.id': task_id})
-    workflow_id = report['workflow_id']
+    if report is not None:
+        workflow_id = report['workflow_id']
+        _log.info("Revoking workflow {}".format(workflow_id))
 
-    _log.info("Task {} failed. Revoking workflow {}".format(
-        task_id, workflow_id))
-
-    # XXX: Workaround because celery doesn't support revoking tasks by revoking
-    #      the workflow.
-    from hope.application import celery
-    for task in report['tasks']:
-        if task['id'] is None or task['id'] == task_id:
-            continue
-        async_result = celery.AsyncResult(task['id'])
-        async_result.revoke(terminate=True)
+        # XXX: Workaround because celery doesn't support revoking tasks by
+        # revoking the workflow.
+        from hope.application import celery
+        for task in report['tasks']:
+            if task['id'] is None or task['id'] == task_id:
+                continue
+            async_result = celery.AsyncResult(task['id'])
+            async_result.revoke(terminate=True)
 
 
 @task_prerun.connect
