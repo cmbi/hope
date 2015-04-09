@@ -32,11 +32,11 @@ class ReprofFeatureProvider(object):
             end = end_res['No']
 
             if group_rv[0] == 'H':
-                feature = make_range_feature('HELIX', 'whatif', beg, end)
+                feature = make_range_feature('HELIX', 'reprof', beg, end)
             elif group_rv[0] == 'E':
-                feature = make_range_feature('STRAND', 'whatif', beg, end)
+                feature = make_range_feature('STRAND', 'reprof', beg, end)
             elif group_rv[0] == 'L':
-                feature = make_range_feature('TURN', 'whatif', beg, end)
+                feature = make_range_feature('TURN', 'reprof', beg, end)
             else:
                 raise Exception(("Unexpected PHEL value '{}' in reprof " +
                                  "data").format(group_rv[0]))

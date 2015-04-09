@@ -40,3 +40,4 @@ def test_get_features(mock_reprof):
     eq_(features[10]['end'], 8)
     eq_(len(filter(lambda f: f['type_'] == 'BURIED', features)), 2)
     eq_(len(filter(lambda f: f['type_'] == 'EXPOSED', features)), 5)
+    eq_(len(filter(lambda f: f['source'] == 'reprof', features)), 11)

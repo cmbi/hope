@@ -97,42 +97,42 @@ def test_remove_old_reports():
 @with_setup(setup, teardown)
 def test_get_structure_features_2z0z():
     test_blast_hit = {
-        "hit_type" : "STRUCTURE",
-        "sequenceId" : "A",
-        "hsps" : [
+        "hit_type": "STRUCTURE",
+        "sequenceId": "A",
+        "hsps": [
             {
-                "queryStart" : 1, "bitScore" : 394,
-                "positive" : 194, "subjectStart" : 1,
-                "subjectLength" : 194, "score" : 1011,
-                "gaps" : 0, "expect" : 9.158872112842061e-110,
-                "midline" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
-                            "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
-                            "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
-                            "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
-                            "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
-                            "RLYGASGNP",
-                "queryAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
-                                   "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
-                                   "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
-                                   "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
-                                   "LRAERVQFKVDLRNERSQRALEALGAVREG" +
-                                   "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
-                                   "ARLEARLYGASGNP",
-                "identity" : 194,
-                "subjectAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
-                                     "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
-                                     "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
-                                     "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
-                                     "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
-                                     "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
-                                     "YSVLKEEWPGVKARLEARLYGASGNP"
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
                 }
             ],
-        "id" : "2Z0Z",
-        "title" : "gnl|pdb|2Z0Z|A crystal structure of putative" +
-                  " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
-                  " putative uncharacterized protein ttha1799;" +
-                  " EC: 2.3.1.128"}
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"}
     test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYR" + \
                     "FLSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGK" + \
                     "EVAGRISVIAPEPEHAKLELGTMLFKPFWGSPANKE" + \
@@ -146,7 +146,7 @@ def test_get_structure_features_2z0z():
     pdb_sequence = make_sequence('2Z0Z', test_sequence, 'pdb')
     pdb_sequence['report_id'] = report_id
     user_sequence_id = storage.insert('sequences', user_sequence)
-    pdb_sequence_id = storage.insert('sequences', pdb_sequence)
+    storage.insert('sequences', pdb_sequence)
 
     eq_(len(storage.find('reports', {})), 1)
     eq_(len(storage.find('sequences', {})), 2)
@@ -164,26 +164,45 @@ def test_get_structure_features_2z0z():
 @with_setup(setup, teardown)
 def test_get_structure_features_3im0():
     test_blast_hit = {
-        "hit_type" : "STRUCTURE",
-        "sequenceId" : "A",
-        "hsps" : [
+        "hit_type": "STRUCTURE",
+        "sequenceId": "A",
+        "hsps": [
             {
-                "queryStart" : 1,
-                "bitScore" : 479,
-                "positive" : 243,
-                "subjectStart" : 2,
-                "subjectLength" : 252,
-                "score" : 1232,
-                "gaps" : 0,
-                "expect" : 3.493751990017262e-135,
-                "midline" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE",
-                "queryAlignment" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARggkhggtfighgAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE",
-                "identity" : 243,
-                "subjectAlignment" : "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE"
+                "queryStart": 1,
+                "bitScore": 479,
+                "positive": 243,
+                "subjectStart": 2,
+                "subjectLength": 252,
+                "score": 1232,
+                "gaps": 0,
+                "expect": 3.493751990017262e-135,
+                "midline": "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKN" +
+                           "SGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKH" +
+                           "GGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKI" +
+                           "PGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLD" +
+                           "GESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQ" +
+                           "VAYFTNFQMKKYE",
+                "queryAlignment": "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV" +
+                                  "KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEV" +
+                                  "FYPKGFDFARggkhggtfighgAASGYQHSKTGASNRIM" +
+                                  "WQEKGGVIDYIYPPSDLKQKIPGLDPEGHGIGFFQDDFK" +
+                                  "NALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKK" +
+                                  "EVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYF" +
+                                  "TNFQMKKYE",
+                "identity": 243,
+                "subjectAlignment": "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKR" +
+                                    "VVKAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITF" +
+                                    "AWEVFYPKGFDFARGGKHGGTFIGHGAASGYQHSKTG" +
+                                    "ASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHGI" +
+                                    "GFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDG" +
+                                    "ESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGG" +
+                                    "PLPSPKNQVAYFTNFQMKKYE"
             }
         ],
-        "id" : "3GNE",
-        "title" : "gnl|pdb|3GNE|A crystal structure of alginate lyase val-1 from chlorella virus (LYASE 17-MAR-09 3GNE ); val-1; EC: 4.2.2.3"
+        "id": "3GNE",
+        "title": "gnl|pdb|3GNE|A crystal structure of alginate lyase val-1 " +
+                 "from chlorella virus (LYASE 17-MAR-09 3GNE ); val-1; EC: " +
+                 "4.2.2.3"
     }
     test_seq_3im0 = "NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANP" +\
                     "GVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIGHGAASGYQ" +\
@@ -209,7 +228,7 @@ def test_get_structure_features_3im0():
     pdb_sequence = make_sequence('3gne', test_seq_3gne, 'pdb')
     pdb_sequence['report_id'] = report_id
     user_sequence_id = storage.insert('sequences', user_sequence)
-    pdb_sequence_id = storage.insert('sequences', pdb_sequence)
+    storage.insert('sequences', pdb_sequence)
 
     eq_(len(storage.find('reports', {})), 1)
     eq_(len(storage.find('sequences', {})), 2)
@@ -219,9 +238,6 @@ def test_get_structure_features_3im0():
                                              test_seq_3gne, 94)
     eq_(ac_code, '3GNE')
     eq_(source, 'pdb')
-
-    # The source sequence must be taken from the same source as the blast. An
-    # error was caused by the task using mrs instead of whatif. See #170.
 
     features = storage.find('features', {
         'sequence_id': user_sequence_id,
@@ -238,3 +254,113 @@ def test_get_structure_features_3im0():
     })
     eq_(len(features), 1)
     eq_(features[0]['score'], -153.84479999999999)
+
+
+@with_setup(setup, teardown)
+def test_get_structure_features_p00439_s310y():
+    test_blast_hit = {
+        "hit_type": "STRUCTURE",
+        "sequenceId": "A",
+        "hsps": [{
+            "queryStart": 118,
+            "bitScore": 612,
+            "positive": 307,
+            "subjectStart": 1,
+            "subjectLength": 307,
+            "score": 1579,
+            "gaps": 0,
+            "expect": 7.669179169471023e-175,
+            "midline": 'VPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFADIAYNYR' +
+                       'HGQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYNHIFPLLEKYCGFHE' +
+                       'DNIPQLEDVSQFLQTCTGFRLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGS' +
+                       'KPMYTPEPDICHELLGHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIY' +
+                       'WFTVEFGLCKQGDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNY' +
+                       'TVTEFQPLYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL',
+            "queryAlignment": 'VPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFA' +
+                              'DIAYNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYN' +
+                              'HIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGFRLRPVAGLLSSR' +
+                              'DFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELLGHVPLFSDR' +
+                              'SFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQGDSIKA' +
+                              'YGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPLYY' +
+                              'VAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL',
+            "identity": 307,
+            "subjectAlignment": 'VPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQ' +
+                                'FADIAYNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHAC' +
+                                'YEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGFRLRPVA' +
+                                'GLLSSRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELLG' +
+                                'HVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFG' +
+                                'LCKQGDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQ' +
+                                'NYTVTEFQPLYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYT' +
+                                'QRIEVL'
+        }],
+        "id": "1DMW",
+        "title": "gnl|pdb|1DMW|A crystal structure of double truncated human" +
+                 "phenylalanine hydroxylase with bound " +
+                 "7,8-dihydro-l-biopterin (OXIDOREDUCTASE 15-DEC-99 1DMW ); " +
+                 "phenylalanine hydroxylase;"
+    }
+    test_seq_user = 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAKVLRLF' +\
+                    'EENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRHDIGATVHELS' +\
+                    'RDKKKDTVPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFADIA' +\
+                    'YNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYNHIFPLLEKYCGFH' +\
+                    'EDNIPQLEDVSQFLQTCTGFRLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKP' +\
+                    'MYTPEPDICHELLGHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVE' +\
+                    'FGLCKQGDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPL' +\
+                    'YYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVLDNTQQLKILADSINSE' +\
+                    'IGILCSALQKIK'
+    test_seq_pdb = 'VPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFADIAYNYRHGQP' +\
+                   'IPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYNHIFPLLEKYCGFHEDNIPQLED' +\
+                   'VSQFLQTCTGFRLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICH' +\
+                   'ELLGHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQGDSIK' +\
+                   'AYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPLYYVAESFNDAKE' +\
+                   'KVRNFAATIPRPFSVRYDPYTQRIEVL'
+
+    report = make_report(test_seq_user, 39, 'R')
+
+    report_id = storage.insert('reports', report)
+    user_sequence = make_sequence('p000439', test_seq_user, 'user')
+    user_sequence['report_id'] = report_id
+    pdb_sequence = make_sequence('1DMW', test_seq_pdb, 'pdb')
+    pdb_sequence['report_id'] = report_id
+    user_sequence_id = storage.insert('sequences', user_sequence)
+    storage.insert('sequences', pdb_sequence)
+
+    eq_(len(storage.find('reports', {})), 1)
+    eq_(len(storage.find('sequences', {})), 2)
+
+    from hope.tasks import get_structure_features
+    ac_code, source = get_structure_features(test_blast_hit, report_id,
+                                             test_seq_user, 310)
+    eq_(ac_code, '1DMW')
+    eq_(source, 'pdb')
+
+    features = storage.find('features', {
+        'sequence_id': user_sequence_id, 'type_': 'HELIX', 'source': 'whatif',
+        'beg': {'$lte': 310}, 'end': {'$gte': 310}
+    })
+    eq_(len(features), 1)
+
+    features = storage.find('features', {
+        'sequence_id': user_sequence_id, 'type_': 'TURN', 'source': 'whatif',
+        'beg': {'$lte': 310}, 'end': {'$gte': 310}
+    })
+    eq_(len(features), 0)
+
+    features = storage.aggregate('features', [
+        {'$group': {'_id': '$type_', 'number': {'$sum': 1}}}
+    ])
+
+    features = {f['_id']: f['number'] for f in features}
+    eq_(features['PSI'], 614)
+    eq_(features['PHI'], 614)
+    eq_(features['SALT_BRIDGE'], 168)
+    eq_(features['HELIX'], 30)
+    eq_(features['TURN'], 48)
+    eq_(features['METAL'], 16)
+    eq_(features['SPATIAL'], 2140)
+    eq_(features['LIGAND'], 26)
+    eq_(features['SOLVENT_ACCESS'], 614)
+    eq_(features['HYDROGEN_BOND'], 308)
+    eq_(features['STRAND'], 16)
+    eq_(features['BACKBONE_HYDROGEN_BOND'], 852)
+    eq_(len(storage.find('features', {'sequence_id': user_sequence_id})), 2723)

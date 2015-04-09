@@ -450,7 +450,18 @@
 {# secondary structure report #}
 
 {% if is_empty %}
-  {% set ft_helix = residue.get_features("HELIX")|first|default(None) %}
+  {% set ft_helix = residue.get_features("HELIX") %}
+  {% set ft_helix = ft_helix|sort(reverse=True, attribute="source") %}
+  {% set ft_helix = ft_helix|first|default(None) %}
+
+  {% set ft_strand = residue.get_features("STRAND") %}
+  {% set ft_strand = ft_strand|sort(reverse=True, attribute="source") %}
+  {% set ft_strand = ft_strand|first|default(None) %}
+
+  {% set ft_turn = residue.get_features("TURN") %}
+  {% set ft_turn = ft_turn|sort(reverse=True, attribute="source") %}
+  {% set ft_turn = ft_turn|first|default(None) %}
+
   {% if ft_helix %}
     {% if report.mutant.letter == 'P' %}
       {% if residue.in_structural_element("HELIX", 1, 3) %}
@@ -509,10 +520,7 @@
         prefer α-helices as secondary structure.
       </p>
     {% endif %}
-  {% endif %}
-
-  {% set ft_strand = residue.get_features("STRAND")|first|default(None) %}
-  {% if ft_strand %}
+  {% elif ft_strand %}
     {% if report.wildtype.letter in 'VITWYF' and
           not report.mutant.letter in 'VITWYF' %}
       {% if ft_strand['source'] == 'whatif' %}
@@ -538,10 +546,7 @@
         </p>
       {% endif %}
     {% endif %}
-  {% endif %}
-
-  {% set ft_turn = residue.get_features("TURN")|first|default(None) %}
-  {% if ft_turn %}
+  {% elif ft_turn %}
     {% if report.wildtype.letter in 'DGPNS' and
           not report.mutant.letter in 'DGPNS' %}
       {% if ft_turn['source'] == 'whatif' %}

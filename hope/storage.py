@@ -101,7 +101,8 @@ class Storage(object):
         if len(documents) == 0:
             raise ValueError("Document list is empty. Nothing to insert.")
 
-        _log.info("Inserting documents into '{}'".format(collection))
+        _log.info("Inserting {} documents into '{}'".format(len(documents),
+                                                            collection))
         return self._db[collection].insert(documents)
 
     def update(self, collection, selector, options):

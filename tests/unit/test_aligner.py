@@ -44,26 +44,26 @@ def test_align_features(mock_mrs_clustal):
 @patch('hope.domain.aligner.mrs_clustal')
 @with_setup(setup, teardown)
 def test_align_features_3imo_torsion_angles(mock_mrs_clustal):
-    alignment = {'user': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +\
-                         'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +\
-                         'HGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHG' +\
-                         'IGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKE' +\
-                         'VLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE--' +\
-                         '-------------------------------------------------' +\
-                         '-------------------------------------------------' +\
-                         '-------------------------------------------------' +\
-                         '-------------------------------------------------' +\
+    alignment = {'user': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +
+                         'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +
+                         'HGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHG' +
+                         'IGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKE' +
+                         'VLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE--' +
+                         '-------------------------------------------------' +
+                         '-------------------------------------------------' +
+                         '-------------------------------------------------' +
+                         '-------------------------------------------------' +
                          '--------------------------------------------',
-                 'source': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNS' +\
-                           'GTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGG' +\
-                           'TFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGL' +\
-                           'DPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESY' +\
-                           'VIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFT' +\
-                           'NFQMKKYENVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV' +\
-                           'KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDF' +\
-                           'ARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSD' +\
-                           'LKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGI' +\
-                           'PQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSP' +\
+                 'source': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNS' +
+                           'GTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGG' +
+                           'TFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGL' +
+                           'DPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESY' +
+                           'VIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFT' +
+                           'NFQMKKYENVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV' +
+                           'KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDF' +
+                           'ARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSD' +
+                           'LKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGI' +
+                           'PQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSP' +
                            'KNQVAYFTNFQMKKY'}
 
     mock_mrs_clustal.clustalw.return_value = alignment
@@ -268,3 +268,105 @@ def test_create_alignment_lookup_2Z0Z():
     src_alignment = 'MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVREGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP'
     lt = _create_alignment_lookup(usr_alignment, src_alignment)
     eq_(len(lt), 194)
+
+
+@patch('hope.domain.aligner.mrs_clustal')
+def test_align_features_p00439_s310y(mock_mrs_clustal):
+    alignment = {'user': 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAK' +
+                         'VLRLFEENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRH' +
+                         'DIGATVHELSRDKKKDTVPWFPRTIQELDRFANQILSYGAELDADHPGFK' +
+                         'DPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKT' +
+                         'HACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGFRLRPVAGLLS' +
+                         'SRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELLGHVPLFSDRSFA' +
+                         'QFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQGDSIKAYGAGLLSS' +
+                         'FGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPLYYVAESFNDAKEKVR' +
+                         'NFAATIPRPFSVRYDPYTQRIEVLDNTQQLKILADSINSEIGILCSALQK' +
+                         'IK',
+                 'source': '------------------------------------------------' +
+                           '------------------------------------------------' +
+                           '---------------------VPWFPRTIQELDRFANQILSYGAELDA' +
+                           'DHPGFKDPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFK' +
+                           'TLKSLYKTHACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGF' +
+                           'RLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELL' +
+                           'GHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQ' +
+                           'GDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQP' +
+                           'LYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL--------' +
+                           '--------------------'}
+    mock_mrs_clustal.clustalw.return_value = alignment
+
+    features = [
+        {'beg': 1, 'end': 7, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 8, 'end': 16, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 17, 'end': 22, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 23, 'end': 25, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 26, 'end': 34, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 35, 'end': 50, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 51, 'end': 63, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 64, 'end': 84, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 85, 'end': 86, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 87, 'end': 100, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 101, 'end': 109, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 110, 'end': 121, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 122, 'end': 123, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 124, 'end': 127, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 128, 'end': 133, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 134, 'end': 141, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 142, 'end': 144, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 145, 'end': 148, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 149, 'end': 165, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 166, 'end': 172, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 173, 'end': 173, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 174, 'end': 177, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 178, 'end': 179, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 180, 'end': 193, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 194, 'end': 197, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 198, 'end': 210, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 211, 'end': 215, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 216, 'end': 219, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 220, 'end': 221, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 222, 'end': 225, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 226, 'end': 227, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 228, 'end': 231, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 232, 'end': 233, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 234, 'end': 240, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 241, 'end': 245, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 246, 'end': 249, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 250, 'end': 251, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 252, 'end': 255, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 256, 'end': 267, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 268, 'end': 272, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 273, 'end': 274, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 275, 'end': 287, 'source': 'whatif', 'type_': 'HELIX'},
+        {'beg': 288, 'end': 294, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 295, 'end': 298, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 299, 'end': 302, 'source': 'whatif', 'type_': 'TURN'},
+        {'beg': 303, 'end': 306, 'source': 'whatif', 'type_': 'STRAND'},
+        {'beg': 307, 'end': 307, 'source': 'whatif', 'type_': 'TURN'}]
+
+    user_sequence = 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAKVLRLF' +\
+                    'EENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRHDIGATVHELS' +\
+                    'RDKKKDTVPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFADIA' +\
+                    'YNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYNHIFPLLEKYCGFH' +\
+                    'EDNIPQLEDVSQFLQTCTGFRLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKP' +\
+                    'MYTPEPDICHELLGHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVE' +\
+                    'FGLCKQGDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPL' +\
+                    'YYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVLDNTQQLKILADSINSE' +\
+                    'IGILCSALQKIK'
+    source_sequence = 'VPWFPRTIQELDRFANQILSYGAELDADHPGFKDPVYRARRKQFADIAYNYRH' +\
+                      'GQPIPRVEYMEEEKKTWGTVFKTLKSLYKTHACYEYNHIFPLLEKYCGFHEDN' +\
+                      'IPQLEDVSQFLQTCTGFRLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKPM' +\
+                      'YTPEPDICHELLGHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTV' +\
+                      'EFGLCKQGDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEF' +\
+                      'QPLYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL'
+
+    aligned_features = align_features(user_sequence, source_sequence, features)
+
+    eq_(len(aligned_features), 47)
+    eq_(aligned_features[0]['beg'], 118)
+    eq_(aligned_features[0]['end'], 124)
+    eq_(aligned_features[0]['source_beg'], 1)
+    eq_(aligned_features[0]['source_end'], 7)
+    eq_(aligned_features[23]['beg'], 297)
+    eq_(aligned_features[23]['end'], 310)
+    eq_(aligned_features[23]['source_beg'], 180)
+    eq_(aligned_features[23]['source_end'], 193)

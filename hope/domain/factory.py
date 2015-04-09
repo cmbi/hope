@@ -48,6 +48,9 @@ def make_point_feature(type_, source, position):
         return None
     assert position > 0
     feature['position'] = position
+
+    _log.debug("Making range feature for '{}' at {}".format(type_, position))
+
     return feature
 
 
@@ -58,6 +61,10 @@ def make_range_feature(type_, source, beg, end):
     assert beg > 0
     feature['beg'] = beg
     feature['end'] = end
+
+    _log.debug("Making range feature for '{}' at {} to {}".format(
+        type_, beg, end))
+
     return feature
 
 
@@ -71,6 +78,10 @@ def make_contact_feature(type_, source, pos_from, pos_to):
 
     feature['pos_from'] = pos_from
     feature['pos_to'] = pos_to
+
+    _log.debug("Making contact feature for '{}' from {} to {}".format(
+        type_, pos_from, pos_to))
+
     return feature
 
 
@@ -81,8 +92,6 @@ def _make_feature(type_, source):
     if type_ in _IGNORED_TYPES:
         _log.debug("'{}' is in the ignore list".format(type_))
         return None
-
-    _log.debug("Making feature for '{}'".format(type_))
 
     if type_ not in _TYPE_CLASS_LOOKUP:
         raise ValueError("Unrecognised type '{}' unrecognised".format(type_))
