@@ -381,8 +381,8 @@ Feature: Report for P22681
        The 3D-structure of your protein of interest is known. Information from
        this 3D-structure will be obtained using WHAT IF Web services, the
        UniProt database and a series of DAS-servers. The structural information
-       was obtained from the analysis of PDB-file 2Y1N. Annotations about this
-       protein were obtained from UniProt-entry CBL_HUMAN. See the method page
+       was obtained from the analysis of PDB: 2JUJ. Annotations about this
+       protein were obtained from UniProt entry CBL_HUMAN. See the method page
        for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -421,16 +421,27 @@ Feature: Report for P22681
       """
     And the section 'Domains' should contain:
       """
-      The mutated residue is located on the surface of a domain with unknown
-      function. The residue was not found to be in contact with other domains
-      within the used structure. However, contact with other molecules is still
-      possible and might be affected by this mutation.
+       This residue is part of an interpro domain named Adaptor Protein Cbl (
+       IPR024162 ).  This domain is annotated with the following Gene-Ontology
+       (GO) terms to indicate its function: Ubiquitin-Protein Transferase
+       Activity ( GO:0004842 ) More broadly speaking, these GO annotations
+       indicate the domain has a function in: Transferase Activity ( GO:0016740
+       ) The mutated residue is located in a domain that is important for the
+       activity of the protein and in contact with residues in another domain.
+       It is possible that this interaction is important for the correct
+       function of the protein. The mutation can affect this interaction and as
+       such affect protein function.  The mutated residue is located in a
+       domain that is important for the activity of the protein and in contact
+       with another domain that is also important for the activity. The
+       interaction between these domains could be disturbed by the mutation,
+       which might affect the function of the protein.
       """
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Undefined effect . See the ExPASy site about this variant:
-      VAR_057213 . The variant is annotated with severity: POLYMORPHISM.
+      description: In dbSNP:rs17122769. . See the ExPASy site about this
+      variant: VAR_057213 . The variant is annotated with severity:
+      POLYMORPHISM .
       """
     And the section 'Amino Acid Properties' should contain:
       """
