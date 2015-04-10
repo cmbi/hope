@@ -58,7 +58,7 @@ a.amino_acid.selected > div.thumbnail {
 
 .slick-prev:before,
 .slick-next:before {
-  color: black !important;
+  color: #999 !important;
 }
 
 /* pagination */

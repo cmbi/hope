@@ -1,10 +1,10 @@
 {% set movies = report.get_movies() %}
 
-<div class="movies" style="padding: 10px; margin: 0 20px; background: #000;">
+<div class="movies" style="padding: 10px; margin: 0 20px; background: #eee;">
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=movies['turning.gif']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Close-up of the mutation. Both the wild-type and mutant side chain are
       shown in green and red respectively. The rest of the protein is show in
       grey.
@@ -13,7 +13,7 @@
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=movies['morphing.gif']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Close-up of the mutation, same colours as animation 1. The animation
       shows alternating the wild-type side chain and the mutant side chain.
     </p>

@@ -1,10 +1,10 @@
 {% set images = report.get_stills() %}
 
-<div class="images" style="padding: 10px; margin: 0 20px; background: #000;">
+<div class="images" style="padding: 10px; margin: 0 20px; background: #eee;">
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=images['overview.png']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Overview of the protein in ribbon-presentation. The protein is coloured
       by element; α-helix=blue, β-strand = red, turn=green, 3/10 helix=yellow
       and random coil=cyan. Other molecules in the complex are coloured grey
@@ -14,7 +14,7 @@
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=images['grey.png']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Overview of the protein in ribbon-presentation. The protein is coloured
       grey, the side chain of the mutated residue is coloured magenta and shown
       as small balls.
@@ -23,7 +23,7 @@
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=images['zoom.png']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Close-up of the mutation. The protein is coloured grey, the side chains
       of both the wild-type and the mutant residue are shown and coloured green
       and red respectively.
@@ -32,7 +32,7 @@
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=images['zoom2.png']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
       Close-up of the mutation (seen from a slightly different angle). The
       protein is coloured grey, the side chains of both the wild-type and the
       mutant residue are shown and coloured green and red respectively.
@@ -41,7 +41,7 @@
   <div>
     <img style="display: block; margin: auto;"
          src="{{ url_for('report.yasara_file', filename=images['zoom3.png']) }}">
-    <p style="color: #fff;">
+    <p style="color: #000;">
        Close-up of the mutation (seen from a slightly different angle). The
        protein is coloured grey, the side chains of both the wild-type and the
        mutant residue are shown and coloured green and red respectively.
