@@ -32,6 +32,26 @@
         <th>Best SU</th>
         <td>{{ report['best_blast_su']['id'] }}</td>
       </tr>
+      <tr>
+        <th>Structure</th>
+        <td>
+          {% if sequences|selectattr('source', 'equalto', 'yasara')|list|length == 1 %}
+            Model
+            <a href="{{ url_for('admin.download_structure',
+                                report_id=report._id.__str__()) }}">
+              <i class="fa fa-download"></i></a>
+            </a>
+          {% elif report['best_blast_pdb']['id'] %}
+            Template
+            <a href="{{ url_for('admin.download_structure',
+                                report_id=report._id.__str__()) }}">
+              <i class="fa fa-download"></i></a>
+            </a>
+          {% else %}
+            No structure information available.
+          {% endif %}
+        </td>
+      </tr>
     </tbody>
   </table>
 

@@ -1,11 +1,12 @@
 import logging
 
 from bson.objectid import ObjectId
-from flask import Blueprint, flash, render_template, request
+from flask import abort, Blueprint, flash, render_template, request, Response
 from flask.ext.paginate import Pagination
 
 from hope.storage import storage
 from hope.domain.report import get_status
+from hope.services.whatif import whatif
 
 
 _log = logging.getLogger(__name__)
@@ -87,8 +88,10 @@ def info(report_id):
     pagination = Pagination(page=page, total=total, per_page=per_page,
                             record_name='reports', bs_version=3)
 
+    sequences = storage.find('sequences', {'report_id': report['_id']})
+
     return render_template('admin/info.html', report=report, features=features,
-                           pagination=pagination, q=q)
+                           sequences=sequences, pagination=pagination, q=q)
 
 
 @bp.route('/errors/<report_id>/', methods=['GET'])
@@ -98,6 +101,27 @@ def errors(report_id):
     statuses = filter(lambda ts: ts['status'] == 'FAILURE', statuses)
 
     return render_template('admin/errors.html', failures=statuses)
+
+
+@bp.route('/download/structure/<report_id>.pdb', methods=['GET'])
+def download_structure(report_id):
+    _log.info("Downloading structure for report '{}'".format(report_id))
+
+    sequence = storage.find_one('sequences', {
+        'report_id': ObjectId(report_id),
+        'source': 'yasara'})
+
+    if sequence:
+        ac_code = sequence['accession_code']
+    else:
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+        if not report or not report['best_blast_pdb']:
+            abort(404)
+        ac_code = report['best_blast_pdb']['id']
+    _log.debug("Downloading PDB for accession code '{}'".format(ac_code))
+    pdb_data = whatif.call('DownloadPDB', ac_code)
+
+    return Response(pdb_data, mimetype='chemical/x-pdb')
 
 
 def _parse_filter(q):
