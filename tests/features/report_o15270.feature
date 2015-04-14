@@ -37,16 +37,7 @@ Feature: Report for O15270
       In case a 3D-structure/model is available you will also find images and
       animations in the report.
       """
-    And the section 'Contacts' should contain:
-      """
-      According to the PISA-database, the mutated residue is involved in a
-      multimer contact. The PISA-database contains protein assemblies that are
-      highly likely to be biologically relevant. The mutation introduces a
-      bigger residue at this position, this can disturb the multimeric
-      interactions. A more hydrophobic residue is introduced here. Any
-      hydrogenbonds that could be made by the wildtype residue to other
-      monomers will be lost now and affect the multimeric contacts.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
       The wild-type residue is a glycine, the most flexible of all residues.
@@ -114,10 +105,41 @@ Feature: Report for O15270
     And the section 'Structure' is not included
     And the section 'Conservation' should contain:
       """
-      The wildtype residue was not conserved. Mutation into other residue types
-      could occur without damaging the protein.
+      The wild-type residue is not conserved at this position. Your mutant
+      residue was not among the residue types observed at this position in
+      other, homologous sequences which might indicate that the mutation is
+      possibly damaging to the protein. Your mutant residue is located near a
+      highly conserved position.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      This residue is part of an interpro domain named Aminotransferase, Class
+      I/classii ( IPR004839 ).  This domain is annotated with the following
+      Gene-Ontology (GO) terms to indicate its function: Pyridoxal Phosphate
+      Binding ( GO:0030170 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Cofactor Binding ( GO:0048037 )
+      Binding ( GO:0005488 ) Ion Binding ( GO:0043167 ) This residue is part of
+      an interpro domain named Pyridoxal Phosphate-Dependent Transferase (
+      IPR015424 ).  This residue is part of an interpro domain named Pyridoxal
+      Phosphate-Dependent Transferase, Major Region, Subdomain 1 ( IPR015421 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Pyridoxal Phosphate Binding ( GO:0030170 )
+      Catalytic Activity ( GO:0003824 ) More broadly speaking, these GO
+      annotations indicate the domain has a function in: Cofactor Binding (
+      GO:0048037 ) Binding ( GO:0005488 ) Ion Binding ( GO:0043167 )
+      Molecular_function ( GO:0003674 ) The mutated residue is located in a
+      domain that is important for binding of other molecules. The mutated
+      residue is in contact with residues in another domain. It is possible
+      that the mutation disturbs these contacts.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is also important for binding.
+      The mutation might disturb the interaction between these two domains and
+      as such affect the function of the protein.  The mutated residue is
+      located in a domain that is important for binding of other molecules and
+      in contact with residues in a domain that is important for the activity
+      of the protein. The mutation might affect this interaction and thereby
+      disturb signal transfer from binding domain to the activity domain.
+      """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
