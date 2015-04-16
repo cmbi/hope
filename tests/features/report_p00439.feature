@@ -429,15 +429,20 @@ Feature: Report for P00439
       """
     And the section 'Active Sites' is not included
     And the section 'Contacts' is not included
-    And the section 'Structure' is not included
+    And the section 'Structure' should contain:
+      """
+      In the 3D-structure can be seen that the wild-type residue is located in
+      an α-helix. The mutation converts the wild-type residue in a residue that
+      does not prefer α-helices as secondary structure.
+      """
     And the section 'Conservation' should contain:
       """
-      The wild-type residue is very conserved, but a few other residue types
-      have been observed at this position too. Neither your mutant residue nor
-      another residue type with similar properties was observed at this
-      position in other homologous sequences. Based on conservation scores this
-      mutation is probably damaging to the protein. Your mutant residue is
-      located near a highly conserved position.
+       Only this residue type was found at this position. Mutation of a 100%
+       conserved residue is usually damaging for the protein.  The mutant
+       residue, however, has some properties in common with the wild-type
+       residue. This mutation might occur in some rare cases, but it's more
+       likely that the mutation is damaging to the protein.  Your mutant
+       residue is located near a highly conserved position.
       """
     And the section 'Domains' should contain:
       """
