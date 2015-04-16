@@ -133,11 +133,23 @@ Feature: Report for P51659
       """
     And the section 'Domains' should contain:
       """
-      The mutated residue is located on the surface of a domain with unknown
-      function. The residue was not found to be in contact with other domains
-      of which the function is known within the used structure. However,
-      contact with other molecules or domains is still possible and might be
-      affected by this mutation.
+      This residue is part of an interpro domain named Short-Chain
+      Dehydrogenase/reductase Sdr ( IPR002198 ).  This domain is annotated with
+      the following Gene-Ontology (GO) terms to indicate its function:
+      Oxidoreductase Activity ( GO:0016491 ) More broadly speaking, these GO
+      annotations indicate the domain has a function in: Catalytic Activity (
+      GO:0003824 ) This residue is part of an interpro domain named Polyketide
+      Synthase, Ketoreductase Domain ( IPR013968 ).  This residue is part of an
+      interpro domain named Nad(p)-Binding Domain ( IPR016040 ).  The mutated
+      residue is located in a domain that is important for the activity of the
+      protein and in contact with residues in another domain. It is possible
+      that this interaction is important for the correct function of the
+      protein. The mutation can affect this interaction and as such affect
+      protein function. The mutated residue is located in a domain that is
+      important for the activity of the protein and in contact with another
+      domain that is also important for the activity. The interaction between
+      these domains could be disturbed by the mutation, which might affect the
+      function of the protein.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
