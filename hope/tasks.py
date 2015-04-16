@@ -320,9 +320,15 @@ def get_hssp_features(structure_model_data, report_id):
     # Get the HSSP features using either the PDB id as input, or the model's
     # sequence.
     if structure_model_data[1] == 'pdb':
-        sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
-        features = HsspFeatureProvider.get_features('pdb_id',
-                                                    structure_model_data[0])
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+        best_pdb = report['best_blast_pdb']
+        assert best_pdb is not None
+        chain = best_pdb['sequenceId']
+
+        sequence = WhatifSequenceProvider.get_sequence(
+            structure_model_data[0], chain)
+        features = HsspFeatureProvider.get_features(
+            'pdb_id', structure_model_data[0])
     elif structure_model_data[1] == 'yasara':
         sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         features = HsspFeatureProvider.get_features('sequence', sequence)

@@ -15,9 +15,9 @@ _log = logging.getLogger(__name__)
 class Gateway(object):
     @classmethod
     def insert_sequence(cls, accession_code, source, report_id):
-        if source == 'mrs' or source == 'pdb':
+        if source == 'mrs':
             raw_sequence = MrsSequenceProvider.get_sequence(accession_code)
-        elif source == 'yasara':
+        elif source == 'yasara' or source == 'pdb':
             raw_sequence = WhatifSequenceProvider.get_sequence(accession_code)
         elif source == 'swissprot' or source == 'uniprot':
             raw_sequence = UniprotSequenceProvider.get_sequence(accession_code)
@@ -39,7 +39,7 @@ class Gateway(object):
 
         if sequence is None:
             raise Exception("'{}' sequence with id {} not found".format(
-                        source, report_id))
+                            source, report_id))
 
         # Set the sequence id on each feature
         map(lambda f: f.update({'sequence_id': sequence['_id']}), features)

@@ -49,7 +49,7 @@ def make_point_feature(type_, source, position):
     assert position > 0
     feature['position'] = position
 
-    _log.debug("Making range feature for '{}' at {}".format(type_, position))
+    _log.debug("Making point feature for '{}' at {}".format(type_, position))
 
     return feature
 

@@ -85,17 +85,21 @@ def test_blast_swissprot_uniprot_best_is_none(mock_select_best_uniprot,
 
 @patch('hope.tasks.align_features')
 @patch('hope.tasks.Gateway')
+@patch('hope.tasks.storage')
+@patch('hope.tasks.ObjectId')
 @patch('hope.tasks.UserSequenceProvider')
 @patch('hope.tasks.WhatifSequenceProvider')
 @patch('hope.tasks.HsspFeatureProvider')
 @with_setup(setup, teardown)
 def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
-                           mock_gateway, mock_align_features):
+                           mock_object_id, mock_storage, mock_gateway,
+                           mock_align_features):
     mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
+    mock_storage.find_one.return_value = {'best_blast_pdb': {'sequenceId': 'A'}}
 
     get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
-    mock_whatif_sp.get_sequence.assert_called_with('2RHW')
+    mock_whatif_sp.get_sequence.assert_called_with('2RHW', 'A')
     mock_hssp_fp.get_features.assert_called_with('pdb_id', '2RHW')
 
     mock_whatif_sp.reset_mock()
@@ -116,42 +120,42 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
 def test_get_structure_features(mock_whatif_fp, mock_mrs_sp, mock_user_sp,
                                 mock_gateway, mock_align_features):
     test_blast_hit = {
-        "hit_type" : "STRUCTURE",
-        "sequenceId" : "A",
-        "hsps" : [
+        "hit_type": "STRUCTURE",
+        "sequenceId": "A",
+        "hsps": [
             {
-                "queryStart" : 1, "bitScore" : 394,
-                "positive" : 194, "subjectStart" : 1,
-                "subjectLength" : 194, "score" : 1011,
-                "gaps" : 0, "expect" : 9.158872112842061e-110,
-                "midline" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
-                            "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
-                            "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
-                            "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
-                            "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
-                            "RLYGASGNP",
-                "queryAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
-                                   "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
-                                   "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
-                                   "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
-                                   "LRAERVQFKVDLRNERSQRALEALGAVREG" +
-                                   "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
-                                   "ARLEARLYGASGNP",
-                "identity" : 194,
-                "subjectAlignment" : "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
-                                     "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
-                                     "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
-                                     "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
-                                     "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
-                                     "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
-                                     "YSVLKEEWPGVKARLEARLYGASGNP"
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
                 }
             ],
-        "id" : "2Z0Z",
-        "title" : "gnl|pdb|2Z0Z|A crystal structure of putative" +
-                  " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
-                  " putative uncharacterized protein ttha1799;" +
-                  " EC: 2.3.1.128"}
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"}
     test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
                     "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
                     "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
@@ -173,8 +177,7 @@ def test_get_structure_features(mock_whatif_fp, mock_mrs_sp, mock_user_sp,
                                             'LRAERVQFKVDLRNERSQRALEALGAVREG' +\
                                             'VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK' +\
                                             'ARLEARLYGASGNP'
-    features = get_structure_features(test_blast_hit, 'fake-report-id',
-                                      test_sequence, 39)
+    get_structure_features(test_blast_hit, 'fake-report-id', test_sequence, 39)
 
     mock_gateway.insert_features.assert_has_calls([
         call(test_features, 'pdb', 'fake-report-id'),
