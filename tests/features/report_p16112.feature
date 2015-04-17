@@ -4,6 +4,7 @@ Feature: Report for P16112
   Background: Setup
     Given the uniprot id 'P16112'
 
+  @wip
   Scenario: Mutation V2303M
     Given the mutation 'V2303M'
     When the report is created

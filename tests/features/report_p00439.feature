@@ -4,6 +4,7 @@ Feature: Report for P00439
   Background: Setup
     Given the uniprot id 'P00439'
 
+  @wip
   Scenario: Mutation F55L
     Given the mutation 'F55L'
     When the report is created
@@ -68,6 +69,7 @@ Feature: Report for P00439
       space in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation I65S
     Given the mutation 'I65S'
     When the report is created
@@ -181,6 +183,7 @@ Feature: Report for P00439
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation H170E
     Given the mutation 'H170E'
     When the report is created
@@ -293,6 +296,7 @@ Feature: Report for P00439
       external interactions.
       """
 
+  @wip
   Scenario: Mutation P275L
     Given the mutation 'P275L'
     When the report is created
@@ -396,6 +400,7 @@ Feature: Report for P00439
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation A300S
     Given the mutation 'A300S'
     When the report is created
@@ -503,6 +508,7 @@ Feature: Report for P00439
       the protein.
       """
 
+  @wip
   Scenario: Mutation S310Y
     Given the mutation 'S310Y'
     When the report is created
@@ -608,6 +614,7 @@ Feature: Report for P00439
       not fit.
       """
 
+  @wip
   Scenario: Mutation P314S
     Given the mutation 'P314S'
     When the report is created
@@ -715,6 +722,7 @@ Feature: Report for P00439
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation R408W
     Given the mutation 'R408W'
     When the report is created
@@ -793,6 +801,7 @@ Feature: Report for P00439
       mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation Y414C
     Given the mutation 'Y414C'
     When the report is created
@@ -899,6 +908,7 @@ Feature: Report for P00439
       residue differs.
       """
 
+  @wip
   Scenario: Mutation Y417H
     Given the mutation 'Y417H'
     When the report is created
@@ -969,6 +979,7 @@ Feature: Report for P00439
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation K274E
     Given the mutation 'K274E'
     When the report is created

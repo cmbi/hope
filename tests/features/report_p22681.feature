@@ -4,6 +4,7 @@ Feature: Report for P22681
   Background: Setup
     Given the uniprot id 'P22681'
 
+  @wip
   Scenario: Mutation Q367P
     Given the mutation 'Q367P'
     When the report is created
@@ -92,6 +93,7 @@ Feature: Report for P22681
       new mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation K382E
     Given the mutation 'K382E'
     When the report is created
@@ -195,6 +197,7 @@ Feature: Report for P22681
       interactions.
       """
 
+  @wip
   Scenario: Mutation D390Y
     Given the mutation 'D390Y'
     When the report is created
@@ -299,6 +302,7 @@ Feature: Report for P22681
       mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation R420Q
     Given the mutation 'R420Q'
     When the report is created
@@ -373,6 +377,7 @@ Feature: Report for P22681
       interactions.
       """
 
+  @wip
   Scenario: Mutation V904I
     Given the mutation 'V904I'
     When the report is created

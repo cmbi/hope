@@ -4,6 +4,7 @@ Feature: Report for Q15746
   Background: Setup
     Given the uniprot id 'Q15746'
 
+  @wip
   Scenario: Mutation A1754T
     Given the mutation 'A1754T'
     When the report is created
@@ -78,6 +79,7 @@ Feature: Report for Q15746
       molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation S1759P
     Given the mutation 'S1759P'
     When the report is created
@@ -157,6 +159,7 @@ Feature: Report for Q15746
       hydrophobicity of the wild-type and new mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation A1527V
     Given the mutation 'A1527V'
     When the report is created

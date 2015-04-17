@@ -4,6 +4,7 @@ Feature: Report for P52788
   Background: Setup
     Given the uniprot id 'P52788'
 
+  @wip
   Scenario: Mutation G56S
     Given the mutation 'G56S'
     When the report is created
@@ -82,6 +83,7 @@ Feature: Report for P52788
       structure.
       """
 
+  @wip
   Scenario: Mutation V132G
     Given the mutation 'V132G'
     When the report is created

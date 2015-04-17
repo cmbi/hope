@@ -4,6 +4,7 @@ Feature: Report for P00797
   Background: Setup
     Given the uniprot id 'P00797'
 
+  @wip
   Scenario: Mutation D38N
     Given the mutation 'D38N'
     When the report is created
@@ -46,6 +47,7 @@ Feature: Report for P00797
     And the section 'Variants' is not included
     And the section 'Amino Acid Properties' is not included
 
+  @wip
   Scenario: Mutation S69Y
     Given the mutation 'S69Y'
     When the report is created
@@ -136,6 +138,7 @@ Feature: Report for P00797
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation R33W
     Given the mutation 'R33W'
     When the report is created
@@ -217,6 +220,7 @@ Feature: Report for P00797
       predict whether this residue is buried or not)
       """
 
+  @wip
   Scenario: Mutation Q160K
     Given the mutation 'Q160K'
     When the report is created
@@ -291,6 +295,7 @@ Feature: Report for P00797
       other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation G217R
     Given the mutation 'G217R'
     When the report is created

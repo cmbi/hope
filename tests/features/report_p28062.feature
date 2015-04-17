@@ -4,6 +4,7 @@ Feature: Report for P28062
   Background: Setup
     Given the uniprot id 'P28062'
 
+  @wip
   Scenario: Mutation T75M
     Given the mutation 'T75M'
     When the report is created
@@ -90,6 +91,7 @@ Feature: Report for P28062
       of the protein and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation Q49K
     Given the mutation 'Q49K'
     When the report is created
@@ -170,6 +172,7 @@ Feature: Report for P28062
       protein-complex). The mutant residue is bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation T74S
     Given the mutation 'T74S'
     When the report is created

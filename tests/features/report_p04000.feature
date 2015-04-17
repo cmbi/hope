@@ -4,6 +4,7 @@ Feature: Report for P04000
   Background: Setup
     Given the uniprot id 'P04000'
 
+  @wip
   Scenario: Mutation W177R
     Given the mutation 'W177R'
     When the report is created

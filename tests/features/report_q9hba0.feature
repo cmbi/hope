@@ -4,6 +4,7 @@ Feature: Report for Q9HBA0
   Background: Setup
     Given the uniprot id 'Q9HBA0'
 
+  @wip
   Scenario: Mutation R269C
     Given the mutation 'R269C'
     When the report is created
@@ -98,6 +99,7 @@ Feature: Report for Q9HBA0
       differs.
       """
 
+  @wip
   Scenario: Mutation R269H
     Given the mutation 'R269H'
     When the report is created

@@ -4,6 +4,7 @@ Feature: Report for Q13351
   Background: Setup
     Given the uniprot id 'Q13351'
 
+  @wip
   Scenario: Mutation E325K
     Given the mutation 'E315K'
     When the report is created

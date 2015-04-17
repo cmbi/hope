@@ -4,6 +4,7 @@ Feature: Report for P48740
   Background: Setup
     Given the uniprot id 'P48740'
 
+  @wip
   Scenario: Mutation G687R
     Given the mutation 'G687R'
     When the report is created
@@ -75,6 +76,7 @@ Feature: Report for P48740
       structure.
       """
 
+  @wip
   Scenario: Mutation T21I
     Given the mutation 'T21I'
     When the report is created
@@ -144,6 +146,7 @@ Feature: Report for P48740
       disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation V568A
     Given the mutation 'V568A'
     When the report is created
@@ -212,6 +215,7 @@ Feature: Report for P48740
       space in the core of the protein (or protein-complex).
       """
 
+  @wip
   Scenario: Mutation G679R
     Given the mutation 'G679R'
     When the report is created

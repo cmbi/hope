@@ -4,6 +4,7 @@ Feature: Report for P07320
   Background: Setup
     Given the uniprot id 'P07320'
 
+  @wip
   Scenario: Mutation W43R
     Given the mutation 'W43R'
     When the report is created
@@ -79,6 +80,7 @@ Feature: Report for P07320
       core of the protein.
       """
 
+  @wip
   Scenario: Mutation M102V
     Given the mutation 'M102V'
     When the report is created

@@ -4,6 +4,7 @@ Feature: Report for P13686
   Background: Setup
     Given the uniprot id 'P13686'
 
+  @wip
   Scenario: Mutation T89I
     Given the mutation 'T89I'
     When the report is created
@@ -95,6 +96,7 @@ Feature: Report for P13686
       core of the protein and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation G215R
     Given the mutation 'G215R'
     When the report is created
@@ -165,6 +167,7 @@ Feature: Report for P13686
       structure.
       """
 
+  @wip
   Scenario: Mutation D241N
     Given the mutation 'D241N'
     When the report is created
@@ -241,6 +244,7 @@ Feature: Report for P13686
       mutation.
       """
 
+  @wip
   Scenario: Mutation M264K
     Given the mutation 'M264K'
     When the report is created
@@ -315,6 +319,7 @@ Feature: Report for P13686
       loss of hydrophobic interactions in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation V148M
     Given the mutation 'V148M'
     When the report is created
@@ -384,6 +389,7 @@ Feature: Report for P13686
       not fit.
       """
 
+  @wip
   Scenario: Mutation V200M
     Given the mutation 'V200M'
     When the report is created
@@ -466,6 +472,7 @@ Feature: Report for P13686
       not fit.
       """
 
+  @wip
   Scenario: Mutation V221I
     Given the mutation 'V221I'
     When the report is created

@@ -4,6 +4,7 @@ Feature: Report for Q9HD40
   Background: Setup
     Given the uniprot id 'Q9HD40'
 
+  @wip
   Scenario: Mutation A239T
     Given the mutation 'A239T'
     When the report is created
@@ -65,6 +66,7 @@ Feature: Report for Q9HD40
       hydrophobic interactions in the core of the protein (or protein-complex).
       """
 
+  @wip
   Scenario: Mutation Y334C
     Given the mutation 'Y334C'
     When the report is created

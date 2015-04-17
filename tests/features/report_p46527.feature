@@ -4,6 +4,7 @@ Feature: Report for P46527
   Background: Setup
     Given the uniprot id 'P46527'
 
+  @wip
   Scenario: Mutation P69L
     Given the mutation 'P69L'
     When the report is created

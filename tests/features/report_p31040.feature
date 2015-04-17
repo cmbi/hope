@@ -4,6 +4,7 @@ Feature: Report for P31040
   Background: Setup
     Given the uniprot id 'P31040'
 
+  @wip
   Scenario: Mutation R589W
     Given the mutation 'R589W'
     When the report is created
@@ -117,6 +118,7 @@ Feature: Report for P31040
       core of the protein and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation F33V
     Given the mutation 'F33V'
     When the report is created
@@ -153,6 +155,7 @@ Feature: Report for P31040
       DAS-server was used to predict whether this residue is buried or not)
       """
 
+  @wip
   Scenario: Mutation D38V
     Given the mutation 'D38V'
     When the report is created
@@ -196,6 +199,7 @@ Feature: Report for P31040
       whether this residue is buried or not).
       """
 
+  @wip
   Scenario: Mutation E240Q
     Given the mutation 'E240Q'
     When the report is created
@@ -233,6 +237,7 @@ Feature: Report for P31040
       can cause loss of interactions with other molecules.
       """
 
+  @wip
   Scenario: Mutation V657I
     Given the mutation 'V657I'
     When the report is created

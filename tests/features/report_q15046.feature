@@ -4,6 +4,7 @@ Feature: Report for Q15046
   Background: Setup
     Given the uniprot id 'Q15046'
 
+  @wip
   Scenario: Mutation L133H
     Given the mutation 'L133H'
     When the report is created
@@ -69,6 +70,7 @@ Feature: Report for Q15046
       in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation I302M
     Given the mutation 'I302M'
     When the report is created
@@ -127,6 +129,7 @@ Feature: Report for Q15046
       interactions with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation G179A
     Given the mutation 'G179A'
     When the report is created

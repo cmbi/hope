@@ -4,6 +4,7 @@ Feature: Report for P51659
   Background: Setup
     Given the uniprot id 'P51659'
 
+  @wip
   Scenario: Mutation Y217C
     Given the mutation 'Y217C'
     When the report is created
@@ -87,6 +88,7 @@ Feature: Report for P51659
       new mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation F90L
     Given the mutation 'F90L'
     When the report is created
@@ -165,6 +167,7 @@ Feature: Report for P51659
       external interactions.
       """
 
+  @wip
   Scenario: Mutation R106H
     Given the mutation 'R106H'
     When the report is created
@@ -237,6 +240,7 @@ Feature: Report for P51659
       might lead to loss of interactions.
       """
 
+  @wip
   Scenario: Mutation K140N
     Given the mutation 'K140N'
     When the report is created
@@ -299,6 +303,7 @@ Feature: Report for P51659
       might lead to loss of interactions.
       """
 
+  @wip
   Scenario: Mutation T292S
     Given the mutation 'T292S'
     When the report is created
@@ -371,6 +376,7 @@ Feature: Report for P51659
       external interactions.
       """
 
+  @wip
   Scenario: Mutation A427V
     Given the mutation 'A427V'
     When the report is created
@@ -427,6 +433,7 @@ Feature: Report for P51659
       bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation A491T
     Given the mutation 'A491T'
     When the report is created
@@ -500,6 +507,7 @@ Feature: Report for P51659
       protein.
       """
 
+  @wip
   Scenario: Mutation W511R
     Given the mutation 'W511R'
     When the report is created
@@ -576,6 +584,7 @@ Feature: Report for P51659
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation I559V
     Given the mutation 'I559V'
     When the report is created
@@ -636,6 +645,7 @@ Feature: Report for P51659
       space in the core of the protein (or protein-complex).
       """
 
+  @wip
   Scenario: Mutation A606S
     Given the mutation 'A606S'
     When the report is created
@@ -697,6 +707,7 @@ Feature: Report for P51659
       protein.
       """
 
+  @wip
   Scenario: Mutation T687I
     Given the mutation 'T687I'
     When the report is created
@@ -765,6 +776,7 @@ Feature: Report for P51659
       and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation M728V
     Given the mutation 'M728V'
     When the report is created

@@ -4,6 +4,7 @@ Feature: Report for Q14203
   Background: Setup
     Given the uniprot id 'Q14203'
 
+  @wip
   Scenario: Mutation G71A
     Given the mutation 'G71A'
     When the report is created

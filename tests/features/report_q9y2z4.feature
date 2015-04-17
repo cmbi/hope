@@ -4,6 +4,7 @@ Feature: Report for Q9Y2Z4
   Background: Setup
     Given the uniprot id 'Q9Y2Z4'
 
+  @wip
   Scenario: Mutation F52L
     Given the mutation 'F52L'
     When the report is created
@@ -74,6 +75,7 @@ Feature: Report for Q9Y2Z4
       external interactions.
       """
 
+  @wip
   Scenario: Mutation Q191V
     Given the mutation 'Q191V'
     When the report is created

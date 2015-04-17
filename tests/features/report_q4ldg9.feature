@@ -4,6 +4,7 @@ Feature: Report for Q4LDG9
   Background: Setup
     Given the uniprot id 'Q4LDG9'
 
+  @wip
   Scenario: Mutation N150S
     Given the mutation 'N150S'
     When the report is created

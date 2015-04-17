@@ -4,6 +4,7 @@ Feature: Report for Q13651
   Background: Setup
     Given the uniprot id 'Q13651'
 
+  @wip
   Scenario: Mutation T84I
     Given the mutation 'T84I'
     When the report is created
@@ -77,6 +78,7 @@ Feature: Report for Q13651
       and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation G141R
     Given the mutation 'G141R'
     When the report is created
@@ -151,6 +153,7 @@ Feature: Report for Q13651
       mutant residue is bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation L61V
     Given the mutation 'L61V'
     When the report is created
@@ -212,6 +215,7 @@ Feature: Report for Q13651
       external interactions.
       """
 
+  @wip
   Scenario: Mutation V113I
     Given the mutation 'V113I'
     When the report is created
@@ -287,6 +291,7 @@ Feature: Report for Q13651
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation S159G
     Given the mutation 'S159G'
     When the report is created
@@ -369,6 +374,7 @@ Feature: Report for Q13651
       external interactions.
       """
 
+  @wip
   Scenario: Mutation R212Q
     Given the mutation 'R212Q'
     When the report is created
@@ -451,6 +457,7 @@ Feature: Report for Q13651
       interactions.
       """
 
+  @wip
   Scenario: Mutation I224V
     Given the mutation 'I224V'
     When the report is created

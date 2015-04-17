@@ -4,6 +4,7 @@ Feature: Report for P61764
   Background: Setup
     Given the uniprot id 'P61764'
 
+  @wip
   Scenario: Mutation V84D
     Given the mutation 'V84D'
     When the report is created
@@ -63,6 +64,7 @@ Feature: Report for P61764
       in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation C180Y
     Given the mutation 'C180Y'
     When the report is created
@@ -118,6 +120,7 @@ Feature: Report for P61764
       the protein.
       """
 
+  @wip
   Scenario: Mutation M443R
     Given the mutation 'M443R'
     When the report is created
@@ -179,6 +182,7 @@ Feature: Report for P61764
       hydrophobic interactions in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation G544D
     Given the mutation 'G544D'
     When the report is created

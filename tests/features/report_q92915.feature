@@ -4,6 +4,7 @@ Feature: Report for Q92915
   Background: Setup
     Given the uniprot id 'Q92915'
 
+  @wip
   Scenario: Mutation F145S
     Given the mutation 'F145S'
     When the report is created

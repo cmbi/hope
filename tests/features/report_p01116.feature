@@ -4,6 +4,7 @@ Feature: Report for P01116
   Background: Setup
     Given the uniprot id 'P01116'
 
+  @wip
   Scenario: Mutation K5N
     Given the mutation 'K5N'
     When the report is created
@@ -77,6 +78,7 @@ Feature: Report for P01116
       interactions.
       """
 
+  @wip
   Scenario: Mutation V14I
     Given the mutation 'V14I'
     When the report is created
@@ -147,6 +149,7 @@ Feature: Report for P01116
       not fit.
       """
 
+  @wip
   Scenario: Mutation Q22E
     Given the mutation 'Q22E'
     When the report is created
@@ -203,6 +206,7 @@ Feature: Report for P01116
       can lead to protein folding problems.
       """
 
+  @wip
   Scenario: Mutation Q22R
     Given the mutation 'Q22E'
     When the report is created
@@ -267,6 +271,7 @@ Feature: Report for P01116
       mutant residue is bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation P34L
     Given the mutation 'P34L'
     When the report is created
@@ -340,6 +345,7 @@ Feature: Report for P01116
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation P34R
     Given the mutation 'P34R'
     When the report is created
@@ -424,6 +430,7 @@ Feature: Report for P01116
       protein.
       """
 
+  @wip
   Scenario: Mutation T58I
     Given the mutation 'T58I'
     When the report is created
@@ -493,6 +500,7 @@ Feature: Report for P01116
       (or protein-complex) and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation G60R
     Given the mutation 'G60R'
     When the report is created
@@ -566,6 +574,7 @@ Feature: Report for P01116
       structure.
       """
 
+  @wip
   Scenario: Mutation D153V
     Given the mutation 'D153V'
     When the report is created
@@ -624,6 +633,7 @@ Feature: Report for P01116
       differs.
       """
 
+  @wip
   Scenario: Mutation F156L
     Given the mutation 'F156L'
     When the report is created

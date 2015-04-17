@@ -4,6 +4,7 @@ Feature: Report for Q5JTZ9
   Background: Setup
     Given the uniprot id 'Q5JTZ9'
 
+  @wip
   Scenario: Mutation R592W
     Given the mutation 'R592W'
     When the report is created
@@ -88,6 +89,7 @@ Feature: Report for Q5JTZ9
       mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation L155R
     Given the mutation 'L155R'
     When the report is created
@@ -182,6 +184,7 @@ Feature: Report for Q5JTZ9
       protein.
       """
 
+  @wip
   Scenario: Mutation I339V
     Given the mutation 'I339V'
     When the report is created
@@ -268,6 +271,7 @@ Feature: Report for Q5JTZ9
       space in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation A484D
     Given the mutation 'A484D'
     When the report is created
@@ -359,6 +363,7 @@ Feature: Report for Q5JTZ9
       protein.
       """
 
+  @wip
   Scenario: Mutation M850V
     Given the mutation 'M850V'
     When the report is created

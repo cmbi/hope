@@ -4,6 +4,7 @@ Feature: Report for Q96NY8
   Background: Setup
     Given the uniprot id 'Q96NY8'
 
+  @wip
   Scenario: Mutation T185M
     Given the mutation 'T185M'
     When the report is created
@@ -96,6 +97,7 @@ Feature: Report for Q96NY8
       hydrophobicity of the wild-type and new mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation R284Q
     Given the mutation 'R284Q'
     When the report is created
@@ -167,6 +169,7 @@ Feature: Report for Q96NY8
       interactions.
       """
 
+  @wip
   Scenario: Mutation F53L
     Given the mutation 'F53L'
     When the report is created

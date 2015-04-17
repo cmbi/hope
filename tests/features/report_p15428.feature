@@ -4,6 +4,7 @@ Feature: Report for P15428
   Background: Setup
     Given the uniprot id 'P15428'
 
+  @wip
   Scenario: Mutation A140P
     Given the mutation 'A140P'
     When the report is created
@@ -70,6 +71,7 @@ Feature: Report for P15428
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation Y217C
     Given the mutation 'Y217C'
     When the report is created

@@ -4,6 +4,7 @@ Feature: Report for P0CW18
   Background: Setup
     Given the uniprot id 'P0CW18'
 
+  @wip
   Scenario: Mutation R176G
     Given the mutation 'R176G'
     When the report is created
@@ -87,6 +88,7 @@ Feature: Report for P0CW18
       differs.
       """
 
+  @wip
   Scenario: Mutation W309S
     Given the mutation 'W309S'
     When the report is created

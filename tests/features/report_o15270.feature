@@ -4,6 +4,7 @@ Feature: Report for O15270
   Background: Setup
     Given the uniprot id 'O15270'
 
+  @wip
   Scenario: Mutation G382V
     Given the mutation 'G382V'
     When the report is created
@@ -69,6 +70,7 @@ Feature: Report for O15270
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation V359M
     Given the mutation 'V359M'
     When the report is created
@@ -156,6 +158,7 @@ Feature: Report for O15270
       not fit.
       """
 
+  @wip
   Scenario: Mutation I504F
     Given the mutation 'I504F'
     When the report is created

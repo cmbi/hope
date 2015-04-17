@@ -4,6 +4,7 @@ Feature: Report for Q06124
   Background: Setup
     Given the uniprot id 'Q06124'
 
+  @wip
   Scenario: Mutation D61Y
     Given the mutation 'D61Y'
     When the report is created
@@ -86,6 +87,7 @@ Feature: Report for Q06124
       mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation D51G
     Given the mutation 'D51G'
     When the report is created
@@ -170,6 +172,7 @@ Feature: Report for Q06124
       folding.
       """
 
+  @wip
   Scenario: Mutation D61V
     Given the mutation 'D61V'
     When the report is created
@@ -252,6 +255,7 @@ Feature: Report for Q06124
       folding.
       """
 
+  @wip
   Scenario: Mutation D61N
     Given the mutation 'D61N'
     When the report is created
@@ -323,6 +327,7 @@ Feature: Report for Q06124
       mutation.
       """
 
+  @wip
   Scenario: Mutation A72T
     Given the mutation 'A72T'
     When the report is created
@@ -390,6 +395,7 @@ Feature: Report for Q06124
       the protein.
       """
 
+  @wip
   Scenario: Mutation A72V
     Given the mutation 'A72V'
     When the report is created
@@ -454,6 +460,7 @@ Feature: Report for Q06124
       not fit.
       """
 
+  @wip
   Scenario: Mutation A72S
     Given the mutation 'A72S'
     When the report is created
@@ -521,6 +528,7 @@ Feature: Report for Q06124
       the protein.
       """
 
+  @wip
   Scenario: Mutation A72G
     Given the mutation 'A72G'
     When the report is created
@@ -588,6 +596,7 @@ Feature: Report for Q06124
       interactions in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation T73I
     Given the mutation 'T73I'
     When the report is created
@@ -662,6 +671,7 @@ Feature: Report for Q06124
       and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation E76K
     Given the mutation 'E76K'
     When the report is created
@@ -737,6 +747,7 @@ Feature: Report for Q06124
       not fit.
       """
 
+  @wip
   Scenario: Mutation E76Q
     Given the mutation 'E76Q'
     When the report is created
@@ -814,6 +825,7 @@ Feature: Report for Q06124
       mutation.
       """
 
+  @wip
   Scenario: Mutation E76G
     Given the mutation 'E76G'
     When the report is created
@@ -890,6 +902,7 @@ Feature: Report for Q06124
       folding.
       """
 
+  @wip
   Scenario: Mutation E76A
     Given the mutation 'E76A'
     When the report is created
@@ -964,6 +977,7 @@ Feature: Report for Q06124
       folding.
       """
 
+  @wip
   Scenario: Mutation E76V
     Given the mutation 'E76V'
     When the report is created
@@ -1039,6 +1053,7 @@ Feature: Report for Q06124
       folding.
       """
 
+  @wip
   Scenario: Mutation E76D
     Given the mutation 'E76D'
     When the report is created
@@ -1106,6 +1121,7 @@ Feature: Report for Q06124
       space in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation L77V
     Given the mutation 'L77V'
     When the report is created
@@ -1163,6 +1179,7 @@ Feature: Report for Q06124
       space in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation Y63C
     Given the mutation 'Y63C'
     When the report is created
@@ -1241,6 +1258,7 @@ Feature: Report for Q06124
       the core of the protein and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation Y279C
     Given the mutation 'Y279C'
     When the report is created
@@ -1332,6 +1350,7 @@ Feature: Report for Q06124
       residue differs.
       """
 
+  @wip
   Scenario: Mutation S502T
     Given the mutation 'S502T'
     When the report is created
@@ -1396,6 +1415,7 @@ Feature: Report for Q06124
       bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation S502A
     Given the mutation 'S502A'
     When the report is created
@@ -1463,6 +1483,7 @@ Feature: Report for Q06124
       result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation S502L
     Given the mutation 'S502L'
     When the report is created
@@ -1531,6 +1552,7 @@ Feature: Report for Q06124
       correct folding.
       """
 
+  @wip
   Scenario: Mutation G503R
     Given the mutation 'G503R'
     When the report is created
@@ -1599,6 +1621,7 @@ Feature: Report for Q06124
       structure.
       """
 
+  @wip
   Scenario: Mutation G503L
     Given the mutation 'G503L'
     When the report is created
@@ -1665,6 +1688,7 @@ Feature: Report for Q06124
       incorrect conformation and will disturb the local structure.
       """
 
+  @wip
   Scenario: Mutation G503E
     Given the mutation 'G503E'
     When the report is created
@@ -1735,6 +1759,7 @@ Feature: Report for Q06124
       structure.
       """
 
+  @wip
   Scenario: Mutation T468M
     Given the mutation 'T468M'
     When the report is created

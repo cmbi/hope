@@ -4,6 +4,7 @@ Feature: Report for Q8NI22
   Background: Setup
     Given the uniprot id 'Q8NI22'
 
+  @wip
   Scenario: Mutation D89N
     Given the mutation 'D89N'
     When the report is created
@@ -89,6 +90,7 @@ Feature: Report for Q8NI22
       can cause loss of interactions with other molecules.
       """
 
+  @wip
   Scenario: Mutation D81H
     Given the mutation 'D81H'
     When the report is created
@@ -182,6 +184,7 @@ Feature: Report for Q8NI22
       other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation V100D
     Given the mutation 'V100D'
     When the report is created

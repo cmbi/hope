@@ -4,6 +4,7 @@ Feature: Report for Q96CU9
   Background: Setup
     Given the uniprot id 'Q96CU9'
 
+  @wip
   Scenario: Mutation R352W
     Given the mutation 'R352W'
     When the report is created
@@ -84,6 +85,7 @@ Feature: Report for Q96CU9
       protein (or protein-complex) and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation V145I
     Given the mutation 'V145I'
     When the report is created
@@ -162,6 +164,7 @@ Feature: Report for Q96CU9
       with other molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation A343P
     Given the mutation 'A343P'
     When the report is created
@@ -244,6 +247,7 @@ Feature: Report for Q96CU9
       bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation H380R
     Given the mutation 'H380R'
     When the report is created

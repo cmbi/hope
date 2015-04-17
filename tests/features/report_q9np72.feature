@@ -4,6 +4,7 @@ Feature: Report for Q9NP72
   Background: Setup
     Given the uniprot id 'Q9NP72'
 
+  @wip
   Scenario: Mutation L24Q
     Given the mutation 'L24Q'
     When the report is created
@@ -80,6 +81,7 @@ Feature: Report for Q9NP72
       the protein.
       """
 
+  @wip
   Scenario: Mutation N113S
     Given the mutation 'N113S'
     When the report is created

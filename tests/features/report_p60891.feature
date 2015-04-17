@@ -4,6 +4,7 @@ Feature: Report for P60891
   Background: Setup
     Given the uniprot id 'P60891'
 
+  @wip
   Scenario: Mutation E43D
     Given the mutation 'E43D'
     When the report is created
@@ -73,6 +74,7 @@ Feature: Report for P60891
       loss of external interactions.
       """
 
+  @wip
   Scenario: Mutation D52H
     Given the mutation 'D52H'
     When the report is created
@@ -143,6 +145,7 @@ Feature: Report for P60891
       bigger and probably will not fit.
       """
 
+  @wip
   Scenario: Mutation D65N
     Given the mutation 'D65N'
     When the report is created
@@ -216,6 +219,7 @@ Feature: Report for P60891
       can cause loss of interactions with other molecules.
       """
 
+  @wip
   Scenario: Mutation A87T
     Given the mutation 'A87T'
     When the report is created
@@ -275,6 +279,7 @@ Feature: Report for P60891
       in the core of the protein.
       """
 
+  @wip
   Scenario: Mutation N114S
     Given the mutation 'N114S'
     When the report is created
@@ -348,6 +353,7 @@ Feature: Report for P60891
       new mutant residue differs.
       """
 
+  @wip
   Scenario: Mutation M115T
     Given the mutation 'M115T'
     When the report is created
@@ -422,6 +428,7 @@ Feature: Report for P60891
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation L129I
     Given the mutation 'L129I'
     When the report is created
@@ -475,6 +482,7 @@ Feature: Report for P60891
       not important at all.
       """
 
+  @wip
   Scenario: Mutation Q133P
     Given the mutation 'Q133P'
     When the report is created
@@ -551,6 +559,7 @@ Feature: Report for P60891
       protein-complex) and as a result disturb correct folding.
       """
 
+  @wip
   Scenario: Mutation L152P
     Given the mutation 'L152P'
     When the report is created
@@ -613,6 +622,7 @@ Feature: Report for P60891
       external interactions.
       """
 
+  @wip
   Scenario: Mutation D182H
     Given the mutation 'D182H'
     When the report is created
@@ -680,6 +690,7 @@ Feature: Report for P60891
       molecules or other parts of the protein.
       """
 
+  @wip
   Scenario: Mutation A190V
     Given the mutation 'A190V'
     When the report is created
@@ -738,6 +749,7 @@ Feature: Report for P60891
       probably will not fit.
       """
 
+  @wip
   Scenario: Mutation H193L
     Given the mutation 'H193L'
     When the report is created
@@ -811,6 +823,7 @@ Feature: Report for P60891
       residue differs.
       """
 
+  @wip
   Scenario: Mutation H193Q
     Given the mutation 'H193Q'
     When the report is created
@@ -883,6 +896,7 @@ Feature: Report for P60891
       residue differs.
       """
 
+  @wip
   Scenario: Mutation I290T
     Given the mutation 'I290T'
     When the report is created
@@ -943,6 +957,7 @@ Feature: Report for P60891
       interactions with other molecules on the surface of the protein.
       """
 
+  @wip
   Scenario: Mutation G306R
     Given the mutation 'G306R'
     When the report is created
