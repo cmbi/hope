@@ -88,7 +88,6 @@ Feature: Report for P51659
       new mutant residue differs.
       """
 
-  @wip
   Scenario: Mutation F90L
     Given the mutation 'F90L'
     When the report is created
@@ -129,9 +128,12 @@ Feature: Report for P51659
       """
     And the section 'Conservation' should contain:
       """
-      The wildtype residue was observed often at this location, but the mutant
-      residue was also found here. Therefore, the mutation might occur without
-      damaging the protein.
+      The wild-type residue is not conserved at this position. Your mutant
+      residue is among the observed residue types at this position in other,
+      homologous sequences. This sometimes suggests that this variant is not
+      damaging for the protein's structure and function, but in this case you
+      have already established that the mutation is deleterious. Your mutant
+      residue is located near a highly conserved position.
       """
     And the section 'Domains' should contain:
       """
