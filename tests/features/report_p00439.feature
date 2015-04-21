@@ -216,22 +216,22 @@ Feature: Report for P00439
       images and animations in the report.
       """
     And the section 'Active Sites' is not included
-    #And the section 'Contacts' should contain:
-      #"""
-      #The size difference between wild-type and mutant residue makes that the
-      #new residue is not in the correct position to make the same hydrogenbond
-      #as the original wild-type residue did.
-      #"""
+    And the section 'Contacts' should contain:
+      """
+      The size difference between wild-type and mutant residue makes that the
+      new residue is not in the correct position to make the same hydrogenbond
+      as the original wild-type residue did.
+      """
     And the section 'Structure' is not included
-    #And the section 'Conservation' should contain:
-      #"""
-      #The wild-type residue occurs often at this position in the sequence, but
-      #other residues have also been observed here. Your mutant residue was not
-      #among the other residue types observed at this position in other,
-      #homologous sequences. However, residues with similar properties have been
-      #observed, so it is possible that your mutant residue is accepted here
-      #too. Your mutant residue is located near a highly conserved position.
-      #"""
+    And the section 'Conservation' should contain:
+      """
+      The wild-type residue occurs often at this position in the sequence, but
+      other residues have also been observed here. Your mutant residue was not
+      among the other residue types observed at this position in other,
+      homologous sequences. However, residues with similar properties have been
+      observed, so it is possible that your mutant residue is accepted here
+      too. Your mutant residue is located near a highly conserved position.
+      """
     And the section 'Domains' should contain:
       """
       This residue is part of an interpro domain named Tyrosine
@@ -296,7 +296,6 @@ Feature: Report for P00439
       external interactions.
       """
 
-  @wip
   Scenario: Mutation P275L
     Given the mutation 'P275L'
     When the report is created
@@ -400,7 +399,6 @@ Feature: Report for P00439
       with other molecules or other parts of the protein.
       """
 
-  @wip
   Scenario: Mutation A300S
     Given the mutation 'A300S'
     When the report is created
@@ -508,7 +506,6 @@ Feature: Report for P00439
       the protein.
       """
 
-  @wip
   Scenario: Mutation S310Y
     Given the mutation 'S310Y'
     When the report is created

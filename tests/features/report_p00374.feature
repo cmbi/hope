@@ -4,7 +4,6 @@ Feature: Report for P00374
   Background: Setup
     Given the uniprot id 'P00374'
 
-  @wip
   Scenario: Mutation L80F
     Given the mutation 'L80F'
     When the report is created

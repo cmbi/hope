@@ -377,7 +377,6 @@ Feature: Report for P22681
       interactions.
       """
 
-  @wip
   Scenario: Mutation V904I
     Given the mutation 'V904I'
     When the report is created

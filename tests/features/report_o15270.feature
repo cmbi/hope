@@ -70,7 +70,6 @@ Feature: Report for O15270
       with other molecules or other parts of the protein.
       """
 
-  @wip
   Scenario: Mutation V359M
     Given the mutation 'V359M'
     When the report is created
