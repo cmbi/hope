@@ -9,7 +9,7 @@
 # Parameter section - adjust as needed
 # ====================================
 
-Processors 8
+Processors 24
 
 # Do not wait for input on error
 OnError Exit

@@ -3,7 +3,7 @@
 #Call from commandline: yasara /data/yasara/mcr/${this_file}.mcr "mutant='120'" "target='His'" "pdb='p63.pdb'" "fig='test'"
 #So, this means Yasara, path to the macro, number of mutated residue (first residue gets nr 1),  three-letter-code for the target residue, name of the pdb pdb, standard name
 
-Processors 8
+Processors 24
 
 # Do not wait for input on error
 OnError Exit

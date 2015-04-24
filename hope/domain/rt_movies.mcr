@@ -6,7 +6,7 @@
 #1),  three-letter-code for the target residue, name of the pdb pdb, standard
 #name
 
-Processors 8
+Processors 24
 
 # Do not wait for input on error
 OnError Exit

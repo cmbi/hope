@@ -28,16 +28,16 @@ def test_create_stills():
     pdb_content = whatif.call('DownloadPDB', '1crn')
     image_files = imager.create_stills(pdb_content, 30, 'Pro')
     eq_(len(image_files), 5)
-    map(lambda f: ok_(os.path.exists(os.path.join('/tmp/hope', f))),
-        image_files)
-    map(os.remove, [os.path.join('/tmp/hope', f) for f in image_files])
+    print image_files
+    map(lambda f: ok_(os.path.exists(f)), image_files)
+    map(os.remove, [f for f in image_files])
 
 
 @with_setup(setup, teardown)
 def test_create_movies():
     pdb_content = whatif.call('DownloadPDB', '1crn')
     movie_files = imager.create_movies(pdb_content, 30, 'Pro')
+    print movie_files
     eq_(len(movie_files), 2)
-    map(lambda f: ok_(os.path.exists(os.path.join('/tmp/hope', f))),
-        movie_files)
-    map(os.remove, [os.path.join('/tmp/hope', f) for f in movie_files])
+    map(lambda f: ok_(os.path.exists(f)), movie_files)
+    map(os.remove, [f for f in movie_files])

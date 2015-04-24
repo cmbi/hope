@@ -1,6 +1,8 @@
+import json
 import logging
 import os
 import shutil
+import time
 from StringIO import StringIO
 from zipfile import ZipFile
 
@@ -35,55 +37,54 @@ class ScriptService(object):
     def output_dir(self, output_dir):
         self._output_dir = output_dir
 
-    def run(self, script_filename, output_path, **kwargs):
-        """
-        Runs the script given by :param:`script_filename` on the remote yasara
-        web service.
+    def run(self, script_file, data_file, script_args):
+        assert os.path.exists(script_file)
+        assert os.path.exists(data_file)
 
-        The yasara web service returns a zip file containing the files created
-        from the given script. These files are extracted to
-        :param:`output_path`, which is relative `output_dir`; a list of all
-        extracted files are returned.
+        payload = {'script_args': script_args}
+        files = {'script_file': open(script_file, 'rb'),
+                 'pdb_file': open(data_file, 'rb')}
 
-        All :param:`kwargs` arguments are arguements for the given script and
-        are passed on to the web service.
-
-        :param script_filename: the filename to the script; a ValueError is
-                                raised if it can't be found.
-        :param kwargs: arguments for the given script.
-        :returns: a list of files created by the script.
-        """
-        if self._url is None or self._output_dir is None:
-            raise ServiceError("ScriptService hasn't been configured")
-
-        if not os.path.exists(script_filename):
-            raise ServiceError("Script '{}' not found".format(script_filename))
-        with open(script_filename, 'r') as f:
-            script_content = f.read()
-
-        output_path = os.path.join(self._output_dir, output_path)
-        _log.debug("Yasara result files will be saved to '{}'".format(
-            output_path))
-        # To workaround a race condition, try to create the path and if it
-        # fails, only re-raise if the folder exists. In python 3.2+ makedirs has
-        # an exists_ok option.
-        try:
-            os.makedirs(output_path)
-        except OSError:
-            if not os.path.isdir(output_path):
-                raise
-
-        payload = kwargs
-        payload.update({'script': script_content})
-
-        _log.info("Making remote yasara call")
-        r = requests.post(self.url, data=payload, stream=True)
+        r = requests.post('{}/run/'.format(self._url), data=payload,
+                          files=files)
         r.raise_for_status()
 
+        job_id = json.loads(r.text)['id']
+
+        while True:
+            r = requests.get('{}/status/{}/'.format(self._url, job_id))
+            if r.status_code == 200:
+                status = json.loads(r.text)['status']
+                _log.debug("Status for '{}': {}".format(job_id, status))
+                if status == 'SUCCESS':
+                    break
+                elif status in ['FAILURE', 'REVOKED']:
+                    raise Exception(json.loads(r.text)['message'])
+                else:
+                    time.sleep(10)
+
+        r = requests.get('{}/result/{}.zip'.format(self._url, job_id),
+                         stream=True)
+        r.raise_for_status()
+
+        unzip_path = os.path.join(self._output_dir, job_id)
+        _log.debug("Result will be extracted to '{}'".format(unzip_path))
+        # To workaround a race condition, try to create the path and if it
+        # fails, only re-raise if the folder doesn't exists. In python 3.2+
+        # makedirs has an exists_ok option.
+        try:
+            os.makedirs(unzip_path)
+        except OSError:
+            if not os.path.isdir(unzip_path):
+                raise
+
+        return self._unzip_result(r, unzip_path)
+
+    def _unzip_result(self, response, output_path):
         # Unzip response zip file to a unique folder in the system's tmp folder.
         _log.info("Unzipping response")
         zip_data = StringIO()
-        for chunk in r.iter_content(512):
+        for chunk in response.iter_content(512):
             zip_data.write(chunk)
 
         zip_file = ZipFile(zip_data)
