@@ -78,9 +78,9 @@ Feature: Report for P04000
       There is a difference in charge between the wild-type and mutant amino
       acid. The mutation introduces a charge at this position, this can cause
       repulsion between the mutant residue and neighboring residues. The
-      wild-type and new mutant amino acids differ in size. The mutant residue
+      wild-type and mutant amino acids differ in size. The mutant residue
       is smaller than the wild-type residue. This will cause a possible loss of
-      external interactions. The hydrophobicity of the wild-type and new mutant
+      external interactions. The hydrophobicity of the wild-type and mutant
       residue differs. The mutation might cause loss of hydrophobic
       interactions with other molecules on the surface of the protein.
       """

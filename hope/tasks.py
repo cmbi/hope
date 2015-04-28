@@ -19,7 +19,6 @@ from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
 from hope.domain.features.providers.xssp import HsspFeatureProvider
 from hope.domain.features.providers.reprof import ReprofFeatureProvider
-from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
@@ -258,7 +257,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
 
     # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = MrsSequenceProvider.get_sequence(pdb_blast_hit['id'])
+    source_sequence = WhatifSequenceProvider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'pdb', report_id)
