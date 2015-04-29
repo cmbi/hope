@@ -38,16 +38,7 @@ Feature: Report for P28062
       In case a 3D-structure/model is available you will also find images and
       animations in the report.
       """
-    And the section 'Contacts' should contain:
-      """
-      According to the PISA-database, the mutated residue is involved in a
-      multimer contact. The PISA-database contains protein assemblies that are
-      highly likely to be biologically relevant. The mutation introduces a
-      bigger residue at this position, this can disturb the multimeric
-      interactions. A more hydrophobic residue is introduced here. Any hydrogen
-      bond that could be made by the wild-type residue to other monomers will
-      be lost now and affect the multimeric contacts.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
       In the 3D-structure can be seen that the wild-type residue is located in
@@ -57,12 +48,11 @@ Feature: Report for P28062
       """
     And the section 'Conservation' should contain:
       """
-      The wild-type residue is very conserved, but a few other residue types
-      have been observed at this position too. Your mutant residue was not
-      among the other residue types observed at this position in other
-      homologous proteins. However, residues that have some properties in
-      common with your mutated residue were observed. This means that in some
-      rare cases your mutation might occur without damaging the protein.
+      Only this residue type was found at this position. Mutation of a 100%
+      conserved residue is usually damaging for the protein. The mutant and
+      wild-type residue are not very similar. Based on this conservation
+      information this mutation is probably damaging to the protein. Your
+      mutant residue is located near a highly conserved position.
       """
     And the section 'Domains' should contain:
       """
@@ -100,10 +90,10 @@ Feature: Report for P28062
       """
       The wild-type and mutant amino acids differ in size. The mutant residue
       is bigger than the wild-type residue. The wild-type residue was buried in
-      the core of the protein. The new mutant residue is bigger and probably
-      will not fit. The hydrophobicity of the wild-type and new mutant residue
-      differs. The mutation can cause loss of hydrogenbonds in the core of the
-      protein and as a result disturb correct folding.
+      the core of the protein. The mutant residue is bigger and probably
+      will not fit. The hydrophobicity of the wild-type and mutant residue
+      differs. The mutation will cause loss of hydrogen bonds in the core of
+      the protein and as a result disturb correct folding.
       """
 
   @wip
