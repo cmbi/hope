@@ -4,7 +4,6 @@ Feature: Report for P28062
   Background: Setup
     Given the uniprot id 'P28062'
 
-  @wip
   Scenario: Mutation T75M
     Given the mutation 'T75M'
     When the report is created
