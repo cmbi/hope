@@ -835,7 +835,6 @@ Feature: Report for P60891
       residue differs.
       """
 
-  @wip
   Scenario: Mutation H193Q
     Given the mutation 'H193Q'
     When the report is created
@@ -845,7 +844,7 @@ Feature: Report for P60891
       this 3D-structure will be obtained using WHAT IF Web services, the
       UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3S5J. Annotations about this
-      protein were obtained from UniProt-entry PRPS1_BOVIN. See the method page
+      protein were obtained from UniProt entry PRPS1_BOVIN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -866,46 +865,47 @@ Feature: Report for P60891
       In case a 3D-structure/model is available you will also find images and
       animations in the report.
       """
-    And the section 'Contacts' should contain:
-      """
-      The size difference between wild-type and mutant residue makes that the
-      new residue is not in the correct position to make the same hydrogen bond
-      as the original wild-type residue did. The difference in hydrophobicity
-      will affect hydrogen bond formation. According to the PISA-database, the
-      mutated residue is involved in a multimer contact. The PISA-database
-      contains protein assemblies that are highly likely to be biologically
-      relevant. The mutation introduces a smaller residue at this position. The
-      new residue might be too small to make multimer contacts. A more
-      hydrophobic residue is introduced here. Any hydrogen bonds that could be
-      made by the wildtype residue to other monomers will be lost now and
-      affect the multimeric contacts.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' is not included
     And the section 'Conservation' should contain:
       """
-      The wild-type residue is not conserved at this position. Another residue
-      type was observed more often at this position in other homologous
-      sequences. This means that other homologous proteins exist with that
-      other residue type than with the wild-type residue in your protein
-      sequence. The other residue type is not similar to your mutant residue.
-      Therefore, the mutation is possibly damaging. Your mutant residue is
-      located near a highly conserved position.
+       The wild-type residue is very conserved, but a few other residue types
+       have been observed at this position too.  Neither your mutant residue
+       nor another residue type with similar properties was observed at this
+       position in other homologous sequences. Based on conservation scores
+       this mutation is probably damaging to the protein.  Your mutant residue
+       is located near a highly conserved position.
       """
     And the section 'Domains' should contain:
       """
-      The mutated residue is located on the surface of a domain with unknown
-      function. The residue was not found to be in contact with other domains
-      of which the function is known within the used structure. However,
-      contact with other molecules or domains is still possible and might be
-      affected by this mutation.
+      This residue is part of an interpro domain named
+      Phosphoribosyltransferase-Like ( IPR029057 ).  This residue is part of an
+      interpro domain named Ribose-Phosphate Diphosphokinase ( IPR005946 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Magnesium Ion Binding ( GO:0000287 ) Ribose
+      Phosphate Diphosphokinase Activity ( GO:0004749 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in: Ion Binding (
+      GO:0043167 ) Transferase Activity ( GO:0016740 ) The mutated residue is
+      located in a domain that is important for the activity of the protein and
+      in contact with residues in another domain. It is possible that this
+      interaction is important for the correct function of the protein. The
+      mutation can affect this interaction and as such affect protein function.
+      The mutated residue is located in a domain that is important for the
+      activity of the protein and in contact with another domain that is known
+      the be involved in binding. The interaction between these domains could
+      be disturbed by the mutation, which might affect the signal transduction
+      between the domains.  The mutated residue is located in a domain that is
+      important for the activity of the protein and in contact with another
+      domain that is also important for the activity. The interaction between
+      these domains could be disturbed by the mutation, which might affect the
+      function of the protein. 
       """
     And the section 'Variants' is not included
     And the section 'Amino Acid Properties' should contain:
       """
       The wild-type and mutant amino acids differ in size. The mutant residue
       is smaller than the wild-type residue. This will cause a possible loss of
-      external interactions. The hydrophobicity of the wild-type and mutant
-      residue differs.
+      external interactions.
       """
 
   @wip
@@ -953,11 +953,27 @@ Feature: Report for P60891
       """
     And the section 'Domains' should contain:
       """
-      The mutated residue is located on the surface of a domain with unknown
-      function. The residue was not found to be in contact with other domains
-      of which the function is known within the used structure. However,
-      contact with other molecules or domains is still possible and might be
-      affected by this mutation.
+      This residue is part of an interpro domain named
+      Phosphoribosyltransferase-Like ( IPR029057 ).  This residue is part of an
+      interpro domain named Ribose-Phosphate Diphosphokinase ( IPR005946 ).
+      This domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Magnesium Ion Binding ( GO:0000287 ) Ribose
+      Phosphate Diphosphokinase Activity ( GO:0004749 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in: Ion Binding (
+      GO:0043167 ) Transferase Activity ( GO:0016740 ) The mutated residue is
+      located in a domain that is important for the activity of the protein and
+      in contact with residues in another domain. It is possible that this
+      interaction is important for the correct function of the protein. The
+      mutation can affect this interaction and as such affect protein function.
+      The mutated residue is located in a domain that is important for the
+      activity of the protein and in contact with another domain that is known
+      the be involved in binding. The interaction between these domains could
+      be disturbed by the mutation, which might affect the signal transduction
+      between the domains.  The mutated residue is located in a domain that is
+      important for the activity of the protein and in contact with another
+      domain that is also important for the activity. The interaction between
+      these domains could be disturbed by the mutation, which might affect the
+      function of the protein.
       """
     And the section 'Variants' is not included
     And the section 'Amino Acid Properties' should contain:
@@ -965,8 +981,8 @@ Feature: Report for P60891
       The wild-type and mutant amino acids differ in size. The mutant residue
       is smaller than the wild-type residue. This will cause a possible loss of
       external interactions. The hydrophobicity of the wild-type and mutant
-      residue differs. The mutation might cause loss of hydrophobic
-      interactions with other molecules on the surface of the protein.
+      residue differs. The mutation will cause loss of hydrophobic interactions
+      with other molecules on the surface of the protein.
       """
 
   @wip
