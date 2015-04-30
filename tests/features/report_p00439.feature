@@ -69,7 +69,6 @@ Feature: Report for P00439
       space in the core of the protein.
       """
 
-  @wip
   Scenario: Mutation I65S
     Given the mutation 'I65S'
     When the report is created
@@ -104,16 +103,7 @@ Feature: Report for P00439
       animations in the report.
       """
     And the section 'Active Sites' is not included
-    And the section 'Contacts' should contain:
-      """
-      According to the PISA-database, the mutated residue is involved in a
-      multimer contact. The PISA-database contains protein assemblies that are
-      highly likely to be biologically relevant. The mutation introduces a
-      smaller residue at this position. The new residue might be too small to
-      make multimer contacts. The mutation introduces a less hydrophobic
-      residue. Sometimes, hydrophobicity is important for multimerisation and
-      therefore this mutation could affect the multimer contacts.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
       The mutation is located within a domain, annotated in UniProt as: ACT .
@@ -176,11 +166,11 @@ Feature: Report for P00439
       """
     And the section 'Amino Acid Properties' should contain:
       """
-      The wild-type and mutant amino acids differ in size. The mutant residue
-      is smaller than the wild-type residue. This will cause a possible loss of
-      external interactions. The hydrophobicity of the wild-type and mutant
-      residue differs. The mutation might cause loss of hydrophobic
-      interactions with other molecules on the surface of the protein.
+      The wild-type and mutant amino acids differ in size.  The mutant residue
+      is smaller than the wild-type residue.  The mutation will cause an empty
+      space in the core of the protein.  The hydrophobicity of the wild-type
+      and mutant residue differs.  The mutation will cause loss of hydrophobic
+      interactions in the core of the protein.
       """
 
   @wip
