@@ -4,7 +4,6 @@ Feature: Report for P00439
   Background: Setup
     Given the uniprot id 'P00439'
 
-  @wip
   Scenario: Mutation F55L
     Given the mutation 'F55L'
     When the report is created
@@ -48,12 +47,48 @@ Feature: Report for P00439
     And the section 'Conservation' should contain:
       """
       Only this residue type was found at this position. Mutation of a 100%
-      conserved residue is usually damaging for the protein. The mutant and
+      conserved residue is usually damaging for the protein.  The mutant and
       wild-type residue are not very similar. Based on this conservation
-      information this mutation is probably damaging to the protein. Your
-      mutant residue is located near a highly conserved position.
+      information this mutation is probably damaging to the protein.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      This residue is part of an interpro domain named Act Domain ( IPR002912
+      ).  This domain is annotated with the following Gene-Ontology (GO) terms
+      to indicate its function: Amino Acid Binding ( GO:0016597 ) More broadly
+      speaking, these GO annotations indicate the domain has a function in:
+      Carboxylic Acid Binding ( GO:0031406 ) This residue is part of an
+      interpro domain named Tyrosine 3-Monooxygenase-Like ( IPR019773 ).  This
+      domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Oxidoreductase Activity, Acting On Paired Donors,
+      With Incorporation Or Reduction Of Molecular Oxygen, Reduced Pteridine As
+      One Donor, And Incorporation Of One Atom Of Oxygen ( GO:0016714 ) More
+      broadly speaking, these GO annotations indicate the domain has a function
+      in: Oxidoreductase Activity ( GO:0016491 ) This residue is part of an
+      interpro domain named Phenylalanine-4-Hydroxylase, Tetrameric Form (
+      IPR005961 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Phenylalanine 4-Monooxygenase
+      Activity ( GO:0004505 ) More broadly speaking, these GO annotations
+      indicate the domain has a function in: Oxidoreductase Activity (
+      GO:0016491 ) This residue is part of an interpro domain named Aromatic
+      Amino Acid Hydroxylase ( IPR001273 ).  This domain is annotated with the
+      following Gene-Ontology (GO) terms to indicate its function:
+      Monooxygenase Activity ( GO:0004497 ) Iron Ion Binding ( GO:0005506 )
+      More broadly speaking, these GO annotations indicate the domain has a
+      function in: Oxidoreductase Activity ( GO:0016491 ) Ion Binding (
+      GO:0043167 ) The mutated residue is located in a domain that is important
+      for binding of other molecules. The mutated residue is in contact with
+      residues in another domain. It is possible that the mutation disturbs
+      these contacts.  The mutated residue is located in a domain that is
+      important for binding of other molecules and in contact with residues in
+      a domain that is also important for binding. The mutation might disturb
+      the interaction between these two domains and as such affect the function
+      of the protein.  The mutated residue is located in a domain that is
+      important for binding of other molecules and in contact with residues in
+      a domain that is important for the activity of the protein. The mutation
+      might affect this interaction and thereby disturb signal transfer from
+      binding domain to the activity domain.
+      """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
