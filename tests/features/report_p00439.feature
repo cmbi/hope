@@ -241,21 +241,16 @@ Feature: Report for P00439
       images and animations in the report.
       """
     And the section 'Active Sites' is not included
-    And the section 'Contacts' should contain:
-      """
-      The size difference between wild-type and mutant residue makes that the
-      new residue is not in the correct position to make the same hydrogenbond
-      as the original wild-type residue did.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' is not included
     And the section 'Conservation' should contain:
       """
-      The wild-type residue occurs often at this position in the sequence, but
-      other residues have also been observed here. Your mutant residue was not
-      among the other residue types observed at this position in other,
-      homologous sequences. However, residues with similar properties have been
-      observed, so it is possible that your mutant residue is accepted here
-      too. Your mutant residue is located near a highly conserved position.
+       The wild-type residue occurs often at this position in the sequence, but
+       other residues have also been observed here.  Neither your mutant
+       residue nor another residue type with similar properties was not
+       observed at this position in other, homologous sequences. The mutation
+       might be damaging to the protein.  Your mutant residue is located near a
+       highly conserved position.
       """
     And the section 'Domains' should contain:
       """
