@@ -208,7 +208,6 @@ Feature: Report for P00439
       interactions in the core of the protein.
       """
 
-  @wip
   Scenario: Mutation H170E
     Given the mutation 'H170E'
     When the report is created
