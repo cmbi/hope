@@ -370,3 +370,58 @@ def test_align_features_p00439_s310y(mock_mrs_clustal):
     eq_(aligned_features[23]['end'], 310)
     eq_(aligned_features[23]['source_beg'], 180)
     eq_(aligned_features[23]['source_end'], 193)
+
+
+@patch('hope.domain.aligner.mrs_clustal')
+def test_align_features_p68091_i290t(mock_mrs_clustal):
+    alignment = {
+        'user': 'MPNIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQSGC' +
+                'GEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANMLSVAG' +
+                'ADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGGAKRVTS' +
+                'IADRLNVDFALIHKERKKANEVDRMVLVGDVKDRVAILVDDMADTCGTICHAADKLLSAG' +
+                'ATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVIDISMILAEAI' +
+                'RRTHNGESVSYLFSHVPL',
+        'source': '--NIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQS' +
+                  'GCGEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANML' +
+                  'SVAGADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGG' +
+                  'AKRVTSIADRLNVDFALIHKE-------DRMVLVGDVKDRVAILVDDMADTCGTICHA' +
+                  'ADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVI' +
+                  'DISMILAEAIRRTHNGESVSYLF-----'
+    }
+    mock_mrs_clustal.clustalw.return_value = alignment
+
+    features = [
+        {'mutant': 'V', 'note': '0.984649122807', 'position': 290,
+         'score': 1.0, 'source': 'hssp', 'type_': 'PROFILE_HSSP'},
+        {'mutant': 'L', 'note': '0.984649122807', 'position': 290,
+         'score': 1.0, 'source': 'hssp', 'type_': 'PROFILE_HSSP'},
+        {'mutant': 'I', 'note': '0.984649122807', 'position': 290,
+         'score': 96.0, 'source': 'hssp', 'type_': 'PROFILE_HSSP'},
+        {'mutant': 'M', 'note': '0.984649122807', 'position': 290,
+         'score': 2.0, 'source': 'hssp', 'type_': 'PROFILE_HSSP'},
+        {'mutant': 'A', 'note': '0.984649122807', 'position': 290,
+         'score': 1.0, 'source': 'hssp', 'type_': 'PROFILE_HSSP'}
+    ]
+
+    usr_sequence = 'MPNIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYI' +\
+                   'VQSGCGEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAK' +\
+                   'LVANMLSVAGADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNC' +\
+                   'TIVSPDAGGAKRVTSIADRLNVDFALIHKERKKANEVDRMVLVGDVKDRVAILVD' +\
+                   'DMADTCGTICHAADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTI' +\
+                   'PQEDKMKHCSKIQVIDISMILAEAIRRTHNGESVSYLFSHVPL'
+    src_sequence = 'NIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQ' +\
+                   'SGCGEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLV' +\
+                   'ANMLSVAGADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTI' +\
+                   'VSPDAGGAKRVTSIADRLNVDFALIHKEDRMVLVGDVKDRVAILVDDMADTCGTI' +\
+                   'CHAADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHC' +\
+                   'SKIQVIDISMILAEAIRRTHNGESVSYLFSHVPNIKIFSGSSHQDLSQKIADRLG' +\
+                   'LELGKVVTKKFSNQETCVEIGESVRGEDVYIVQSGCGEINDNLMELLIMINACKI' +\
+                   'ASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANMLSVAGADHIITMDLHASQI' +\
+                   'QGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGGAKRVTSIADRLNVDF' +\
+                   'ALIHKEDRMVLVGDVKDRVAILVDDMADTCGTICHAADKLLSAGATRVYAILTHG' +\
+                   'IFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVIDISMILAEAIRRTHNG' +\
+                   'ESVSYLF'
+
+    aligned_features = align_features(usr_sequence, src_sequence, features)
+
+    eq_(len(aligned_features), 5)

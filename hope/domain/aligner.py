@@ -94,6 +94,8 @@ def align_features(user_sequence, source_sequence, source_features):
     :returns: a list of features for the :param:`source_sequence` mapped
               to :param:`user_sequence`.
     """
+    _log.debug("Src Seq: {}".format(source_sequence))
+    _log.debug("Usr Seq: {}".format(user_sequence))
 
     alignment = mrs_clustal.clustalw(
         'ClustalW',

@@ -19,8 +19,7 @@ class HsspFeatureProvider(object):
     RE_RI = re.compile(r'#=GF\s+RI\s+(\d+)\s+(\d+)\s+([A-Z])\s+' +
                        r'([A-Z])  ([\s.\-+><\w\d]{9})\s+(\d+)\s+' +
                        r'(\d+[A-Z]?)\s+(\d+)\s+(\d+)\s+(\d+)')
-    RE_PR = re.compile(r'#=GF\s+PR\s+(\d+)\s+(\d+)\s+[A-Z]\s+((\d+\s+){20})' +
-                       r'([\d]+).*')
+    RE_PR = re.compile(r'#=GF PR\s+(\d+)\s+(?:(\d+) [A-Z]|\s+)\s+\s+((\d+\s+){20})([\d]+).*')
 
     @staticmethod
     def get_features(input_type, input_data):
@@ -55,10 +54,30 @@ class HsspFeatureProvider(object):
         #                 re.finditer(self.RE_RI, hssp_data))
         # assert None not in var_features
 
-        pr_features = list(itertools.chain.from_iterable(
-            map(partial(HsspFeatureProvider._make_profile_features,
-                        num_aligned),
-                re.finditer(HsspFeatureProvider.RE_PR, hssp_data))))
+        #pr_features = []
+        #for i, match in enumerate(
+                    #re.finditer(HsspFeatureProvider.RE_PR, hssp_data)):
+            #pf = HsspFeatureProvider._make_profile_features(num_aligned, match)
+            #pr_features.append(pr)
+
+        pr_features = []
+        skipped = 0
+        for match in re.finditer(HsspFeatureProvider.RE_PR, hssp_data):
+            seq_pos = int(match.group(1))
+            pdb_pos = match.group(2)
+
+            # If the pdb_pos is None the line contains no profile data and
+            # instead represents an insertion. mkhssp has incremented the
+            # sequence number for this, but that messes up alignment of
+            # features.
+            if pdb_pos is None:
+                skipped += 1
+                continue
+
+            pf = HsspFeatureProvider._make_profile_features(num_aligned,
+                                                            match,
+                                                            seq_pos - skipped)
+            pr_features.extend(pf)
 
         assert None not in pr_features
         return pr_features
@@ -80,14 +99,8 @@ class HsspFeatureProvider(object):
         return feature
 
     @staticmethod
-    def _make_profile_features(num_aligned, match):
+    def _make_profile_features(num_aligned, match, position):
         features = []
-
-        # Use the position in the profile as residue number
-        # This is not the number on the line as hope concatenates the chains
-        # and the length of any previous chains should therefore be added to
-        # the current position
-        seq_pos = int(match.group(1))
 
         # Retrieve the number of sequences used for the position
         nocc = float(match.group(5))
@@ -112,7 +125,7 @@ class HsspFeatureProvider(object):
             mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
 
             # Create a new feature
-            feature = make_point_feature('PROFILE_HSSP', 'hssp', seq_pos)
+            feature = make_point_feature('PROFILE_HSSP', 'hssp', position)
             feature['note'] = str(reliability)
             feature['score'] = score
             feature['mutant'] = mutant
