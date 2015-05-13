@@ -24,9 +24,9 @@ def test_align_features(mock_mrs_clustal):
 
     mock_mrs_clustal.clustalw.return_value = alignment
 
-    features = [{'type_': 'FAKE', 'class_': '', 'beg': 15, 'end': 15,
+    features = [{'type_': 'FAKE', 'beg': 15, 'end': 15,
                  'source': '', 'note': None},
-                {'type_': 'FAKE', 'class_': '', 'beg': 10, 'end': 15,
+                {'type_': 'FAKE', 'beg': 10, 'end': 15,
                  'source': '', 'note': None}]
 
     user_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
@@ -69,13 +69,13 @@ def test_align_features_3imo_torsion_angles(mock_mrs_clustal):
     mock_mrs_clustal.clustalw.return_value = alignment
 
     features = [
-        {'class_': 'variable', 'position': 94, 'score': 170.828,
+        {'position': 94, 'score': 170.828,
          'source': 'whatif', 'type_': 'PHI'},
-        {'class_': 'variable', 'position': 94, 'score': -153.8448,
+        {'position': 94, 'score': -153.8448,
          'source': 'whatif', 'type_': 'PSI'},
-        {'class_': 'variable', 'position': 95, 'score': -113.4379,
+        {'position': 95, 'score': -113.4379,
          'source': 'whatif', 'type_': 'PHI'},
-        {'class_': 'variable', 'position': 95, 'score': 142.5199,
+        {'position': 95, 'score': 142.5199,
          'source': 'whatif', 'type_': 'PSI'}]
 
     user_sequence = 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGTSANPG' +\
@@ -133,9 +133,9 @@ def test_align_features_key_error(mock_mrs_clustal):
 
     mock_mrs_clustal.clustalw.return_value = alignment
 
-    features = [{'type_': 'EXPOSED', 'class_': 'fixed', 'beg': 1, 'end': 1,
+    features = [{'type_': 'EXPOSED', 'beg': 1, 'end': 1,
                  'source': 'reprof', 'note': None},
-                {'type_': 'EXPOSED', 'class_': 'fixed', 'beg': 2, 'end': 2,
+                {'type_': 'EXPOSED', 'beg': 2, 'end': 2,
                  'source': 'reprof', 'note': None}]
 
     user_sequence = "DVSFRLSGADPRSYGMFIKDLRNALPFREKVYNIPLLLPSVSGAGRYLLMHLFNY" +\

@@ -162,10 +162,10 @@ def test_get_structure_features(mock_whatif_fp, mock_mrs_sp, mock_user_sp,
                     "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
 
     test_features = [
-        {'class_': 'contact', 'note': 'N', 'pos_from': 39, 'pos_to': 196,
+        {'note': 'N', 'pos_from': 39, 'pos_to': 196,
          'score': 2.8601, 'source': 'whatif',
          'type_': 'BACKBONE_HYDROGEN_BOND'},
-        {'class_': 'contact', 'note': 'O1', 'pos_from': 196, 'pos_to': 39,
+        {'note': 'O1', 'pos_from': 196, 'pos_to': 39,
          'score': 2.8601, 'source': 'whatif',
          'type_': 'HYDROGEN_BOND'}
     ]

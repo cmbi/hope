@@ -93,12 +93,7 @@ def _make_feature(type_, source):
         _log.debug("'{}' is in the ignore list".format(type_))
         return None
 
-    if type_ not in _TYPE_CLASS_LOOKUP:
-        raise ValueError("Unrecognised type '{}' unrecognised".format(type_))
-
-    class_ = _TYPE_CLASS_LOOKUP[type_]
-
-    return dict(source=source, class_=class_, type_=type_)
+    return dict(source=source, type_=type_)
 
 
 _IGNORED_TYPES = [
@@ -144,70 +139,4 @@ _TYPE_SYNONYMS = {
     'TOPOLOGICAL_DOMAIN': 'TOPO_DOM',
     'TRANSMEMBRANE_REGION': 'TRANSMEM',
     'ZINC_FINGER_REGION': 'ZN_FING',
-}
-
-_TYPE_CLASS_LOOKUP = {
-    # contacts
-    'BACKBONE_HYDROGEN_BOND': 'contact',
-    'BINDING': 'contact',
-    'CA_BIND': 'contact',
-    'CROSSLNK': 'contact',
-    'CYSTEINE_METAL_CONTACT': 'contact',
-    'DISULFID': 'contact',
-    'DNA_BIND': 'contact',
-    'HYDROGEN_BOND': 'contact',
-    'LIGAND': 'contact',
-    'LIPID': 'contact',
-    'METAL': 'contact',
-    'MULTIMER': 'contact',
-    'NP_BIND': 'contact',
-    'PROTEIN_NUCLEIC': 'contact',
-    'SALT_BRIDGE': 'contact',
-    'SITE': 'contact',
-    'SPATIAL': 'contact',
-
-    # fixed
-    'ACT_SITE': 'fixed',
-    'BURIED': 'fixed',
-    'EXPOSED': 'fixed',
-    'GLY_SITE': 'fixed',
-    'HELIX': 'fixed',
-    'INTRAMEM': 'fixed',
-    'PHOSPHORYLATION': 'fixed',
-    'SIGNAL': 'fixed',
-    'STRAND': 'fixed',
-    'TRANSMEM': 'fixed',
-    'TURN': 'fixed',
-    'ZN_FING': 'fixed',
-
-    # variable
-    'DOMAIN': 'variable',
-    'MOD_RES': 'variable',
-    'MOTIF': 'variable',
-    'PDB_ACCESS_CHAINONLY': 'variable',
-    'PDB_ASIS_RESIDUECONTACTS': 'variable',
-    'PDB_SYMM_RESIDUECONTACTS': 'variable',
-    'PHI': 'variable',
-    'PISA_ACCESS_ASSEMBLY': 'variable',
-    'PISA_ASIS_RESIDUECONTACTS': 'variable',
-    'PROFILE_HSSP': 'variable',
-    'PROLINE_MUTATION': 'variable',
-    'PSI': 'variable',
-    'REGION': 'variable',
-    'REPEAT': 'variable',
-    'SOLVENT_ACCESS': 'variable',
-    'TOPO_DOM': 'variable',
-    'TRANSIT_PEPTIDE': 'variable',
-    'UNSURE_RESIDUE': 'variable',
-
-    # variant
-    'ESP_VARIANT': 'variant',
-    'EXPASY_VARIANT': 'variant',
-    'MUTAGEN': 'variant',
-    'SEQUENCE_CONFLICT': 'variant',
-    'SEQUENCE_VARIANT': 'variant',
-    'SPLICE_VARIANT': 'variant',
-
-    # domain
-    'INTERPRO': 'domain',
 }
