@@ -14,9 +14,9 @@ Feature: Report for P15428
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 2GDZ. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       PGDH_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -81,9 +81,9 @@ Feature: Report for P15428
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, theUniProt database and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 2GDZ. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       PGDH_HUMAN.
       """
     And the section 'Amino Acids' should contain:

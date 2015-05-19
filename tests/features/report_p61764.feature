@@ -12,9 +12,9 @@ Feature: Report for P61764
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3C98 . Annotations about this
-      protein were obtained from Uniprot entry STXB1_HUMAN.
+      protein were obtained fromUniProt entry STXB1_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -72,9 +72,9 @@ Feature: Report for P61764
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3C98 . Annotations about this
-      protein were obtained from Uniprot entry STXB1_HUMAN.
+      protein were obtained fromUniProt entry STXB1_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -128,9 +128,9 @@ Feature: Report for P61764
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3C98 . Annotations about this
-      protein were obtained from Uniprot entry STXB1_HUMAN.
+      protein were obtained fromUniProt entry STXB1_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -190,9 +190,9 @@ Feature: Report for P61764
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3C98 . Annotations about this
-      protein were obtained from Uniprot entry STXB1_HUMAN.
+      protein were obtained fromUniProt entry STXB1_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """

@@ -14,13 +14,13 @@ Feature: Report for Q96CU9
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be build using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. The
+      IF Web services, theUniProt database and a series of DAS-servers. The
       amount of sequence identity between your sequence and a possible
       modelling template is very low. This means that a model will be built and
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-      Uniprot entry: FXRD1_HUMAN .
+     UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -95,13 +95,13 @@ Feature: Report for Q96CU9
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be build using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. The
+      IF Web services, theUniProt database and a series of DAS-servers. The
       amount of sequence identity between your sequence and a possible
       modelling template is very low. This means that a model will be built and
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-      Uniprot entry: FXRD1_HUMAN .
+     UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -174,13 +174,13 @@ Feature: Report for Q96CU9
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be build using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. The
+      IF Web services, theUniProt database and a series of DAS-servers. The
       amount of sequence identity between your sequence and a possible
       modelling template is very low. This means that a model will be built and
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-      Uniprot entry: FXRD1_HUMAN .
+     UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -257,13 +257,13 @@ Feature: Report for Q96CU9
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be build using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. The
+      IF Web services, theUniProt database and a series of DAS-servers. The
       amount of sequence identity between your sequence and a possible
       modelling template is very low. This means that a model will be built and
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-      Uniprot entry: FXRD1_HUMAN .
+     UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """

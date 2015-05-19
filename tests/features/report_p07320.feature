@@ -12,9 +12,9 @@ Feature: Report for P07320
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 1HK0 . Annotations about this
-      protein were obtained from Uniprot entry: CRGD_HUMAN.
+      protein were obtained fromUniProt entry: CRGD_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -47,7 +47,7 @@ Feature: Report for P07320
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Beta/gamma crystallin 'Greek key' 2". The mutation introduces an amino
       acid with different properties here which can disturb this domain and
       abolish its function.
@@ -88,9 +88,9 @@ Feature: Report for P07320
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 1HK0 . Annotations about this
-      protein were obtained from Uniprot entry: CRGD_HUMAN.
+      protein were obtained fromUniProt entry: CRGD_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -116,7 +116,7 @@ Feature: Report for P07320
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Beta/gamma crystallin 'Greek key' 3". The mutation introduces a n amino
       acid with different properties, which can disturb this domain and abolish
       its function.

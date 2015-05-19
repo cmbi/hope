@@ -14,9 +14,9 @@ Feature: Report for P0CW18
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinsetrg. Structural information was collected using information from
-      WHAT IF Web services, the Uniprot database, and a series of DAS-servers.
+      WHAT IF Web services, theUniProt database, and a series of DAS-servers.
       As a possible modelling template, HOPE identified PDB: 1Z8G. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       PRS56_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -55,7 +55,7 @@ Feature: Report for P0CW18
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Peptidase S1". The mutation introduces an amino acid with different
       properties, which can disturb this domain and abolish its function. The
       mutation introduces a glycine at this position. Glycines are very
@@ -98,9 +98,9 @@ Feature: Report for P0CW18
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinsetrg. Structural information was collected using information from
-      WHAT IF Web services, the Uniprot database, and a series of DAS-servers.
+      WHAT IF Web services, theUniProt database, and a series of DAS-servers.
       As a possible modelling template, HOPE identified PDB: 1Z8G. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       PRS56_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -138,7 +138,7 @@ Feature: Report for P0CW18
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Peptidase S1". The mutation introduces an amino acid with different
       properties, which can disturb this domain and abolish its function.
       """

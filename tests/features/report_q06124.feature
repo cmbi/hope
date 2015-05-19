@@ -12,9 +12,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -53,7 +53,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -95,9 +95,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -136,7 +136,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function. The mutation
       introduces a glycine at this position. Glycines are very flexible and can
@@ -180,9 +180,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -221,7 +221,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -263,9 +263,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -298,7 +298,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -335,9 +335,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -363,7 +363,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -403,9 +403,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -430,7 +430,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-       The mutation is located within a domain, annotated in Uniprot as: "SH2
+       The mutation is located within a domain, annotated inUniProt as: "SH2
        1". The mutation introduces an amino acid with different properties,
        which can disturb this domain and abolish its function.
       """
@@ -468,9 +468,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -496,7 +496,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -536,9 +536,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -563,7 +563,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function. The mutation
       introduces a glycine at this position. Glycines are very flexible and can
@@ -604,9 +604,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -639,7 +639,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -679,9 +679,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -713,7 +713,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -755,9 +755,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -787,7 +787,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -833,9 +833,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -866,7 +866,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function. The mutation
       introduces a glycine at this position. Glycines are very flexible and can
@@ -910,9 +910,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -943,7 +943,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -985,9 +985,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1019,7 +1019,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -1061,9 +1061,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1092,7 +1092,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -1129,9 +1129,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1156,7 +1156,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -1187,9 +1187,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1221,7 +1221,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "SH2
+      The mutation is located within a domain, annotated inUniProt as: "SH2
       1". The mutation introduces an amino acid with different properties,
       which can disturb this domain and abolish its function.
       """
@@ -1237,7 +1237,7 @@ Feature: Report for Q06124
     And the section 'Domains' is not included
     And the section 'Modifications' should contain:
       """
-      The original wild-type residue is annotated in Uniprot as being modified
+      The original wild-type residue is annotated inUniProt as being modified
       into a "Phosphotyrosine". This modification can be important for protein
       function, mutation into another residue type might disturb the
       modification and consequently the function of the residue.
@@ -1266,9 +1266,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1301,7 +1301,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties here which can disturb this domain and abolish
       its function.
@@ -1358,9 +1358,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1391,7 +1391,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function.
@@ -1423,9 +1423,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1458,7 +1458,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function.
@@ -1491,9 +1491,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1526,7 +1526,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function.
@@ -1560,9 +1560,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1588,7 +1588,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function. The wild-type residue is a glycine, the most flexible of all
@@ -1629,9 +1629,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1657,7 +1657,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function. The wild-type residue is a glycine, the most flexible of all
@@ -1696,9 +1696,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1724,7 +1724,7 @@ Feature: Report for Q06124
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function. The wild-type residue is a glycine, the most flexible of all
@@ -1767,9 +1767,9 @@ Feature: Report for Q06124
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2SHP. Annotations about this
-      protein were obtained from Uniprot entry PTN11_HUMAN. See the method page
+      protein were obtained fromUniProt entry PTN11_HUMAN. See the method page
       for more information.
       """
     And the section 'Amino Acids' should contain:
@@ -1807,7 +1807,7 @@ Feature: Report for Q06124
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "Tyrosine-protein phosphatase". The mutation introduces an amino acid
       with different properties, which can disturb this domain and abolish its
       function.

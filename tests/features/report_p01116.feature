@@ -14,9 +14,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -88,9 +88,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry
+      information about your protein of interest can be found inUniProt entry
       RASK_HUMAN .
       """
     And the section 'Amino Acids' should contain:
@@ -159,9 +159,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -216,9 +216,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -281,9 +281,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -319,7 +319,7 @@ Feature: Report for P01116
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a stretch of residues annotated in Uniprot
+      The mutation is located within a stretch of residues annotated inUniProt
       as a special motif: "Effector region". The differences in amino acid
       properties will disturb the motif and probably affect its function. The
       wild-type residue is a proline. Prolines are known to be very rigid and
@@ -355,9 +355,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry
+      information about your protein of interest can be found inUniProt entry
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -398,7 +398,7 @@ Feature: Report for P01116
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a stretch of residues annotated in Uniprot
+      The mutation is located within a stretch of residues annotated inUniProt
       as a special motif: "Effector region". The differences in amino acid
       properties will disturb the motif and probably affect its function. The
       wild-type residue is a proline. Prolines are known to be very rigid and
@@ -440,9 +440,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, theUniProt database and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN . More
-      information about your protein of interest can be found in Uniprot entry
+      information about your protein of interest can be found inUniProt entry
       RASK_HUMAN .
       """
     And the section 'Amino Acids' should contain:
@@ -510,9 +510,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN . More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -584,9 +584,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN . More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -643,9 +643,9 @@ Feature: Report for P01116
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database, and a series of DAS-servers. As a
+      IF Web services, theUniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 4DSN. More
-      information about your protein of interest can be found in Uniprot entry:
+      information about your protein of interest can be found inUniProt entry:
       RASK_HUMAN.
       """
     And the section 'Amino Acids' should contain:

@@ -12,9 +12,9 @@ Feature: Report for Q8NI22
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3A4U . Annotations about this
-      protein were obtained from Uniprot entry MCFD2_HUMAN.
+      protein were obtained fromUniProt entry MCFD2_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -54,7 +54,7 @@ Feature: Report for Q8NI22
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "EF-hand 1". The mutation introduces an amino acid with different
       properties, which can disturb this domain and abolish its function.
       """
@@ -98,9 +98,9 @@ Feature: Report for Q8NI22
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3A4U . Annotations about this
-      protein were obtained from Uniprot entry MCFD2_HUMAN.
+      protein were obtained fromUniProt entry MCFD2_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -145,7 +145,7 @@ Feature: Report for Q8NI22
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "EF-hand 1". The mutation introduces an amino acid with different
       properties, which can disturb this domain and abolish its function.
       """
@@ -192,9 +192,9 @@ Feature: Report for Q8NI22
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      Uniprot database and a series of DAS-servers. The structural information
+     UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 3A4U . Annotations about this
-      protein were obtained from Uniprot entry MCFD2_HUMAN.
+      protein were obtained fromUniProt entry MCFD2_HUMAN.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -219,7 +219,7 @@ Feature: Report for Q8NI22
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as:
+      The mutation is located within a domain, annotated inUniProt as:
       "EF-hand 1". The mutation introduces an amino acid with different
       properties, which can disturb this domain and abolish its function.
       """

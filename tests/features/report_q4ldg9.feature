@@ -14,9 +14,9 @@ Feature: Report for Q4LDG9
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be build using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, the Uniprot database and a series of DAS-servers. As a
+      IF Web services, theUniProt database and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 1DS9 . More
-      information about your protein of interest can be found in Uniprot entry
+      information about your protein of interest can be found inUniProt entry
       DNAL1_HUMAN.
       """
     And the section 'Amino Acids' should contain:
@@ -54,7 +54,7 @@ Feature: Report for Q4LDG9
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated in Uniprot as: "LRRCT". The mutation introduces an amino acid with Variants
+      The mutation is located within a domain, annotated inUniProt as: "LRRCT". The mutation introduces an amino acid with Variants
       This mutation matches a previously described variant, with the following
       description: Primary ciliary dyskinesia type 16 (CILD16) [MIM:614017]
       See the ExPASy site about this variant: VAR_065739 . The variant is
