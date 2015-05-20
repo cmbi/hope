@@ -20,7 +20,7 @@ Feature: Report for Q96CU9
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-     UniProt entry: FXRD1_HUMAN .
+      UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -101,7 +101,7 @@ Feature: Report for Q96CU9
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-     UniProt entry: FXRD1_HUMAN .
+      UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -180,7 +180,7 @@ Feature: Report for Q96CU9
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-     UniProt entry: FXRD1_HUMAN .
+      UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """
@@ -263,7 +263,7 @@ Feature: Report for Q96CU9
       used for analysis but that the conclusions are not guaranteed to be
       correct. As a possible modelling template, HOPE identified PDB: 3NYC
       . More information about your protein of interest can be found in
-     UniProt entry: FXRD1_HUMAN .
+      UniProt entry: FXRD1_HUMAN .
       """
     And the section 'Amino Acids' should contain:
       """

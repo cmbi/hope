@@ -12,7 +12,7 @@ Feature: Report for Q96NY8
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB-file 4frw. Annotations about this
       protein were obtained from UniProt entry Q96NY8.
       """
@@ -105,7 +105,7 @@ Feature: Report for Q96NY8
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB-file 4FOM. Annotations about this
       protein were obtained from UniProt entry Q96NY8.
       """

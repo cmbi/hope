@@ -12,7 +12,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -104,7 +104,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -175,7 +175,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -252,7 +252,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -327,7 +327,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -397,7 +397,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
@@ -480,7 +480,7 @@ Feature: Report for P13686
       """
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-     UniProt database and a series of DAS-servers. The structural information
+      UniProt database and a series of DAS-servers. The structural information
       was obtained from the analysis of PDB: 2BQ8 . Annotations about this
       protein were obtained fromUniProt: PPA5_HUMAN.
       """
