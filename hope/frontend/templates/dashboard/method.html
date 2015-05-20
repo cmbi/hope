@@ -9,7 +9,7 @@
     <p>
       In summary, HOPE collects structural information from a series of sources,
       including calculations on the 3D protein structure, sequence annotations in
-      Uniprot and predictions from DAS-servers. HOPE combines this information to
+      UniProt and predictions from DAS-servers. HOPE combines this information to
       give analyse the effect of a certain mutation on the protein structure.
       HOPE is an online web service where the user can submit a sequence and
       mutation. HOPE will show the effect of that mutation in such a way that
@@ -35,7 +35,7 @@
       <a href="http://www.ncbi.nlm.nih.gov/pubmed/2231712">Altschul et al.</a>.
       The BLAST algorithm is often used to search sequence databases for
       homologous sequences. HOPE uses BLAST to search with the submitted
-      sequence in both the <a href="http://www.uniprot.org/">Uniprot database</a>
+      sequence in both the <a href="http://www.uniprot.org/">UniProt database</a>
       and the <a href="http://www.pdb.org">PDB</a>. The
       <a href="http://mrs.cmbi.ru.nl/m6/">MRS web service</a> is used to perform
       the BLAST search, where the low-complexity filter is switched off.
@@ -43,10 +43,10 @@
 
     <p>
       <dl>
-        <dt>BLAST against Uniprot</dt>
+        <dt>BLAST against UniProt</dt>
         <dd>
-          This BLAST search will result in the Uniprot entry of the protein of
-          interest. Every known protein has an Uniprot entry identified with an
+          This BLAST search will result in the UniProt entry of the protein of
+          interest. Every known protein has an UniProt entry identified with an
           accesion code. We save this accesion code to be able to acces other
           servers/services later in the process.
         <dt></dt>
@@ -91,20 +91,20 @@
       HOPE's database.
     </p>
 
-    <h3>Information from Uniprot</h3>
+    <h3>Information from UniProt</h3>
 
     <p>
-      We acces the Uniprot XML-file of the protein of interest using the
+      We acces the UniProt XML-file of the protein of interest using the
       accesion code as identifier. In this file we find the sequence features;
       structural information that can be assigned to one or more residue(s). A
       detailed explanation of all these features can be found in the
       <a href="http://www.uniprot.org/manual/sequence_annotation">
-        Uniprot manual
+        UniProt manual
       </a>. Every feature can be assigned to a certain location, some of the
       features have an interesting remark or not that is also stored in HOPE. A few
       examples of these features are: active sites, domain, motifs, region,
       glycosylation sites, metal-contacts, DNA contacts, transmembrane domains,
-      variations, mutagenesis sites. The following figure shows part of Uniprot's
+      variations, mutagenesis sites. The following figure shows part of UniProt's
       sequence features for the entry EHMT1_human.
     </p>
 
@@ -133,7 +133,7 @@
       In this step, all collected information is combined into a report. The three
       makes sure that the most reliable source of information is used, being
       information from the "real protein structure" followed by annotated
-      information in uniprot followed by predictions by DAS-servers. The three is
+      information in UniProt followed by predictions by DAS-servers. The three is
       divided in 5 branches that correspond with the paragraphs that appear in the
       report.
       <ul>

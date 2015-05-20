@@ -5,10 +5,10 @@
 {% set ft_cys_metal_contact = residue.get_feature("CYSTEINE_METAL_CONTACT") %}
 
 {% if not ft_metal or not ft_ca_bind or not ft_cys_metal_contact %}
-  {% set nb_ft_metal = residue.get_adjacent_feature("METAL") %}
+  {% set nb_ft_metals = residue.get_adjacent_features("METAL") %}
   {% set nb_ft_ca_bind = residue.get_adjacent_feature("CA_BIND") %}
   {% set nb_ft_cys_metal_contact = residue.get_adjacent_feature("CYSTEINE_METAL_CONTACT") %}
-  {% if nb_ft_metal or
+  {% if nb_ft_metals or
         nb_ft_ca_bind or
         nb_cys_metal_contact %}
     <p>
@@ -199,10 +199,10 @@
 {# Ligand contacts #}
 
 {% set ft_ligand = residue.get_feature("LIGAND") %}
-{% set ft_ligand_adj = residue.get_adjacent_feature("LIGAND") %}
+{% set ft_ligand_adjs = residue.get_adjacent_features("LIGAND") %}
 
 {% if not ft_ligand %}
-  {% if ft_ligand_adj %}
+  {% if ft_ligand_adjs %}
     {% if residue.amino_acid.charge != report.mutant.charge or
           residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
           residue.amino_acid.size != report.mutant.size %}
@@ -283,10 +283,10 @@
 {# Nucleotide interactions #}
 
 {% set ft_np_bind = residue.get_feature("NP_BIND") %}
-{% set ft_np_bind_adj = residue.get_adjacent_feature("NP_BIND") %}
+{% set ft_np_bind_adjs = residue.get_adjacent_features("NP_BIND") %}
 
 {% if not ft_np_bind %}
-  {% if ft_np_bind_adj %}
+  {% if ft_np_bind_adjs %}
     <p>
       The mutated residue did not make contacts with a nucleotide, however, one
       of its neighbor residues was found to interact with a nucleotide. This

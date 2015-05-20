@@ -157,10 +157,10 @@
 {% else %}
   <p>
     Be careful, a sequence conflict is known at this position, it is annotated
-    in Uniprot as <code>{{ sc_variant['note'] }}</code>. The conflict residue
+    in UniProt as <code>{{ sc_variant['note'] }}</code>. The conflict residue
     matches your mutant of interest. We cannot be sure which residue is the
     original wild-type residue. Preceding results are calculated with the
-    wild-type residue as was known in the uniprot-database.
+    wild-type residue as was known in the UniProt-database.
   </p>
   {% if sc_variant['references'] %}
     DOI:
@@ -179,8 +179,8 @@
 
 {% if unsure_variant %}
   <p>
-    The wild-type residue at this position is annotated in Uniprot as being
+    The wild-type residue at this position is annotated in UniProt as being
     uncertain: <code>{{ unsure_variant['note'] }}</code>. Preceding results are
-    calculated with the wild-type residue known in the uniprot-database.
+    calculated with the wild-type residue known in the UniProt-database.
   </p>
 {% endif %}
