@@ -310,7 +310,7 @@ class Residue(object):
         features = self.get_features(name)
         for feature in features:
             d = feature['beg'] - 1
-            dp = self.position - d
+            dp = self._position - d
             if dp >= pos_from and dp <= pos_to:
                 return True
         return False

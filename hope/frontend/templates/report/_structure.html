@@ -335,7 +335,7 @@
     {% set is_empty = False %}
   {% endif %}
 {% else %}
-  {% set ft_helix = residue.get_feature("HELIX") %}
+  {% set ft_helix = residue.get_features("HELIX")[-1] %}
   {% if ft_helix %}
     {# Prolines in a helix is usually a bad idea, check this first #}
     {% if report.mutant.letter == 'P' %}
@@ -343,7 +343,7 @@
         {% if ft_helix['source'] == "whatif" %}
           <p>
             In the 3D-structure can be seen that the wild-type residue is
-              located in an α-helix.
+            located in an α-helix.
           </p>
         {% elif ft_helix['source'] == "uniprot" %}
           <p>
@@ -356,7 +356,7 @@
             located in an α-helix.
           </p>
         {% endif %}
-        <img src="{{ url_for('static', filename='images/aa/proline_in_helix.jpg') }}">
+        <img src="{{ url_for('static', filename='images/proline_in_helix.jpg') }}">
         <p>
           Proline disrupts an α-helix when not located at one of the first
           3 positions of that helix. In case of the mutation at hand, the helix

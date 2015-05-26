@@ -4,7 +4,6 @@ Feature: Report for P15428
   Background: Setup
     Given the uniprot id 'P15428'
 
-  @wip
   Scenario: Mutation A140P
     Given the mutation 'A140P'
     When the report is created
@@ -14,10 +13,10 @@ Feature: Report for P15428
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, theUniProt database, and a series of DAS-servers. As a
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 2GDZ. More
-      information about your protein of interest can be found inUniProt entry:
-      PGDH_HUMAN.
+      information about your protein of interest can be found in UniProt entry:
+      PGDH_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -39,39 +38,56 @@ Feature: Report for P15428
       """
     And the section 'Active Sites' is not included
     And the section 'Contacts' is not included
-    And the section 'Structure' is not included
-    And the section 'Conservation' should contain:
+    And the section 'Structure' should contain:
       """
-      The wild-type residue is not conserved at this position. Your mutant
-      residue was not among the residue types observed at this position in
-      other, homologous sequences which might indicate that the mutation is
-      possibly damaging to the protein.
+      In the 3D-structure can be seen that the wild-type residue is located in
+      an α-helix.  Proline disrupts an α-helix when not located at one of the
+      first 3 positions of that helix. In case of the mutation at hand, the
+      helix will be disturbed and this can have severe effects on the structure
+      of the protein.
       """
+    And the section 'Conservation' is not included
     And the section 'Domains' should contain:
       """
-      The mutated residue is located on the surface of a domain with unknown
-      function. The residue was not found to be in contact with other domains
-      of which the function is known within the used structure. However,
-      contact with other molecules or domains is still possible and might be
-      affected by this mutation.
+      This residue is part of an interpro domain named Glucose/ribitol
+      Dehydrogenase ( IPR002347 ).  This residue is part of an interpro domain
+      named Short-Chain Dehydrogenase/reductase Sdr ( IPR002198 ).  This domain
+      is annotated with the following Gene-Ontology (GO) terms to indicate its
+      function: Oxidoreductase Activity ( GO:0016491 ) More broadly speaking,
+      these GO annotations indicate the domain has a function in: Catalytic
+      Activity ( GO:0003824 ) This residue is part of an interpro domain named
+      Nad(p)-Binding Domain ( IPR016040 ).  This residue is part of an interpro
+      domain named Short-Chain Dehydrogenase/reductase, Conserved Site (
+      IPR020904 ).  This domain is annotated with the following Gene-Ontology
+      (GO) terms to indicate its function: Oxidoreductase Activity ( GO:0016491
+      ) More broadly speaking, these GO annotations indicate the domain has a
+      function in: Catalytic Activity ( GO:0003824 ) The mutated residue is
+      located in a domain that is important for the activity of the protein and
+      in contact with residues in another domain. It is possible that this
+      interaction is important for the correct function of the protein. The
+      mutation can affect this interaction and as such affect protein function.
+      The mutated residue is located in a domain that is important for the
+      activity of the protein and in contact with another domain that is also
+      important for the activity. The interaction between these domains could
+      be disturbed by the mutation, which might affect the function of the
+      protein.
       """
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Cranioosteoarthropathy (COA) [MIM:259100]. See the ExPASy
+      description: Cranioosteoarthropathy (COA) [MIM:259100] . See the ExPASy
       site about this variant: VAR_046209 . The variant is annotated with
-      severity: DISEASE.
+      severity: DISEASE .
       """
     And the section 'Amino Acid Properties' should contain:
       """
-      The wild-type and mutant amino acids differ in size. The mutant residue
-      is bigger than the wild-type residue. The residue is located on the
-      surface of the protein, mutation of this residue can disturb interactions
-      with other molecules or other parts of the protein.
+      The wild-type and mutant amino acids differ in size.  The mutant residue
+      is bigger than the wild-type residue.  The wild-type residue was buried
+      in the core of the protein. The mutant residue is bigger and probably
+      will not fit.
       """
 
-  @wip
   Scenario: Mutation Y217C
     Given the mutation 'Y217C'
     When the report is created
@@ -81,21 +97,22 @@ Feature: Report for P15428
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
-      IF Web services, theUniProt database and a series of DAS-servers. As a
+      IF Web services, the UniProt database, and a series of DAS-servers. As a
       possible modelling template, HOPE identified PDB: 2GDZ. More
-      information about your protein of interest can be found inUniProt entry:
-      PGDH_HUMAN.
+      information about your protein of interest can be found in UniProt entry:
+      PGDH_HUMAN. See the method page for more information.
       """
     And the section 'Amino Acids' should contain:
       """
-      You are interested in the mutation of a alanine into a proline at
-      position 140. The figure below shows the schematic structures of the
+      You are interested in the mutation of a tyrosine into a cysteine at
+      position 217. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
       each amino acid, is colored black. Each amino acid has its own specific
       size, charge, and hydrophobicity-value. The original wild-type residue
       and newly introduced mutant residue often differ in these properties.
-      The mutant residue is bigger than the wild-type residue. The report will
+      The mutant residue is smaller than the wild-type residue.  The mutant
+      residue is more hydrophobic than the wild-type residue.  The report will
       evaluate the effect of the mutation on the following features: Contacts
       made by the mutated residue, structural domains in which the residue is
       located, modifications on this residue and known variants for this
@@ -105,33 +122,24 @@ Feature: Report for P15428
       animations in the report.
       """
     And the section 'Active Sites' is not included
-    And the section 'Contacts' should contain:
-      """
-      According to the PISA-database, the mutated residue is involved in a
-      multimer contact. The PISA-database contains protein assemblies that are
-      highly likely to be biologically relevant. The mutation introduces a
-      smaller residue at this position. The new residue might be too small to
-      make multimer contacts. A more hydrophobic residue is introduced here.
-      Any hydrogenbonds that could be made by the wildtype residue to other
-      monomers will be lost now and affect the multimeric contacts.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' is not included
-    And the section 'Conservation' should contain:
+    And the section 'Conservation' is not included
+    And the section 'Domains' should contain:
       """
-      The wild-type residue is not conserved at this position. Your mutant
-      residue was not among the residue types observed at this position in
-      other, homologous sequences which might indicate that the mutation is
-      possibly damaging to the protein.
+      This residue is part of an interpro domain named Nad(p)-Binding Domain (
+      IPR016040 ).  The mutated residue is located on the surface of a domain
+      with unknown function. The residue was not found to be in contact with
+      other domains of which the function is known within the used structure.
+      However, contact with other molecules or domains is still possible and
+      might be affected by this mutation.
       """
-    And the section 'Domains' is not included
     And the section 'Modifications' is not included
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Undefined effect. See the ExPASy site about this variant:
-      VAR_006972 . The variant is annotated with severity: POLYMORPHISM. The
-      mutation is located in a region with known splice variants, described as:
-      In isoform 2. .
+      description: None .  See the ExPASy site about this variant: VAR_006972 .
+      The variant is annotated with severity: POLYMORPHISM .
       """
     And the section 'Amino Acid Properties' should contain:
       """
