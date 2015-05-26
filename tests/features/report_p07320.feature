@@ -4,7 +4,6 @@ Feature: Report for P07320
   Background: Setup
     Given the uniprot id 'P07320'
 
-  @wip
   Scenario: Mutation W43R
     Given the mutation 'W43R'
     When the report is created
@@ -13,8 +12,9 @@ Feature: Report for P07320
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
       UniProt database and a series of DAS-servers. The structural information
-      was obtained from the analysis of PDB: 1HK0 . Annotations about this
-      protein were obtained fromUniProt entry: CRGD_HUMAN.
+      was obtained from the analysis of PDB: 1HK0. Annotations about this
+      protein were obtained from UniProt entry CRGD_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -27,7 +27,7 @@ Feature: Report for P07320
       and newly introduced mutant residue often differ in these properties.
       The mutant residue is smaller than the wild-type residue. The wild-type
       residue was neutral, the mutant residue is positively charged. The
-      wild-type residue was more hydrophobic than the mutant residue. The
+      wild-type residue is more hydrophobic than the mutant residue. The
       report will evaluate the effect of the mutation on the following
       features: Contacts made by the mutated residue, structural domains in
       which the residue is located, modifications on this residue and known
@@ -39,17 +39,17 @@ Feature: Report for P07320
     And the section 'Active Sites' is not included
     And the section 'Contacts' should contain:
       """
-      The wildtype residue forms a hydrogen bond with the Glycine on position
-      2. The size difference between wild-type and mutant residue makes that
+      The wild-type residue forms a hydrogen bond with: glycine at position
+      2, The size difference between wild-type and mutant residue makes that
       the new residue is not in the correct position to make the same
-      hydrogenbond as the original wild-type residue did. The difference in
-      hydrophobicity will affect hydrogenbond formation.
+      hydrogen bond as the original wild-type residue did. The difference in
+      hydrophobicity will affect hydrogen bond formation.
       """
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated inUniProt as:
-      "Beta/gamma crystallin 'Greek key' 2". The mutation introduces an amino
-      acid with different properties here which can disturb this domain and
+      The mutation is located within a domain, annotated in UniProt as:
+      Beta/gamma crystallin 'Greek key' 2 . The mutation introduces an amino
+      acid with different properties, which can disturb this domain and
       abolish its function.
       """
     And the section 'Conservation' should contain:
@@ -62,25 +62,32 @@ Feature: Report for P07320
       """
     And the section 'Domains' should contain:
       """
-      The residue is buried in the core of a domain. The differences between
-      the wild-type and mutant residue might disturb the core structure of this
-      domain.
+      This residue is part of an interpro domain named Gamma-Crystallin-Related
+      ( IPR011024 ).  This residue is part of an interpro domain named
+      Beta/gamma Crystallin ( IPR001064 ).  The residue is buried in the core
+      of a domain. The differences between the wild-type and mutant residue
+      might disturb the core structure of this domain.
       """
     And the section 'Modifications' is not included
-    And the section 'Variants' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: Cataract 4, multiple types (CTRCT4) [MIM:115700] .  See the
+      ExPASy site about this variant: VAR_064829 .  The variant is annotated
+      with severity: DISEASE .
+      """
     And the section 'Amino Acid Properties' should contain:
       """
       There is a difference in charge between the wild-type and mutant amino
-      acid. The mutant residue introduces a charge in a buried residue, this
-      can lead to protein folding problems. The wild-type and new mutant amino
-      acids differ in size. The mutant residue is smaller than the wild-type
-      residue. The mutation will cause an empty space in the core of the
-      protein. The hydrophobicity of the wild-type and new mutant residue
-      differs. The mutation will cause loss of hydrophobic interactions in the
-      core of the protein.
+      acid.  The mutant residue introduces a charge in a buried residue which
+      can lead to protein folding problems.  The wild-type and mutant amino
+      acids differ in size.  The mutant residue is smaller than the wild-type
+      residue.  The mutation will cause an empty space in the core of the
+      protein.  The hydrophobicity of the wild-type and mutant residue differs.
+      The mutation will cause loss of hydrophobic interactions in the core of
+      the protein.
       """
 
-  @wip
   Scenario: Mutation M102V
     Given the mutation 'M102V'
     When the report is created
@@ -89,8 +96,9 @@ Feature: Report for P07320
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
       UniProt database and a series of DAS-servers. The structural information
-      was obtained from the analysis of PDB: 1HK0 . Annotations about this
-      protein were obtained fromUniProt entry: CRGD_HUMAN.
+      was obtained from the analysis of PDB: 1HK0. Annotations about this
+      protein were obtained from UniProt entry CRGD_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
@@ -98,26 +106,24 @@ Feature: Report for P07320
       position 102. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
-      each amino acid, is colored black. Each amino acid has its own specific
+      each amino acid, is colored black.  Each amino acid has its own specific
       size, charge, and hydrophobicity-value. The original wild-type residue
       and newly introduced mutant residue often differ in these properties.
-      The mutant residue is smaller than the wild-type residue. The wild-type
-      residue was neutral, the mutant residue is positively charged. The
-      wild-type residue was more hydrophobic than the mutant residue. The
-      report will evaluate the effect of the mutation on the following
-      features: Contacts made by the mutated residue, structural domains in
-      which the residue is located, modifications on this residue and known
-      variants for this residue. A feature will only be shown when information
-      is available. A short conclusion based on just the amino acid properties
-      is shown always.  In case a 3D-structure/model is available you will also
-      find images and animations in the report.
+      The mutant residue is smaller than the wild-type residue.  The report
+      will evaluate the effect of the mutation on the following features:
+      Contacts made by the mutated residue, structural domains in which the
+      residue is located, modifications on this residue and known variants for
+      this residue. A feature will only be shown when information is available.
+      A short conclusion based on just the amino acid properties is shown
+      always. In case a 3D-structure/model is available you will also find
+      images and animations in the report.
       """
     And the section 'Active Sites' is not included
     And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
-      The mutation is located within a domain, annotated inUniProt as:
-      "Beta/gamma crystallin 'Greek key' 3". The mutation introduces a n amino
+      The mutation is located within a domain, annotated in UniProt as:
+      Beta/gamma crystallin 'Greek key' 3 . The mutation introduces an amino
       acid with different properties, which can disturb this domain and abolish
       its function.
       """
@@ -129,9 +135,23 @@ Feature: Report for P07320
       homologous sequences. This means that this mutation can occur at this
       position and is probably not damaging to the protein.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      This residue is part of an interpro domain named Gamma-Crystallin-Related
+      ( IPR011024 ).  This residue is part of an interpro domain named
+      Beta/gamma Crystallin ( IPR001064 ).  The mutated residue is located on
+      the surface of a domain with unknown function. The residue was not found
+      to be in contact with other domains of which the function is known within
+      the used structure. However, contact with other molecules or domains is
+      still possible and might be affected by this mutation.
+      """
     And the section 'Modifications' is not included
-    And the section 'Variants' is not included
+    And the section 'Variants' should contain:
+      """
+      This mutation matches a previously described variant, with the following
+      description: None . See the ExPASy site about this variant: VAR_021146 .
+      The variant is annotated with severity: POLYMORPHISM .
+      """
     And the section 'Amino Acid Properties' should contain:
       """
       The wild-type and mutant amino acids differ in size. The mutant residue
