@@ -14,7 +14,7 @@ Feature: Report for P28062
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 3UNF. More information
+      possible modelling template, HOPE identified PDB: 3NZJ. More information
       about your protein of interest can be found in UniProt entry: PSB8_HUMAN.
       See the method page for more information.
       """
@@ -95,7 +95,6 @@ Feature: Report for P28062
       the protein and as a result disturb correct folding.
       """
 
-  @wip
   Scenario: Mutation Q49K
     Given the mutation 'Q49K'
     When the report is created
@@ -106,7 +105,7 @@ Feature: Report for P28062
       homologous structure. The model will be built using the Yasara & WHAT IF
       Twinset. Structural information was collected using information from WHAT
       IF Web services, the UniProt database, and a series of DAS-servers. As a
-      possible modelling template, HOPE identified PDB: 3UNF. More information
+      possible modelling template, HOPE identified PDB: 3NZJ. More information
       about your protein of interest can be found in UniProt entry: PSB8_HUMAN.
       See the method page for more information.
       """
@@ -154,29 +153,32 @@ Feature: Report for P28062
       damaging for the protein's structure and function, but in this case you
       have already established that the mutation is deleterious.
       """
-    And the section 'Domains' is not included
+    And the section 'Domains' should contain:
+      """
+      The mutated residue is located on the surface of a domain with unknown
+      function. The residue was not found to be in contact with other domains
+      of which the function is known within the used structure. However,
+      contact with other molecules or domains is still possible and might be
+      affected by this mutation.
+      """
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Undefined effect. See the ExPASy site about this variant:
-      VAR_065204 . The variant is annotated with severity: "POLYMORPHISM". The
-      mutation is located in a region with known splice variants, described as:
-      In isoform 2. .
+      description: In dbSNP:rs2071543. .  See the ExPASy site about this
+      variant: VAR_065204 .  The variant is annotated with severity:
+      POLYMORPHISM .
       """
     And the section 'Amino Acid Properties' should contain:
       """
       There is a difference in charge between the wild-type and mutant amino
-      acid. (Note: a DAS-server was used to predict whether this residue is
-      buried or not) The mutant residue introduces a charge in a buried residue
-      (in the core of the protein or protein-complex) which can lead to protein
-      folding problems. The wild-type and mutant amino acids differ in size.
-      The mutant residue is bigger than the wild-type residue. (Note: a
-      DAS-server was used to predict whether this residue is buried or not) The
-      wild-type residue was buried in the core of the protein (or
-      protein-complex). The mutant residue is bigger and probably will not fit.
+      acid.  The mutation introduces a charge at this position, this can cause
+      repulsion between the mutant residue and neighboring residues.  The
+      wild-type and mutant amino acids differ in size.  The mutant residue is
+      bigger than the wild-type residue.  The residue is located on the surface
+      of the protein, mutation of this residue can disturb interactions with
+      other molecules or other parts of the protein.
       """
 
-  @wip
   Scenario: Mutation T74S
     Given the mutation 'T74S'
     When the report is created
@@ -227,36 +229,43 @@ Feature: Report for P28062
       """
     And the section 'Conservation' should contain:
       """
-      The wild-type residue is very conserved, but a few other residue types
-      have been observed at this position too. Your mutant residue was among
-      the residues at this position observed in other sequences. This means
-      that homologous proteins exist with the same residue type as your mutant
-      at this position and this mutation is possibly not damaging to the
-      protein.
+      Only this residue type was found at this position. Mutation of a 100%
+      conserved residue is usually damaging for the protein. The mutant
+      residue, however, has some properties in common with the wild-type
+      residue. This mutation might occur in some rare cases, but it's more
+      likely that the mutation is damaging to the protein. Your mutant residue
+      is located near a highly conserved position.
       """
     And the section 'Domains' should contain:
       """
-      This residue is part of an interpro domain named "Proteasome, subunit
-      alpha/beta" ( IPR001353 ). This domain is annotated with the following
-      Gene-Ontology (GO) terms to indicate its function: threonine-type
-      endopeptidase activity ( GO:0004298 ). More broadly speaking, these GO
-      annotations indicate the domain has a function in hydrolase activity (
-      GO:0016787 ). This residue is part of an interpro domain named
-      "Proteasome B-type subunit" ( IPR023333 ). This domain is annotated with
-      the following Gene- Ontology (GO) terms to indicate its function:
-      threonine-type endopeptidase activity ( GO:0004298 ). More broadly
-      speaking, these GO annotations indicate the domain has a function in
-      hydrolase activity ( GO:0016787 ). The mutated residue is located in a
-      domain that is important for the main activity of the protein. The
-      differences between the wild-type and mutant residue can disturb the core
-      structure of this important domain and thereby affect the catalytic
-      activity.
+      This residue is part of an interpro domain named Nucleophile
+      Aminohydrolases, N-Terminal ( IPR029055 ).  This residue is part of an
+      interpro domain named Proteasome B-Type Subunit ( IPR023333 ).  This
+      domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Threonine-Type Endopeptidase Activity ( GO:0004298
+      ) More broadly speaking, these GO annotations indicate the domain has a
+      function in: Hydrolase Activity ( GO:0016787 ) This residue is part of an
+      interpro domain named Proteasome, Subunit Alpha/beta ( IPR001353 ).  This
+      domain is annotated with the following Gene-Ontology (GO) terms to
+      indicate its function: Threonine-Type Endopeptidase Activity ( GO:0004298
+      ) More broadly speaking, these GO annotations indicate the domain has a
+      function in: Hydrolase Activity ( GO:0016787 ) The mutated residue is
+      located in a domain that is important for the activity of the protein and
+      in contact with residues in another domain. It is possible that this
+      interaction is important for the correct function of the protein. The
+      mutation can affect this interaction and as such affect protein function.
+      The mutated residue is located in a domain that is important for the
+      activity of the protein and in contact with another domain that is also
+      important for the activity. The interaction between these domains could
+      be disturbed by the mutation, which might affect the function of the
+      protein.
       """
     And the section 'Variants' should contain:
       """
       This mutation matches a previously described variant, with the following
-      description: Undefined effect. See the ExPASy site about this variant:
-      VAR_057046 . The variant is annotated with severity: POLYMORPHISM.
+      description: In dbSNP:rs17220206. .  See the ExPASy site about this
+      variant: VAR_057046 .  The variant is annotated with severity:
+      POLYMORPHISM .
       """
     And the section 'Amino Acid Properties' should contain:
       """
