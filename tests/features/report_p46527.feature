@@ -13,12 +13,13 @@ Feature: Report for P46527
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
       UniProt database and a series of DAS-servers. The structural information
-      was obtained from the analysis of PDB: 1JSU . Annotations about this
-      protein were obtained fromUniProt CDN1B_HUMAN.
+      was obtained from the analysis of PDB: 1JSU. Annotations about this
+      protein were obtained from UniProt entry CDN1B_HUMAN. See the method page
+      for more information.
       """
     And the section 'Amino Acids' should contain:
       """
-      You are interested in the mutation of a proline into a lysine at
+      You are interested in the mutation of a proline into a leucine at
       position 69. The figure below shows the schematic structures of the
       original (left) and the mutant (right) amino acid. The backbone, which is
       the same for each amino acid, is colored red. The side chain, unique for
