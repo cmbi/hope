@@ -317,6 +317,12 @@ def calc_percentage_identity(blast_hit):
     """
     returns identity * 100 / query length
     """
+    if not blast_hit:
+        return 0
+
+    if 'hsps' not in blast_hit:
+        return 0
+
     identity = blast_hit['hsps'][0]['identity']
     qlength = len(blast_hit['hsps'][0]['queryAlignment']) - 1
     return identity * 100 / qlength
@@ -328,6 +334,12 @@ def calc_required_modeling_percentage(hit):
     @see http:# dx.doi.org/10.1093/protein/12.2.85
     @return percentage required for modeling
     """
+
+    if not hit:
+        return 0
+
+    if 'hsps' not in hit:
+        return 0
 
     aligned = len(hit['hsps'][0]['midline'])
     if aligned <= 11:

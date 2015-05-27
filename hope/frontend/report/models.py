@@ -244,6 +244,9 @@ class Residue(object):
         else:
             # Retrieve the accessibility data
             sa_feature = self.get_feature('SOLVENT_ACCESS')
+            if sa_feature is None:
+                return None
+
             if sa_feature['source'] == 'whatif':
                 # If the accessibility is less then 25 square Angstrom (WhatIf
                 # scale) the residue is buried
