@@ -39,14 +39,7 @@ Feature: Report for P04000
       is shown always. In case a 3D-structure/model is available you will also
       find images and animations in the report.
       """
-    And the section 'Contacts' should contain:
-      """
-      The wildtype residue forms a hydrogen bond with the Asparagine at
-      position 94. The size difference between wild-type and mutant residue
-      makes that the new residue is not in the correct position to make the
-      same hydrogen bond as the original wild-type residue did. The difference
-      in hydrophobicity will affect hydrogen bond formation.
-      """
+    And the section 'Contacts' is not included
     And the section 'Structure' should contain:
       """
       The residue is located in a region annotated in the UniProt database as a
