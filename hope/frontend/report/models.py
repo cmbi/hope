@@ -86,7 +86,8 @@ class Sequence(object):
 
         # User position is given, which is one-based. Adjust for zero-based
         # indexes.
-        if position-1 < 0 or position-1 > len(self._residues) - 1:
+        if not position or \
+           position - 1 < 0 or position-1 > len(self._residues) - 1:
             raise ValueError("Invalid position: {}".format(position))
 
         residue = self._residues[position-1]

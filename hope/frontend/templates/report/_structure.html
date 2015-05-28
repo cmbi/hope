@@ -496,7 +496,7 @@
           will be disturbed and this can have severe effects on the structure of
           the protein.
         </p>
-        <img src="{{ url_for('static', filename='images/aa/proline_in_helix.jpg') }}">
+        <img src="{{ url_for('static', filename='images/proline_in_helix.jpg') }}">
       {% endif %}
     {% elif report.wildtype.letter in 'AMELK' and not report.mutant.letter in 'AMELK' %}
       {% if ft_helix['source'] == 'whatif' %}
