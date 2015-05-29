@@ -42,7 +42,7 @@ def test_parse_2rhw():
     eq_(len(features), 1336)
 
 
-def test_parse_P68091():
+def test_parse_p68091():
     tests_dir = os.path.dirname(os.path.realpath(__file__))
     test_data_path = os.path.join(tests_dir, 'data', 'p68091.hssp')
     with open(test_data_path, 'r') as f:
@@ -63,3 +63,12 @@ def test_parse_P68091():
     eq_(features[2]['score'], 96.0)
     eq_(features[3]['score'], 2.0)
     eq_(features[4]['score'], 1.0)
+
+
+def test_parse_p61764():
+    tests_dir = os.path.dirname(os.path.realpath(__file__))
+    test_data_path = os.path.join(tests_dir, 'data', 'p61764.hssp')
+    with open(test_data_path, 'r') as f:
+        test_data = f.read()
+    features = HsspFeatureProvider._parse(test_data)
+    eq_(len(features), 2392)

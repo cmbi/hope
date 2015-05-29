@@ -28,6 +28,8 @@ class HsspFeatureProvider(object):
         _log.info("Getting features for '{}' from XSSP".format(input_type))
 
         hssp_data = xssp.create(input_type, 'hssp_stockholm', input_data)
+
+
         features = HsspFeatureProvider._parse(hssp_data)
 
         return features
@@ -44,6 +46,14 @@ class HsspFeatureProvider(object):
             pdb_chains.append('DUMMY')
 
         _log.debug("Found chains '{}' in HSSP file".format(pdb_chains))
+
+        # Only use the first chain in the file
+        lines = []
+        for line in hssp_data.splitlines():
+            if line == "//":
+                break
+            lines.append(line)
+        hssp_data = '\n'.join(lines)
 
         m_aligned = re.search(HsspFeatureProvider.RE_NUM_ALIGNED, hssp_data)
         num_aligned = None if not m_aligned else int(m_aligned.group(1))
@@ -65,6 +75,7 @@ class HsspFeatureProvider(object):
         for match in re.finditer(HsspFeatureProvider.RE_PR, hssp_data):
             seq_pos = int(match.group(1))
             pdb_pos = match.group(2)
+            _log.debug("POS: {}, PDB_POS: {}".format(seq_pos, pdb_pos));
 
             # If the pdb_pos is None the line contains no profile data and
             # instead represents an insertion. mkhssp has incremented the
