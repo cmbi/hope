@@ -1,0 +1,350 @@
+from __future__ import division
+
+import logging
+import math
+import re
+from functools import partial
+
+from hope.services.mrs import mrs_search
+
+
+__all__ = ['is_swissprot_good_enough',
+           'select_best_pdb',
+           'select_best_swissprot',
+           'select_best_uniprot',
+           'select_best_swissprot_uniprot']
+
+_log = logging.getLogger(__name__)
+
+
+def select_best_pdb(blast_hits, position):
+    _log.info("Selecting the best PDB for position {}".format(position))
+
+    # Filter hits that are outside the alignment and don't have the required
+    # modeling percentage.
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
+                           blast_hits)
+    filtered_hits = filter(_has_required_modeling_percentage, filtered_hits)
+    if len(filtered_hits) == 0:
+        return None
+
+    # Set the hit type to either STRUCTURE or TEMPLATE
+    map(_set_hit_type, filtered_hits)
+    if len(filtered_hits) == 1:
+        return filtered_hits[0]
+
+    # Select best
+    best = reduce(_pick_best_pdb_hit, filtered_hits, None)
+    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
+    return best
+
+
+def select_best_swissprot(blast_hits, position):
+    _log.info("Selecting the best swissprot")
+
+    # Filter hits that are outside the alignment
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
+                           blast_hits)
+    if len(filtered_hits) == 0:
+        return None
+
+    # Select best
+    best = reduce(_pick_best_sprot_uniprot_hit, filtered_hits, None)
+    _log.info("Best sprot is '{}'".format(best['id'] if best else None))
+    return best
+
+
+def select_best_uniprot(blast_hits, position):
+    _log.info("Selecting the best uniprot")
+
+    # Filter hits that are outside the alignment
+    filtered_hits = filter(partial(_is_position_inside_alignment, position),
+                           blast_hits)
+    if len(filtered_hits) == 0:
+        return None
+
+    # Select best
+    best = reduce(_pick_best_sprot_uniprot_hit, filtered_hits, None)
+    _log.info("Best uniprot is '{}'".format(best['id'] if best else None))
+    return best
+
+
+def select_best_swissprot_uniprot(sprot_hit, uniprot_hit):
+    _log.info(("Selecting the best between sprot hit '{}' and uniprot " +
+              "hit '{}'").format(sprot_hit, uniprot_hit))
+
+    # Select best
+    best = reduce(_pick_best_sprot_uniprot_hit, [sprot_hit, uniprot_hit], None)
+    _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
+    return best
+
+
+def is_swissprot_good_enough(swissprot_hit):
+    if swissprot_hit and calc_percentage_identity(swissprot_hit) > 95:
+        return True
+    return False
+
+
+def _is_position_inside_alignment(position, blast_hit):
+    """
+    Checks whether the position is outside of the alignment for the given blast
+    hit.
+
+    :param position: The position to check.
+    :param blast_hit: The blast hit alignment to check against.
+    :return: True if the position is outside of the alignment, False otherwise.
+    """
+    alignment_query_start = blast_hit['hsps'][0]['queryStart']
+    alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment']) - 1
+    alignment_query_end = alignment_query_start + alignment_query_length
+
+    if position >= alignment_query_start and position <= alignment_query_end:
+        _log.debug("Position is inside alignment for '{}'".format(
+            blast_hit['id']))
+        return True
+    else:
+        _log.debug("Position is not inside alignment for '{}'".format(
+            blast_hit['id']))
+        return False
+
+
+def _has_required_modeling_percentage(blast_hit):
+    """
+    Check whether blast_hit has the required identity in order to serve as a
+    template for homology modeling.
+    """
+    pct_identity = calc_percentage_identity(blast_hit)
+    required_modeling_pct = calc_required_modeling_percentage(blast_hit)
+    if pct_identity >= required_modeling_pct:
+        return True
+    else:
+        return False
+
+
+def _set_hit_type(blast_hit):
+    """
+    Set the hit type of the given blast hit.
+
+    If the blast_hit identity is 100%, the type is set to STRUCTURE; otherwise
+    it is set to TEMPLATE.
+
+    This also allows Trailing & Leading Deletion/Insertion/Mutation to pass as
+    100% identical.
+
+    :param blast_hit: The blast hit to set the hit type for.
+    """
+    alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment'])
+    if alignment_query_length == blast_hit['hsps'][0]['identity']:
+        blast_hit['hit_type'] = 'STRUCTURE'
+    else:
+        blast_hit['hit_type'] = 'TEMPLATE'
+
+
+def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
+    _log.debug("Picking best pdb_hit between '{}' and '{}'".format(
+        pdb_hit1['id'] if pdb_hit1 else None,
+        pdb_hit2['id'] if pdb_hit2 else None))
+
+    if pdb_hit1 is None:
+        return pdb_hit2
+    elif pdb_hit2 is None:
+        return pdb_hit1
+
+    if 'hit_type' not in pdb_hit1 or \
+       'hit_type' not in pdb_hit2:
+        raise ValueError("Both pdb hits must have a 'hit_type' value")
+
+    # Get data for each hit from pdbfinder2
+    try:
+        h1_pdbf_entry = mrs_search.call(
+            'GetEntry', 'pdbfinder2', pdb_hit1['id'])
+    except Exception as e:
+        if "does not exist in databank pdbfinder2" in e.message:
+            h1_pdbf_entry = ""
+        else:
+            raise
+
+    try:
+        h2_pdbf_entry = mrs_search.call(
+            'GetEntry', 'pdbfinder2', pdb_hit2['id'])
+    except Exception as e:
+        if "does not exist in databank pdbfinder2" in e.message:
+            h2_pdbf_entry = ""
+        else:
+            raise
+
+    # If the second pdb hit has an experimental method of other, we know the
+    # first pdb hit is better.
+    if "Exp-Method   : OTHER" in h2_pdbf_entry:
+        return pdb_hit1
+
+    # Find the experimental method, length of the alignment, and resolution.
+    h1_is_xray = "Exp-Method   : X" in h1_pdbf_entry
+    h2_is_xray = "Exp-Method   : X" in h2_pdbf_entry
+    h1_mid_len = len(pdb_hit1['hsps'][0]['midline'])
+    h2_mid_len = len(pdb_hit2['hsps'][0]['midline'])
+    if h1_is_xray:
+        m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h1_pdbf_entry)
+        if m:
+            h1_xray_res = float(m.group(1))
+        else:
+            _log.debug("X-Ray resolution value not found for '{}'".format(
+                pdb_hit1['id']))
+
+    if h2_is_xray:
+        m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h2_pdbf_entry)
+        if m:
+            h2_xray_res = float(m.group(1))
+        else:
+            _log.debug("X-Ray resolution value not found for '{}'".format(
+                pdb_hit2['id']))
+
+    # Decide which hit is "best"
+    if pdb_hit1['hit_type'] == 'STRUCTURE':
+        if pdb_hit2['hit_type'] == 'TEMPLATE':
+            # Structure usually beats model, unless the model can be based on a
+            # highly identical template (over 90%) and the template is
+            # significantly longer
+            if calc_percentage_identity(pdb_hit2) > 90 and \
+               h2_mid_len - h1_mid_len > 40:
+                return pdb_hit2
+            return pdb_hit1
+        else:
+            # Compare structures on length. In case both BLAST hits differ more
+            # than 40 residues, take the most complete hit.
+            if h1_mid_len - h2_mid_len > 40:
+                return pdb_hit1
+            if h2_mid_len - h1_mid_len > 40:
+                return pdb_hit2
+
+            # In case both hits have equal length (or differ less than 40
+            # residues in length), go for the Xray structure instead of the
+            # NMR structure.
+            if h1_is_xray:
+                if h2_is_xray:
+                    # Go for the Xray structure with highest resolution (lower
+                    # value is better)
+                    if h1_xray_res == h2_xray_res:
+                        # They are the same, so pick alphabetically. This is
+                        # done at the end.
+                        pass
+                    if h1_xray_res > h2_xray_res:
+                        return pdb_hit2
+                    if h1_xray_res < h2_xray_res:
+                        return pdb_hit1
+                else:
+                    # one is Xray, two is not, return one
+                    return pdb_hit1
+            else:
+                if h2_is_xray:
+                    # one is not an Xray structure but two is, return two
+                    return pdb_hit2
+                else:
+                    # Both are NMR, compare the hits on bitScore.
+                    pdb_hit1_bs = pdb_hit1['hsps'][0]['bitScore']
+                    pdb_hit2_bs = pdb_hit2['hsps'][0]['bitScore']
+                    if pdb_hit1_bs == pdb_hit2_bs:
+                        # They are the same, so pick alphabetically. This is
+                        # done at the end.
+                        pass
+                    if pdb_hit1_bs > pdb_hit2_bs:
+                        return pdb_hit1
+                    if pdb_hit1_bs < pdb_hit2_bs:
+                        return pdb_hit2
+    elif pdb_hit1['hit_type'] == 'TEMPLATE':
+        if pdb_hit2['hit_type'] == 'STRUCTURE':
+            # structure usually beats model, unless the model can be based on a
+            # highly identical template (over 90%) and the template is
+            # significantly longer.
+            if calc_percentage_identity(pdb_hit1) > 90 and \
+               h1_mid_len - h2_mid_len > 40:
+                return pdb_hit1
+            return pdb_hit2
+        else:
+            # Compare models on percentage identity.
+            pdb_hit1_ident = calc_percentage_identity(pdb_hit1)
+            pdb_hit2_ident = calc_percentage_identity(pdb_hit2)
+            if pdb_hit1_ident - pdb_hit2_ident > 5:
+                return pdb_hit1
+            if pdb_hit2_ident - pdb_hit1_ident > 5:
+                return pdb_hit2
+
+            # Sequence identity almost equal (differ less than 5%) for both
+            # blastHits, check the lengths.
+            if h1_mid_len == h2_mid_len:
+                # They are the same, so pick alphabetically. This is done at the
+                # end.
+                pass
+            if h1_mid_len > h2_mid_len:
+                return pdb_hit1
+            if h1_mid_len < h2_mid_len:
+                return pdb_hit2
+
+    # The hits are equal on all properties, so pick whichever is first
+    # alphabetically to circumvent problems that occur when exact matching files
+    # or chains are compared (for example: 1u19)
+    if pdb_hit1['id'] > pdb_hit2['id']:
+        return pdb_hit2
+    else:
+        if pdb_hit1['sequenceId'] > pdb_hit2['sequenceId']:
+            return pdb_hit2
+        else:
+            # The hits are identical in every way. Just pick the first.
+            return pdb_hit1
+
+
+def _pick_best_sprot_uniprot_hit(hit1, hit2):
+    _log.debug("Picking best sprot/uniprot hit between '{}' and '{}'".format(
+        hit1['id'] if hit1 else None,
+        hit2['id'] if hit2 else None))
+
+    if hit1 is None:
+        return hit2
+    elif hit2 is None:
+        return hit1
+
+    hit1_bs = hit1['hsps'][0]['bitScore']
+    hit2_bs = hit2['hsps'][0]['bitScore']
+    if hit1_bs == hit2_bs:
+        return hit1
+    if hit1_bs > hit2_bs:
+        return hit1
+    if hit1_bs < hit2_bs:
+        return hit2
+
+
+def calc_percentage_identity(blast_hit):
+    """
+    returns identity * 100 / query length
+    """
+    if not blast_hit:
+        return 0
+
+    if 'hsps' not in blast_hit:
+        return 0
+
+    identity = blast_hit['hsps'][0]['identity']
+    qlength = len(blast_hit['hsps'][0]['queryAlignment']) - 1
+    return identity * 100 / qlength
+
+
+def calc_required_modeling_percentage(hit):
+    """
+    @see Twilight zone of protein sequence alignments, Burkhard Rost
+    @see http:# dx.doi.org/10.1093/protein/12.2.85
+    @return percentage required for modeling
+    """
+
+    if not hit:
+        return 0
+
+    if 'hsps' not in hit:
+        return 0
+
+    aligned = len(hit['hsps'][0]['midline'])
+    if aligned <= 11:
+        return 100.0
+    elif aligned > 11 and aligned <= 450:
+        return 480 * pow(aligned, -0.32 * (1 + pow(math.e, -aligned / 1000)))
+    else:
+        return 19.5

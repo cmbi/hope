@@ -1,0 +1,62 @@
+import datetime
+
+from celery.schedules import crontab
+from kombu import Exchange, Queue
+
+# Celery
+CELERY_BROKER_URL = 'amqp://guest@localhost'
+CELERY_DEFAULT_QUEUE = 'hope'
+CELERY_QUEUES = (
+    Queue('hope', Exchange('hope'), routing_key='hope'),
+)
+CELERY_RESULT_BACKEND = 'redis://localhost/2'
+CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
+CELERY_TRACK_STARTED = True
+CELERYBEAT_SCHEDULE = {
+    # Every day at midnight
+    'remove_old_reports': {
+        'task': 'hope.tasks.remove_old_reports',
+        'schedule': crontab(hour=0, minute=0)
+    },
+}
+
+# Cache (dogpile)
+CACHE_CONFIG = {
+    'redis': {
+        'redis.backend': 'dogpile.cache.redis',
+        'redis.backend.arguments.host': 'localhost',
+        'redis.backend.arguments.port': 6379,
+        'redis.backend.arguments.db': 8,
+        'redis.backend.arguments.redis_expiration_time': 60*60*24*30,  # 30 days
+        'redis.backend.arguments.distributed_lock': True
+    }
+}
+
+# Database
+MONGODB_URI = 'mongodb://localhost'
+MONGODB_DB_NAME = 'hope'
+
+# Service URLs
+ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
+          'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
+GO_URL = 'http://www.ebi.ac.uk/ontology-lookup/OntologyQuery.wsdl'
+HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
+               'current_release/knowledgebase/complete/docs/humsavar.txt'
+INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
+MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
+MRS_CLUSTAL_URL = 'http://mrs.cmbi.ru.nl/mrsws/clustal/wsdl'
+MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'
+PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
+REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
+UNIPROT_URL = 'http://www.uniprot.org'
+WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
+XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
+YASARA_URL = 'http://localhost:8013/yascript/api' # Uses a reverse ssh tunnel
+
+# Files
+#GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
+
+# Service Paths
+YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'
+ESP_OUTPUT_DIR = '/var/local/hope/esp/'
+UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot/'

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='libs/bootstrap/dist/css/bootstrap.min.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='libs/bootstrap-tour/build/css/bootstrap-tour.min.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='css/site.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='libs/bootstrap-material-design/dist/css/ripples.min.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='css/material-custom.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='libs/slick.js/slick/slick.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='libs/fontawesome/css/font-awesome.min.css') }}">
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-default" role="navigation">
+      <div class="container">
+        <!-- Navbar header -->
+        <div class="navbar-header">
+          <a class="navbar-brand logo" href="{{ url_for('dashboard.index') }}">
+            <p>HOPE</p>
+          </a>
+        </div>
+        <ul class="nav navbar-nav">
+          <li>
+            <a href="{{ url_for('report.input') }}">
+              <i class="fa fa-file-text"> Create report</i>
+            </a>
+          </li>
+        </ul>
+
+        <ul class="nav navbar-nav navbar-right">
+          <!--<li><a id="start_tour" href="#">Help</a></li>-->
+          <li>
+            <a href="{{ url_for('dashboard.about') }}">
+              <i class="fa fa-question-circle"> About</i>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('api.api_doc') }}">
+              <i class="fa fa-code"> API</i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Flashed messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="container">
+        {% for category, message in messages %}
+        <div class="alert alert-dismissable alert-{{ category if category else 'success'}}">
+          <button type="button" class="close" data-dismiss="alert"
+                  aria-hidden="true">&times;</button>
+          <p>{{ message }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="container">
+      {% block content %}
+      {% endblock %}
+    </div>
+
+    <script src="{{ url_for('static',
+                            filename='libs/jquery/dist/jquery.min.js') }}">
+    </script>
+    <script src="{{ url_for('static',
+                            filename='libs/bootstrap/dist/js/bootstrap.min.js') }}">
+    </script>
+    <script src="{{ url_for('static',
+                            filename='libs/bootstrap-tour/build/js/bootstrap-tour.js') }}">
+    </script>
+
+    <script src="{{ url_for('static',
+                           filename='libs/bootstrap-material-design/dist/js/ripples.min.js') }}">
+    </script>
+    <script src="{{ url_for('static',
+                           filename='libs/bootstrap-material-design/dist/js/material.min.js') }}">
+    </script>
+    <script src="{{ url_for('static', filename='libs/slick.js/slick/slick.min.js') }}">
+    </script>
+    <script>
+      $(document).ready(function() {
+        $.material.init();
+      });
+    </script>
+
+    {% block js %}
+    {% endblock %}
+  </body>
+</html>

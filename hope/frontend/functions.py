@@ -1,0 +1,39 @@
+import logging
+
+from hope.domain import aligner
+
+
+_log = logging.getLogger(__name__)
+
+
+def blosum62(res1_letter, res2_letter):
+    if res1_letter is None or res2_letter is None:
+        return None
+    return aligner.blosum62(res1_letter, res2_letter)
+
+
+def residue_by_profile(wildtype, features, profile_val):
+    for f in features:
+        if f['mutant'] == wildtype.letter:
+            continue
+        if f['score'] >= profile_val:
+            return f['mutant']
+    return None
+
+
+def residue_by_blosum62(type_, wildtype, features, blosum62_val):
+    fs = get_features(type_, features)
+    for f in fs:
+        if f['mutant'] == wildtype.letter or \
+           f['mutant'] == 'U' or \
+           f['mutant'] == 'O':
+            continue
+        score = blosum62(f['mutant'], wildtype.letter)
+        if score > blosum62_val:
+            return True
+    return False
+
+
+def get_features(type_, features):
+    features = filter(lambda f: f['type_'] == type_, features)
+    return features

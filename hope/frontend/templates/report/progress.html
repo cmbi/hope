@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel panel-default">
+  <div class="panel-heading">Progress</div>
+  <table id="status" class="table table-bordered table-hover">
+    <thead>
+      <tr><th class="col-sm-12">Task</th><th class="col-sm-0">Status</th></tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+</div>
+
+<div id="report_success" class="hidden">
+  <div class="alert alert-success" role="alert">
+    HOPE has successfully created your report.
+  </div>
+  <!--<a class="btn btn-primary btn-sm pull-right"-->
+     <!--href="#">-->
+    <!--<span class="glyphicon glyphicon-download"></span>-->
+    <!--Download Report-->
+  <!--</a>-->
+  <a class="btn btn-primary btn-sm pull-right"
+     href="{{ url_for('report.report', report_id=report_id) }}">
+    <span class="glyphicon glyphicon-globe"></span>
+    View Report
+  </a>
+</div>
+
+
+<div id="report_fail" class="hidden">
+  <div class="alert alert-danger" role="alert">
+    HOPE failed to create your report. The system administrator has been
+    notified.
+  </div>
+  <a class="btn btn-primary btn-sm pull-right"
+     href="{{ url_for('report.retry', report_id=report_id) }}">
+    <i class="fa fa-refresh"> Retry</i>
+  </a>
+</div>
+{% endblock %}
+
+{% block js %}
+<script type="text/javascript">
+  $(document).ready(function() {
+      function _get_status_class(status) {
+        if (status == 'PENDING') {
+          return 'label-default';
+        } else if (status == 'STARTED') {
+          return 'label-info';
+        } else if (status == 'FAILURE') {
+          return 'label-danger';
+        } else if (status == 'SUCCESS') {
+          return 'label-success';
+        } else if (status == 'REVOKED') {
+          return 'label-material-brown';
+        }
+      }
+
+      function _to_title_case(str) {
+        str = str.replace(/_/g, " ");
+        return str.replace(/(?:^|\s)\w/g, function(match) {
+          return match.toUpperCase();
+        });
+      }
+
+      var intervalId = setInterval(update_status, 10000);
+
+      update_status();
+
+      function update_status() {
+        $.getJSON(
+          "{{ url_for('api.status', report_id=report_id) }}",
+          function(data) {
+            // Update the table
+            rows = '';
+            job_succeeded = true;
+            job_failed = false;
+            statuses = data['statuses'];
+            for (var i = 0; i < statuses.length; i++) {
+              var ts = statuses[i];
+
+              var status_text = ts.status;
+              if (status_text = 'REVOKED') {
+                status_text = 'CANCELLED';
+              }
+
+              status_class = _get_status_class(ts.status)
+              rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
+                      "<td><span class='label " + status_class + "' id='status'>" +
+                      ts.status + "</span></td></tr>";
+              if (ts.status != "SUCCESS") {
+                job_succeeded = false;
+              }
+              if (ts.status == "FAILURE") {
+                job_failed = true;
+              }
+            }
+            $("table#status > tbody").empty();
+            $("table#status > tbody:last").append(rows);
+
+            // If the job succeeded, show the report page link and stop
+            // polling.
+            if (job_succeeded) {
+              clearInterval(intervalId);
+              $('#report_success').removeClass('hidden');
+            }
+
+            if (job_failed) {
+              clearInterval(intervalId);
+              $('#report_fail').removeClass('hidden');
+            }
+          }
+        )
+      }
+
+  });
+</script>
+{% endblock %}

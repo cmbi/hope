@@ -1,0 +1,197 @@
+import datetime
+import logging
+
+from celery import chord, group
+
+from hope.domain.factory import make_report, make_sequence
+from hope.storage import storage
+
+
+_log = logging.getLogger(__name__)
+
+
+def create_report(sequence, position, mutant):
+    if sequence[position - 1] == mutant:
+        raise ValueError("Wildtype and mutant must differ")
+
+    # If an existing report exists that isn't older than 30 days, redirect
+    # to its progress page; otherwise, start a new job.
+    report = storage.find_one('reports', {
+        'sequence': sequence,
+        'position': position,
+        'mutant': mutant,
+        'created_on': {
+            '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
+        }
+    })
+    if report is not None:
+        _log.info("Found existing report: {}".format(report['_id']))
+
+        task_status = get_status(report)
+        if any([s['status'] == "FAILURE" for s in task_status]):
+            _log.info("Existing report failed. Recreating.")
+            recreate_report(report)
+        report_id = report['_id']
+    else:
+        report_id = _create_report(sequence, position, mutant)
+    return report_id
+
+
+def get_status(report):
+    _log.info("Getting status for report {}".format(report['_id']))
+    tasks = report['tasks']
+
+    from hope.application import celery
+    statuses = []
+
+    for task in tasks:
+        t_status = {'name': task['name']}
+
+        if task['id'] is None:
+            t_status['status'] = "PENDING"
+        else:
+            async_result = celery.AsyncResult(task['id'])
+            t_status['status'] = async_result.status
+            if t_status['status'] == 'FAILURE':
+                t_status['error'] = str(async_result.info)
+
+        statuses.append(t_status)
+    return statuses
+
+
+def recreate_report(report):
+    report_id = report['_id']
+
+    # Reset the report data
+    #
+    # * Reset all celery id's
+    # * Reset all stills and movies
+    # * Reset best blast hits
+    #
+    # XXX: mongodb doesn't allow updating all items in an array. There is an
+    #      issue https://jira.mongodb.org/browse/SERVER-1243 for this but it
+    #      still unresolved in 2014 (created in 2011).
+    #
+    # Workaround limitation by resetting the field.
+    storage.update(
+        'reports',
+        {'_id': report_id},
+        {'$set': {
+            'tasks': [{"name": "blast_pdb", "id": None},
+                      {"name": "blast_swissprot_uniprot", "id": None},
+                      {"name": "get_reprof_features", "id": None},
+                      {"name": "get_esp_features", "id": None},
+                      {"name": "get_interpro_features", "id": None},
+                      {"name": "get_pisa_features", "id": None},
+                      {"name": "get_structure_features", "id": None},
+                      {"name": "get_uniprot_features", "id": None},
+                      {"name": "get_hssp_features", "id": None},
+                      {"name": "create_stills", "id": None},
+                      {"name": "create_movies", "id": None}],
+            'stills': [],
+            'movies': [],
+            'best_blast_su': None,
+            'best_blast_pdb': None}})
+
+    # Remove existing sequences (excluding the user sequence) and features for
+    # from the report
+    sequences = storage.find('sequences', {'report_id': report_id})
+    for sequence in sequences:
+        storage.remove('features', {'sequence_id': sequence['_id']})
+    storage.remove('sequences', {'report_id': report_id,
+                                 'source': {'$ne': 'user'}})
+
+    # Update the created on field
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'created_on': datetime.datetime.utcnow()}})
+
+    sequence = report['sequence']
+    position = report['position']
+    mutation = report['mutant']
+
+    _log.info(("Recreating report for sequence '{}' with mutation " +
+              "'{}' for wildtype '{}' at position '{}'").format(
+                  sequence[:20] + "...", mutation,
+                  sequence[position-1:position], position))
+
+    _log.info("Report id is '{}'".format(report_id))
+
+    workflow = _get_workflow(report_id, sequence, position, mutation)
+    result = workflow.delay()
+
+    # Update the workflow id in the report
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'workflow_id': result.id}})
+
+    _log.info("Workflow celery id is '{}'".format(result.id))
+
+    return report_id
+
+
+def _create_report(sequence, position, mutation):
+    _log.info(("Creating report for sequence '{}' with mutation " +
+              "'{}' for wildtype '{}' at position '{}'").format(
+                  sequence[:20] + "...", mutation,
+                  sequence[position-1:position], position))
+
+    # Add the user sequence to the database and create a new report instance.
+    report_id = storage.insert('reports', make_report(sequence, position,
+                                                      mutation))
+    user_sequence = make_sequence(None, sequence, 'user')
+    user_sequence['report_id'] = report_id
+    storage.insert('sequences', user_sequence)
+
+    _log.info("Report id is '{}'".format(report_id))
+
+    workflow = _get_workflow(report_id, sequence, position, mutation)
+    result = workflow.delay()
+
+    # Add the workflow id to the report
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'workflow_id': result.id}})
+
+    _log.info("Workflow celery id is '{}'".format(result.id))
+
+    return report_id
+
+
+def _get_workflow(report_id, sequence, position, mutation):
+    # Create the workflow to run tasks asyncronously.
+    #
+    # XXX: celery canvas is broken. The status of the workflow is always
+    #      PENDING even though the tasks are finished. This means it's
+    #      impossible to know when to update the page/redirect to the result.
+    #      Use this implementation so the tasks can be implemented. Hopefully
+    #      when that's done, celery has been fixed.
+    #
+    # SEE: https://github.com/celery/celery/issues/2299
+    #      https://github.com/celery/celery/issues/2246
+    #      https://github.com/celery/celery/issues/2368
+    from hope import tasks
+    workflow = group(
+        chord(
+            tasks.blast_pdb.s(report_id, sequence, position),
+            group(
+                chord(
+                    tasks.get_structure_features.s(report_id, sequence,
+                                                   position),
+                    group(
+                        tasks.get_hssp_features.s(report_id),
+                        tasks.create_stills.s(report_id, position, mutation),
+                        tasks.create_movies.s(report_id, position, mutation)
+                    )
+                ),
+                tasks.get_pisa_features.s(report_id)
+            )
+        ),
+        chord(
+            tasks.blast_swissprot_uniprot.s(report_id, sequence, position),
+            group(
+                tasks.get_esp_features.s(report_id),
+                tasks.get_uniprot_features.s(report_id),
+                tasks.get_reprof_features.s(report_id)
+            )
+        ),
+        tasks.get_interpro_features.s(report_id, sequence)
+    )
+    return workflow

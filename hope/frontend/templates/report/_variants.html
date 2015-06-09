@@ -1,0 +1,186 @@
+{# Sequence Variant #}
+
+{% set variants = residue.get_features("SEQUENCE_VARIANT") %}
+{% set variant = variants|selectattr('variation', 'equalto', report.mutant.letter)|first|default(None) %}
+
+{% if not variant %}
+  {% for v in variants %}
+    <p>
+      A mutation to "{{ v['mutant'].name|lower}}" was found at this position.
+      The variant differs from your mutation but can still be interesting.
+      {% if v['note'] %}
+        The effect of this variant is annotated as:
+        <code>{{ v['note'] }}</code>.
+      {% endif %}
+      {% if v['beg'] != v['end'] %}
+        The variant is part of a variation that spans multiple residues.
+      {% endif %}
+    </p>
+  {% endfor %}
+{% else %}
+  <p>
+    Your mutation matches a previously described variant.
+    {% if variant['feature_id'] %}
+        See the ExPASy site about this variant: {}.
+        <a href="http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?{{ variant['feature_id'] }}">
+          {{ variant['feature_id'] }}
+        </a>
+    {% endif %}
+    {% if variant['note'] %}
+        The effect of this variant is annotated as:
+        <code>{{ variant['note'] }}</code>.
+    {% endif %}
+    {% if variant['beg'] != variant['end'] %}
+      The variant is part of a variation that spans multiple residues.
+    {% endif %}
+  </p>
+{% endif %}
+
+{# Expasy Variant #}
+
+{% set exp_variants = residue.get_features("EXPASY_VARIANT") %}
+{% set exp_variant = exp_variants|selectattr(
+   'variation', 'equalto', report.mutant.letter)|first|default(None) %}
+
+{% if not exp_variant %}
+  {% for v in exp_variants %}
+    <p>
+      {% if exp_v_mutant == '' %}
+        A mutation to "Missing" was found at this position. The variant differs
+        from your mutation but can still be interesting.
+      {% else %}
+        A mutation to {{ v['mutant'].name|lower }} was found at this position.
+        The variant differs from your mutation but can still be interesting.
+      {% endif %}
+      {% if v['note'] %}
+        The effect of this variant is annotated as:
+        <code>{{ v['note'] }}</code>.
+      {% endif %}
+      {% if variant['beg'] != variant['end'] %}
+        The variant is part of a variation that spans multiple residues.
+      {% endif %}
+    </p>
+  {% endfor %}
+{% else %}
+  {% if exp_variant['note'] == '' %}
+    <p>
+      This mutation matches a previously described variant, with the following
+      description: <code>Undefined effect</code>.
+    </p>
+  {% else %}
+    <p>
+      This mutation matches a previously described variant, with the following
+      description: <code>{{ exp_variant['note'] }}</code>.
+    </p>
+  {% endif %}
+  <p>
+    See the ExPASy site about this variant:
+    <a href="http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?{{ exp_variant['feature_id'] }}">
+      {{ exp_variant['feature_id'] }}
+    </a>.
+  </p>
+  {% if exp_variant['severity'] == "UNCLASSIFIED" %}
+    <p>The severity of this variant is unknown.</p>
+  {% else %}
+    <p>
+      The variant is annotated with severity:
+      <code>{{ exp_variant['severity'] }}</code>.
+    </p>
+  {% endif %}
+  {% if variant['beg'] != variant['end'] %}
+    <p>The variant is part of a variation that spans multiple residues.</p>
+  {% endif %}
+{% endif %}
+
+{# Splice Variant #}
+
+{% set splice_variants = residue.get_features('SPLICE_VARIANTS') %}
+
+{% if splice_variants | length > 0 %}
+  <p>
+    The mutation is located in a region with known splice variants, described as:
+  </p>
+  {% for v in splice_variants %}
+    <p>{{ v['note'] }}</p>
+  {% endfor %}
+{% endif %}
+
+{# Mutagenesis #}
+
+{% set mutg_variants = residue.get_features("MUTAGEN") %}
+{% set mutg_variant = mutg_variants|selectattr(
+   'variation', 'equalto', report.mutant.letter)|first|default(None) %}
+
+{% if not mutg_variant %}
+  {% for v in mutg_variants %}
+    <p>
+      Mutagenesis experiments have been performed on this position. Mutation of
+      the wild-type residue into an {{ v['mutation'].name|lower }} has the
+      following effect: <code>{{ v['notes'] }}</code>.
+    </p>
+  {% endfor %}
+{% else %}
+  <p>
+    Your mutation of interest matches a previously described mutation, produced
+    by mutagenesis. The effect of this experiment is annotated as
+    <code>{{ mutg_variant['note'] }}</code>.
+  </p>
+{% endif %}
+
+{# Sequence Conflict #}
+
+{% set sc_variants = residue.get_features("SEQUENCE_CONFLICT") %}
+{% set sc_variant = sc_variants|selectattr(
+   'variation', 'equalto', report.mutant.letter)|first|default(None) %}
+
+{% if not sc_variant %}
+  {% for v in sc_variants %}
+    {% if v['mutant'] == '' %}
+      <p>
+        Be careful, a sequence conflict is known at this position. Others have
+        defined different residues, and probably also a different number of
+        residues, in this sequence.
+      </p>
+
+      {% if v['references'] %}
+        DOI:
+        <a href="http://dx.doi.org/{{ v['references'] }}">
+          {{ v['references'] }}
+        </a>
+      {% endif %}
+
+      {% if v['beg'] != v['end'] %}
+        <p>The variant is part of a variation that spans multiple residues.</p>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <p>
+    Be careful, a sequence conflict is known at this position, it is annotated
+    in UniProt as <code>{{ sc_variant['note'] }}</code>. The conflict residue
+    matches your mutant of interest. We cannot be sure which residue is the
+    original wild-type residue. Preceding results are calculated with the
+    wild-type residue as was known in the UniProt-database.
+  </p>
+  {% if sc_variant['references'] %}
+    DOI:
+    <a href="http://dx.doi.org/{{ sc_variant['references'] }}">
+      {{ sc_variant['references'] }}
+    </a>
+  {% endif %}
+  {% if sc_variant['beg'] != sc_variant['end'] %}
+    <p>The variant is part of a variation that spans multiple residues.</p>
+  {% endif %}
+{% endif %}
+
+{# Unsure Residue #}
+
+{% set unsure_variant = residue.get_features("UNSURE_RESIDUE") %}
+
+{% if unsure_variant %}
+  <p>
+    The wild-type residue at this position is annotated in UniProt as being
+    uncertain: <code>{{ unsure_variant['note'] }}</code>. Preceding results are
+    calculated with the wild-type residue known in the UniProt-database.
+  </p>
+{% endif %}

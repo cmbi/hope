@@ -1,0 +1,131 @@
+#
+# GO-terms of interest to the HOPE system
+#
+# Compiled by:
+# Hanka Venselaar (biological knowledge) and
+# Jules Kerssemakers (programming)
+# CMBI, Nijmegen, 2011
+#
+# FORMAT:
+#   # comment lines
+#   # Prefix:ID >> label (spaces around " >> " are important)
+#   GO:1234567 >> human readable label with potential spaces
+#
+# Last update: 27 oct 2011 (initial creation)
+#
+
+# TERMS ----------------------------------------------------------------------
+
+# Miscellaneous terms:
+# These have no children as of this writing, so they'll be directly present
+GO:0031386 >> protein tag
+GO:0045182 >> translation regulator activity
+GO:0045735 >> nutrient reservoir activity
+
+# Catalytic activity
+GO:0003824 >> catalytic activity 
+# Sub-terms of catalytic activity
+GO:0019239 >> deaminase activity
+GO:0016491 >> oxidoreductase activity
+GO:0009975 >> cyclase activity
+GO:0016787 >> hydrolase activity
+GO:0016853 >> isomerase activity
+GO:0016874 >> ligase activity
+GO:0016740 >> transferase activity
+GO:0016829 >> lyase activity
+GO:0043364 >> catalysis of free radical formation
+GO:0004133 >> glycogen debranching enzyme activity
+GO:0070283 >> radical SAM enzyme activity
+
+# Transporter activity
+GO:0005215 >> transporter activity
+# Sub-terms of transporter  activity
+GO:0022857 >> transmembrane transporter activity 
+GO:0022892 >> substrate-specific transporter activity 
+GO:0042927 >> siderophore transporter activity 
+GO:0051184 >> cofactor transporter activity 
+
+# Binding
+GO:0005488 >> binding
+# Sub-terms of binding
+GO:0001882 >> nucleoside binding
+GO:0031406 >> carboxylic acid binding
+GO:0005515 >> protein binding
+GO:0042277 >> peptide binding
+GO:0051540 >> metal cluster binding
+GO:0005549 >> odorant binding
+GO:0000166 >> nucleotide binding
+GO:0050824 >> water binding
+GO:0043176 >> amine binding
+GO:0008289 >> lipid binding
+GO:0001871 >> pattern binding
+GO:0019842 >> vitamin binding
+GO:0042562 >> hormone binding
+GO:0003676 >> nucleic acid binding
+GO:0003682 >> chromatin binding
+GO:0046906 >> tetrapyrrole binding
+GO:0008144 >> drug binding
+GO:0030246 >> carbohydrate binding
+GO:0043167 >> ion binding
+GO:0048037 >> cofactor binding
+GO:0050840 >> extracellular matrix binding
+GO:0060090 >> binding, bridging
+GO:0042165 >> neurotransmitter binding
+GO:0043021 >> ribonucleoprotein binding
+GO:0046812 >> host cell surface binding
+GO:0043178 >> alcohol binding
+
+# Enzyme regulator activity
+GO:0030234
+# Sub-terms of enzyme regulator activity 
+GO:0010576 >> metalloenzyme regulator activity
+GO:0042979 >> ornithine decarboxylase regulator activity
+GO:0060589 >> nucleoside-triphosphatase regulator activity
+GO:0008047 >> enzyme activator activity
+GO:0030234 >> enzyme regulator activity
+GO:0003674 >> molecular function
+GO:0061134 >> peptidase regulator activity
+GO:0019207 >> kinase regulator activity
+GO:0004857 >> enzyme inhibitor activity
+GO:0043028 >> caspase regulator activity
+GO:0030337 >> DNA polymerase processivity factor activity
+GO:0019208 >> phosphatase regulator activity
+
+# Receptor activity
+GO:0004872
+# No sub-terms, there are to many, and the direct parents already have all the info in their labels
+
+# Molecular transducer activity 
+# Virtually all terms share the same first 3 levels
+GO:0060089 >> molecular transducer activity 
+
+# Protein binding transcription factor activity
+GO:0000988 >> protein binding transcription factor activity 
+
+# Channel regulator activity
+# A few children at 2, 3 and 4 levels
+GO:0016247 >> channel regulator activity   
+
+# Receptor regulator activity
+# 2 edges to 1 node, all point to 
+GO:0030545 >> receptor regulator activity 
+
+# Structural molecule activity
+GO:0005198 >> structural molecule activity 
+
+# Antioxidant activity
+# Only a few children at 2-3 levels deep, and these children are also in other branches
+GO:0016209 >> antioxidant activity
+
+# Electron carrier activity
+# Only 2 children
+GO:0009055 >> electron carrier activity
+
+# Metallochaperone activity 
+GO:0016530 >> metallochaperone activity
+# Sub-terms of metallochaperone activity
+GO:0016531 >> copper chaperone activity   
+
+# Nucleic acid binding transcription factor activity
+# Only one child 
+GO:0001071 >> nucleic acid binding transcription factor activity

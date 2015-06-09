@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel panel-default">
+  <div class="panel-heading">Reports</div>
+
+  <table id="status" class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th class="col-sm-2">Id</th>
+        <th class="col-sm-5">Date</th>
+        <th class="col-sm-4">Sequence</th>
+        <th class="col-sm-0">Mutation</th>
+        <th class="col-sm-0">Status</th>
+        <th class="col-sm-1"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for report in reports %}
+        <tr>
+          <td style="font-family: monospace;">{{ report._id }}</td>
+          <td>
+            <time datetime="{{ report.created_on }}">
+              {{ report.created_on.isoformat() }}
+            </time>
+          </td>
+          <td style="font-family: monospace;">
+            {{ report.sequence[0:10] }}...
+          </td>
+          <td>
+            {{ report.sequence[report.position-1] }}{{ report.position }}{{ report.mutant }}
+          </td>
+          <td>
+            {% if report.status == "SUCCESS" %}
+              {% set status_class = 'label-success' %}
+            {% elif report.status == "FAILURE" %}
+              {% set status_class = 'label-danger' %}
+            {% elif report.status == "STARTED" %}
+              {% set status_class = 'label-info' %}
+            {% elif report.status == "PENDING" %}
+              {% set status_class = 'label-default' %}
+            {% endif %}
+            <span class='label {{status_class}}'>{{ report.status }}</span>
+          </td>
+          <td>
+            <a href="{{ url_for('admin.info', report_id=report._id.__str__()) }}">
+              <span class='glyphicon glyphicon-info-sign'></>
+            </a>
+            {% if report.status == "SUCCESS" %}
+              <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-book'></>
+              </a>
+            {% elif report.status == "STARTED" %}
+              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-tasks'></>
+              </a>
+            {% elif report.status == "FAILURE" %}
+              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-tasks'></>
+              </a>
+              <a href="{{ url_for('admin.errors', report_id=report._id.__str__()) }}">
+                <span class='glyphicon glyphicon-exclamation-sign'></>
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="panel-footer">
+    {{ pagination.links }}
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+  <script src="{{ url_for('static', filename='libs/moment/moment.js') }}">
+  </script>
+  <script>
+    $(document).ready(function() {
+      $('time').each(function() {
+        var dts = $(this).text().trim();
+        $(this).text(moment(dts).calendar());
+      });
+    });
+  </script>
+{% endblock %}

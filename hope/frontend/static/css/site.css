@@ -1,0 +1,93 @@
+textarea {
+  resize: none;
+}
+
+.btn-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-file input[type=file] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 100%;
+  min-height: 100%;
+  font-size: 100px;
+  text-align: right;
+  filter: alpha(opacity=0);
+  opacity: 0;
+  outline: none;
+  background: white;
+  cursor: inherit;
+  display: block;
+}
+
+input[disabled] {
+  cursor: text !important;
+}
+
+textarea[readonly] {
+  cursor: text !important;
+}
+
+a.amino_acid {
+  text-decoration: none;
+}
+
+div.thumbnail {
+  background: #f9f9f9;
+  text-align: center;
+}
+
+div.thumbnail:hover {
+  background: #efefef;
+}
+
+div.thumbnail > span.aa_letter {
+  font-size: 22pt;
+}
+
+div.thumbnail > span.aa_name {
+  display: block;
+}
+
+a.amino_acid.selected > div.thumbnail {
+  background: #efefef;
+}
+
+.slick-prev:before,
+.slick-next:before {
+  color: #999 !important;
+}
+
+/* pagination */
+
+.pagination {
+  margin: 0;
+}
+
+.pagination > li.active > a, .pagination > li.active > a:hover {
+  background-color: #673ab7 !important;
+  border-color: #673ab7 !important;
+  color: #fff !important;
+}
+
+.pagination > li > a, .pagination > li > a:hover {
+  color: #673ab7 !important;
+}
+
+.pagination-page-info {
+  padding: .6em;
+  padding-left: 0;
+  width: 40em;
+  margin: .5em;
+  margin-left: 0;
+  font-size: 12px;
+}
+
+.pagination-page-info b {
+  color: black;
+  padding-left: 2px;
+  padding: .1em .25em;
+}
