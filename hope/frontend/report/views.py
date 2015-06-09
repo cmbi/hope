@@ -23,7 +23,8 @@ bp = Blueprint('report', __name__)
 def input():
     form = InputForm()
     if form.validate_on_submit():
-        report_id = create_report(form.sequence.data, form.position.data,
+        sequence = form.sequence.data.replace('\n', '').replace('\r', '')
+        report_id = create_report(sequence, form.position.data,
                                   form.mutation.data)
 
         return redirect(url_for('report.progress', report_id=report_id))
