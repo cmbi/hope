@@ -2,16 +2,18 @@
 
 {% block content %}
 
-<h2>Error processing request</h2>
-<hr>
+<div class="panel panel-default">
+  <div class="panel-heading"><h3>Error processing request</h3></div>
+  <div class="panel-body">
+    <p>
+      There was an error processing your request. This isn't your fault, it's
+      ours.  The system administrator has been notified and will address the
+      issue as quickly as possible. The reason for the failure is:
+     </p>
 
-<p class="lead">
-  There was an error processing your request. This isn't your fault, it's ours.
-  The system administrator has been notified and will address the issue as
-  quickly as possible. The reason for the failure is:
-</p>
-
-<code class="red">{{ msg }}</code>
+     <code class="red">{{ msg }}</code>
+  </div>
+</div>
 
 {% endblock %}
 
