@@ -1,5 +1,5 @@
 # Flask
-DEBUG = True
+DEBUG = False
 SECRET_KEY = 'development_key'
 
 # Debug toolbar
@@ -16,3 +16,6 @@ MAIL_TO = ["Jon.Black@radboudumc.nl"]
 # Database
 MONGODB_URI = 'mongodb://localhost'
 MONGODB_DB_NAME = 'test'
+
+# Services
+YASARA_URL = 'http://bamboo.umcn.nl:8013/yascript/api' # Uses a reverse ssh tunnel
