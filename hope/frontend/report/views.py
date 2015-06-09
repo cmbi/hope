@@ -118,3 +118,9 @@ def get_sequence():
 def yasara_file(filename):
     return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
                                filename)
+
+
+@bp.errorhandler(Exception)
+def exception_error_handler(error):  # pragma: no cover
+    _log.error("Unhandled exception: {}".format(error))
+    return render_template('error.html', msg=error), 500
