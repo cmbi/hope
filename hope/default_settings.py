@@ -51,7 +51,7 @@ REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
 UNIPROT_URL = 'http://www.uniprot.org'
 WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
-YASARA_URL = 'http://bamboo.umcn.nl:8013/yascript/api'
+YASARA_URL = 'http://localhost:8013/yascript/api' # Uses a reverse ssh tunnel
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
