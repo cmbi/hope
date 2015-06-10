@@ -14,6 +14,9 @@ def create_report(sequence, position, mutant):
     if sequence[position - 1] == mutant:
         raise ValueError("Wildtype and mutant must differ")
 
+    # Remove whitespace from the sequence
+    sequence = sequence.replace('\n', '').replace('\r', '').replace(' ', '')
+
     # If an existing report exists that isn't older than 30 days, redirect
     # to its progress page; otherwise, start a new job.
     report = storage.find_one('reports', {
