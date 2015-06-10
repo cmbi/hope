@@ -122,5 +122,7 @@ def yasara_file(filename):
 
 @bp.errorhandler(Exception)
 def exception_error_handler(error):  # pragma: no cover
+    import traceback
     _log.error("Unhandled exception: {}".format(error))
+    _log.error("Stack trace:\n{}".format(traceback.format_exc(error)))
     return render_template('error.html', msg=error), 500
