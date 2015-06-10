@@ -174,17 +174,23 @@
 
 {# domainReport #}
 
-{% set ft_domain = residue.get_feature("DOMAIN") %}
-{% if ft_domain %}
+{% set ft_domains = residue.get_features("DOMAIN") %}
+{% if ft_domains %}
   {% if report.wildtype.charge != report.mutant.charge or
         report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
         report.wildtype.size != report.mutant.size %}
     {% set is_empty = False %}
     <p>
       The mutation is located within a domain, annotated in UniProt as:
-      <code>{{ ft_domain['note'] }}</code> . The mutation introduces an amino
-      acid with different properties, which can disturb this domain and abolish
-      its function.
+    </p>
+    <ul>
+      {% for domain in ft_domains %}
+        <li><code>{{ domain['note'] }}</code></li>
+      {% endfor %}
+    </ul>
+    <p>
+      The mutation introduces an amino acid with different properties, which
+      can disturb this domain and abolish its function.
     </p>
   {% endif %}
 {% endif %}
