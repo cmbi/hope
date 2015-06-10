@@ -1,7 +1,8 @@
 import logging
 
 from bson.objectid import ObjectId
-from flask import abort, Blueprint, flash, render_template, request, Response
+from flask import (abort, Blueprint, flash, redirect, render_template, request,
+                   Response, url_for)
 from flask.ext.paginate import Pagination
 
 from hope.storage import storage
@@ -53,6 +54,25 @@ def reports():
                 raise ValueError("Unexpected report status")
     return render_template('admin/reports.html', reports=reports,
                            pagination=pagination)
+
+
+@bp.route("/delete/<report_id>/", methods=['GET'])
+def delete(report_id):
+    """
+    Delete the report with the given id, and all related data.
+    """
+
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    if report is None:
+        abort(404)
+
+    sequences = storage.find('sequences', {'report_id': report['_id']})
+    for sequence in sequences:
+        storage.remove('features', {'sequence_id': sequence['_id']})
+    storage.remove('sequences', {'report_id': report['_id']})
+    storage.remove('reports', {'_id': ObjectId(report_id)})
+
+    return redirect(url_for('admin.reports'))
 
 
 @bp.route('/info/<report_id>/', methods=['GET'])
