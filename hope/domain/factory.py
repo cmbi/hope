@@ -69,18 +69,17 @@ def make_range_feature(type_, source, beg, end):
 
 
 def make_contact_feature(type_, source, pos_from, pos_to):
+    _log.debug("Making contact feature for '{}' from {} to {}".format(
+        type_, pos_from, pos_to))
+
     feature = _make_feature(type_, source)
     if feature is None:
         return None
     assert pos_from > 0
     assert pos_to > 0
-    assert pos_from != pos_to
 
     feature['pos_from'] = pos_from
     feature['pos_to'] = pos_to
-
-    _log.debug("Making contact feature for '{}' from {} to {}".format(
-        type_, pos_from, pos_to))
 
     return feature
 
