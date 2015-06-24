@@ -50,8 +50,6 @@ def reports():
              {'$sort': {'created_on': -1}},
              {'$skip': offset},
              {'$limit': limit}])
-    pagination = Pagination(page=page, total=total, per_page=per_page,
-                            record_name='reports', bs_version=3)
 
     # Lookup the status
     for report in reports:
@@ -75,6 +73,10 @@ def reports():
 
     if status_filter:
         reports = filter(lambda r: r['status'] == status_filter, reports)
+        total = len(reports)
+
+    pagination = Pagination(page=page, total=total, per_page=per_page,
+                            record_name='reports', bs_version=3)
 
     return render_template('admin/reports.html', reports=reports,
                            pagination=pagination, q=orig_q)
