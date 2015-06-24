@@ -239,11 +239,10 @@
 {# DNA Interactions #}
 
 {% set ft_protein_nucleic = residue.get_feature("PROTEIN_NUCLEIC") %}
-{% set ft_dna_bind = residue.get_adjacent_feature("DNA_BIND") %}
+{% set ft_dna_bind = residue.get_adjacent_features("DNA_BIND")[0] %}
 
 {% if ft_protein_nucleic or ft_dna_bind %}
   {% set ft_protein_nucleic_adj = residue.get_adjacent_feature("PROTEIN_NUCLEIC") %}
-  {% set ft_dna_bind_adj = residue.get_adjacent_feature("DNA_BIND") %}
   {% if residue.amino_acid.charge != report.mutant.charge or
         residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
         residue.amino_acid.size != report.mutant.size %}
