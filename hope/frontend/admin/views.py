@@ -1,4 +1,5 @@
 import logging
+import re
 
 from bson.objectid import ObjectId
 from flask import (abort, Blueprint, flash, redirect, render_template, request,
@@ -25,11 +26,30 @@ def reports():
     per_page = 10
     offset = per_page * (page - 1)
     limit = per_page
-    total = len(storage.find('reports', {}))
+
+    q = request.args.get('q', '')
+
+    # Filter reports based on status. This could be done in mongo using
+    # map/reduce but I'm lazy.
+    status_filter = None
+    orig_q = q
+    if 'status' in q:
+        m = re.search('(?<=status\:)(\w+)', q)
+        status_filter = m.group(1)
+        q = q.replace('status:{}'.format(status_filter), '')
+
+    qs = {}
+    if q != '':
+        try:
+            qs = _parse_report_filter(q)
+        except Exception as e:
+            flash(str(e), 'danger')
+    total = len(storage.find('reports', qs))
     reports = storage.aggregate('reports',
-                                [{'$sort': {'created_on': -1}},
-                                 {'$skip': offset},
-                                 {'$limit': limit}])
+            [{'$match': qs},
+             {'$sort': {'created_on': -1}},
+             {'$skip': offset},
+             {'$limit': limit}])
     pagination = Pagination(page=page, total=total, per_page=per_page,
                             record_name='reports', bs_version=3)
 
@@ -52,8 +72,12 @@ def reports():
                 report['status'] = "STARTED"
             else:
                 raise ValueError("Unexpected report status")
+
+    if status_filter:
+        reports = filter(lambda r: r['status'] == status_filter, reports)
+
     return render_template('admin/reports.html', reports=reports,
-                           pagination=pagination)
+                           pagination=pagination, q=orig_q)
 
 
 @bp.route("/delete/<report_id>/", methods=['GET'])
@@ -93,12 +117,11 @@ def info(report_id):
     q = request.args.get('q', '')
     qs = {}
     try:
-        qs = _parse_filter(q)
+        qs = _parse_info_filter(q)
         qs['$and'].append({'sequence_id': user_sequence['_id']})
     except Exception as e:
         flash(str(e), 'danger')
         qs['$and'] = [{'sequence_id': user_sequence['_id']}]
-
     total = len(storage.find('features', qs))
     features = storage.aggregate('features', [{'$match': qs},
                                               {'$sort': {'type_': 1}},
@@ -144,7 +167,7 @@ def download_structure(report_id):
     return Response(pdb_data, mimetype='chemical/x-pdb')
 
 
-def _parse_filter(q):
+def _parse_info_filter(q):
     qs = []
     if q != '':
         filters = q.split(' ')
@@ -173,6 +196,37 @@ def _parse_filter(q):
                     raise Exception("{} is not a valid filter".format(f))
             else:
                 qs.append({'type_': f})
+
+    qs = {'$and': qs}
+    return qs
+
+
+def _parse_report_filter(q):
+    qs = []
+    if q != '':
+        filters = q.split(' ')
+        for f in filters:
+            if ':' in f:
+                exp = f.split(':')
+                context = exp[0]
+                stmt = exp[1]
+
+                if context == "sequence":
+                    qs.append({'sequence': stmt})
+                elif context == "position":
+                    stmt = int(stmt)
+                    qs.append({'$or': [
+                        {'position': stmt},
+                        {'beg': {'$lte': stmt}, 'end': {'$gte': stmt}},
+                        {'pos_from': stmt},
+                        {'pos_to': stmt}
+                    ]})
+                elif context == "mutant":
+                    qs.append({'mutant': stmt})
+                else:
+                    raise Exception("{} is not a valid filter".format(f))
+            else:
+                qs.append({'_id': ObjectId(f)})
 
     qs = {'$and': qs}
     return qs
