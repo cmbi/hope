@@ -293,15 +293,23 @@ class Residue(object):
         return list(set(result))
 
     def near_conserved_position(self, minimum_conservation):
-        res_l = self._sequence.get_residue(self._position - 1)
-        res_l_features = res_l.get_features("PROFILE_HSSP")
-        res_l_features = filter(
-            lambda f: f['mutant'] == res_l.amino_acid.letter, res_l_features)
+        res_l_features = []
+        if self._position > 1:
+            res_l = self._sequence.get_residue(self._position - 1)
+            res_l_features = res_l.get_features("PROFILE_HSSP")
+            res_l_features = filter(
+                lambda f: f['mutant'] == res_l.amino_acid.letter,
+                res_l_features
+            )
 
-        res_r = self._sequence.get_residue(self._position + 1)
-        res_r_features = res_r.get_features("PROFILE_HSSP")
-        res_r_features = filter(
-            lambda f: f['mutant'] == res_r.amino_acid.letter, res_r_features)
+        res_r_features = []
+        if self._position < len(self._sequence):
+            res_r = self._sequence.get_residue(self._position + 1)
+            res_r_features = res_r.get_features("PROFILE_HSSP")
+            res_r_features = filter(
+                lambda f: f['mutant'] == res_r.amino_acid.letter,
+                res_r_features
+            )
 
         features = itertools.chain(res_l_features, res_r_features)
 
