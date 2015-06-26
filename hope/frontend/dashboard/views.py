@@ -1,7 +1,11 @@
 import logging
 
-from flask import Blueprint, render_template
+from flask import Blueprint, current_app, render_template
 
+from flask_mail import Message
+
+from hope import mail
+from hope.frontend.dashboard.forms import SupportForm
 
 _log = logging.getLogger(__name__)
 
@@ -21,6 +25,22 @@ def about():
 @bp.route('/method', methods=['GET'])
 def method():
     return render_template('dashboard/method.html')
+
+
+@bp.route('/support', methods=['GET', 'POST'])
+def support():
+    form = SupportForm()
+    if form.validate_on_submit():
+        email = form.email.data
+        body = form.body.data
+        msg = Message("Support Request", sender=email,
+                      recipients=["Jon.Black@radboudumc.nl",
+                                  "Hanka.Venselaar@radboudumc.nl"])
+        msg.body = body
+        mail.send(msg)
+        return render_template('dashboard/support_sent.html')
+
+    return render_template('dashboard/support.html', form=form)
 
 
 @bp.errorhandler(Exception)

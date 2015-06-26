@@ -76,8 +76,9 @@ def create_app(settings=None):
     app.wsgi_app = ReverseProxied(app.wsgi_app)
 
     # Initialise extensions
-    from hope import toolbar
+    from hope import mail, toolbar
     toolbar.init_app(app)
+    mail.init_app(app)
 
     # Initialise services
     from hope.services.esp import esp

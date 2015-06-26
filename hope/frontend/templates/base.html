@@ -52,7 +52,11 @@
         </ul>
 
         <ul class="nav navbar-nav navbar-right">
-          <!--<li><a id="start_tour" href="#">Help</a></li>-->
+          <li>
+            <a href="{{ url_for('dashboard.support') }}">
+              <i class="fa fa-support"> Support</i>
+            </a>
+          </li>
           <li>
             <a href="{{ url_for('dashboard.about') }}">
               <i class="fa fa-question-circle"> About</i>
