@@ -114,10 +114,10 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
 @patch('hope.tasks.align_features')
 @patch('hope.tasks.Gateway')
 @patch('hope.tasks.UserSequenceProvider')
-@patch('hope.tasks.MrsSequenceProvider')
+@patch('hope.tasks.WhatifSequenceProvider')
 @patch('hope.tasks.WhatifFeatureProvider')
 @with_setup(setup, teardown)
-def test_get_structure_features(mock_whatif_fp, mock_mrs_sp, mock_user_sp,
+def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
                                 mock_gateway, mock_align_features):
     test_blast_hit = {
         "hit_type": "STRUCTURE",
@@ -170,13 +170,14 @@ def test_get_structure_features(mock_whatif_fp, mock_mrs_sp, mock_user_sp,
          'type_': 'HYDROGEN_BOND'}
     ]
     mock_whatif_fp.get_features.return_value = test_features
-    mock_mrs_sp.get_sequence.return_value = 'MWAFPERFEGRHVRLEPLALAHLPAFLRHY' +\
-                                            'DPEVYRFLSRAPVAPTEEALRAHLEGLLGE' +\
-                                            'PGRVNWAILFGKEVAGRISVIAPEPEHAKL' +\
-                                            'ELGTMLFKPFWGSPANKEAKYLLLRHAFEV' +\
-                                            'LRAERVQFKVDLRNERSQRALEALGAVREG' +\
-                                            'VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK' +\
-                                            'ARLEARLYGASGNP'
+    mock_whatif_sp.get_sequence.return_value = 'MWAFPERFEGRHVRLEPLALAHLPAF' + \
+                                               'LRHYDPEVYRFLSRAPVAPTEEALRA' + \
+                                               'HLEGLLGEPGRVNWAILFGKEVAGRI' + \
+                                               'SVIAPEPEHAKLELGTMLFKPFWGSP' + \
+                                               'ANKEAKYLLLRHAFEVLRAERVQFKV' + \
+                                               'DLRNERSQRALEALGAVREGVLRKNR' + \
+                                               'RLPDGAFRDDVVYSVLKEEWPGVKAR' +\
+                                               'LEARLYGASGNP'
     get_structure_features(test_blast_hit, 'fake-report-id', test_sequence, 39)
 
     mock_gateway.insert_features.assert_has_calls([
