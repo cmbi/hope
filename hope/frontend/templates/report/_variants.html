@@ -115,8 +115,8 @@
   {% for v in mutg_variants %}
     <p>
       Mutagenesis experiments have been performed on this position. Mutation of
-      the wild-type residue into an {{ v['mutation'].name|lower }} has the
-      following effect: <code>{{ v['notes'] }}</code>.
+      the wild-type residue into <code>{{ v['variation'] }}</code> has the
+      following effect: <code>{{ v['note'] }}</code>.
     </p>
   {% endfor %}
 {% else %}
