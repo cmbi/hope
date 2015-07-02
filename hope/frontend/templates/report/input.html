@@ -217,9 +217,11 @@
           async: false,
         })
       } else {
-        // Assumed to be a sequence. It must contain only amino acids.
+        // Assumed to be a sequence. It must contain only amino acids, which
+        // may include whitespace. Remove all whitespace first.
+        var sequence = accession_code.replace(/\s/g, '');
         var re_protein_seq = /^[ARNDCEQGHILKMFPSTWYVOU]+$/;
-        if (!accession_code.match(re_protein_seq)) {
+        if (!sequence.match(re_protein_seq)) {
             $('#id_not_found').removeClass("hidden");
             $('#id_not_found').text("");
             $('#id_not_found').append(
