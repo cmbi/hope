@@ -154,7 +154,7 @@
     {% endif %}
   {% endif %}
   {% if report.wildtype.size != report.mutant.size %}
-    {% if report.wildtype.size.value > report.mutant.size.value %}
+    {% if report.wildtype.size > report.mutant.size %}
       <p>
         The report.wildtype residue was bigger than the mutant residue. This means
         that the mutation will result in an empty space in the intramembrane
