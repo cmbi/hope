@@ -108,6 +108,8 @@ def get_sequence():
         sequence = WhatifSequenceProvider.get_sequence(pdb_id)
     elif uniprot_id:
         sequence = UniprotSequenceProvider.get_sequence(uniprot_id)
+    else:
+        abort(400)
 
     sequence = filter(lambda r: r != 'X', sequence)
 
