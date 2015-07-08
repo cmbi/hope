@@ -47,15 +47,9 @@ class UniprotFeatureProvider(object):
                 beg_elem = location_elem.find('u:begin', namespaces=ns_map)
                 end_elem = location_elem.find('u:end', namespaces=ns_map)
                 assert beg_elem is not None and end_elem is not None
-                if 'position' not in beg_elem.keys() or \
-                   'position' not in end_elem.keys():
-                    # This log statement is here to get an idea of how often and
-                    # for which feature types this happens.
-                    _log.warn(("Uniprot entry {} has a feature with an "
-                               "unknown position.").format(ac_code))
-                    continue
-                beg = int(beg_elem.get('position'))
-                end = int(end_elem.get('position'))
+                # Skip range based features as humsavar won't have a record of
+                # it.
+                continue
 
             # Get optional values
             feature_id = feature_elem.get('id')
