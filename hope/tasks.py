@@ -171,8 +171,9 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     assert ac_code is not None
 
     features = WhatifFeatureProvider.get_features(ac_code)
-
     _log.info("Found {} features in whatif".format(len(features)))
+    if len(features) == 0:
+        return
 
     source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
@@ -196,8 +197,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
         return
 
     features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
-
     _log.info("Found {} features in uniprot".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
@@ -225,8 +227,9 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
     features = ReprofFeatureProvider.get_features(sequence)
-
     _log.info("Found {} features in reprof".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
@@ -252,8 +255,9 @@ def get_pisa_features(pdb_blast_hit, report_id):
         return
 
     features = PisaFeatureProvider.get_features(pdb_blast_hit['id'])
-
     _log.info("Found {} features in pisa".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
@@ -270,8 +274,9 @@ def get_interpro_features(report_id, sequence):
     _log.info("Getting interpro features")
 
     features = InterproFeatureProvider.get_features(sequence)
-
     _log.info("Found {} features in interpro".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'user', report_id)
@@ -290,8 +295,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
         return
 
     features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
-
     _log.info("Found {} features in esp".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
@@ -335,6 +341,8 @@ def get_hssp_features(structure_model_data, report_id):
         assert False
 
     _log.info("Found {} features in hssp".format(len(features)))
+    if len(features) == 0:
+        return
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)

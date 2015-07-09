@@ -84,7 +84,7 @@ class MrsClustalService(object):
 
     @cm.cache('redis')
     def clustalw(self, method, *args, **kwargs):
-        _log.info("Calling mrs clustalw method '{}'")
+        _log.info("Calling mrs clustalw method '{}'".format(method))
 
         if self._url is None:
             raise ServiceError("MrsClustalService hasn't been configured")
