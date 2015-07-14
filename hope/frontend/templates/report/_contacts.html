@@ -242,15 +242,18 @@
 {% set ft_dna_bind = residue.get_adjacent_features("DNA_BIND")[0] %}
 
 {% if ft_protein_nucleic or ft_dna_bind %}
-  {% set ft_protein_nucleic_adj = residue.get_adjacent_feature("PROTEIN_NUCLEIC") %}
-  {% if residue.amino_acid.charge != report.mutant.charge or
-        residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
-        residue.amino_acid.size != report.mutant.size %}
-    <p>
-      The mutated residue did not interact with DNA, however, one of its
-      neighbor residues was found to interact with DNA. This interaction might
-      be affected by the mutation.
-    </p>
+  {% set ft_protein_nucleic_adj = residue.get_adjacent_features("PROTEIN_NUCLEIC") %}
+  {% set ft_dna_bind_adj = residue.get_adjacent_features("DNA_BIND") %}
+  {% if ft_protein_nucleic_adj | length > 0 or ft_dna_bind_adj | length > 0 %}
+      {% if residue.amino_acid.charge != report.mutant.charge or
+            residue.amino_acid.hydrophobicity != report.mutant.hydrophobicity or
+            residue.amino_acid.size != report.mutant.size %}
+        <p>
+          The mutated residue did not interact with DNA, however, one of its
+          neighbor residues was found to interact with DNA. This interaction
+          might be affected by the mutation.
+        </p>
+      {% endif %}
   {% endif %}
 {% elif ft_protein_nucleic %}
   {% if ft_protein_nucleic.source != "whatif" or
