@@ -396,9 +396,13 @@
   {% endif %}
 
   {% for ft_salt_bridge in ft_salt_bridges %}
-    {% set pos_to_res = user_sequence.get_residue(ft_salt_bridge['pos_to']) %}
-    {{ pos_to_res.amino_acid.name|lower }} at position
-    {{ ft_salt_bridge['pos_to'] }},
+    {% if ft_salt_bridge['pos_to'] %}
+      {% set pos_to_res = user_sequence.get_residue(ft_salt_bridge['pos_to']) %}
+      {{ pos_to_res.amino_acid.name|lower }} at position
+      {{ ft_salt_bridge['pos_to'] }},
+    {% else %}
+      Unknown
+    {% endif %}
   {% endfor %}
 </p>
 
