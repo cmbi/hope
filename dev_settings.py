@@ -18,4 +18,5 @@ MONGODB_URI = 'mongodb://localhost'
 MONGODB_DB_NAME = 'test'
 
 # Services
+HOMMOD_URL = 'http://bamboo.umcn.nl:8010/hommod/api' # Uses a reverse ssh tunnel
 YASARA_URL = 'http://bamboo.umcn.nl:8013/yascript/api' # Uses a reverse ssh tunnel
