@@ -1,15 +1,15 @@
 from mock import patch
 from nose.tools import eq_, with_setup
 
-from hope.default_settings import YASARA_URL, YASARA_OUTPUT_DIR
+from hope.default_settings import HOMMOD_URL, HOMMOD_OUTPUT_DIR
 from hope.domain import modeler
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.yasara import yasara_script
+from hope.services.hommod import modeling_service
 
 
 def setup():
-    yasara_script.url = YASARA_URL
-    yasara_script.output_dir = YASARA_OUTPUT_DIR
+    modeling_service.url = HOMMOD_URL
+    modeling_service.output_dir = HOMMOD_OUTPUT_DIR
 
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.null'}
@@ -25,5 +25,5 @@ def teardown():
 def test_from_sequence(mock_whatif):
     mock_whatif.call.return_value = '1234AB'
     ac_code = modeler.from_sequence(
-        "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", 10, 95)
+        "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", 10)
     eq_(ac_code, '1234AB')

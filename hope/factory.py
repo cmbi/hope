@@ -92,6 +92,7 @@ def create_app(settings=None):
     from hope.services.whatif import whatif
     from hope.services.xssp import xssp
     from hope.services.yasara import yasara_script
+    from hope.services.hommod import modeling_service
     cm.load_config(app.config['CACHE_CONFIG'])
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
     esp.url = app.config['ESP_URL']
@@ -99,6 +100,8 @@ def create_app(settings=None):
     humsavar.output_dir = app.config['UNIPROT_OUTPUT_DIR']
     humsavar.url = app.config['HUMSAVAR_URL']
     interpro.url = app.config['INTERPRO_URL']
+    modeling_service.output_dir = app.config['HOMMOD_OUTPUT_DIR']
+    modeling_service.url = app.config['HOMMOD_URL']
     mrs_blast.url = app.config['MRS_BLAST_URL']
     mrs_clustal.url = app.config['MRS_CLUSTAL_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']

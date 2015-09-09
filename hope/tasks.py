@@ -164,8 +164,10 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
         target_seq = sequence
         target_identity = pdb_blast_hit['hsps'][0]['identity']
-        ac_code = modeler.from_sequence(target_seq, position, target_identity)
+        ac_code = modeler.from_sequence(target_seq, position)
         # Add sequence to database
+        # TODO: Should the source change to 'hommod'. What is the effect of
+        # this?
         source = 'yasara'
         Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
