@@ -1,10 +1,10 @@
-# YASARA MACRO - MOVIES
+ # YASARA MACRO - MOVIES
 #makes turning and morphing gifs of both the wildtype and mutation of a certain
-#residue.  Call from commandline: yasara /data/yasara/mcr/${this_file}
-#"mutant='120'" "target='His'" "pdb='p63.pdb'" "fig='test'" So, this means
-#Yasara, path to the macro, number of mutated residue (first residue gets nr
-#1),  three-letter-code for the target residue, name of the pdb pdb, standard
-#name
+#residue.  Call from commandline: /home/hvensela/Software/yasara/yasara /home/hvensela/Desktop/rt_movies.mcr "resnum='326'" "inscode='A'" "chain='B'" "target='Tyr'" "pdb='2PAH.pdb'" "fig='test'"
+#So, this means Yasara, path to the macro, number of mutated residue (first residue gets nr 1),  three-letter-code for the target residue, name of the pdb pdb, standard name
+
+#edit nov 2011: instead of "mutant" we need to call this script using "resnum", "inscode" and "chain". This script will then concatenate these variables into 1 unique position for the mutant
+
 
 Processors 24
 
@@ -32,9 +32,14 @@ Style Backbone=Ribbon, Sidechain=Off
 StickRadius 69%
 DelObj !1
 
+#edit nov2011: -->this is no longer necessary
 #Renumber all residues and find the chain
-RenumberRes All,First=1
-chain = NameMol Res (mutant)
+#RenumberRes All,First=1
+#chain = NameMol Res (mutant)
+
+#we use this instead, this will identify the residue with the number, the chain, and an insertion code of necessary, should be unique in the PDB file
+#resnum and inscode have to be one word, followed by a space, followed by chain
+mutant = '(resnum)'+'(inscode)'+' '+'(chain)'
 
 #Find the best position for the protein
 NiceOri
@@ -47,9 +52,9 @@ if ((z)>0)
 Zoom Steps=0
 DuplicateObj 1
 
-#Replace mutant on 2nd object 
+#Replace mutant on 2nd object
 SwapRes (mutant) obj 2,(target)
-ShowAtom Sidechain CA Res (mutant) 
+ShowAtom Sidechain CA Res (mutant)
 ZoomAtom Res (mutant), steps=0
 
 ###Be careful with prolines!
@@ -83,8 +88,8 @@ ColRes  (mutant) obj 2 ,red
 ColRes (mutant) obj 1, green
 
 #####
-#Create turning GIF 
-CenterRes (mutant) 
+#Create turning GIF
+CenterRes (mutant)
 for i = 01 to 45
   rotateAll Y=8
   RayTrace turning_(i),X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
@@ -98,7 +103,7 @@ Shell rm turning_*
 ColorAll Gray
 ColorRes (mutant) obj 1, Green
 StickRadius 69%
-SwitchObj 2, Off 
+SwitchObj 2, Off
 x,y,z=PosRes (mutant)
 DelRes GlobalZ<(z-2) and not (mutant)
 
@@ -112,11 +117,11 @@ for i = 01 to 59 step 3
   StickRadius (69-i)%
   ColorRes (mutant) obj 1, (1240+i)
   RayTrace movie_2(i),X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
-SwitchObj 2, On 
+SwitchObj 2, On
 SwitchObj 1, Off
 for i = 01 to 59 step 3
   StickRadius (10+i)%
-  ColorRes (mutant) obj 2, (1179-i) 
+  ColorRes (mutant) obj 2, (1179-i)
   RayTrace movie_3(i),X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
 #Short pause
 RayTrace movie_400,X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
@@ -126,9 +131,9 @@ for i = 01 to 05
 #Shrink sidechain MT and grow sidechain WT
 for i = 01 to 59 step 3
   StickRadius (69-i)%
-  ColorRes (mutant) obj 2, (1120+i) 
+  ColorRes (mutant) obj 2, (1120+i)
   RayTrace movie_5(i),X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
-SwitchObj 1, On 
+SwitchObj 1, On
 SwitchObj 2, Off
 for i = 01 to 59 step 3
   StickRadius (10+i)%

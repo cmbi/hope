@@ -13,3 +13,20 @@ def get_pdb_residue_start_position(pdb_content):
                 continue
             return int(m.group(1))
     raise ValueError("No ATOM records found in PDB file")
+
+
+def parse_atom_records(pdb_data):
+    atom_records = []
+    for line in pdb_data.split('\n'):
+        if line.startswith('ATOM') or line.startswith('HETATM'):
+            res_name = line[17:20].strip()
+            chain = line[21].strip()
+            res_num = line[22:26].strip()
+            insertion_code = line[26].strip()
+            atom_records.append({
+                'chain': chain,
+                'res_num': res_num,
+                'res_name': res_name,
+                'insertion_code': insertion_code,
+                })
+    return atom_records

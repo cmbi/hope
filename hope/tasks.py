@@ -22,6 +22,7 @@ from hope.domain.features.providers.reprof import ReprofFeatureProvider
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
+from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
@@ -369,13 +370,14 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
 
-    # The position of the mutation selected by the user is normalised to between
-    # 1 and the length of the sequence. The downloaded structure or model may
-    # begin at a different position. Offset the position so yasara creates the
-    # correct images.
+    # The yasara macro script requires the chain, residue number and insertion
+    # code to uniquely identify a residue in a PDB file. In order to get these
+    # values, the pdb/model sequence is aligned with the user sequence so the
+    # user position can be found in the pdb/model sequence. The pdb file is
+    # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     user_sequence = report['sequence']
-    stmo_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             position)
 
@@ -384,8 +386,6 @@ def create_stills(structure_model_data, report_id, position, mutant):
                   "Skipping image creation.")
         return
 
-    # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
-    # adjusted_position = aligned_position - (pdb_start_pos - 1)
     mutant_code = get_aa_code_for_letter(mutant)
 
     _log.info("Creating stills for '{}' at pos '{}' for mutant '{}'".format(
@@ -411,13 +411,14 @@ def create_movies(structure_model_data, report_id, position, mutant):
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
 
-    # The position of the mutation selected by the user is normalised to between
-    # 1 and the length of the sequence. The downloaded structure or model may
-    # begin at a different position. Offset the position so yasara creates the
-    # correct images.
+    # The yasara macro script requires the chain, residue number and insertion
+    # code to uniquely identify a residue in a PDB file. In order to get these
+    # values, the pdb/model sequence is aligned with the user sequence so the
+    # user position can be found in the pdb/model sequence. The pdb file is
+    # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     user_sequence = report['sequence']
-    stmo_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             position)
 

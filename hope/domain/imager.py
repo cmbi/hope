@@ -2,6 +2,7 @@ import logging
 import os
 import tempfile
 
+from hope.domain.pdb import parse_atom_records
 from hope.services.yasara import yasara_script
 
 
@@ -12,8 +13,12 @@ def create_stills(pdb_content, position, mutant_code):
     assert len(mutant_code) == 3
 
     _log.info("Creating stills")
+
+    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, position)
+
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_stills.mcr')
-    files = _create(script_filename, pdb_content, position, mutant_code)
+    files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
+                    insertion_code)
     image_files = filter(lambda f: os.path.splitext(f)[1] == '.png', files)
     return image_files
 
@@ -21,14 +26,17 @@ def create_stills(pdb_content, position, mutant_code):
 def create_movies(pdb_content, position, mutant_code):
     assert len(mutant_code) == 3
 
+    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, position)
+
     _log.info("Creating movies")
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_movies.mcr')
-    files = _create(script_filename, pdb_content, position, mutant_code)
+    files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
+                    insertion_code)
     image_files = filter(lambda f: os.path.splitext(f)[1] == '.gif', files)
     return image_files
 
 
-def _create(script_filename, pdb_content, position, mutant):
+def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
     # Write the pdb content to a temporary file
     tmp_file = tempfile.NamedTemporaryFile(prefix='tmp_pdb_', suffix='.pdb',
                                            delete=False)
@@ -36,9 +44,28 @@ def _create(script_filename, pdb_content, position, mutant):
         tmp_file.write(pdb_content)
         tmp_file.close()
 
-        args = 'fig=\'{0}{1}_\' mutant=\'{0}\' target=\'{1}\''.format(position,
-                                                                      mutant)
+        s = 'fig=\'{0}{1}_\' '
+        s += 'resnum=\'{0}\' '
+        s += 'target=\'{1}\' '
+        s += 'chain=\'{2}\' '
+        s += 'inscode=\'{3}\''
+        args = s.format(res_num, mutant, chain, ins_code)
         files = yasara_script.run(script_filename, tmp_file.name, args)
         return files
     finally:
         os.remove(tmp_file.name)
+
+def _get_yasara_pos(pdb_content, position):
+    atom_records = parse_atom_records(pdb_content)
+    res_num = None
+    i = 0
+    for atom_record in atom_records:
+        if res_num is None or atom_record['res_num'] != res_num:
+            i += 1
+            if i == position:
+                ch = atom_record['chain']
+                rn = atom_record['res_num']
+                ic = atom_record['insertion_code']
+                return (ch, int(rn), ic)
+        res_num = atom_record['res_num']
+    return None
