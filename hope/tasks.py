@@ -14,6 +14,7 @@ from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
 from hope.domain.features.providers.interpro import InterproFeatureProvider
+from hope.domain.features.providers.kmad import KmadFeatureProvider
 from hope.domain.features.providers.pisa import PisaFeatureProvider
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
@@ -143,6 +144,19 @@ def blast_swissprot_uniprot(report_id, sequence, position):
                    {'$set': {'best_blast_su': best}})
 
     return best
+
+
+@celery_app.task
+def get_kmad_features(report_id, sequence, position, mutant_aa):
+    _log.info("Getting KMAD features")
+    features = KmadFeatureProvider.get_features(sequence, position, mutant_aa)
+
+    _log.info("Obtained {} features from KMAD".format(len(features)))
+    if len(features) == 0:
+        return
+
+    # Add features to database for source sequence
+    Gateway.insert_features(features, 'user', report_id)
 
 
 @celery_app.task
