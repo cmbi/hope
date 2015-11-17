@@ -63,3 +63,15 @@ def test_get_motifs(mock_kmad_create):
     ]
 
     eq_(expected, KmadFeatureProvider._get_motifs("sequence", 1, "A"))
+
+
+@patch('hope.domain.features.providers.kmad.kmad.create')
+def test_get_disorder_features(mock_kmad_create):
+    sequence = 'SEQ'
+    mock_kmad_create.return_value = {'consensus': [0, 1, 2, 0, 2]}
+    expected = [
+        {'type_': 'DISORDER', 'source': 'kmad', 'position': 2, 'level': 1},
+        {'type_': 'DISORDER', 'source': 'kmad', 'position': 3, 'level': 2},
+        {'type_': 'DISORDER', 'source': 'kmad', 'position': 5, 'level': 2}
+    ]
+    eq_(expected, KmadFeatureProvider.get_disorder_features(sequence))

@@ -12,9 +12,7 @@ class KmadFeatureProvider(object):
     def get_features(sequence, position, mutation):
         _log.info("Getting features for sequence {} on position {}".format(
             sequence, position))
-        assert sequence is not None
-        assert position is not None
-        assert mutation is not None
+        assert all([sequence, position, mutation])
 
         features = []
         features.extend(KmadFeatureProvider._get_ptms(
@@ -22,7 +20,32 @@ class KmadFeatureProvider(object):
         features.extend(KmadFeatureProvider._get_motifs(
             sequence, position, mutation))
 
-        _log.info("Got {} features from whatif".format(len(features)))
+        _log.info("Got {} features from KMAD".format(len(features)))
+        return features
+
+    @staticmethod
+    def get_disorder_features(sequence):
+        _log.info("Getting disorder features for sequence {}".format(sequence))
+        assert sequence is not None
+
+        features = []
+        prediction_methods = ['globplot', 'iupred', 'd2p2']
+        data = {
+            'seq_data': sequence,
+            'prediction_methods': ' '.join(prediction_methods)
+        }
+        prediction = kmad.create('predict', data)['prediction']['consensus']
+        for i, res in enumerate(prediction):
+            #  0 means the ith residue is structured
+            if res != 0:
+                feature = make_point_feature('DISORDER', 'kmad', i + 1)
+                #  possible disorder levels are 1 and 2: 1 is somewhere between
+                #  structured and unstructured, and 2 is very likely tpo be
+                #  disordered
+                feature['level'] = res
+                features.append(feature)
+
+        _log.info("Got {} features from KMAD".format(len(features)))
         return features
 
     @staticmethod

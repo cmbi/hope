@@ -20,10 +20,20 @@ def teardown():
 
 
 @with_setup(setup, teardown)
-def test_kmad():
+def test_get_features():
     sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPVQ" \
                "GSSDSSEENGDDSSEEEEEEEETSNEGENNEESNEDEDSEAENTTLSATTLGYGEDATPGT" \
                "GYTGLAAIQLPKKAGDITNKATKEKESDEEEEEEEEGNENEESEAEVDENEQGINGTS"
-    kmad_result = KmadFeatureProvider.get_features(sequence, 67, 'A')
 
+    kmad_result = KmadFeatureProvider.get_features(sequence, 67, 'A')
+    ok_(len(kmad_result) > 0)
+
+
+@with_setup(setup, teardown)
+def test_get_disorder_features():
+    sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPVQ" \
+               "GSSDSSEENGDDSSEEEEEEEETSNEGENNEESNEDEDSEAENTTLSATTLGYGEDATPGT" \
+               "GYTGLAAIQLPKKAGDITNKATKEKESDEEEEEEEEGNENEESEAEVDENEQGINGTS"
+
+    kmad_result = KmadFeatureProvider.get_disorder_features(sequence)
     ok_(len(kmad_result) > 0)
