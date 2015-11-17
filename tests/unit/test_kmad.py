@@ -1,11 +1,12 @@
 import json
-
 import requests
+import requests_mock
+
 from mock import call, Mock, patch, ANY
 from nose.tools import eq_, raises, with_setup
 
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, TimeoutError
 from hope.services.kmad import KmadService
 
 
@@ -89,3 +90,32 @@ def test_create_service_error(mock_requests_get, mock_requests_post):
     kmad_service = KmadService('http://kmad.com/api')
     data = {'seq_data': 'TESTSEQ', 'prediction_methods': 'disopred'}
     kmad_service.create("predict", data)
+
+
+@raises(ServiceError)
+@with_setup(setup, teardown)
+def test_not_configured():
+    kmad_service = KmadService(url=None)
+    data = {}
+    kmad_service.create("predict", data)
+
+
+def test_url():
+    kmad_service = KmadService(url=None)
+    url = 'http://www.kmad.com'
+    kmad_service.url = url
+    eq_(kmad_service._url, url)
+
+
+@raises(TimeoutError)
+@with_setup(setup, teardown)
+@requests_mock.Mocker()
+def test_timeout_error(mock_requests):
+    data = {}
+    url = "http://kmad.com"
+    mock_requests.register_uri('POST', 'http://kmad.com/create/predict/',
+                               text=json.dumps({'id': '12345'}))
+    mock_requests.register_uri('GET', 'http://kmad.com/status/predict/12345',
+                               text=json.dumps({'status': 'PENDING'}))
+    kmad = KmadService(url=url)
+    kmad.create('predict', data, 1, 90, 1)
