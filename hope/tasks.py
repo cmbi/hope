@@ -147,9 +147,9 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 
 
 @celery_app.task
-def get_kmad_features(report_id, sequence, position, mutant_aa):
+def get_kmad_features(report_id, sequence, position, mutation):
     _log.info("Getting KMAD features")
-    features = KmadFeatureProvider.get_features(sequence, position, mutant_aa)
+    features = KmadFeatureProvider.get_features(sequence, position, mutation)
 
     _log.info("Obtained {} features from KMAD".format(len(features)))
     if len(features) == 0:

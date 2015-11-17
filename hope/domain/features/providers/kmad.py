@@ -9,29 +9,29 @@ _log = logging.getLogger(__name__)
 
 class KmadFeatureProvider(object):
     @staticmethod
-    def get_features(sequence, position, mutant_aa):
+    def get_features(sequence, position, mutation):
         _log.info("Getting features for sequence {} on position {}".format(
             sequence, position))
         assert sequence is not None
         assert position is not None
-        assert mutant_aa is not None
+        assert mutation is not None
 
         features = []
         features.extend(KmadFeatureProvider._get_ptms(
-            sequence, position, mutant_aa))
+            sequence, position, mutation))
         features.extend(KmadFeatureProvider._get_motifs(
-            sequence, position, mutant_aa))
+            sequence, position, mutation))
 
         _log.info("Got {} features from whatif".format(len(features)))
         return features
 
     @staticmethod
-    def _get_motifs(sequence, position, mutant_aa):
+    def _get_motifs(sequence, position, mutation):
         _log.info("Getting motifs")
         data = {
             'seq_data': sequence,
             'position': position,
-            'mutant_aa': mutant_aa
+            'mutant_aa': mutation
         }
         residue = kmad.create('motifs', data)
 
@@ -51,12 +51,12 @@ class KmadFeatureProvider(object):
         return features
 
     @staticmethod
-    def _get_ptms(sequence, position, mutant_aa):
+    def _get_ptms(sequence, position, mutation):
         _log.info("Getting PTMs")
         data = {
             'seq_data': sequence,
             'position': position,
-            'mutant_aa': mutant_aa
+            'mutant_aa': mutation
         }
         residues = kmad.create('ptms', data)['residues']
 
