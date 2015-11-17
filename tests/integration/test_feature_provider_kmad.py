@@ -1,0 +1,29 @@
+from nose.tools import ok_, with_setup
+
+from hope.default_settings import KMAD_URL
+from hope.domain.features.providers.kmad import KmadFeatureProvider
+from hope.services.helpers.cache import cache_manager as cm
+from hope.services.kmad import kmad
+
+
+kmad.url = KMAD_URL
+
+
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+
+
+def teardown():
+    cm.reset()
+
+
+@with_setup(setup, teardown)
+def test_kmad():
+    sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPVQ" \
+               "GSSDSSEENGDDSSEEEEEEEETSNEGENNEESNEDEDSEAENTTLSATTLGYGEDATPGT" \
+               "GYTGLAAIQLPKKAGDITNKATKEKESDEEEEEEEEGNENEESEAEVDENEQGINGTS"
+    kmad_result = KmadFeatureProvider.get_features(sequence, 67, 'A')
+
+    ok_(len(kmad_result) > 0)
