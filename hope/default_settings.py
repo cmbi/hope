@@ -43,7 +43,7 @@ GO_URL = 'http://www.ebi.ac.uk/ontology-lookup/OntologyQuery.wsdl'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
-KMAD_URL = 'http://www.cmbi.ru.nl/kmad'
+KMAD_URL = 'http://www.cmbi.ru.nl/kmad/api'
 MRS_BLAST_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/blast/wsdl'
 MRS_CLUSTAL_URL = 'http://mrs.cmbi.ru.nl/mrsws/clustal/wsdl'
 MRS_SEARCH_URL = 'http://mrs.cmbi.ru.nl/m6/mrsws/search/wsdl'

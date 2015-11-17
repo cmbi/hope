@@ -27,7 +27,7 @@ class KmadService(object):
         self._url = url
 
     @cm.cache('redis')
-    def create(self, output_type, data, timeout=7200, http_timeout=90, poll=10):
+    def create(self, output_type, data, timeout=7200, http_timeout=90, poll=5):
         if self._url is None:
             raise ServiceError("KmadService hasn't been configured")
 
@@ -58,8 +58,7 @@ class KmadService(object):
         _log.debug("Data: '{}'".format(data))
 
         url = '/'.join([self.url, 'create', output_type+'/'])
-        payload = {'data': data}
-        r = requests.post(url, data=payload, timeout=http_timeout)
+        r = requests.post(url, data=data, timeout=http_timeout)
         r.raise_for_status()
 
         return json.loads(r.text)['id']

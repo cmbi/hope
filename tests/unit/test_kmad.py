@@ -53,7 +53,7 @@ def test_create(mock_requests_get, mock_requests_post):
     eq_(result, 'this is the result')
     mock_requests_post.assert_has_calls([
         call('http://kmad.com/api/create/predict/',
-             data={'data': data}, timeout=ANY),
+             data=data, timeout=ANY),
     ])
     mock_requests_get.assert_has_calls([
         call('http://kmad.com/api/status/predict/12345',
