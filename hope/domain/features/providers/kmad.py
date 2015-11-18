@@ -29,12 +29,7 @@ class KmadFeatureProvider(object):
         assert sequence is not None
 
         features = []
-        prediction_methods = ['globplot', 'iupred', 'd2p2']
-        data = {
-            'seq_data': sequence,
-            'prediction_methods': ' '.join(prediction_methods)
-        }
-        prediction = kmad.create('predict', data)['prediction']['consensus']
+        prediction = KmadFeatureProvider._get_disorder_prediction(sequence)
         for i, res in enumerate(prediction):
             #  0 means the ith residue is structured
             if res != 0:
@@ -47,6 +42,39 @@ class KmadFeatureProvider(object):
 
         _log.info("Got {} features from KMAD".format(len(features)))
         return features
+
+    @staticmethod
+    def _get_disorder_prediction(sequence):
+        prediction = KmadFeatureProvider._get_d2p2_prediction(sequence)
+        if prediction:
+            _log.info("Got disorder prediction from D2P2")
+            return prediction
+        else:
+            _log.info("Getting disorder prediction from other methods")
+            prediction = KmadFeatureProvider._get_consensus_prediction(sequence)
+            return prediction
+
+    @staticmethod
+    def _get_d2p2_prediction(sequence):
+        data = {
+            'seq_data': sequence,
+            'prediction_methods': 'd2p2'
+        }
+        prediction = kmad.create('predict', data)['prediction']
+        if prediction and 'd2p2' in prediction.keys():
+            return prediction['d2p2']
+        else:
+            return None
+
+    @staticmethod
+    def _get_consensus_prediction(sequence):
+        prediction_methods = ['iupred', 'disopred', 'psipred']
+        data = {
+            'seq_data': sequence,
+            'prediction_methods': ' '.join(prediction_methods)
+        }
+        prediction = kmad.create('predict', data)['prediction']
+        return prediction['consensus']
 
     @staticmethod
     def _get_motifs(sequence, position, mutation):

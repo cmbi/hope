@@ -27,7 +27,7 @@ class KmadService(object):
         self._url = url
 
     @cm.cache('redis')
-    def create(self, output_type, data, timeout=7200, http_timeout=90, poll=5):
+    def create(self, output_type, data, timeout=7200, http_timeout=90, poll=3):
         if self._url is None:
             raise ServiceError("KmadService hasn't been configured")
 
