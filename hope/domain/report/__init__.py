@@ -195,6 +195,7 @@ def _get_workflow(report_id, sequence, position, mutation):
                 tasks.get_reprof_features.s(report_id)
             )
         ),
-        tasks.get_interpro_features.s(report_id, sequence)
+        tasks.get_interpro_features.s(report_id, sequence),
+        tasks.get_kmad_features.s(report_id, sequence, position, mutation)
     )
     return workflow

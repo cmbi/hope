@@ -85,6 +85,7 @@ def create_app(settings=None):
     from hope.services.ebi import go
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.interpro import interpro
+    from hope.services.kmad import kmad
     from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search
     from hope.services.pisa import pisa
     from hope.services.reprof import reprof
@@ -100,6 +101,7 @@ def create_app(settings=None):
     humsavar.output_dir = app.config['UNIPROT_OUTPUT_DIR']
     humsavar.url = app.config['HUMSAVAR_URL']
     interpro.url = app.config['INTERPRO_URL']
+    kmad.url = app.config['KMAD_URL']
     modeling_service.output_dir = app.config['HOMMOD_OUTPUT_DIR']
     modeling_service.url = app.config['HOMMOD_URL']
     mrs_blast.url = app.config['MRS_BLAST_URL']
