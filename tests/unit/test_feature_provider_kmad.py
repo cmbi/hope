@@ -1,12 +1,25 @@
 from mock import patch
-from nose.tools import eq_
+from nose.tools import eq_, with_setup
 
 from hope.domain.features.providers.kmad import KmadFeatureProvider
+from hope.services.helpers.cache import cache_manager as cm
 
 
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+
+
+def teardown():
+    cm.reset()
+
+
+@patch('hope.domain.features.providers.kmad.KmadFeatureProvider._get_disorder_features')
 @patch('hope.domain.features.providers.kmad.KmadFeatureProvider._get_ptms')
 @patch('hope.domain.features.providers.kmad.KmadFeatureProvider._get_motifs')
-def test_get_features(mock_get_motifs, mock_get_ptms):
+@with_setup(setup, teardown)
+def test_get_features(mock_get_motifs, mock_get_ptms, mock_get_disorder):
     mock_get_ptms.return_value = ['ptm1', 'ptm2']
     mock_get_motifs.return_value = ['motif1', 'motif2']
     expected = ['ptm1', 'ptm2', 'motif1', 'motif2']
@@ -76,4 +89,4 @@ def test_get_disorder_features(mock_kmad_create):
         {'type_': 'DISORDER', 'source': 'kmad', 'position': 3, 'level': 2},
         {'type_': 'DISORDER', 'source': 'kmad', 'position': 5, 'level': 2}
     ]
-    eq_(expected, KmadFeatureProvider.get_disorder_features(sequence))
+    eq_(expected, KmadFeatureProvider._get_disorder_features(sequence))

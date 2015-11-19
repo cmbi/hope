@@ -35,5 +35,5 @@ def test_get_disorder_features():
                "GSSDSSEENGDDSSEEEEEEEETSNEGENNEESNEDEDSEAENTTLSATTLGYGEDATPGT" \
                "GYTGLAAIQLPKKAGDITNKATKEKESDEEEEEEEEGNENEESEAEVDENEQGINGTS"
 
-    kmad_result = KmadFeatureProvider.get_disorder_features(sequence)
+    kmad_result = KmadFeatureProvider._get_disorder_features(sequence)
     ok_(len(kmad_result) > 0)

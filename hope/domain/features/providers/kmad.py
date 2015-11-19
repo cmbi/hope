@@ -19,12 +19,13 @@ class KmadFeatureProvider(object):
             sequence, position, mutation))
         features.extend(KmadFeatureProvider._get_motifs(
             sequence, position, mutation))
+        features.extend(KmadFeatureProvider._get_disorder_features(sequence))
 
         _log.info("Got {} features from KMAD".format(len(features)))
         return features
 
     @staticmethod
-    def get_disorder_features(sequence):
+    def _get_disorder_features(sequence):
         _log.info("Getting disorder features for sequence {}".format(sequence))
         assert sequence is not None
 
