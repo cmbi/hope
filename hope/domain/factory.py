@@ -24,6 +24,7 @@ def make_report(sequence, position, mutant):
             {"name": "get_esp_features", "id": None},
             {"name": "get_interpro_features", "id": None},
             {"name": "get_pisa_features", "id": None},
+            {"name": "get_kmad_features", "id": None},
             {"name": "get_structure_features", "id": None},
             {"name": "get_uniprot_features", "id": None},
             {"name": "get_hssp_features", "id": None},
