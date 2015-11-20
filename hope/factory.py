@@ -39,17 +39,17 @@ def create_app(settings=None):
     # Configure email logging. It is somewhat dubious to get _log from the
     # root package, but I can't see a better way. Having the email handler
     # configured at the root means all child loggers inherit it.
-    from hope import _log as root_logger
+    from hope import _log as hope_logger
 
+    # Only log to email during production.
     if not app.debug and not app.testing:  # pragma: no cover
-        # Only log to email during production.
         mail_handler = SMTPHandler((app.config["MAIL_SERVER"],
                                    app.config["MAIL_SMTP_PORT"]),
                                    app.config["MAIL_FROM"],
                                    app.config["MAIL_TO"],
                                    "hope failed")
         mail_handler.setLevel(logging.ERROR)
-        root_logger.addHandler(mail_handler)
+        hope_logger.addHandler(mail_handler)
         mail_handler.setFormatter(
             logging.Formatter("Message type: %(levelname)s\n" +
                               "Location: %(pathname)s:%(lineno)d\n" +
@@ -58,18 +58,22 @@ def create_app(settings=None):
                               "Time: %(asctime)s\n" +
                               "Message:\n" +
                               "%(message)s"))
-    elif not app.testing:
-        # Only log to the console during development and production, but not
-        # during testing.
+
+    # Only log to the console during development and production, but not during
+    # testing.
+    if app.testing:
+        hope_logger.setLevel(logging.DEBUG)
+    else:
         ch = logging.StreamHandler()
         formatter = logging.Formatter(
             '%(asctime)s - %(levelname)s - %(message)s')
         ch.setFormatter(formatter)
-        root_logger.addHandler(ch)
+        hope_logger.addHandler(ch)
 
-        root_logger.setLevel(logging.DEBUG)
-    else:
-        root_logger.setLevel(logging.DEBUG)
+        if app.debug:
+            hope_logger.setLevel(logging.DEBUG)
+        else:
+            hope_logger.setLevel(logging.INFO)
 
     # Use ProxyFix to correct URL's when redirecting.
     from hope.middleware import ReverseProxied

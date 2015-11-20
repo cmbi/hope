@@ -3,7 +3,7 @@ import logging
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
-from celery.signals import task_failure, task_prerun
+from celery.signals import setup_logging, task_failure, task_prerun
 
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
@@ -67,6 +67,18 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
     storage.update('reports',
                    {'_id': report_id, 'tasks.name': task.name.split('.')[-1]},
                    {'$set': {'tasks.$.id': task_id}})
+
+
+@setup_logging.connect
+def setup_logging_handler(*args, **kwargs):
+    # By default, celery creates a StreamHandler on the root logger, which
+    # results in duplicate log messages.
+    #
+    # Handling this signals allows us to control the loggers created and
+    # prevent duplicate logging.
+    #
+    # For now, no loggers are created in celery.
+    pass
 
 
 @celery_app.task
