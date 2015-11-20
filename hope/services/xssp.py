@@ -76,7 +76,7 @@ class XsspService(object):
         return json.loads(r.text)['result']
 
     def _status(self, input_type, output_type, id_, http_timeout):
-        _log.info("Getting the status for '{}' from '{}' with id '{}'".format(
+        _log.debug("Getting the status for '{}' from '{}' with id '{}'".format(
             output_type, input_type, id_))
 
         url = '/'.join([self.url, 'status', input_type, output_type, id_])

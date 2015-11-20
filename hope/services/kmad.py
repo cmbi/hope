@@ -74,7 +74,7 @@ class KmadService(object):
         return json.loads(r.text)['result']
 
     def _status(self, output_type, id_, http_timeout):
-        _log.info("Getting the status for 'KMAD {}' with id '{}'".format(
+        _log.debug("Getting the status for 'KMAD {}' with id '{}'".format(
             output_type, id_))
 
         url = '/'.join([self.url, 'status', output_type, id_])

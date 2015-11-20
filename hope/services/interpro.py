@@ -70,7 +70,7 @@ class InterproService(object):
         return r.text
 
     def _status(self, job_id, http_timeout):
-        _log.info("Getting the status for id '{}'".format(job_id))
+        _log.debug("Getting the status for id '{}'".format(job_id))
 
         url = '/'.join([self.url, 'status', job_id])
         r = requests.get(url, timeout=http_timeout)
