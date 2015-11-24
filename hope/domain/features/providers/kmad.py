@@ -61,9 +61,10 @@ class KmadFeatureProvider(object):
             'seq_data': sequence,
             'prediction_methods': 'd2p2'
         }
-        prediction = kmad.create('predict', data)['prediction']
-        if prediction and 'd2p2' in prediction.keys():
-            return prediction['d2p2']
+        result = kmad.create('predict', data)
+        if (result and 'prediction' in result.keys() and
+                'd2p2' in result['prediction'].keys()):
+            return result['prediction']['d2p2']
         else:
             return None
 

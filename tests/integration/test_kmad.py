@@ -24,9 +24,11 @@ def test_kmad():
                "GYTGLAAIQLPKKAGDITNKATKEKESDEEEEEEEEGNENEESEAEVDENEQGINGTS"
     data = {'seq_data': sequence, 'position': '67', 'mutant_aa': 'A'}
     kmad_result = kmad_service.create('ptms', data)
-
     ok_(len(kmad_result) > 0)
+
+    kmad_result = kmad_service.create('motifs', data)
+    ok_(len(kmad_result) > 0)
+
     data = {'seq_data': sequence, 'prediction_methods': 'globplot'}
     kmad_result = kmad_service.create('predict', data)
-
     ok_(len(kmad_result) > 0)
