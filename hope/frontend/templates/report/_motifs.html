@@ -1,0 +1,12 @@
+{# Motifs #}
+
+{% set motif_fts = residue.get_features("SLIM") %}
+
+<p>
+  The following motifs were found:
+  <ul>
+  {% for motif_ft in motif_fts %}
+    <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>)</li>
+  {% endfor %}
+  </ul>
+</p>
