@@ -232,3 +232,16 @@
     {% endif %}
   {% endif %}
 {% endif %}
+
+{# non-standard amino acid report #}
+{% if residue.has_feature("NON_STD") and
+      (report.wildtype.charge != report.mutant.charge or
+       report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
+       report.wildtype.size != report.mutant.size) %}
+  <p>
+    The residue at this position is annotated in UniProt as being the
+    non-standard amino acid: {{ residue.note }}. This residue might have a
+    special function in the protein. Mutation into any other residue type will
+    abolish this site and the special function.
+  </p>
+{% endif %}
