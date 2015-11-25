@@ -92,7 +92,7 @@ class KmadFeatureProvider(object):
         for motif_id in residue['motifs']:
             motif = residue['motifs'][motif_id]
             feature = make_range_feature(
-                'MOTIF', 'kmad', motif['start'], motif['end'])
+                'SLIM', 'kmad', motif['start'], motif['end'])
             feature['name'] = motif_id
             feature['wild_status'] = motif['wild']
             feature['mutant_status'] = motif['mutant']
