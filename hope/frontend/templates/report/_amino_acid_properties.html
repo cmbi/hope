@@ -238,9 +238,10 @@
       (report.wildtype.charge != report.mutant.charge or
        report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
        report.wildtype.size != report.mutant.size) %}
+   {% set nonstd_ft = residue.get_feature('NON_STD') %}
   <p>
     The residue at this position is annotated in UniProt as being the
-    non-standard amino acid: {{ residue.note }}. This residue might have a
+    non-standard amino acid: {{ nonstd_ft.note }}. This residue might have a
     special function in the protein. Mutation into any other residue type will
     abolish this site and the special function.
   </p>
