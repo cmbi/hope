@@ -10,11 +10,11 @@
 <ul>
     {% for motif_ft in motif_fts %}
         {% if motif_ft['wild_status'] == '4' %}
-        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>) -
+        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>).
             {% if motif_ft['mutant_status'] != motif_ft['wild_status'] %}
-                the motif is damaged by the mutation
+                The motif is damaged by the mutation.
             {% else %}
-                the motif is not damaged by the mutation
+                The motif is not damaged by the mutation.
             {% endif %}
         </li>
         {% endif %}
@@ -30,11 +30,11 @@
 <ul>
     {% for motif_ft in motif_fts %}
         {% if motif_ft['wild_status'] != '4' %}
-        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>) -
+        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>).
             {% if motif_ft['mutant_status'] != motif_ft['wild_status'] %}
-                the motif is damaged by the mutation
+                The motif is damaged by the mutation.
             {% else %}
-                the motif is not damaged by the mutation
+                The motif is not damaged by the mutation.
             {% endif %}
         </li>
         {% endif %}
