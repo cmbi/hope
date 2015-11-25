@@ -6,7 +6,7 @@ from flask import Flask
 
 
 _log = logging.getLogger(__name__)
-
+sh = logging.StreamHandler()
 
 def create_app(settings=None):
     _log.info("Creating app")
@@ -39,7 +39,7 @@ def create_app(settings=None):
     # Configure email logging. It is somewhat dubious to get _log from the
     # root package, but I can't see a better way. Having the email handler
     # configured at the root means all child loggers inherit it.
-    from hope import _log as hope_logger
+    hope_logger = logging.getLogger('hope')
 
     # Only log to email during production.
     if not app.debug and not app.testing:  # pragma: no cover
@@ -64,11 +64,11 @@ def create_app(settings=None):
     if app.testing:
         hope_logger.setLevel(logging.DEBUG)
     else:
-        ch = logging.StreamHandler()
+        # This is the formatter used for the Flask app.
         formatter = logging.Formatter(
-            '%(asctime)s - %(levelname)s - %(message)s')
-        ch.setFormatter(formatter)
-        hope_logger.addHandler(ch)
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        sh.setFormatter(formatter)
+        hope_logger.addHandler(sh)
 
         if app.debug:
             hope_logger.setLevel(logging.DEBUG)

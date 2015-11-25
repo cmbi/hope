@@ -24,6 +24,7 @@ from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
+from hope.log import ReportFilter
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
@@ -61,6 +62,13 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
     for task_arg in kwargs['args']:
         if isinstance(task_arg, ObjectId):
             report_id = task_arg
+
+    report_filter = ReportFilter(report_id)
+    from hope.factory import sh
+    sh.addFilter(report_filter)
+    formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
+    sh.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
