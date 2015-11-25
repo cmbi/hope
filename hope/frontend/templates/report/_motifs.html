@@ -1,12 +1,39 @@
 {# Motifs #}
 
+
 {% set motif_fts = residue.get_features("SLIM") %}
+{% set annotated_motifs = motif_fts|selectattr("wild_status", "in", ["4"])|list %}
+{% set predicted_motifs = motif_fts|selectattr("wild_status", "in", ["0", "1", "2", "3"])|list %}
 
 <p>
-  The following motifs were found:
-  <ul>
-  {% for motif_ft in motif_fts %}
-    <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>)</li>
-  {% endfor %}
-  </ul>
+{% if annotated_motifs|length > 0 %}
+  <p>The following motifs are annotated at this position:</p>
+{% endif %}
+<ul>
+    {% for motif_ft in annotated_motifs %}
+        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>).
+            {% if motif_ft['mutant_status'] != motif_ft['wild_status'] %}
+                The motif is damaged by the mutation.
+            {% else %}
+                The motif is not damaged by the mutation.
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
+{% if predicted_motifs|length > 0 %}
+    <p>
+    The following motifs are predicted at this position:
+    </p>
+{% endif %}
+<ul>
+    {% for motif_ft in predicted_motifs %}
+        <li><code>{{ motif_ft['class'] }}</code> (<a href="http://elm.eu.org/elms/{{motif_ft['name']}}">{{ motif_ft['name'] }}</a>).
+            {% if motif_ft['mutant_status'] != motif_ft['wild_status'] %}
+                The motif is damaged by the mutation.
+            {% else %}
+                The motif is not damaged by the mutation.
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
 </p>
