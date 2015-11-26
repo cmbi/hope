@@ -54,7 +54,7 @@ class MrsBlastService(object):
 
     def _blast(self, sequence, databank, soap_timeout):
         job_id = soap.run(self._url, soap_timeout, "Blast", sequence, "blastp",
-                          databank)
+                          databank, {'lowComplexityFilter': False})
         return job_id
 
     def _get_blast_status(self, job_id, soap_timeout):

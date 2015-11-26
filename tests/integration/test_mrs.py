@@ -27,6 +27,35 @@ def test_mrs_blast():
 
 
 @with_setup(setup, teardown)
+def test_mrs_blast_low_complexity_filter_false():
+    """
+    Tests that lowComplexityFilter is set to False when BLASTing MRS.
+    """
+
+    from hope.default_settings import MRS_BLAST_URL
+
+    sequence = "MAEPRQEFEVMEDHAGTYGLGDRKDQGGYTMHQDQEGDTDAGLKESPLQTPTEDGSEEPG"\
+               "SETSDAKSTPTAEDVTAPLVDEGAPGKQAAAQPHTEIPEGTTAEEAGIGDTPSLEDEAAG"\
+               "HVTQEPESGKVVQEGFLREPGPPGLSHQLMSGMPGAPLLPEGPREATRQPSGTGPEDTEG"\
+               "GRHAPELLKHQLLGDLHQEGPPLKGAGGKERPGSKEEVDEDRDVDESSPQDSPPSKASPA"\
+               "QDGRPPQTAAREATSIPGFPAEGAIPLPVDFLSKVSTEIPASEPDGPSVGRAKGQDAPLE"\
+               "FTFHVEITPNVQKEQAHSEEHLGRAAFPGAPGEGPEARGPSLGEDTKEADLPEPSEKQPA"\
+               "AAPRGKPVSRVPQLKARMVSKSKDGTGSDDKKAKTSTRSSAKTLKNRPCLSPKHPTPGSS"\
+               "DPLIQPSSPAVCPEPPSSPKYVSSVTSRTGSSGAKEMKLKGADGKTKIATPRGAAPPGQK"\
+               "GQANATRIPAKTPPAPKTPPSSGEPPKSGDRSGYSSPGSPGTPGSRSRTPSLPTPPTREP"\
+               "KKVAVVRTPPKSPSSAKSRLQTAPVPMPDLKNVKSKIGSTENLKHQPGGGKVQIINKKLD"\
+               "LSNVQSKCGSKDNIKHVPGGGSVQIVYKPVDLSKVTSKCGSLGNIHHKPGGGQVEVKSEK"\
+               "LDFKDRVQSKIGSLDNITHVPGGGNKKIETHKLTFRENAKAKTDHGAEIVYKSPVVSGDT"\
+               "SPRHLSNVSSTGSIDMVDSPQLATLADEVSASLAKQGL"
+
+    mrs_blast_service = MrsBlastService(MRS_BLAST_URL)
+    blast_result = mrs_blast_service.blast(sequence, "sprot")
+
+    ok_(len(blast_result) > 0)
+    eq_(blast_result['hits'][0]['hsps'][0]['queryAlignment'], sequence)
+
+
+@with_setup(setup, teardown)
 def test_mrs_search_get_entry():
     from hope.default_settings import MRS_SEARCH_URL
 
