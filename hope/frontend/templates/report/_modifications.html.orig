@@ -1,0 +1,58 @@
+{# post-translational modification #}
+
+{% set ft_mod_res = residue.get_feature("MOD_RES") %}
+{% set kmad_ptms = residue.get_features("PTM") %}
+{% set predicted_ptms = kmad_ptms|selectattr("wild_status", "in", ["1", "2", "3"]) %}
+
+{% if ft_mod_res %}
+  <p>
+    The original wild-type residue is annotated in UniProt as being modified
+    into a <code>{{ ft_mod_res.note|lower }}</code>. This modification can be important
+    for protein function, mutation into another residue type might disturb the
+    modification and consequently the function of the residue.
+  </p>
+{% endif %}
+
+{% if residue.has_feature("GLY_SITE") %}
+<p>
+  {% if report.wildtype.code == 'ASN' %}
+    The wild-type asparagine is an N-glycosylation site, the mutation
+    will disturb this site and consequently the function of the
+    post-translational modification.
+  {% elif report.wildtype.code == 'SER' or report.wildtype.code == 'THR' %}
+    The wild-type residue is an O-glycosylation site, the mutation will
+    disturb this site and consequently the function of the post-translational
+    modification.
+  {% else %}
+    The wild-type residue is glycosylated. Mutation into another residue
+    disturbs this glycosylation site and consequently the function of the
+    post-translational modification.
+  {% endif %}
+</p>
+{% endif %}
+
+{% for ptm_ft in predicted_ptms %}
+    <p>
+      The wild-type residue is predicted (by KMAD) to be a
+      {{ ptm_ft['name'] }} site.
+    </p>
+    <p>
+    {% if ptm_ft['name'] == "phosphorylation" %}
+      {% if report.mutant.code == 'SER' or report.mutant.code == 'THR' or
+            report.mutant.code == 'TYR' %}
+        The mutation introduces a residue that can also be phosphorylated, but
+        another residue type can still disturb the phosphorylation process because
+        the recognition site differs from normal.
+      {% else %}
+        Only serine, threonine and tyrosine residues can be phosphorylated,
+        mutation into another residue type will disturb this modification.
+      {% endif %}
+    {% elif ptm_ft['mutant_status'] == '0' %}
+        The mutant residue will probably disturb this modification.
+    {% else %}
+        The same modification was observed in a homologous sequence that contains
+        the mutant residue at the position of interest. Therefore the mutation
+        might not disturb the modification.
+    {% endif %}
+    </p>
+{% endfor %}

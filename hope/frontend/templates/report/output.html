@@ -46,14 +46,10 @@
           <header><h3>Motifs</h3></header>
           {% include "report/_motifs.html" %}
         </section>
-
-        {% if residue.has_modification() %}
-          <section>
-            <header><h3>Modifications</h3></header>
-            {% include "report/_modifications.html" %}
-          </section>
-        {% endif %}
-
+        <section>
+          <header><h3>Modifications</h3></header>
+          {% include "report/_modifications.html" %}
+        </section>
         <section>
           <header><h3>Amino Acid Properties</h3></header>
           {% include "report/_amino_acid_properties.html" %}

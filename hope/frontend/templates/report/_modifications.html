@@ -1,53 +1,54 @@
 {# post-translational modification #}
 
-{% set ft_mod_res = residue.get_feature("MOD_RES") %}
+{% set kmad_ptms = residue.get_features("PTM") %}
+{% set predicted_ptms = kmad_ptms|selectattr("wild_status", "in", ["1", "2", "3"]) %}
+{% set annotated_ptms  = kmad_ptms|selectattr("wild_status", "equalto", "4") %}
 
-{% if ft_mod_res %}
+{% for ptm_ft in annotated_ptms %}
   <p>
+  {% if ptm_ft.name == "N-glycosylation" or ptm_ft.name == "O-glycosylation" %}
+    The original wild-type residue is annotated in UniProt as an 
+    <code>{{ ptm_ft.name }}</code> site. 
+  {% else %}
     The original wild-type residue is annotated in UniProt as being modified
-    into a <code>{{ ft_mod_res.note }}</code>. This modification can be important
-    for protein function, mutation into another residue type might disturb the
-    modification and consequently the function of the residue.
-  </p>
-{% endif %}
-
-{% if residue.has_feature("GLY_SITE") %}
-<p>
-  {% if report.wildtype.code == 'ASN' %}
-    The wild-type asparagine is a putative N-glycosylation site, the mutation
-    will disturb this site and consequently the function of the
-    post-translational modification.
-  {% elif report.wildtype.code == 'SER' or report.wildtype.code == 'THR' %}
-    The wild-type residue is a putative O-glycosylation site, the mutation will
-    disturb this site and consequently the function of the post-translational
-    modification.
-  {% else %}
-    The wild-type residue probably glycosylated. Mutation into another residue
-    disturbs this glycosylation site and consequently the function of the
-    post-translational modification.
+    into a <code>{{ ptm_ft.description }}</code>. 
   {% endif %}
-</p>
-{% endif %}
 
-{% set ft_phos = residue.get_feature("PHOSPHORYLATION") %}
+  This modification can be important for protein function.
 
-{% if ft_phos %}
-  {% if ft.source == 'reprof' %}
+  {% if ptm_ft.mutant_status == "0" %}
+      Mutation into another residue type might disturb the
+      modification and consequently the function of the residue.
+  {% else %}
+      The same modification was observed in a homologous sequence that contains
+      the mutant residue at the position of interest. Therefore the mutation
+      might not disturb the modification.
+  {% endif %}
+  </p>
+{% endfor %}
+
+{% for ptm_ft in predicted_ptms %}
     <p>
-      The wild-type residue is predicted (by the NetPhos-DAS server) to be a
-      phosphorylation site.
+      The wild-type residue is predicted (by KMAD) to be a
+      {{ ptm_ft['name'] }} site.
     </p>
-  {% endif %}
-
-  <p>
-  {% if report.mutant.code == 'SER' or report.mutant.code == 'THR' or
-        report.mutant.code == 'TYR' %}
-    The mutation introduces a residue that can also be phosphorylated, but
-    another residue type can still disturb the phosphorylation process because
-    the recognition site differs from normal.
-  {% else %}
-    Only serine, threonine and tyrosine residues can be phosphorylated,
-    mutation into another residue type will disturb this modification.
-  {% endif %}
-  </p>
-{% endif %}
+    <p>
+    {% if ptm_ft['name'] == "phosphorylation" %}
+      {% if report.mutant.code == 'SER' or report.mutant.code == 'THR' or
+            report.mutant.code == 'TYR' %}
+        The mutation introduces a residue that can also be phosphorylated, but
+        another residue type can still disturb the phosphorylation process because
+        the recognition site differs from normal.
+      {% else %}
+        Only serine, threonine and tyrosine residues can be phosphorylated,
+        mutation into another residue type will disturb this modification.
+      {% endif %}
+    {% elif ptm_ft['mutant_status'] == '0' %}
+        The mutant residue will probably disturb this modification.
+    {% else %}
+        The same modification was observed in a homologous sequence that contains
+        the mutant residue at the position of interest. Therefore the mutation
+        might not disturb the modification.
+    {% endif %}
+    </p>
+{% endfor %}
