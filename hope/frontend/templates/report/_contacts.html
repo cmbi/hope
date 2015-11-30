@@ -68,79 +68,41 @@
     {# In case a positive charged is introduced (and the wild-type was not
        already positive) there will be repulsion or in case the negative charge
        is lost #}
+       There is a difference in charge between the wild-type and mutant amino
+       acid. 
 
     {# 1 = positive, 2 = negative #}
-    {% if report.mutant.charge == 1 and residue.amino_acid.charge != 1 %}
+    {% if residue.amino_acid.charge == 2 %}
       {# DUP: This block is duplicated from _amino_acids.html #}
-      <p>
-        {% if residue.amino_acid.charge.value == 3 %}
-          {% if report.mutant.charge == 1 %}
-            The wild-type residue was neutral, the mutant residue is positively
-            charged.
-          {% elif report.mutant.charge == 2 %}
-            The wild-type residue was neutral, the mutant residue is negatively
-            charged.
-          {% endif %}
-        {% elif residue.amino_acid.charge == 1 %}
-          {% if report.mutant.charge == 3 %}
-            The wild-type residue was positively charged, the mutant residue is
-            neutral.
-          {% elif report.mutant.charge == 2 %}
-            The wild-type residue was positively charged, the mutant residue is
-            negatively charged.
-          {% endif %}
-        {% elif residue.amino_acid.charge == 2 %}
-          {% if report.mutant.charge == 1 %}
-            The wild-type residue was negatively charged, the mutant residue is
-            positively charged.
-          {% elif report.mutant.charge == 3 %}
-            The wild-type residue was negatively charged, the mutant residue is
-            neutral.
-          {% endif %}
-        {% endif %}
-        This can disturb the (ionic) interactions with the other transmembrane
-        helices.
-      </p>
-      <p>
+      {% if report.mutant.charge == 3 %}
+        The wild-type residue was negative, the mutant residue is neutral.
+        Because the negative charge is lost the interaction with the metal
+        "{{ note }}" will be less stable, this can disturb the domain.
+      {% else %}
+        The wild-type residue was negative, the mutant residue is positively
+        charged.
         Because a positive charge is introduced very close to the positively
         charged metal "{{ note }}" there will be repulsion and destabilization
         of the domain.
-      </p>
-    {% elif residue.amino_acid.charge == 2 and report.mutant.charge != 2 %}
-      {# DUP: This block is duplicated from _amino_acids.html #}
-      <p>
-        {% if residue.amino_acid.charge.value == 3 %}
-          {% if report.mutant.charge == 1 %}
-            The wild-type residue was neutral, the mutant residue is positively
-            charged.
-          {% elif report.mutant.charge == 2 %}
-            The wild-type residue was neutral, the mutant residue is negatively
-            charged.
-          {% endif %}
-        {% elif residue.amino_acid.charge == 1 %}
-          {% if report.mutant.charge == 3 %}
-            The wild-type residue was positively charged, the mutant residue is
-            neutral.
-          {% elif report.mutant.charge == 2 %}
-            The wild-type residue was positively charged, the mutant residue is
-            negatively charged.
-          {% endif %}
-        {% elif residue.amino_acid.charge == 2 %}
-          {% if report.mutant.charge == 1 %}
-            The wild-type residue was negatively charged, the mutant residue is
-            positively charged.
-          {% elif report.mutant.charge == 3 %}
-            The wild-type residue was negatively charged, the mutant residue is
-            neutral.
-          {% endif %}
-        {% endif %}
-        This can disturb the (ionic) interactions with the other transmembrane
-        helices.
-      </p>
-      <p>
-        Because the negative charge is lost the interaction with the metal
-        "{{ note }}" will be less stable, this can disturb the domain.
-      </p>
+      {% endif %}
+    {% elif residue.amino_acid.charge == 3 %}
+      {% if report.mutant.charge == 2 %}
+        The wild-type residue was neutral, the mutant residue is negatively
+        charged.
+        The difference in charge between wildtype and mutant residues might
+        disturb the interaction with metal "{{ note }}" which may lead to
+        destabilization of the domain.
+      {% else %}
+        The wild-type residue was neutral, the mutant residue is positively
+        charged.
+        Because a positive charge is introduced very close to the positively
+        charged metal "{{ note }}" there will be repulsion and destabilization
+        of the domain.
+      {% endif %}
+    {% elif residue.amino_acid.charge == 1 %}
+        The difference in charge between wild-type and mutant residues might
+        disturb the interaction with metal "{{ note }}" which may lead to
+        destabilization of the domain.
     {% endif %}
   {% endif %}
 
