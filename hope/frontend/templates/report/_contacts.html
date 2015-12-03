@@ -50,7 +50,6 @@
   {% endif %}
 
   {% if residue.amino_acid.size != report.mutant.size %}
-    {# DUP: This block is duplicated from _amino_acids.html #}
     <p>
       {% if report.mutant.size < residue.amino_acid.size %}
         The mutant residue is smaller than the wild-type residue.
@@ -63,7 +62,7 @@
       interaction with the metal-ion: "{{ note }}".
     </p>
   {% endif %}
-
+  <p> 
   {% if residue.amino_acid.charge != report.mutant.charge %}
     {# In case a positive charged is introduced (and the wild-type was not
        already positive) there will be repulsion or in case the negative charge
@@ -73,7 +72,6 @@
 
     {# 1 = positive, 2 = negative #}
     {% if residue.amino_acid.charge == 2 %}
-      {# DUP: This block is duplicated from _amino_acids.html #}
       {% if report.mutant.charge == 3 %}
         The wild-type residue was negative, the mutant residue is neutral.
         Because the negative charge is lost the interaction with the metal
@@ -105,6 +103,7 @@
         destabilization of the domain.
     {% endif %}
   {% endif %}
+  </p>
 
   {% if (residue.amino_acid.code == 'Cys' and 'iron' in note) %}
     <p>A putative iron-sulfur cluster was disrupted.</p>
