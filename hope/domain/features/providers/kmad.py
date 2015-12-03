@@ -118,9 +118,14 @@ class KmadFeatureProvider(object):
             for ptm_name in res['ptms']:
                 feature = make_point_feature(
                     'PTM', 'kmad', res['position'])
+                ptm = res['ptms'][ptm_name]
                 feature['name'] = ptm_name
-                feature['wild_status'] = res['ptms'][ptm_name]['wild']
-                feature['mutant_status'] = res['ptms'][ptm_name]['mutant']
+                feature['wild_status'] = ptm['wild']
+                feature['mutant_status'] = ptm['mutant']
+                if 'info' in ptm.keys():
+                    feature['description'] = ptm['info']
+                else:
+                    feature['description'] = ""
                 features.append(feature)
 
         _log.info("Got {} PTM features".format(len(features)))
