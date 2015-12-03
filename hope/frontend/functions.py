@@ -1,6 +1,7 @@
 import logging
 
 from hope.domain import aligner
+from hope.domain.models import Charge
 
 
 _log = logging.getLogger(__name__)
@@ -37,3 +38,15 @@ def residue_by_blosum62(type_, wildtype, features, blosum62_val):
 def get_features(type_, features):
     features = filter(lambda f: f['type_'] == type_, features)
     return features
+
+
+def is_charge_positive(charge):
+    return charge == Charge.POSITIVE
+
+
+def is_charge_negative(charge):
+    return charge == Charge.NEGATIVE
+
+
+def is_charge_neutral(charge):
+    return charge == Charge.NEUTRAL
