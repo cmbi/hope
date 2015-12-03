@@ -1,5 +1,6 @@
 import datetime
 import logging
+import re
 
 from celery import chord, group
 
@@ -12,7 +13,7 @@ _log = logging.getLogger(__name__)
 
 def create_report(sequence, position, mutant):
     # Remove whitespace from the sequence
-    sequence = sequence.replace('\n', '').replace('\r', '').replace(' ', '')
+    sequence = re.sub(r'\s', '', sequence)
 
     if sequence[position - 1] == mutant:
         raise ValueError("Wildtype and mutant must differ")

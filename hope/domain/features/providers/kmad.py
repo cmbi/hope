@@ -70,7 +70,7 @@ class KmadFeatureProvider(object):
 
     @staticmethod
     def _get_consensus_prediction(sequence):
-        prediction_methods = ['iupred', 'disopred', 'psipred']
+        prediction_methods = ['iupred', 'psipred']
         data = {
             'seq_data': sequence,
             'prediction_methods': ' '.join(prediction_methods)
