@@ -76,11 +76,11 @@
        already positive) there will be repulsion or in case the negative charge
        is lost #}
        There is a difference in charge between the wild-type and mutant amino
-       acid. 
+       acid.
 
     {# 1 = positive, 2 = negative #}
-    {% if residue.amino_acid.charge == 2 %}
-      {% if report.mutant.charge == 3 %}
+    {% if is_charge_negative(residue.amino_acid.charge) %}
+      {% if is_charge_neutral(report.mutant.charge) %}
         The wild-type residue was negative, the mutant residue is neutral.
         Because the negative charge is lost the interaction with the metal
         "{{ note }}" will be less stable, this can disturb the domain.
@@ -91,8 +91,8 @@
         charged metal "{{ note }}" there will be repulsion and destabilization
         of the domain.
       {% endif %}
-    {% elif residue.amino_acid.charge == 3 %}
-      {% if report.mutant.charge == 2 %}
+    {% elif is_charge_neutral(residue.amino_acid.charge)%}
+      {% if is_charge_negative(report.mutant.charge) %}
         The wild-type residue was neutral, the mutant residue is negatively
         charged.
         The difference in charge between wildtype and mutant residues might
@@ -105,7 +105,7 @@
         charged metal "{{ note }}" there will be repulsion and destabilization
         of the domain.
       {% endif %}
-    {% elif residue.amino_acid.charge == 1 %}
+    {% elif is_charge_positive(residue.amino_acid.charge) %}
         The difference in charge between wild-type and mutant residues might
         disturb the interaction with metal "{{ note }}" which may lead to
         destabilization of the domain.
