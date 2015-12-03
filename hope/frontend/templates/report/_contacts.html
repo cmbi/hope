@@ -1,10 +1,18 @@
 {# Metal contacts #}
 
-{% set ft_metal = residue.get_feature("METAL") %}
+{% set ft_metals = residue.get_features("METAL") %}
 {% set ft_ca_bind = residue.get_feature("CA_BIND") %}
 {% set ft_cys_metal_contact = residue.get_feature("CYSTEINE_METAL_CONTACT") %}
 
-{% if not ft_metal or not ft_ca_bind or not ft_cys_metal_contact %}
+{#
+  TODO: Multiple metals can exist because they are found in multiple sources
+  (e.g uniprot and whatif). For now we just take the first one, but should
+  really decide which has precedence.
+
+  This is something to do when we move away from these complex templates.
+#}
+
+{% if not ft_metals or not ft_ca_bind or not ft_cys_metal_contact %}
   {% set nb_ft_metals = residue.get_adjacent_features("METAL") %}
   {% set nb_ft_ca_bind = residue.get_adjacent_feature("CA_BIND") %}
   {% set nb_ft_cys_metal_contact = residue.get_adjacent_feature("CYSTEINE_METAL_CONTACT") %}
@@ -22,8 +30,8 @@
     {% set note = "Calcium" %}
   {% elif ft_cys_metal_contact %}
     {% set note = ft_cys_metal_contact['note'] %}
-  {% elif ft_metal %}
-    {% set note = ft_metal['note'] %}
+  {% elif ft_metals %}
+    {% set note = ft_metals[0]['note'] %}
   {% else %}
     {% set note = "unspecified metal" %}
   {% endif %}
@@ -33,15 +41,15 @@
       The cysteine residue that was originally located on this position was
       involved in a metal contact with {{ note }}.
     </p>
-  {% elif ft_metal %}
-    {% if ft_metal['source'] == 'whatif' %}
-      {% if ft_metal['score'] > 0.24 %}
+  {% elif ft_metals %}
+    {% if ft_metals[0]['source'] == 'whatif' %}
+      {% if ft_metals[0]['score'] > 0.24 %}
         <p>
           In the 3D-structure can be seen that the wild-type was involved in a
           metal-ion contact.
         </p>
       {% endif %}
-    {% elif ft_metal['source'] == 'uniprot' %}
+    {% elif ft_metals[0]['source'] == 'uniprot' %}
       <p>
         In the UniProt database is annotated that the wild-type was involved in
         a metal-ion contact.
