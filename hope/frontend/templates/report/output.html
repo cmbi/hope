@@ -42,10 +42,12 @@
           <header><h3>Domains</h3></header>
           {% include "report/_domains.html" %}
         </section>
-        <section>
-          <header><h3>Motifs</h3></header>
-          {% include "report/_motifs.html" %}
-        </section>
+        {% if not residue.is_buried() %}
+            <section>
+              <header><h3>Motifs</h3></header>
+              {% include "report/_motifs.html" %}
+            </section>
+        {% endif %}
         <section>
           <header><h3>Modifications</h3></header>
           {% include "report/_modifications.html" %}
@@ -55,6 +57,7 @@
           {% include "report/_amino_acid_properties.html" %}
         </section>
       {% endif %}
+
       {% if report.get_stills()|length != 0 %}
       <section>
         <header><h3>Images</h3></header>
