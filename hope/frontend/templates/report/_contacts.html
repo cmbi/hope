@@ -12,7 +12,7 @@
   This is something to do when we move away from these complex templates.
 #}
 
-{% if not ft_metals or not ft_ca_bind or not ft_cys_metal_contact %}
+{% if not ft_metals and not ft_ca_bind and not ft_cys_metal_contact %}
   {% set nb_ft_metals = residue.get_adjacent_features("METAL") %}
   {% set nb_ft_ca_bind = residue.get_adjacent_feature("CA_BIND") %}
   {% set nb_ft_cys_metal_contact = residue.get_adjacent_feature("CYSTEINE_METAL_CONTACT") %}
