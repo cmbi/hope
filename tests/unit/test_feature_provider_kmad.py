@@ -44,10 +44,10 @@ def test_get_ptms(mock_kmad_create):
     }
 
     expected = [
-        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad',
-         'wild_status': '3', 'mutant_status': '0', 'position': 1},
-        {'name': 'ptm1', 'type_': 'PTM', 'source': 'kmad',
-         'wild_status': '4', 'mutant_status': '0', 'position': 1}
+        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '3',
+         'mutant_status': '0', 'position': 1, 'description': ''},
+        {'name': 'ptm1', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '4',
+         'mutant_status': '0', 'position': 1, 'description': ''}
     ]
 
     eq_(expected, KmadFeatureProvider._get_ptms("sequence", 1, "A"))
@@ -66,10 +66,10 @@ def test_get_motifs(mock_kmad_create):
     }
 
     expected = [
-        {'name': 'motif1', 'type_': 'MOTIF', 'source': 'kmad',
+        {'name': 'motif1', 'type_': 'SLIM', 'source': 'kmad',
          'wild_status': '4', 'mutant_status': '0', 'beg': 1, 'end': 3,
          'probability': 1, 'class': 'm1'},
-        {'name': 'motif2', 'type_': 'MOTIF', 'source': 'kmad',
+        {'name': 'motif2', 'type_': 'SLIM', 'source': 'kmad',
          'wild_status': '3', 'mutant_status': '0', 'beg': 1,
          'end': 2,
          'probability': 0.74, 'class': 'm2'}
