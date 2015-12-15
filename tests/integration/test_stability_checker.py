@@ -21,4 +21,7 @@ def test_stability_checker():
     whatif.url = WHATIF_URL
     yasara_script.output_dir = YASARA_OUTPUT_DIR
     yasara_script.url = YASARA_URL
-    ok_(is_structure_unstable('1CRN'))
+    unstable = is_structure_unstable('1CRN')
+    ok_(not unstable)
+    unstable = is_structure_unstable('2MZ7')
+    ok_(unstable)
