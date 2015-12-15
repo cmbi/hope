@@ -6,6 +6,7 @@ import re
 from functools import partial
 
 from hope.services.mrs import mrs_search
+from hope.domain.stability_checker import is_structure_unstable
 
 
 __all__ = ['is_swissprot_good_enough',
@@ -31,10 +32,12 @@ def select_best_pdb(blast_hits, position):
     # Set the hit type to either STRUCTURE or TEMPLATE
     map(_set_hit_type, filtered_hits)
     if len(filtered_hits) == 1:
-        return filtered_hits[0]
-
-    # Select best
-    best = reduce(_pick_best_pdb_hit, filtered_hits, None)
+        best = filtered_hits[0]
+    else:
+        # Select best
+        best = reduce(_pick_best_pdb_hit, filtered_hits, None)
+    # Check if structure is unstable
+    best['unstable'] = is_structure_unstable(best['id'])
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
     return best
 

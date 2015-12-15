@@ -38,6 +38,8 @@ class ScriptService(object):
         self._output_dir = output_dir
 
     def run(self, script_file, data_file, script_args):
+        _log.info("Calling yascript: script='{}' data='{}' args='{}'".format(
+            script_file, data_file, script_args))
         assert os.path.exists(script_file)
         assert os.path.exists(data_file)
 
@@ -45,8 +47,9 @@ class ScriptService(object):
         files = {'script_file': open(script_file, 'rb'),
                  'pdb_file': open(data_file, 'rb')}
 
-        r = requests.post('{}/run/'.format(self._url), data=payload,
-                          files=files)
+        url = '{}/run/'.format(self._url)
+        _log.debug("Calling yascript at: '{}'".format(url))
+        r = requests.post(url, data=payload, files=files)
         r.raise_for_status()
 
         job_id = json.loads(r.text)['id']
