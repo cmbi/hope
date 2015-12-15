@@ -2,6 +2,7 @@ import itertools
 import os
 import logging
 
+from itertools import ifilter
 from bson.objectid import ObjectId
 
 from hope.domain.models import get_aa_for_letter
@@ -93,6 +94,14 @@ class Sequence(object):
         residue = self._residues[position-1]
 
         return residue
+
+    def get_disorder_percentage(self):
+        """
+        Gets the percentage of disordered residues.
+        """
+        disordered = list(ifilter(lambda r: r.has_feature('DISORDER'),
+                                  self._residues))
+        return float(len(disordered)) / self.__len__()
 
 
 class Residue(object):

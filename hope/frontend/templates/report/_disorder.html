@@ -1,0 +1,6 @@
+{# Disorder #}
+{% set residues = user_sequence._residues %}
+<p>
+{{ residues }}
+{% set dis_perc = user_sequence.get_disorder_percentage() %}
+</p>
