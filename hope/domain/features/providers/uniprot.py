@@ -32,6 +32,7 @@ class UniprotFeatureProvider(object):
                                          namespaces=ns_map):
             # Get type
             type_ = re.sub(r'\W', '_', feature_elem.get('type').upper())
+            _log.debug("Found {} feature".format(type_))
 
             # Get Location
             #
@@ -40,16 +41,29 @@ class UniprotFeatureProvider(object):
             location_elem = feature_elem.find('u:location', namespaces=ns_map)
             assert location_elem is not None
             position_elem = location_elem.find('u:position', namespaces=ns_map)
+            is_range_based = False
             if position_elem is not None:
                 beg = int(position_elem.get('position'))
                 end = beg
             else:
                 beg_elem = location_elem.find('u:begin', namespaces=ns_map)
                 end_elem = location_elem.find('u:end', namespaces=ns_map)
-                assert beg_elem is not None and end_elem is not None
-                # Skip range based features as humsavar won't have a record of
-                # it.
-                continue
+
+                # If there is no begin or end element, or those elements have
+                # no position attribute, skip this feature.
+                if beg_elem is None or end_elem is None:
+                    _log.debug("Position unknown; skipping.")
+                    continue
+                beg_attr = beg_elem.get('position')
+                end_attr = end_elem.get('position')
+                if beg_attr is None or end_attr is None:
+                    _log.debug("Position unknown; skipping.")
+                    continue
+
+                beg = int(beg_elem.get('position'))
+                end = int(end_elem.get('position'))
+                is_range_based = True
+
 
             # Get optional values
             feature_id = feature_elem.get('id')
@@ -67,6 +81,12 @@ class UniprotFeatureProvider(object):
             # Sequence variants can be parsed from humsavar; otherwise, create
             # the feature here.
             if type_ == 'SEQUENCE_VARIANT':
+                if is_range_based:
+                    # Skip range based sequence variant features as humsavar
+                    # won't have a record of it.
+                    _log.debug("Skipping range feature. Won't be in humsavar")
+                    continue
+
                 if feature_id is not None and feature_id[0:4] == 'VAR_':
                     entry = UniprotFeatureProvider._get_humsavar_entry(
                         feature_id)
