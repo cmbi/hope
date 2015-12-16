@@ -62,6 +62,9 @@ class ModelingService(object):
     def _download_file(self, url):
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
         r = requests.get(url, stream=True)
+        r.raise_for_status()
+        if r.status_code == 404:
+            return
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=1024):
                 if chunk:

@@ -183,3 +183,60 @@ def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
     mock_gateway.insert_features.assert_has_calls([
         call(test_features, 'pdb', 'fake-report-id'),
     ])
+
+
+@patch('hope.tasks.modeler.from_sequence')
+@patch('hope.tasks.Gateway')
+@with_setup(setup, teardown)
+def test_get_structure_features_empty_model(mock_gateway, mock_modeler):
+
+    from hope.services.whatif import whatif
+    from hope.default_settings import WHATIF_URL
+
+    whatif.url = WHATIF_URL
+
+    mock_modeler.return_value = None
+
+    test_blast_hit = {
+        "hit_type": "TEMPLATE",
+        "sequenceId": "A",
+        "hsps": [
+            {
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
+                }
+            ],
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"}
+    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
+                    "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
+                    "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
+                    "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
+    eq_(None, get_structure_features(test_blast_hit, 'fake-report-id',
+                                     test_sequence, 39))

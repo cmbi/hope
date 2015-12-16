@@ -9,6 +9,8 @@ _log = logging.getLogger(__name__)
 
 def from_sequence(target_sequence, position):
     pdb_file = modeling_service.run(target_sequence, position, 'HUMAN')
+    if pdb_file is None:
+        return
 
     # Upload the model to whatif
     with open(pdb_file, 'r') as f:
