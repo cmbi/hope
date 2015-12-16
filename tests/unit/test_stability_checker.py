@@ -20,6 +20,7 @@ def teardown():
 @patch('hope.domain.stability_checker.yasara_script.run')
 @patch('hope.domain.stability_checker.whatif')
 def test_is_structure_unstable(mock_whatif, mock_yasara, mock_json):
+    mock_yasara.return_value = ['test.json', 'test.pdb']
     mock_json.return_value = {
         'n_models': 2,
         'rmsd_avg': 10,

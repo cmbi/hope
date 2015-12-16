@@ -25,7 +25,6 @@ def is_structure_unstable(pdb_id):
             t.write(pdb_content)
         response = yasara_script.run(script_filename, tmp_file.name, None)
         json_path = list(ifilter(lambda x: x.endswith('.json'), response))
-
         if len(json_path) == 1:
             json_path = json_path[0]
             with open(json_path) as a:
@@ -43,6 +42,8 @@ def _is_unstable(yasara_result):
     if yasara_result['n_models'] > 1:
         rmsd_ok = _check_rmsd(yasara_result)
         secondary_strct_ok = _check_secondary_strct(yasara_result)
+        # both rmsd and secondary strct checks have to be false
+        # for the result to be false
         result = not (rmsd_ok or secondary_strct_ok)
     return result
 
