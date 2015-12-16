@@ -101,7 +101,7 @@ class Sequence(object):
         """
         disordered = list(ifilter(lambda r: r.has_feature('DISORDER'),
                                   self._residues))
-        return float(len(disordered)) / self.__len__()
+        return 100*(float(len(disordered)) / self.__len__())
 
 
 class Residue(object):

@@ -1,6 +1,27 @@
 {# Disorder #}
-{% set residues = user_sequence._residues %}
-<p>
-{{ residues }}
 {% set dis_perc = user_sequence.get_disorder_percentage() %}
+<p>
+{% if method_data['best_blast_pdb'] %}
+    {% if method_data['best_blast_pdb']['unstable']
+            and (dis_perc > 50 or residue.has_feature('DISORDER')) %}
+        Although a structure was found it might be unstable.
+    {% elif dis_perc > 50 and residue.has_feature('DISORDER') %}
+        Although a structure was found the protein still might be disordered in
+        its native state under certain conditions.
+    {% endif %}
+{% endif %}
+{% if residue.has_feature('DISORDER') %}
+    {% if dis_perc > 90 %}
+        The protein is predicted to be almost completely disordered
+        ({{ dis_perc|int }}%) and the residue of interest is located in a
+        disordered region of the protein.
+    {% else %}
+        The protein is predicted to be partially disordered ({{ dis_perc|int }}%)
+        and the residue of interest is located in a disordered region.
+    {% endif %}
+{% elif dis_perc > 50 %}
+    The protein is predicted to contain disordered regions
+    (disorder percentage: {{ dis_perc | int }}%), but the residue of interest
+    is not predicted to be located in a disordered region.
+{% endif %}
 </p>

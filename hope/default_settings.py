@@ -59,7 +59,7 @@ HOMMOD_URL = 'http://localhost:8010/hommod/api' # Uses a reverse ssh tunnel
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
 
 # Service Paths
-YASARA_OUTPUT_DIR = '/tmp/hope/yasara/'
-HOMMOD_OUTPUT_DIR = '/tmp/hope/hommod/'
-ESP_OUTPUT_DIR = '/tmp/hope/esp/'
-UNIPROT_OUTPUT_DIR = '/tmp/hope/uniprot/'
+YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'
+HOMMOD_OUTPUT_DIR = '/var/local/hope/hommod/'
+ESP_OUTPUT_DIR = '/var/local/hope/esp/'
+UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot/'
