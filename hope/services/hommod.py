@@ -55,9 +55,12 @@ class ModelingService(object):
                     raise ServiceError(json.loads(r.text)['message'])
                 else:
                     time.sleep(10)
-
-        return self._download_file('{}/get_model_file/{}.pdb'.format(
+        file_path = self._download_file('{}/get_model_file/{}.pdb'.format(
             self._url, job_id))
+        if not file_path:
+            return
+        metadata = self._get_metadata(job_id)
+        return {'file_path': file_path, 'metadata': metadata}
 
     def _download_file(self, url):
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
@@ -71,6 +74,15 @@ class ModelingService(object):
                     f.write(chunk)
                     f.flush()
         return local_filename
+
+    def _get_metadata(self, job_id):
+        r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id))
+        r.raise_for_status()
+        try:
+            metadata = json.loads(r.text)
+        except ValueError:
+            return
+        return metadata
 
 
 modeling_service = ModelingService()

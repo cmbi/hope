@@ -67,7 +67,7 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
     from hope.factory import sh
     sh.addFilter(report_filter)
     formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
+        '%(asctime)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
     sh.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
@@ -198,10 +198,10 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     source = 'pdb'
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
         target_seq = sequence
-        target_identity = pdb_blast_hit['hsps'][0]['identity']
-        ac_code = modeler.from_sequence(target_seq, position)
-        if ac_code is None:
+        model = modeler.from_sequence(target_seq, position)
+        if model is None:
             return
+        ac_code = model['ac_code']
         # Add sequence to database
         # TODO: Should the source change to 'hommod'. What is the effect of
         # this?

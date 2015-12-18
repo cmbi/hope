@@ -8,13 +8,14 @@ _log = logging.getLogger(__name__)
 
 
 def from_sequence(target_sequence, position):
-    pdb_file = modeling_service.run(target_sequence, position, 'HUMAN')
-    if pdb_file is None:
+    model = modeling_service.run(target_sequence, position, 'HUMAN')
+    if model is None:
         return
 
+    file_path = model['file_path']
     # Upload the model to whatif
-    with open(pdb_file, 'r') as f:
+    with open(file_path, 'r') as f:
         model_content = f.read()
     model_ac_code = whatif.call("UploadPDB", model_content)
 
-    return model_ac_code
+    return {'ac_code': model_ac_code, 'metadata': model['metadata']}

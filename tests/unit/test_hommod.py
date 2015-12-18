@@ -16,3 +16,5 @@ def test_download_file_404(mock_open, mock_get, mock_join):
 
     mock_join.return_value = 'filename'
     eq_(None, modeling_service._download_file('test_url'))
+
+
