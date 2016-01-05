@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="panel panel-default">
+  <div class="panel-heading"><h3>Invalid Report Id</h3></div>
+  <div class="panel-body">
+    <p>
+      The report ID you specified does not match the format expected, which
+      should be 24 characters long, consisting of the numbers 0-9 and letters
+      A-F. If you created your report with the old version of HOPE, you will
+      need to re-submit your sequence and mutation to generate the report
+      again.
+    </p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{% endblock %}

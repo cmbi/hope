@@ -2,6 +2,7 @@ import logging
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
                    request, send_from_directory, url_for)
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
 
 from hope.storage import storage
@@ -19,6 +20,14 @@ _log = logging.getLogger(__name__)
 bp = Blueprint('report', __name__)
 
 
+class ReportGoneError(Exception):
+    pass
+
+
+class InvalidReportIdError(Exception):
+    pass
+
+
 @bp.route("/input", methods=['GET', 'POST'])
 def input():
     form = InputForm()
@@ -34,7 +43,8 @@ def input():
 def progress(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
-        raise ValueError("Report not found: {}".format(report_id))
+        _log.info("Report not found: {}".format(report_id))
+        raise ReportGoneError()
     return render_template("report/progress.html", report_id=report_id)
 
 
@@ -42,7 +52,8 @@ def progress(report_id):
 def retry(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
-        raise ValueError("Report not found: {}".format(report_id))
+        _log.info("Report not found: {}".format(report_id))
+        raise ReportGoneError()
 
     recreate_report(report)
     return redirect(url_for('report.progress', report_id=report_id))
@@ -50,9 +61,14 @@ def retry(report_id):
 
 @bp.route("/report/<report_id>", methods=['GET'])
 def report(report_id):
-    raw_report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    try:
+        raw_report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    except InvalidId:
+        raise InvalidReportIdError()
+
     if raw_report is None:
-        abort(404)
+        _log.info("Report not found: {}".format(report_id))
+        raise ReportGoneError()
 
     # If the report failed, redirect to the progress page.
     statuses = get_status(raw_report)
@@ -120,6 +136,16 @@ def get_sequence():
 def yasara_file(filename):
     return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
                                filename)
+
+
+@bp.errorhandler(ReportGoneError)
+def report_gone(error):
+    return render_template('report/gone.html', msg=error), 410
+
+
+@bp.errorhandler(InvalidReportIdError)
+def report_invalid_id(error):
+    return render_template('report/invalid_id.html', msg=error), 400
 
 
 @bp.errorhandler(Exception)
