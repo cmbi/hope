@@ -106,10 +106,13 @@ def blast_pdb(report_id, sequence, position):
         if "does not exist in databank pdbfinder2" in e.message:
             _log.warn(str(e))
             return None
+        _log.error(str(e))
         raise
 
     if 'hits' not in results:
         return None
+
+    _log.info("Found {} hits in PDB".format(len(results['hits'])))
 
     best = select_best_pdb(results['hits'], position)
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
