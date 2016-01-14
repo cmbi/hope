@@ -99,9 +99,13 @@ class Sequence(object):
         """
         Gets the percentage of disordered residues.
         """
-        disordered = list(ifilter(lambda r: r.has_feature('DISORDER'),
-                                  self._residues))
-        return 100*(float(len(disordered)) / self.__len__())
+        query = {
+            'type_': 'DISORDER',
+            'sequence_id': ObjectId(self._id)
+        }
+        # get number of diosrdered residues
+        dis_num = len(storage.find('features', query))
+        return 100*(float(dis_num) / self.__len__())
 
 
 class Residue(object):
