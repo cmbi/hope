@@ -35,6 +35,10 @@ class ModelingService(object):
         self._output_dir = output_dir
 
     def run(self, sequence, position, species_id):
+        _log.info("Calling hommod")
+        _log.debug("Sequence: {}, Position: {}, Species ID: {}".format(
+            sequence, position, species_id))
+
         payload = {
             'sequence': sequence,
             'position': position,
@@ -44,14 +48,17 @@ class ModelingService(object):
         r.raise_for_status()
         job_id = r.json()['jobid']
 
+        _log.info("Checking status")
         while True:
             r = requests.get('{}/status/{}/'.format(self._url, job_id))
             if r.status_code == 200:
                 status = json.loads(r.text)['status']
                 _log.debug("Status for '{}': {}".format(job_id, status))
                 if status == 'SUCCESS':
+                    _log.info("Model created successully")
                     break
                 elif status in ['FAILURE', 'REVOKED']:
+                    _log.error("Model creation failed")
                     raise ServiceError(json.loads(r.text)['message'])
                 else:
                     time.sleep(10)
@@ -63,10 +70,12 @@ class ModelingService(object):
         return {'file_path': file_path, 'metadata': metadata}
 
     def _download_file(self, url):
+        _log.info("Downloading model file")
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
         r = requests.get(url, stream=True)
         r.raise_for_status()
         if r.status_code == 404:
+            _log.error("Model file not found")
             return
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=1024):
@@ -76,11 +85,13 @@ class ModelingService(object):
         return local_filename
 
     def _get_metadata(self, job_id):
+        _log.info("Getting model metadata")
         r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id))
         r.raise_for_status()
         try:
             metadata = json.loads(r.text)
         except ValueError:
+            _log.error("Error parsing metadata")
             return
         return metadata
 
