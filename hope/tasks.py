@@ -67,7 +67,7 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
     from hope.factory import sh
     sh.addFilter(report_filter)
     formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
+        '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
     sh.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
