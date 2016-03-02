@@ -89,6 +89,7 @@ class ModelingService(object):
         r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id))
         r.raise_for_status()
         try:
+            _log.info("Parsing metadata")
             metadata = json.loads(r.text)
         except ValueError:
             _log.error("Error parsing metadata")
