@@ -54,6 +54,7 @@ WHATIF_URL = 'http://wiws.cmbi.ru.nl/wsdl'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://localhost:8013/yascript/api' # Uses a reverse ssh tunnel
 HOMMOD_URL = 'http://localhost:8010/hommod/api' # Uses a reverse ssh tunnel
+EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'

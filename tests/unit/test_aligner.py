@@ -16,13 +16,15 @@ def teardown():
     cm.reset()
 
 
-@patch('hope.domain.aligner.mrs_clustal')
+@patch('hope.domain.aligner.emboss_water')
 @with_setup(setup, teardown)
-def test_align_features(mock_mrs_clustal):
-    alignment = {'user': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN---',
-                 'source': 'TT-CPSIVARS--NVCRLPPPPEAICATYTGCIIIPGATCPGDYANAAA'}
+def test_align_features(mock_emboss_water):
+    alignment = {
+        'sequencea': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN---',
+        'sequenceb': 'TT-CPSIVARS--NVCRLPPPPEAICATYTGCIIIPGATCPGDYANAAA'
+    }
 
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     features = [{'type_': 'FAKE', 'beg': 15, 'end': 15,
                  'source': '', 'note': None},
@@ -41,32 +43,34 @@ def test_align_features(mock_mrs_clustal):
     eq_(aligned_features[2]['end'], 18)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
+@patch('hope.domain.aligner.emboss_water')
 @with_setup(setup, teardown)
-def test_align_features_3imo_torsion_angles(mock_mrs_clustal):
-    alignment = {'user': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +
-                         'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +
-                         'HGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHG' +
-                         'IGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKE' +
-                         'VLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE--' +
-                         '-------------------------------------------------' +
-                         '-------------------------------------------------' +
-                         '-------------------------------------------------' +
-                         '-------------------------------------------------' +
-                         '--------------------------------------------',
-                 'source': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNS' +
-                           'GTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGG' +
-                           'TFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGL' +
-                           'DPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESY' +
-                           'VIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFT' +
-                           'NFQMKKYENVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV' +
-                           'KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDF' +
-                           'ARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSD' +
-                           'LKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGI' +
-                           'PQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSP' +
-                           'KNQVAYFTNFQMKKY'}
+def test_align_features_3imo_torsion_angles(mock_emboss_water):
+    alignment = {
+        'sequencea': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +
+                     'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +
+                     'HGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGLDPEGHG' +
+                     'IGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESYVIVNGKKE' +
+                     'VLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFTNFQMKKYE--' +
+                     '-------------------------------------------------' +
+                     '-------------------------------------------------' +
+                     '-------------------------------------------------' +
+                     '-------------------------------------------------' +
+                     '--------------------------------------------',
+        'sequenceb': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNS' +
+                     'GTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGG' +
+                     'TFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSDLKQKIPGL' +
+                     'DPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGIPQLDGESY' +
+                     'VIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSPKNQVAYFT' +
+                     'NFQMKKYENVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVV' +
+                     'KAVYDKNSGTSANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDF' +
+                     'ARGGKHGGTFIGHGAASGYQHSKTGASNRIMWQEKGGVIDYIYPPSD' +
+                     'LKQKIPGLDPEGHGIGFFQDDFKNALKYDVWNRIEIGTKMNTFKNGI' +
+                     'PQLDGESYVIVNGKKEVLKRINWSRSPDLLISRFDWNTFFGGPLPSP' +
+                     'KNQVAYFTNFQMKKY'
+    }
 
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     features = [
         {'position': 94, 'score': 170.828,
@@ -109,9 +113,9 @@ def test_align_features_3imo_torsion_angles(mock_mrs_clustal):
     eq_(a_features[3]['score'], 142.5199)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
+@patch('hope.domain.aligner.emboss_water')
 @with_setup(setup, teardown)
-def test_align_features_key_error(mock_mrs_clustal):
+def test_align_features_key_error(mock_emboss_water):
     """
     Tests that a KeyError is not given when accessing the lookup table used
     during alignment.
@@ -119,19 +123,20 @@ def test_align_features_key_error(mock_mrs_clustal):
     This test covers issue https://github.com/cmbi/hope-flask/issues/42.
     """
     alignment = {
-        'user': '-----------------------DVSFRLSGADPRSYGMFIKDLRNALPFREKVYNIP' +
-                'LLLPSVSGAGRYLLMHLFNYDGKTITVALDVTNVYIMGYLADTTSYFFNEPAAELASQ' +
-                'YVFRDARRKITLPYSGNYERLQIAAGKPREKIPIGLPALDSAISTLLHYDSTAAAGAL' +
-                'LVLIQTTAEAARFKYIEQQIQERAYRDEVPSLATISLENSWSGLSKQIQLAQGNNGIF' +
-                'RTPIVLVDNKGNRVQITNVTSKVVTSNIQLLLNTRNI-----------------',
-        'source': 'MSRFSVLSFLILAIFLGGSIVKGDVSFRLSGADPRSYGMFIKDLRNALPFREKVYN' +
-                  'IPLLLPSVSGAGRYLLMHLFNYDGKTITVAVDVTNVYIMGYLADTTSYFFNEPAAE' +
-                  'LASQYVFRDARRKITLPYSGNYERLQIAAGKPREKIPIGLPALDSAISTLLHYDST' +
-                  'AAAGALLVLIQTTAEAARFKYIEQQIQERAYRDEVPSLATISLENSWSGLSKQIQL' +
-                  'AQGNNGIFRTPIVLVDNKGNRVQITNVTSKVVTSNIQLLLNTRNIAEGDNGDVSTT' +
-                  'HGFSSY'}
+        'sequencea': '-----------------------DVSFRLSGADPRSYGMFIKDLRNALPFREKVYNIP' +
+                     'LLLPSVSGAGRYLLMHLFNYDGKTITVALDVTNVYIMGYLADTTSYFFNEPAAELASQ' +
+                     'YVFRDARRKITLPYSGNYERLQIAAGKPREKIPIGLPALDSAISTLLHYDSTAAAGAL' +
+                     'LVLIQTTAEAARFKYIEQQIQERAYRDEVPSLATISLENSWSGLSKQIQLAQGNNGIF' +
+                     'RTPIVLVDNKGNRVQITNVTSKVVTSNIQLLLNTRNI-----------------',
+        'sequenceb': 'MSRFSVLSFLILAIFLGGSIVKGDVSFRLSGADPRSYGMFIKDLRNALPFREKVYN' +
+                     'IPLLLPSVSGAGRYLLMHLFNYDGKTITVAVDVTNVYIMGYLADTTSYFFNEPAAE' +
+                     'LASQYVFRDARRKITLPYSGNYERLQIAAGKPREKIPIGLPALDSAISTLLHYDST' +
+                     'AAAGALLVLIQTTAEAARFKYIEQQIQERAYRDEVPSLATISLENSWSGLSKQIQL' +
+                     'AQGNNGIFRTPIVLVDNKGNRVQITNVTSKVVTSNIQLLLNTRNIAEGDNGDVSTT' +
+                     'HGFSSY'
+    }
 
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     features = [{'type_': 'EXPOSED', 'beg': 1, 'end': 1,
                  'source': 'reprof', 'note': None},
@@ -178,20 +183,20 @@ def test_create_alignment_lookup_src_shorter():
     eq_(lt[5].user_sequence_pos, 10)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
-def test_get_aligned_pos(mock_mrs_clustal):
+@patch('hope.domain.aligner.emboss_water')
+def test_get_aligned_pos(mock_emboss_water):
     alignment = {
-        'sequence1': '----------------------------------------------------' +
+        'sequencea': '----------------------------------------------------' +
                      '------------------------DCCIIRVSLDVDNGNMYKSILVTSQDKA' +
                      'PAVIRKAMDKHN--LE-EEEPEDYELLQILSDDRKLKIPENANVFYAMNSTA' +
                      'NYD----FVLKKRT-------------',
-        'sequence2': 'IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQN' +
+        'sequenceb': 'IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQN' +
                      'GSVYTLTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRS' +
                      'SMVKFHCYTNHSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNI' +
                      'QYEDNGIYFCKQKCNVTDSCGTELLVL'
     }
 
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     sequence1 = "DCCIIRVSLDVDNGNMYKSILVTSQDKAPAVIRKAMDKHNLEEEEPEDYELLQILSDD" +\
                 "RKLKIPENANVFYAMNSTANYDFVLKKRT"
@@ -204,10 +209,10 @@ def test_get_aligned_pos(mock_mrs_clustal):
     eq_(aligned_position, 149)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
-def test_get_aligned_pos_3M6O(mock_mrs_clustal):
+@patch('hope.domain.aligner.emboss_water')
+def test_get_aligned_pos_3M6O(mock_emboss_water):
     alignment = {
-        'sequence1': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLN' +
+        'sequencea': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLN' +
                      'VQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRP' +
                      'QSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIR' +
                      'EELEALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
@@ -221,7 +226,7 @@ def test_get_aligned_pos_3M6O(mock_mrs_clustal):
                      'FDVMYKTDMIGLSAPQVGLNVQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKL' +
                      'VPFDEGCLSFPGIYAEVVRPQSVKIDARDITGERFSISLSRLPARIFQHEYD' +
                      'HLEGVLFFDRMTDQVLDSIREELEALEKKYEEKTGLPSPERVEA',
-        'sequence2': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDGIGLSAPQVGLN' +
+        'sequenceb': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDGIGLSAPQVGLN' +
                      'VQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRP' +
                      'QSVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIR' +
                      'EELEALEKKYEEKTGLPSPERVEAMEIVEYPDPILRAKNKRIDIFDENLKNL' +
@@ -236,7 +241,7 @@ def test_get_aligned_pos_3M6O(mock_mrs_clustal):
                      '----------------------------------------------------' +
                      '--------------------------------------------'
     }
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     sequence1 = "MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLNVQLMV" +\
                 "FNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDI" +\
@@ -270,29 +275,30 @@ def test_create_alignment_lookup_2Z0Z():
     eq_(len(lt), 194)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
-def test_align_features_p00439_s310y(mock_mrs_clustal):
-    alignment = {'user': 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAK' +
-                         'VLRLFEENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRH' +
-                         'DIGATVHELSRDKKKDTVPWFPRTIQELDRFANQILSYGAELDADHPGFK' +
-                         'DPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKT' +
-                         'HACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGFRLRPVAGLLS' +
-                         'SRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELLGHVPLFSDRSFA' +
-                         'QFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQGDSIKAYGAGLLSS' +
-                         'FGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPLYYVAESFNDAKEKVR' +
-                         'NFAATIPRPFSVRYDPYTQRIEVLDNTQQLKILADSINSEIGILCSALQK' +
-                         'IK',
-                 'source': '------------------------------------------------' +
-                           '------------------------------------------------' +
-                           '---------------------VPWFPRTIQELDRFANQILSYGAELDA' +
-                           'DHPGFKDPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFK' +
-                           'TLKSLYKTHACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGF' +
-                           'RLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELL' +
-                           'GHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQ' +
-                           'GDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQP' +
-                           'LYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL--------' +
-                           '--------------------'}
-    mock_mrs_clustal.clustalw.return_value = alignment
+@patch('hope.domain.aligner.emboss_water')
+def test_align_features_p00439_s310y(mock_emboss_water):
+    alignment = {
+        'sequencea': 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAK' +
+                     'VLRLFEENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRH' +
+                     'DIGATVHELSRDKKKDTVPWFPRTIQELDRFANQILSYGAELDADHPGFK' +
+                     'DPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFKTLKSLYKT' +
+                     'HACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGFRLRPVAGLLS' +
+                     'SRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELLGHVPLFSDRSFA' +
+                     'QFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQGDSIKAYGAGLLSS' +
+                     'FGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQPLYYVAESFNDAKEKVR' +
+                     'NFAATIPRPFSVRYDPYTQRIEVLDNTQQLKILADSINSEIGILCSALQK' +
+                     'IK',
+        'sequenceb': '------------------------------------------------' +
+                     '------------------------------------------------' +
+                     '---------------------VPWFPRTIQELDRFANQILSYGAELDA' +
+                     'DHPGFKDPVYRARRKQFADIAYNYRHGQPIPRVEYMEEEKKTWGTVFK' +
+                     'TLKSLYKTHACYEYNHIFPLLEKYCGFHEDNIPQLEDVSQFLQTCTGF' +
+                     'RLRPVAGLLSSRDFLGGLAFRVFHCTQYIRHGSKPMYTPEPDICHELL' +
+                     'GHVPLFSDRSFAQFSQEIGLASLGAPDEYIEKLATIYWFTVEFGLCKQ' +
+                     'GDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQP' +
+                     'LYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL--------' +
+                     '--------------------'}
+    mock_emboss_water.run.return_value = alignment
 
     features = [
         {'beg': 1, 'end': 7, 'source': 'whatif', 'type_': 'TURN'},
@@ -372,23 +378,23 @@ def test_align_features_p00439_s310y(mock_mrs_clustal):
     eq_(aligned_features[23]['source_end'], 193)
 
 
-@patch('hope.domain.aligner.mrs_clustal')
-def test_align_features_p68091_i290t(mock_mrs_clustal):
+@patch('hope.domain.aligner.emboss_water')
+def test_align_features_p68091_i290t(mock_emboss_water):
     alignment = {
-        'user': 'MPNIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQSGC' +
-                'GEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANMLSVAG' +
-                'ADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGGAKRVTS' +
-                'IADRLNVDFALIHKERKKANEVDRMVLVGDVKDRVAILVDDMADTCGTICHAADKLLSAG' +
-                'ATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVIDISMILAEAI' +
-                'RRTHNGESVSYLFSHVPL',
-        'source': '--NIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQS' +
-                  'GCGEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANML' +
-                  'SVAGADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGG' +
-                  'AKRVTSIADRLNVDFALIHKE-------DRMVLVGDVKDRVAILVDDMADTCGTICHA' +
-                  'ADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVI' +
-                  'DISMILAEAIRRTHNGESVSYLF-----'
+        'sequencea': 'MPNIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQSGC' +
+                     'GEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANMLSVAG' +
+                     'ADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGGAKRVTS' +
+                     'IADRLNVDFALIHKERKKANEVDRMVLVGDVKDRVAILVDDMADTCGTICHAADKLLSAG' +
+                     'ATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVIDISMILAEAI' +
+                     'RRTHNGESVSYLFSHVPL',
+        'sequenceb': '--NIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQS' +
+                     'GCGEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANML' +
+                     'SVAGADHIITMDLHASQIQGFFDIPVDNLYAEPAVLKWIRENISEWRNCTIVSPDAGG' +
+                     'AKRVTSIADRLNVDFALIHKE-------DRMVLVGDVKDRVAILVDDMADTCGTICHA' +
+                     'ADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVI' +
+                     'DISMILAEAIRRTHNGESVSYLF-----'
     }
-    mock_mrs_clustal.clustalw.return_value = alignment
+    mock_emboss_water.run.return_value = alignment
 
     features = [
         {'mutant': 'V', 'note': '0.984649122807', 'position': 290,

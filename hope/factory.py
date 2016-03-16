@@ -86,11 +86,11 @@ def create_app(settings=None):
 
     # Initialise services
     from hope.services.esp import esp
-    from hope.services.ebi import go
+    from hope.services.ebi import emboss_water, go
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.interpro import interpro
     from hope.services.kmad import kmad
-    from hope.services.mrs import mrs_blast, mrs_clustal, mrs_search
+    from hope.services.mrs import mrs_blast, mrs_search
     from hope.services.pisa import pisa
     from hope.services.reprof import reprof
     from hope.services.uniprot import humsavar, uniprot
@@ -99,6 +99,7 @@ def create_app(settings=None):
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
     cm.load_config(app.config['CACHE_CONFIG'])
+    emboss_water.url = app.config['EMBOSSWATER_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
     esp.url = app.config['ESP_URL']
     go.url = app.config['GO_URL']
@@ -109,7 +110,6 @@ def create_app(settings=None):
     modeling_service.output_dir = app.config['HOMMOD_OUTPUT_DIR']
     modeling_service.url = app.config['HOMMOD_URL']
     mrs_blast.url = app.config['MRS_BLAST_URL']
-    mrs_clustal.url = app.config['MRS_CLUSTAL_URL']
     mrs_search.url = app.config['MRS_SEARCH_URL']
     pisa.url = app.config['PISA_URL']
     reprof.url = app.config['REPROF_URL']

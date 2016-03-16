@@ -2,7 +2,7 @@ import copy
 import logging
 from collections import namedtuple
 
-from hope.services.mrs import mrs_clustal
+from hope.services.ebi import emboss_water
 
 
 _log = logging.getLogger(__name__)
@@ -97,17 +97,15 @@ def align_features(user_sequence, source_sequence, source_features):
     _log.debug("Src Seq: {}".format(source_sequence))
     _log.debug("Usr Seq: {}".format(user_sequence))
 
-    alignment = mrs_clustal.clustalw(
-        'ClustalW',
-        [{'id': 'user', 'sequence': user_sequence},
-         {'id': 'source', 'sequence': source_sequence}],
-        5, 2.5)
-    assert len(alignment['user']) == len(alignment['source'])
-    _log.debug("Usr Alignment: {}".format(alignment['user']))
-    _log.debug("Src Alignment: {}".format(alignment['source']))
+    alignment = emboss_water.run(user_sequence, source_sequence)
+
+    assert len(alignment['sequenceb']) == len(alignment['sequencea'])
+    _log.debug("Usr Alignment: {}".format(alignment['sequencea']))
+    _log.debug("Src Alignment: {}".format(alignment['sequenceb']))
 
     # Create alignment lookup table
-    lt = _create_alignment_lookup(alignment['user'], alignment['source'])
+    lt = _create_alignment_lookup(alignment['sequencea'],
+                                  alignment['sequenceb'])
     aligned_features = []
     for feature in source_features:
         if 'position' in feature:
@@ -216,18 +214,14 @@ def align_features(user_sequence, source_sequence, source_features):
 
 
 def get_aligned_position(sequence1, sequence2, position):
-    alignment = mrs_clustal.clustalw(
-        'ClustalW',
-        [{'id': 'sequence1', 'sequence': sequence1},
-         {'id': 'sequence2', 'sequence': sequence2}],
-        5, 2.5)
-    assert len(alignment['sequence1']) == len(alignment['sequence2'])
-    _log.debug("Sequence1 Alignment: {}".format(alignment['sequence1']))
-    _log.debug("Sequence2 Alignment: {}".format(alignment['sequence2']))
+    alignment = emboss_water.run(sequence1, sequence2)
+    assert len(alignment['sequencea']) == len(alignment['sequenceb'])
+    _log.debug("Sequence1 Alignment: {}".format(alignment['sequencea']))
+    _log.debug("Sequence2 Alignment: {}".format(alignment['sequenceb']))
 
     # Create alignment lookup table
-    lt = _create_alignment_lookup(alignment['sequence1'],
-                                  alignment['sequence2'])
+    lt = _create_alignment_lookup(alignment['sequencea'],
+                                  alignment['sequenceb'])
     for k, v in lt.iteritems():
         if v.user_sequence_pos == position:
             return k
