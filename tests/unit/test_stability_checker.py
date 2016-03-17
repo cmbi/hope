@@ -15,11 +15,14 @@ def teardown():
     cm.reset()
 
 
+@patch('hope.domain.stability_checker.os.path.exists')
 @patch('hope.domain.stability_checker.open', mock_open(), create=True)
 @patch('hope.domain.stability_checker.json.load')
 @patch('hope.domain.stability_checker.yasara_script.run')
 @patch('hope.domain.stability_checker.whatif')
-def test_is_structure_unstable(mock_whatif, mock_yasara, mock_json):
+def test_is_structure_unstable(mock_whatif, mock_yasara, mock_json,
+                               mock_path_exists):
+    mock_path_exists.return_value = True
     mock_yasara.return_value = ['test.json', 'test.pdb']
     mock_json.return_value = {
         'n_models': 2,

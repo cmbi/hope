@@ -19,22 +19,23 @@ def is_structure_unstable(pdb_id):
     _log.debug("PDB id: {}".format(pdb_id))
     tmp_file = tempfile.NamedTemporaryFile(
         prefix='tmp_pdb_', suffix='.pdb', delete=False)
-    try:
-        pdb_content = whatif.call('DownloadPDB', pdb_id)
-        with open(tmp_file.name, 'w') as t:
-            t.write(pdb_content)
-        response = yasara_script.run(script_filename, tmp_file.name, None)
-        json_path = list(ifilter(lambda x: x.endswith('.json'), response))
-        if len(json_path) == 1:
-            json_path = json_path[0]
-            with open(json_path) as a:
-                yasara_result = json.load(a)
-            result = _is_unstable(yasara_result)
-    except ValueError:
-        pass
-    finally:
-        if os.path.exists(tmp_file.name):
-            os.remove(tmp_file.name)
+    pdb_content = whatif.call('DownloadPDB', pdb_id)
+    with open(tmp_file.name, 'w') as t:
+        t.write(pdb_content)
+    response = yasara_script.run(script_filename, tmp_file.name, None)
+    json_path = list(ifilter(lambda x: x.endswith('.json'), response))
+    if len(json_path) == 1:
+        json_path = json_path[0]
+        try:
+            if os.path.exists(json_path):
+                with open(json_path) as a:
+                    yasara_result = json.load(a)
+                result = _is_unstable(yasara_result)
+        except ValueError as e:
+            # json.load raises a ValueError when no JSON object can be decoded
+            _log.error(e.message)
+    if os.path.exists(tmp_file.name):
+        os.remove(tmp_file.name)
     return result
 
 
