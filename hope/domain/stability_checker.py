@@ -17,10 +17,10 @@ def is_structure_unstable(pdb_id):
     script_filename = os.path.join(os.path.dirname(__file__), 'disorder.mcr')
     result = False
     _log.debug("PDB id: {}".format(pdb_id))
+    tmp_file = tempfile.NamedTemporaryFile(
+        prefix='tmp_pdb_', suffix='.pdb', delete=False)
     try:
         pdb_content = whatif.call('DownloadPDB', pdb_id)
-        tmp_file = tempfile.NamedTemporaryFile(
-            prefix='tmp_pdb_', suffix='.pdb', delete=False)
         with open(tmp_file.name, 'w') as t:
             t.write(pdb_content)
         response = yasara_script.run(script_filename, tmp_file.name, None)
@@ -33,7 +33,8 @@ def is_structure_unstable(pdb_id):
     except ValueError:
         pass
     finally:
-        os.remove(tmp_file.name)
+        if os.path.exists(tmp_file.name):
+            os.remove(tmp_file.name)
     return result
 
 
