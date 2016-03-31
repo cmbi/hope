@@ -58,6 +58,7 @@ def get_status(report):
             t_status['status'] = async_result.status
             if t_status['status'] == 'FAILURE':
                 t_status['error'] = str(async_result.info)
+                t_status['traceback'] = str(async_result.traceback)
 
         statuses.append(t_status)
     return statuses

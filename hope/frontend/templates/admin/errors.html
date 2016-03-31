@@ -6,6 +6,9 @@
   <div class="panel-body">
     {% for failure in failures %}
       <h1>{{ failure.name }}</h1>
+      <pre>
+        {{ failure.traceback }}
+      </pre>
       <p>
         {{ failure.error }}
       </p>
