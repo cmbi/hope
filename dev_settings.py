@@ -17,10 +17,6 @@ MAIL_TO = ["Jon.Black@radboudumc.nl"]
 # The MAIL_SERVER setting above is also used.
 MAIL_DEFAULT_SENDER = MAIL_FROM
 
-# Database
-MONGODB_URI = 'mongodb://localhost'
-MONGODB_DB_NAME = 'test'
-
 # Services
 HOMMOD_URL = 'http://bamboo.umcn.nl:8010/hommod/api' # Uses a reverse ssh tunnel
 YASARA_URL = 'http://bamboo.umcn.nl:8013/yascript/api' # Uses a reverse ssh tunnel

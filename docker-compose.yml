@@ -1,0 +1,25 @@
+version: "2"
+
+services:
+  hope_flask:
+    build:
+      context: .
+      dockerfile: Dockerfile-flask
+    ports:
+      - "5000:5000"
+    links:
+      - "mongo"
+      - "redis"
+  hope_celery:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    links:
+      - "mongo"
+      - "rabbitmq"
+  mongo:
+    image: mongo
+  redis:
+    image: redis
+  rabbitmq:
+    image: rabbitmq

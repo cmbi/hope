@@ -33,7 +33,7 @@ gevent==1.0.2
 greenlet==0.4.2
 gunicorn==19.1.0
 itsdangerous==0.24
-kombu==3.0.24
+kombu==3.0.30
 lxml==3.4.2
 mock==1.0.1
 mongokit==0.9.1.1
