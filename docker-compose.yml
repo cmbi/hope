@@ -17,6 +17,7 @@ services:
     links:
       - "mongo"
       - "rabbitmq"
+      - "hope_flask"
   mongo:
     image: mongo
   redis:

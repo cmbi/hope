@@ -1,0 +1,6 @@
+version: "2"
+
+services:
+  hope_flask:
+    volumes:
+      - "/home/cbaakman/projects/hope-flask:/usr/src/app"
