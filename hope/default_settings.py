@@ -4,12 +4,14 @@ from celery.schedules import crontab
 from kombu import Exchange, Queue
 
 # Celery
-CELERY_BROKER_URL = 'amqp://guest@hopeflask_rabbitmq_1'
+#CELERY_BROKER_URL = 'amqp://guest@hopeflask_rabbitmq_1'
+CELERY_BROKER_URL = 'amqp://guest@localhost'
 CELERY_DEFAULT_QUEUE = 'hope'
 CELERY_QUEUES = (
     Queue('hope', Exchange('hope'), routing_key='hope'),
 )
-CELERY_RESULT_BACKEND = 'redis://hopeflask_redis_1/1'
+#CELERY_RESULT_BACKEND = 'redis://hopeflask_redis_1/1'
+CELERY_RESULT_BACKEND = 'redis://localhost/2'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
 CELERYBEAT_SCHEDULE = {
@@ -24,16 +26,16 @@ CELERYBEAT_SCHEDULE = {
 CACHE_CONFIG = {
     'redis': {
         'redis.backend': 'dogpile.cache.redis',
-        'redis.arguments.host': 'hopeflask_redis_1',
+        'redis.arguments.host': 'localhost',
         'redis.arguments.port': 6379,
-        'redis.arguments.db': 2,
+        'redis.arguments.db': 8,
         'redis.arguments.redis_expiration_time': 60*60*24*30,  # 30 days
         'redis.arguments.distributed_lock': True
     }
 }
 
 # Database
-MONGODB_URI = 'mongodb://hopeflask_mongo_1'
+MONGODB_URI = 'mongodb://localhost'
 MONGODB_DB_NAME = 'hope'
 
 # Service URLs
@@ -55,6 +57,7 @@ XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://localhost:8013/yascript/api' # Uses a reverse ssh tunnel
 HOMMOD_URL = 'http://localhost:8010/hommod/api' # Uses a reverse ssh tunnel
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
+EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
