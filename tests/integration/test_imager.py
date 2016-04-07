@@ -3,20 +3,20 @@ import os
 from nose.tools import eq_, ok_, with_setup
 
 from hope.default_settings import (WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR,
-                                   MRS_CLUSTAL_URL)
+                                   EMBOSSNEEDLE_URL)
 from hope.domain import aligner
 from hope.domain import imager
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.yasara import yasara_script
 from hope.services.whatif import whatif
-from hope.services.mrs import mrs_clustal
+from hope.services.ebi import emboss_needle
 
 
 def setup():
+    emboss_needle.url = EMBOSSNEEDLE_URL
     whatif.url = WHATIF_URL
     yasara_script.url = YASARA_URL
     yasara_script.output_dir = YASARA_OUTPUT_DIR
-    mrs_clustal.url = MRS_CLUSTAL_URL
 
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.null'}
@@ -60,11 +60,16 @@ def test_get_yasara_pos():
               'OOOOOOOOOOOOOOOOOOOO'
     user_pos = 225
     pdb_pos = aligner.get_aligned_position(user_seq, pdb_seq, user_pos)
-
-
     pdb_content = whatif.call('DownloadPDB', '1ig7')
-    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content,
-                                                            pdb_pos)
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, pdb_pos)
     eq_(chain, 'A')
     eq_(res_num, 154)
+    eq_(insertion_code, '')
+
+@with_setup(setup, teardown)
+def test_get_yasara_pos_off_by_one():
+    pdb_content = whatif.call('DownloadPDB', '4aq3')
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 12)
+    eq_(chain, 'A')
+    eq_(res_num, 19)
     eq_(insertion_code, '')

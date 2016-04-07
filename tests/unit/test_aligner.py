@@ -16,15 +16,15 @@ def teardown():
     cm.reset()
 
 
-@patch('hope.domain.aligner.emboss_water')
+@patch('hope.domain.aligner.emboss_needle')
 @with_setup(setup, teardown)
-def test_align_features(mock_emboss_water):
+def test_align_features(mock_emboss_needle):
     alignment = {
         'sequencea': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN---',
         'sequenceb': 'TT-CPSIVARS--NVCRLPPPPEAICATYTGCIIIPGATCPGDYANAAA'
     }
 
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     features = [{'type_': 'FAKE', 'beg': 15, 'end': 15,
                  'source': '', 'note': None},
@@ -43,9 +43,9 @@ def test_align_features(mock_emboss_water):
     eq_(aligned_features[2]['end'], 18)
 
 
-@patch('hope.domain.aligner.emboss_water')
+@patch('hope.domain.aligner.emboss_needle')
 @with_setup(setup, teardown)
-def test_align_features_3imo_torsion_angles(mock_emboss_water):
+def test_align_features_3imo_torsion_angles(mock_emboss_needle):
     alignment = {
         'sequencea': 'NVISTLDLNLLTKGGGSWNVDGVNMKKSAVTTFDGKRVVKAVYDKNSGT' +
                      'SANPGVGGFSFSAVPDGLNKNAITFAWEVFYPKGFDFARGGKHGGTFIG' +
@@ -70,7 +70,7 @@ def test_align_features_3imo_torsion_angles(mock_emboss_water):
                      'KNQVAYFTNFQMKKY'
     }
 
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     features = [
         {'position': 94, 'score': 170.828,
@@ -113,9 +113,9 @@ def test_align_features_3imo_torsion_angles(mock_emboss_water):
     eq_(a_features[3]['score'], 142.5199)
 
 
-@patch('hope.domain.aligner.emboss_water')
+@patch('hope.domain.aligner.emboss_needle')
 @with_setup(setup, teardown)
-def test_align_features_key_error(mock_emboss_water):
+def test_align_features_key_error(mock_emboss_needle):
     """
     Tests that a KeyError is not given when accessing the lookup table used
     during alignment.
@@ -136,7 +136,7 @@ def test_align_features_key_error(mock_emboss_water):
                      'HGFSSY'
     }
 
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     features = [{'type_': 'EXPOSED', 'beg': 1, 'end': 1,
                  'source': 'reprof', 'note': None},
@@ -183,8 +183,8 @@ def test_create_alignment_lookup_src_shorter():
     eq_(lt[5].user_sequence_pos, 10)
 
 
-@patch('hope.domain.aligner.emboss_water')
-def test_get_aligned_pos(mock_emboss_water):
+@patch('hope.domain.aligner.emboss_needle')
+def test_get_aligned_pos(mock_emboss_needle):
     alignment = {
         'sequencea': '----------------------------------------------------' +
                      '------------------------DCCIIRVSLDVDNGNMYKSILVTSQDKA' +
@@ -196,7 +196,7 @@ def test_get_aligned_pos(mock_emboss_water):
                      'QYEDNGIYFCKQKCNVTDSCGTELLVL'
     }
 
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     sequence1 = "DCCIIRVSLDVDNGNMYKSILVTSQDKAPAVIRKAMDKHNLEEEEPEDYELLQILSDD" +\
                 "RKLKIPENANVFYAMNSTANYDFVLKKRT"
@@ -209,8 +209,8 @@ def test_get_aligned_pos(mock_emboss_water):
     eq_(aligned_position, 149)
 
 
-@patch('hope.domain.aligner.emboss_water')
-def test_get_aligned_pos_3M6O(mock_emboss_water):
+@patch('hope.domain.aligner.emboss_needle')
+def test_get_aligned_pos_3M6O(mock_emboss_needle):
     alignment = {
         'sequencea': 'MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLN' +
                      'VQLMVFNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRP' +
@@ -241,7 +241,7 @@ def test_get_aligned_pos_3M6O(mock_emboss_water):
                      '----------------------------------------------------' +
                      '--------------------------------------------'
     }
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     sequence1 = "MEIVEYPDPILRAKNKRIDIFDENLKNLVDAMFDVMYKTDMIGLSAPQVGLNVQLMV" +\
                 "FNPAGEPGEGKEIVLVNPKIKKYSDKLVPFDEGCLSFPGIYAEVVRPQSVKIDARDI" +\
@@ -275,8 +275,8 @@ def test_create_alignment_lookup_2Z0Z():
     eq_(len(lt), 194)
 
 
-@patch('hope.domain.aligner.emboss_water')
-def test_align_features_p00439_s310y(mock_emboss_water):
+@patch('hope.domain.aligner.emboss_needle')
+def test_align_features_p00439_s310y(mock_emboss_needle):
     alignment = {
         'sequencea': 'MSTAVLENPGLGRKLSDFGQETSYIEDNCNQNGAISLIFSLKEEVGALAK' +
                      'VLRLFEENDVNLTHIESRPSRLKKDEYEFFTHLDKRSLPALTNIIKILRH' +
@@ -298,7 +298,7 @@ def test_align_features_p00439_s310y(mock_emboss_water):
                      'GDSIKAYGAGLLSSFGELQYCLSEKPKLLPLELEKTAIQNYTVTEFQP' +
                      'LYYVAESFNDAKEKVRNFAATIPRPFSVRYDPYTQRIEVL--------' +
                      '--------------------'}
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     features = [
         {'beg': 1, 'end': 7, 'source': 'whatif', 'type_': 'TURN'},
@@ -378,8 +378,8 @@ def test_align_features_p00439_s310y(mock_emboss_water):
     eq_(aligned_features[23]['source_end'], 193)
 
 
-@patch('hope.domain.aligner.emboss_water')
-def test_align_features_p68091_i290t(mock_emboss_water):
+@patch('hope.domain.aligner.emboss_needle')
+def test_align_features_p68091_i290t(mock_emboss_needle):
     alignment = {
         'sequencea': 'MPNIKIFSGSSHQDLSQKIADRLGLELGKVVTKKFSNQETCVEIGESVRGEDVYIVQSGC' +
                      'GEINDNLMELLIMINACKIASASRVTAVIPCFPYARQDKKDKSRAPISAKLVANMLSVAG' +
@@ -394,7 +394,7 @@ def test_align_features_p68091_i290t(mock_emboss_water):
                      'ADKLLSAGATRVYAILTHGIFSGPAISRINNACFEAVVVTNTIPQEDKMKHCSKIQVI' +
                      'DISMILAEAIRRTHNGESVSYLF-----'
     }
-    mock_emboss_water.run.return_value = alignment
+    mock_emboss_needle.run.return_value = alignment
 
     features = [
         {'mutant': 'V', 'note': '0.984649122807', 'position': 290,

@@ -326,7 +326,7 @@ def get_interpro_features(report_id, sequence):
 
 @celery_app.task
 def get_esp_features(uniprot_blast_hit, report_id):
-    _log.info("Getting esp features")
+    _log.info("Getting ESP features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -354,6 +354,8 @@ def get_esp_features(uniprot_blast_hit, report_id):
 
 @celery_app.task
 def get_hssp_features(structure_model_data, report_id):
+    _log.info("Getting HSSP features")
+
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(structure_model_data, list):
@@ -397,6 +399,8 @@ def get_hssp_features(structure_model_data, report_id):
 
 @celery_app.task
 def create_stills(structure_model_data, report_id, position, mutant):
+    _log.info("Creating stills")
+
     assert len(mutant) == 1
 
     # workaround celery bug
@@ -438,6 +442,8 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
 @celery_app.task
 def create_movies(structure_model_data, report_id, position, mutant):
+    _log.info("Creating movies")
+
     assert len(mutant) == 1
 
     # workaround celery bug

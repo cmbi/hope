@@ -10,11 +10,13 @@ _log = logging.getLogger(__name__)
 
 
 def create_stills(pdb_content, position, mutant_code):
-    assert len(mutant_code) == 3
-
     _log.info("Creating stills")
 
+    assert len(mutant_code) == 3
+
     chain, res_num, insertion_code = _get_yasara_pos(pdb_content, position)
+
+    _log.info("Pos {} is yasara pos {}".format(position, res_num))
 
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_stills.mcr')
     files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
@@ -24,11 +26,12 @@ def create_stills(pdb_content, position, mutant_code):
 
 
 def create_movies(pdb_content, position, mutant_code):
+    _log.info("Creating movies")
+
     assert len(mutant_code) == 3
 
     chain, res_num, insertion_code = _get_yasara_pos(pdb_content, position)
 
-    _log.info("Creating movies")
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_movies.mcr')
     files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
                     insertion_code)

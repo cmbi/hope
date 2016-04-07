@@ -86,7 +86,7 @@ def create_app(settings=None):
 
     # Initialise services
     from hope.services.esp import esp
-    from hope.services.ebi import emboss_water, go
+    from hope.services.ebi import emboss_needle, emboss_water, go
     from hope.services.helpers.cache import cache_manager as cm
     from hope.services.interpro import interpro
     from hope.services.kmad import kmad
@@ -99,6 +99,7 @@ def create_app(settings=None):
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
     cm.load_config(app.config['CACHE_CONFIG'])
+    emboss_needle.url = app.config['EMBOSSNEEDLE_URL']
     emboss_water.url = app.config['EMBOSSWATER_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
     esp.url = app.config['ESP_URL']

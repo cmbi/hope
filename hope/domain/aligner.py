@@ -2,7 +2,7 @@ import copy
 import logging
 from collections import namedtuple
 
-from hope.services.ebi import emboss_water
+from hope.services.ebi import emboss_needle
 
 
 _log = logging.getLogger(__name__)
@@ -97,7 +97,7 @@ def align_features(user_sequence, source_sequence, source_features):
     _log.debug("Src Seq: {}".format(source_sequence))
     _log.debug("Usr Seq: {}".format(user_sequence))
 
-    alignment = emboss_water.run(user_sequence, source_sequence)
+    alignment = emboss_needle.run(user_sequence, source_sequence)
 
     assert len(alignment['sequenceb']) == len(alignment['sequencea'])
     _log.debug("Usr Alignment: {}".format(alignment['sequencea']))
@@ -214,7 +214,12 @@ def align_features(user_sequence, source_sequence, source_features):
 
 
 def get_aligned_position(sequence1, sequence2, position):
-    alignment = emboss_water.run(sequence1, sequence2)
+    _log.info("Getting aligned position")
+    _log.debug("Sequence1: " + sequence1)
+    _log.debug("Sequence2: " + sequence2)
+    _log.debug("Position: " + str(position))
+
+    alignment = emboss_needle.run(sequence1, sequence2)
     assert len(alignment['sequencea']) == len(alignment['sequenceb'])
     _log.debug("Sequence1 Alignment: {}".format(alignment['sequencea']))
     _log.debug("Sequence2 Alignment: {}".format(alignment['sequenceb']))
