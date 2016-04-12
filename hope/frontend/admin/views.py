@@ -68,6 +68,12 @@ def reports():
                 report['status'] = "PENDING"
             elif any([s == "SUCCESS" for s in status_values]):
                 report['status'] = "STARTED"
+            elif any([s == "REVOKED" for s in status_values]):
+                # XXX: Sometimes a job fails an the status of the enclosed
+                #      tasks are either PENDING or REVOKED; no tasks is set to
+                #      FAILURE. That's a bug and this is a workaround so the
+                #      admin page works.
+                report['status'] = "FAILURE"
             else:
                 raise ValueError("Unexpected report status")
 
