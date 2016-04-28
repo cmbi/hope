@@ -257,7 +257,7 @@ class Residue(object):
                 assert False
         else:
             # Retrieve the accessibility data
-            sa_feature = self.get_feature('SOLVENT_ACCESS')
+            sa_feature = self.get_features('SOLVENT_ACCESS')[0]
             if sa_feature is None:
                 return None
 
