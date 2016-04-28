@@ -8,7 +8,7 @@
         There is a difference in charge between the wild-type and mutant amino
         acid.
       <p/>
-      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
+      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS")[0] %}
 
       {% if ft_solvent_access %}
         {% if residue.is_buried() %}
