@@ -181,8 +181,8 @@
 
 {# Torsion angles report #}
 
-{% set ft_phi = residue.get_feature("PHI") %}
-{% set ft_psi = residue.get_feature("PSI") %}
+{% set ft_phi = residue.get_features("PHI")[0] %}
+{% set ft_psi = residue.get_features("PSI")[0] %}
 {% if not ft_phi or not ft_psi %}
   {% if report.wildtype.code == 'GLY' %}
     <p>
