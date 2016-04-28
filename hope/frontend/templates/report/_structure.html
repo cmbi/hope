@@ -310,7 +310,7 @@
 
 {# topologicalDomainReport #}
 
-{% set ft_topodom = residue.get_feature("TOPO_DOM") %}
+{% set ft_topodom = residue.get_features("TOPO_DOM")[0] %}
 {% if ft_topodom %}
   {% if report.wildtype.charge != report.mutant.charge or
         report.wildtype.hydrophobicity != report.mutant.hydrophobicity or
