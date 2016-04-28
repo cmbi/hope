@@ -79,7 +79,7 @@
     {# Size report #}
     {% if report.wildtype.size != report.mutant.size %}
       <p>The wild-type and mutant amino acids differ in size.</p>
-      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
+      {% set ft_solvent_access = residue.get_features("SOLVENT_ACCESS")[0] %}
 
       {% if ft_solvent_access %}
         {% if report.mutant.size > report.wildtype.size %}
@@ -125,7 +125,7 @@
     {% if report.wildtype.hydrophobicity != report.mutant.hydrophobicity and
           report.wildtype.letter != 'G' %}
       <p>The hydrophobicity of the wild-type and mutant residue differs.</p>
-      {% set ft_solvent_access = residue.get_feature("SOLVENT_ACCESS") %}
+      {% set ft_solvent_access = residue.get_features("SOLVENT_ACCESS")[0] %}
       {% if ft_solvent_access %}
         {% if report.wildtype.hydrophobicity.value > report.mutant.hydrophobicity.value %}
           {% if residue.is_buried() %}
