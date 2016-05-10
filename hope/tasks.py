@@ -89,7 +89,7 @@ def setup_logging_handler(*args, **kwargs):
     pass
 
 
-@celery_app.task
+@celery_app.task(queue='hope_blast')
 def blast_pdb(report_id, sequence, position):
     """
     Blast the PDB with the given sequence and choose the the best PDB from the
@@ -129,7 +129,7 @@ def blast_pdb(report_id, sequence, position):
     return best
 
 
-@celery_app.task
+@celery_app.task(queue='hope_blast')
 def blast_swissprot_uniprot(report_id, sequence, position):
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
@@ -169,7 +169,7 @@ def blast_swissprot_uniprot(report_id, sequence, position):
     return best
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_kmad_features(report_id, sequence, position, mutation):
     _log.info("Getting KMAD features")
     features = KmadFeatureProvider.get_features(sequence, position, mutation)
@@ -182,7 +182,7 @@ def get_kmad_features(report_id, sequence, position, mutation):
     Gateway.insert_features(features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     _log.info("Getting structure features")
 
@@ -226,7 +226,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     return ac_code, source
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Getting uniprot features")
 
@@ -254,7 +254,7 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Gettings reprof features")
 
@@ -284,7 +284,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
 
@@ -311,7 +311,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_interpro_features(report_id, sequence):
     _log.info("Getting interpro features")
 
@@ -324,7 +324,7 @@ def get_interpro_features(report_id, sequence):
     Gateway.insert_features(features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Getting ESP features")
 
@@ -352,7 +352,7 @@ def get_esp_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_features')
 def get_hssp_features(structure_model_data, report_id):
     _log.info("Getting HSSP features")
 
@@ -397,7 +397,7 @@ def get_hssp_features(structure_model_data, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task
+@celery_app.task(queue='hope_media')
 def create_stills(structure_model_data, report_id, position, mutant):
     _log.info("Creating stills")
 
@@ -440,7 +440,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
                    {'$set': {'stills': image_files}})
 
 
-@celery_app.task
+@celery_app.task(queue='hope_media')
 def create_movies(structure_model_data, report_id, position, mutant):
     _log.info("Creating movies")
 

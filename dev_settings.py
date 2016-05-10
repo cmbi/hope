@@ -16,6 +16,3 @@ MAIL_TO = ["Jon.Black@radboudumc.nl"]
 # Flask-Mail settings
 # The MAIL_SERVER setting above is also used.
 MAIL_DEFAULT_SENDER = MAIL_FROM
-
-# Services
-HOMMOD_URL = 'http://bamboo.umcn.nl:8010/hommod/api' # Uses a reverse ssh tunnel

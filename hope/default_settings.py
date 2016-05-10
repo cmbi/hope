@@ -4,13 +4,16 @@ from celery.schedules import crontab
 from kombu import Exchange, Queue
 
 # Celery
-#CELERY_BROKER_URL = 'amqp://guest@hopeflask_rabbitmq_1'
+default_exchange = Exchange('hope', type='direct')
+
 CELERY_BROKER_URL = 'amqp://guest@localhost'
-CELERY_DEFAULT_QUEUE = 'hope'
+CELERY_DEFAULT_EXCHANGE = 'default'
+CELERY_DEFAULT_QUEUE = 'hope_features'
 CELERY_QUEUES = (
-    Queue('hope', Exchange('hope'), routing_key='hope'),
+    Queue('hope_blast', default_exchange, routing_key='hope_blast'),
+    Queue('hope_features', default_exchange, routing_key='hope_features'),
+    Queue('hope_media', default_exchange, routing_key='hope_media'),
 )
-#CELERY_RESULT_BACKEND = 'redis://hopeflask_redis_1/1'
 CELERY_RESULT_BACKEND = 'redis://localhost/2'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
@@ -18,7 +21,7 @@ CELERYBEAT_SCHEDULE = {
     # Every day at midnight
     'remove_old_reports': {
         'task': 'hope.tasks.remove_old_reports',
-        'schedule': crontab(hour=0, minute=0)
+        'schedule': crontab(hour=0, minute=0),
     },
 }
 
