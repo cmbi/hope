@@ -57,7 +57,7 @@ UNIPROT_URL = 'http://www.uniprot.org'
 WHATIF_URL = 'http://chelonium.cmbi.umcn.nl:8087/wsdl'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://chelonium.cmbi.umcn.nl:7000/api'
-HOMMOD_URL = 'http://localhost:8010/hommod/api' # Uses a reverse ssh tunnel
+HOMMOD_URL = 'http://chelonium.cmbi.umcn.nl:7001/api'
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 

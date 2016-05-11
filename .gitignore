@@ -47,6 +47,7 @@ Session.vim
 
 # celery
 celerybeat-schedule
+celerybeat.pid
 
 # bower
 hope/frontend/static/libs
