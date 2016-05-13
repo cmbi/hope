@@ -55,13 +55,20 @@ class ModelingService(object):
                 status = json.loads(r.text)['status']
                 _log.debug("Status for '{}': {}".format(job_id, status))
                 if status == 'SUCCESS':
-                    _log.info("Model created successully")
+                    _log.info("Model job finished successully")
                     break
                 elif status in ['FAILURE', 'REVOKED']:
-                    _log.error("Model creation failed")
+                    _log.error("Model job failed")
                     raise ServiceError(json.loads(r.text)['message'])
                 else:
                     time.sleep(10)
+
+        # Even though it was successful, check that it was able to create a
+        # model.
+        if not self._model_created(job_id):
+            _log.info("Model couldn't be created")
+            return None
+
         file_path = self._download_file('{}/get_model_file/{}.pdb'.format(
             self._url, job_id))
         if not file_path:
@@ -95,6 +102,12 @@ class ModelingService(object):
             _log.error("Error parsing metadata")
             return
         return metadata
+
+    def _model_created(self, job_id):
+        _log.info("Checking if model was created")
+        r = requests.get('{}/result/{}/'.format(self._url, job_id))
+        r.raise_for_status()
+        return json.loads(r.text)['model_created']
 
 
 modeling_service = ModelingService()

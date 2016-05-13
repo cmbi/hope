@@ -13,7 +13,6 @@ def from_sequence(target_sequence, position):
 
     model = modeling_service.run(target_sequence, position, 'HUMAN')
     if model is None:
-        _log.info("Model is empty")
         return
 
     file_path = model['file_path']
