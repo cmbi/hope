@@ -6,7 +6,7 @@
 {% if not variant %}
   {% for v in variants %}
     <p>
-      A mutation to "{{ v['variation'].name|lower}}" was found at this position.
+      A mutation to "{{ v['variation']|lower}}" was found at this position.
       The variant differs from your mutation but can still be interesting.
       {% if v['note'] %}
         The effect of this variant is annotated as:
