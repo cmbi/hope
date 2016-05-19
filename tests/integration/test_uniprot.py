@@ -2,17 +2,23 @@ import os
 
 from nose.tools import eq_, ok_, with_setup, timed
 
-from hope.services.uniprot import humsavar
+from hope.services.uniprot import humsavar, uniprot
 
 
 def setup():
-    from hope.default_settings import HUMSAVAR_URL
+    from hope.default_settings import HUMSAVAR_URL, UNIPROT_URL
     humsavar.url = HUMSAVAR_URL
     humsavar.output_dir = '/tmp'
+    uniprot.url = UNIPROT_URL
 
 
 def teardown():
     pass
+
+
+@with_setup(setup, teardown)
+def test_uniprot_get_dataset_entry():
+    entry = uniprot.get_dataset_entry('uniprot', 'CRAM_CRAAB')
 
 
 @with_setup(setup, teardown)
