@@ -1,7 +1,7 @@
 import logging
 
 from bson.objectid import ObjectId
-from pymongo import MongoClient
+from pymongo import MongoClient, ASCENDING
 
 from hope.domain.factory import make_sequence
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
@@ -93,6 +93,10 @@ class Storage(object):
 
         from hope.domain.models import AminoAcidTransform
         self.db.add_son_manipulator(AminoAcidTransform())
+
+        # Assure to have indexes on cross-table references:
+        self.db['sequences'].create_index ([('report_id', ASCENDING)])
+        self.db['features'].create_index ([('sequence_id', ASCENDING)])
 
     def insert(self, collection, documents):
         if self._db is None:
