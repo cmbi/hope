@@ -221,11 +221,18 @@
         // may include whitespace. Remove all whitespace first.
         var sequence = accession_code.replace(/\s/g, '');
         var re_protein_seq = /^[ARNDCEQGHILKMFPSTWYVOU]+$/;
+        var re_nucleic_acid_seq = /^[ATUGC]+$/;
         if (!sequence.match(re_protein_seq)) {
             $('#id_not_found').removeClass("hidden");
             $('#id_not_found').text("");
             $('#id_not_found').append(
                     "<strong>Error:</strong> Invalid Protein Sequence");
+            sequence_found = false;
+        } else if (sequence.match(re_nucleic_acid_seq)) {
+            $('#id_not_found').removeClass("hidden");
+            $('#id_not_found').text("");
+            $('#id_not_found').append(
+           "<strong>Error:</strong> Nucleic Acid Sequences are not supported");
             sequence_found = false;
         } else {
             sequence_found = true;
