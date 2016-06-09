@@ -88,9 +88,7 @@ class UniprotFeatureProvider(object):
                     continue
 
                 if feature_id is not None and feature_id[0:4] == 'VAR_':
-                    entry = UniprotFeatureProvider._get_humsavar_entry(
-                        feature_id)
-
+                    entry = humsavar.get_entry(feature_id)
                     if entry is not None:
                         # DISEASE types have the name of the disease.
                         if entry['type_of_variant'].upper() == 'DISEASE':
@@ -145,25 +143,3 @@ class UniprotFeatureProvider(object):
             if doi is not None:
                 references[key] = doi
         return references
-
-    @staticmethod
-    def _get_humsavar_entry(feature_id):
-        _log.info("Getting humsavar entry for '{}'".format(feature_id))
-
-        humsavar_text = humsavar.get_humsavar()
-
-        re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+' + feature_id + \
-                r'\s+p\.([A-Za-z]{3}\d+[A-Za-z]{3})\s+([A-Za-z]+)' +\
-                r'\s+([\w\-]+)\s+(.*)'
-        m = re.search(re_ft, humsavar_text)
-        if not m:
-            return None
-
-        entry = {'main_gene_name': m.group(1),
-                 'swiss_prot_ac': m.group(2),
-                 'ft_id': feature_id,
-                 'aa_change': m.group(3),
-                 'type_of_variant': m.group(4),
-                 'db_snp': m.group(5),
-                 'disease_name': m.group(6)}
-        return entry

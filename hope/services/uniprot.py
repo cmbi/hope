@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import requests
 import time
 from ftplib import FTP
@@ -39,9 +40,18 @@ class UniprotService(object):
 
 
 class HumsavarService(object):
+    """
+    Wrapper around humsavar.txt for looking up humsavar entries by feature id.
+
+    The humsavar file is loaded into a dictionary lookup table for fast access.
+    The entire file is ~6MB so this shouldn't be an issue. If this ever grows,
+    an index will be required.
+    """
+
     def __init__(self, url=None, output_dir=None):
         self._url = url
         self._output_dir = output_dir
+        self._lt = None
 
     @property
     def output_dir(self):
@@ -59,7 +69,7 @@ class HumsavarService(object):
     def url(self, url):
         self._url = url
 
-    def get_humsavar(self):
+    def get_entry(self, feature_id):
         if self._url is None or self._output_dir is None:
             raise ServiceError("HumsavarService hasn't been configured")
 
@@ -74,27 +84,56 @@ class HumsavarService(object):
             if not os.path.isdir(self._output_dir):
                 raise
 
-        # Download the file
-        #
+        if self._download_required():
+            self._download_humsavar()
+            self._update_lookup_table()
+        else:
+            if self._lt is None: self._update_lookup_table()
+
+        return self._lt[feature_id] if feature_id in self._lt else None
+
+    def _update_lookup_table(self):
+        filename = os.path.join(self._output_dir, 'humsavar.txt')
+
+        lt = {}
+        with open(filename, 'r') as f:
+            content = f.read()
+
+        re_ft = r'(\w*)\s+([A-Z0-9]{6})\s+(VAR_[0-9]{6})\s+' + \
+                r'\s+p\.([A-Za-z]{3}\d+[A-Za-z]{3})\s+([A-Za-z]+)' + \
+                r'\s+([\w\-]+)\s+(.*)'
+        for m in re.finditer(re_ft, content):
+            if not m: continue
+
+            entry = {
+                'main_gene_name': m.group(1),
+                'swiss_prot_ac': m.group(2),
+                'ft_id': m.group(3),
+                'aa_change': m.group(4),
+                'type_of_variant': m.group(5),
+                'db_snp': m.group(6),
+                'disease_name': m.group(7)
+            }
+            lt[m.group(3)] = entry
+        self._lt = lt
+
+    def _download_required(self):
         # Only download the file again if the modified time is older than a
         # year.
         filename = os.path.join(self._output_dir, 'humsavar.txt')
-
         if not os.path.exists(filename):
-            self._download_humsavar(filename)
+            return True
         assert os.path.exists(filename)
 
         mtime = os.path.getmtime(filename)
         ntime = time.time()
         if ntime - mtime >= 31536000:  # one year
-            self._download_humsavar(filename)
+            return True
+        return False
 
-        with open(filename, 'r') as f:
-            content = f.read()
-        return content
-
-    def _download_humsavar(self, filename):
+    def _download_humsavar(self):
         _log.info("Downloading latest humsavar.txt")
+        filename = os.path.join(self._output_dir, 'humsavar.txt')
 
         ftp_server, ftp_filename = self._url.split('/', 1)
 
