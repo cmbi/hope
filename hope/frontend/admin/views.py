@@ -9,7 +9,8 @@ from flask.ext.paginate import Pagination
 from hope.storage import storage
 from hope.domain.report import get_status
 from hope.services.whatif import whatif
-
+from hope.services.yasara import yasara_script
+from hope.cleanup import cleanup_report_files
 
 _log = logging.getLogger(__name__)
 
@@ -97,6 +98,8 @@ def delete(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
         abort(404)
+
+    cleanup_report_files (report)
 
     sequences = storage.find('sequences', {'report_id': report['_id']})
     for sequence in sequences:
