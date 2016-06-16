@@ -37,7 +37,8 @@ def select_best_pdb(blast_hits, position):
         # Select best
         best = reduce(_pick_best_pdb_hit, filtered_hits, None)
     # Check if structure is unstable
-    best['unstable'] = is_structure_unstable(best['id'])
+    #best['unstable'] = is_structure_unstable(best['id'])
+    best['unstable'] = False
     _log.info("Best PDB is '{}'".format(best['id'] if best else None))
     return best
 
