@@ -34,6 +34,12 @@ def is_structure_unstable(pdb_id):
         except ValueError as e:
             # json.load raises a ValueError when no JSON object can be decoded
             _log.error(e.message)
+        finally:
+            os.remove (json_path)
+    else:
+        for path in json_path:
+            os.remove (path)
+
     if os.path.exists(tmp_file.name):
         os.remove(tmp_file.name)
     return result

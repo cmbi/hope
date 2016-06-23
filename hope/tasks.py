@@ -28,7 +28,7 @@ from hope.log import ReportFilter
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
-
+from hope.cleanup import cleanup_report_files
 
 _log = logging.getLogger(__name__)
 
@@ -498,6 +498,8 @@ def remove_old_reports():
     })
 
     for report in reports:
+        cleanup_report_files (report)
+
         sequences = storage.find('sequences', {'report_id': report['_id']})
         for sequence in sequences:
             storage.remove('features', {'sequence_id': sequence['_id']})
