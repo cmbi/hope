@@ -17,6 +17,10 @@
 * source /usr/local/bin/virtualenvwrapper.sh
 * mkvirtualenv --no-site-packages hope
 * pip install -r requirements
+* wget https://bitbucket.org/jurko/suds/get/94664ddd46a6.zip
+* unzip 94664ddd46a6.zip
+* cd jurko-suds-94664ddd46a6
+* python setup.py install
 * bower install
 * sudo cp nginx.conf /etc/nginx/sites-available (adjust ports)
 * sudo cp supervisor.conf /etc/supervisor/conf.d/hope.conf (adjust ports)
