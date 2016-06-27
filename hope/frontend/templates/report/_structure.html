@@ -29,8 +29,8 @@
     </p>
   {% elif ft_transmem['source'] == 'reprof' %}
     <p>
-      The residue is located in a predicted transmembrane domain (prediction by
-      the Phobius DAS-server).
+      The residue is located in a predicted transmembrane domain (solvent
+      accessibility prediction using the Reprof software).
     </p>
   {% endif %}
 
@@ -358,7 +358,7 @@
           </p>
         {% elif ft_helix['source'] == "reprof" %}
           <p>
-            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            The wild-type residue is predicted (using the Reprof software) to be
             located in an α-helix.
           </p>
         {% endif %}
@@ -398,7 +398,7 @@
           </p>
         {% elif ft_helix['source'] == "reprof" %}
           <p>
-            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            The wild-type residue is predicted (using the Reprof software) to be
             located in an α-helix.
           </p>
         {% endif %}
@@ -492,7 +492,7 @@
           </p>
         {% elif ft_helix['source'] == 'reprof' %}
           <p>
-            The wild-type residue is predicted (by the PHDsec DAS-server) to be
+            The wild-type residue is predicted (using the Reprof software) to be
             located in an α-helix.
           </p>
         {% endif %}
@@ -517,7 +517,7 @@
         </p>
       {% elif ft_helix['source'] == 'reprof' %}
         <p>
-          The wild-type residue is predicted (by the PHDsec DAS-server) to be
+          The wild-type residue is predicted (using the Reprof software) to be
           located in an α-helix.
         </p>
       {% endif %}
@@ -545,7 +545,7 @@
         </p>
       {% elif ft_strand['source'] == 'reprof' %}
         <p>
-          The wild-type residue is predicted (by the PHDsec DAS-server) to be
+          The wild-type residue is predicted (using the Reprof software) to be
           located in its preferred secondary structure, a β-strand. The mutant
           residue prefers to be in another secondary structure, therefore the
           local conformation will be slightly destabilized.
@@ -571,7 +571,7 @@
         </p>
       {% elif ft_turn['source'] == 'reprof' %}
         <p>
-          The wild-type residue is predicted (by the PHDsec DAS-server) to be
+          The wild-type residue is predicted (using the Reprof software) to be
           located in its preferred secondary structure, a turn. The mutant
           residue prefers to be in another secondary structure, therefore the
           local conformation will be slightly destabilized.
