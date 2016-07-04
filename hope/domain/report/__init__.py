@@ -6,12 +6,16 @@ from celery import chord, group
 
 from hope.domain.factory import make_report, make_sequence
 from hope.storage import storage
-
+from hope.domain.fasta import parse_sequence
 
 _log = logging.getLogger(__name__)
 
 
 def create_report(sequence, position, mutant):
+
+    if sequence.startswith('>'):
+        sequence = parse_sequence(sequence)
+
     # Remove whitespace from the sequence
     sequence = re.sub(r'\s', '', sequence)
 
