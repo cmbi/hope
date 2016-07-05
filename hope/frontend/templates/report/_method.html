@@ -5,8 +5,7 @@
       HOPE is able to build a model of your protein of interest based on a
       homologous structure. The model will be built using the Yasara &
       WHAT IF Twinset. Structural information was collected using information
-      from WHAT IF Web services, the UniProt database, and a series of
-      DAS-servers.
+      from WHAT IF Web services, the UniProt database and the Reprof software.
 
       {% if method_data['pdb_pct_identity'] - method_data['pdb_required_pct_identity'] < 5 %}
         The amount of sequence identity between your sequence and a possible
@@ -29,7 +28,7 @@
   {% elif method_data['best_blast_pdb']['hit_type'] == 'STRUCTURE' %}
       The 3D-structure of your protein of interest is known. Information from
       this 3D-structure will be obtained using WHAT IF Web services, the
-      UniProt database and a series of DAS-servers.
+      UniProt database and the Reprof software.
 
       The structural information was obtained from the analysis of PDB:
       <a href="http://pdb.rcsb.org/pdb/explore/explore.do?structureId={{ method_data['best_blast_pdb']['id'] }}">
@@ -45,8 +44,8 @@
 {% else %}
     There is no structural information known for this protein. No solved
     3D-structure or modelling template was found. Therefore, HOPE will use
-    annotations from the UniProt-database and predictions from a series of
-    DAS-servers for mutational analysis.
+    annotations from the UniProt-database and predictions from the Reprof
+    software for mutational analysis.
   {% if method_data['best_blast_su'] %}
       More information about your protein of interest can be found in
       UniProt entry
