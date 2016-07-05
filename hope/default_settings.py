@@ -6,6 +6,9 @@ from kombu import Exchange, Queue
 # Celery
 default_exchange = Exchange('hope', type='direct')
 
+CELERY_TASK_SERIALIZER = 'pickle'
+CELERY_RESULT_SERIALIZER='pickle'
+CELERY_ACCEPT_CONTENT = ['pickle']
 CELERY_BROKER_URL = 'amqp://guest@localhost'
 CELERY_DEFAULT_EXCHANGE = 'default'
 CELERY_DEFAULT_QUEUE = 'hope_features'
