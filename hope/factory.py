@@ -3,7 +3,7 @@ from logging.handlers import SMTPHandler
 
 from celery import Celery
 from flask import Flask
-
+import hope
 
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
@@ -144,6 +144,7 @@ def create_app(settings=None):
     app.jinja_env.globals['is_charge_positive'] = is_charge_positive
     app.jinja_env.globals['is_charge_negative'] = is_charge_negative
     app.jinja_env.globals['is_charge_neutral'] = is_charge_neutral
+    app.jinja_env.globals['HOPE_VERSION'] = hope.version
 
     # Backported from jinja 2.8.
     app.jinja_env.tests['equalto'] = lambda value, other: value == other
