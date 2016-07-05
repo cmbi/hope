@@ -28,7 +28,7 @@ class InvalidReportIdError(Exception):
     pass
 
 
-@bp.route("/input", methods=['GET', 'POST'])
+@bp.route("/input/", methods=['GET', 'POST'])
 def input():
     form = InputForm()
     if form.validate_on_submit():
@@ -39,7 +39,7 @@ def input():
     return render_template("report/input.html", form=form)
 
 
-@bp.route("/progress/<report_id>", methods=['GET'])
+@bp.route("/progress/<report_id>/", methods=['GET'])
 def progress(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
@@ -48,7 +48,7 @@ def progress(report_id):
     return render_template("report/progress.html", report_id=report_id)
 
 
-@bp.route("/retry/<report_id>", methods=['GET'])
+@bp.route("/retry/<report_id>/", methods=['GET'])
 def retry(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
@@ -59,7 +59,7 @@ def retry(report_id):
     return redirect(url_for('report.progress', report_id=report_id))
 
 
-@bp.route("/report/<report_id>", methods=['GET'])
+@bp.route("/report/<report_id>/", methods=['GET'])
 def report(report_id):
     try:
         raw_report = storage.find_one('reports', {'_id': ObjectId(report_id)})
@@ -108,7 +108,7 @@ def report(report_id):
                            method_data=method_data)
 
 
-@bp.route('/get_sequence')
+@bp.route('/get_sequence/')
 def get_sequence():
     """
     Gets the sequence for the given pdb_id or uniprot_id, passed as a form
@@ -132,7 +132,7 @@ def get_sequence():
     return sequence
 
 
-@bp.route('/yasara/<path:filename>')
+@bp.route('/yasara/<path:filename>/')
 def yasara_file(filename):
     return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
                                filename)
