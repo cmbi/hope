@@ -1,6 +1,7 @@
 from nose.tools import eq_, ok_, with_setup
 
-from hope.domain.method import select_best_pdb, select_best_swissprot
+from hope.domain.method import (select_best_pdb, select_best_swissprot,
+                                _pick_best_pdb_hit)
 from hope.default_settings import MRS_BLAST_URL, MRS_SEARCH_URL
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_blast, mrs_search
@@ -54,3 +55,21 @@ def test_select_best_swissprot_1crn():
         "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", "sprot")
     best = select_best_swissprot(blast_result['hits'], 10)
     eq_(best['id'], 'CRAM_CRAAB')
+
+
+@with_setup(setup, teardown)
+def test_compare_pdb():
+    seq = "MVLSEGEWQLVLHVWAKVEADVAGHGQDILIRLFKSHPETLEKFDRVKHLKTEAEMKASEDLK" + \
+          "KHGVTVLTALGAILKKKGHHEAELKPLAQSHATKHKIPIKYLEFISEAIIHVLHSRHPGNFGA" + \
+          "DAQGAMNKALELFRKDIAAKYKELGYQG"
+
+    # 1MYM is from 1997-12-31
+    # 1MTJ is from 1995-09-15
+    # They have the same sequence and resolution
+    best = _pick_best_pdb_hit({'id': '1MYM', 'hit_type': 'STRUCTURE',
+                               'hsps': [{'midline': seq, 'bitScore': 0}]},
+                              {'id': '1MTJ', 'hit_type': 'STRUCTURE',
+                               'hsps': [{'midline': seq, 'bitScore': 0}]})
+
+    # Should pick the latest entry
+    eq_(best ['id'].upper(), '1MYM')
