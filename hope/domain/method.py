@@ -284,6 +284,12 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
             if h1_mid_len < h2_mid_len:
                 return pdb_hit2
 
+    # If no other differences, base the decision on the date:
+    if _pdbf_is_later (h1_pdbf_entry, h2_pdbf_entry):
+        return pdb_hit1
+    elif _pdbf_is_later (h2_pdbf_entry, h1_pdbf_entry):
+        return pdb_hit2
+
     # The hits are equal on all properties, so pick whichever is first
     # alphabetically to circumvent problems that occur when exact matching files
     # or chains are compared (for example: 1u19)
@@ -295,6 +301,27 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         else:
             # The hits are identical in every way. Just pick the first.
             return pdb_hit1
+
+
+def _pdbf_is_later(h1_pdbf_entry, h2_pdbf_entry):
+    date_1 = None
+    for line in h1_pdbf_entry.split('\n'):
+        if line.startswith(" Date        : "):
+            date_1 = line.split(':')[1]
+            break
+
+    date_2 = None
+    for line in h2_pdbf_entry.split('\n'):
+        if line.startswith(" Date        : "):
+            date_2 = line.split(':')[1]
+            break
+
+    if not date_2 and date_1:
+        return True
+    elif not date_1:
+        return False
+
+    return int (date_1.replace ('-', '0')) < int (date_2.replace ('-', '0'))
 
 
 def _pick_best_sprot_uniprot_hit(hit1, hit2):
