@@ -3,11 +3,11 @@ from mock import MagicMock
 from nose.tools import eq_, ok_
 
 # TODO: models in a single module?
-from hope.models.job import Job
+from hope.models.job import Job, Sequence, RangeFeature
 from hope.models.blast_hit import BlastHit
-#from hope.models.sequence import Sequence
-#from hope.models.feature import Feature
-from hope.report.models import AminoAcidSectionFactory, MethodSectionFactory
+from hope.report.models import ActiveSiteSectionFactory
+from hope.report.models import AminoAcidSectionFactory
+from hope.report.models import MethodSectionFactory
 from hope.report.renderers import TestReportRenderer
 
 # TODO: test method names are stupidly long. use packages.
@@ -64,3 +64,34 @@ def test_amino_acid_section_factory_make_section():
 
     eq_(len(renderings), 11)
 
+
+def test_active_site_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    feature = RangeFeature('ACT_SITE', 'uniprot', 4, 6)
+    user_sequence.add_feature(feature)
+
+    factory = ActiveSiteSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 2)
+
+
+def test_active_site_section_factory_is_required():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    feature = RangeFeature('ACT_SITE', 'uniprot', 4, 6)
+    user_sequence.add_feature(feature)
+
+    eq_(ActiveSiteSectionFactory.is_required(job), True)
+
+
+def test_active_site_section_factory_is_not_required():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+
+    eq_(ActiveSiteSectionFactory.is_required(job), False)

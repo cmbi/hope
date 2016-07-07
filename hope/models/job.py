@@ -7,7 +7,7 @@ class Job(object):
                 position, len(sequence) + 1))
 
         self._sequences = {}
-        self._sequences['user'] = sequence
+        self._sequences['user'] = Sequence(None, 'user', sequence)
         self._position = position
         self._mutant = get_aa_for_letter(mutant)
         self._wildtype = get_aa_for_letter(sequence[position + 1])
@@ -24,6 +24,11 @@ class Job(object):
     @property
     def position(self):
         return self._position
+
+    def find_features(self, source, position, feature_type):
+        if source not in self._sequences.keys():
+            raise ValueError("Unexpected source: '{}'".format(source))
+        return self._sequences[source].find_features(position, feature_type)
 
     def set_blast_hit(self, databank, blast_hit):
         if databank not in self._blast_hits.keys():
@@ -42,6 +47,11 @@ class Job(object):
         self._sequences[source] = sequence
         return sequence
 
+    def get_sequence(self, source):
+        if source not in self._sequences.keys():
+            raise ValueError("Unexpected source: '{}'".format(source))
+        return self._sequences[source]
+
 
 class Sequence(object):
     def __init__(self, accession_code, source, residues):
@@ -50,19 +60,68 @@ class Sequence(object):
         self._residues = residues
         self._features = []
 
+    # TODO: optimise using a lookup table
+    def find_features(self, position, feature_type):
+        hits = []
+        for feature in self._features:
+            if not feature.feature_type == feature_type:
+                continue
+            if not feature.is_at_position(position):
+                continue
+            hits.append(feature)
+        return hits
+
     def add_feature(self, feature):
         self._features.append(feature)
 
 
+# TODO: This is an ABC
+# TODO: Need to figure this part out.
 class Feature(object):
-    def __init__(self):
-        pass
+    def __init__(self, feature_type, source):
+        self._feature_type = feature_type
+        self._source = source
+        self._metadata = {}
 
-class PointFeature(object):
-    pass
+    @property
+    def feature_type(self):
+        return self._feature_type
 
-class RangeFeature(object):
-    pass
+    # TODO: Give this class a dict interface?
+    def add_metadata(self, key, value):
+        self._metadata[key] = value
 
-class ContactFeature(object):
-    pass
+    def get_metadata(self, key):
+        return self._metadata[key]
+
+    def is_at_position(self, position):
+        raise NotImplemented
+
+
+class PointFeature(Feature):
+    def __init__(self, feature_type, source, position):
+        super(self.__class__, self).__init__(feature_type, source)
+        self._position = position
+
+    def is_at_position(self, position):
+        return self._position == position
+
+
+class ContactFeature(Feature):
+    def __init__(self, feature_type, source, pos_from, pos_to):
+        super(self.__class__, self).__init__(feature_type, source)
+        self._pos_from = pos_from
+        self._pos_to = pos_to
+
+    def is_at_position(self, position):
+        return self._pos_from == position or self._pos_to == position
+
+
+class RangeFeature(Feature):
+    def __init__(self, feature_type, source, pos_beg, pos_end):
+        super(self.__class__, self).__init__(feature_type, source)
+        self._pos_beg = pos_beg
+        self._pos_end = pos_end
+
+    def is_at_position(self, position):
+        return self._pos_beg <= position and position <= self._pos_end

@@ -288,6 +288,23 @@ class AminoAcidSectionFactory(SectionFactory):
         return section
 
 
+class ActiveSiteSectionFactory(SectionFactory):
+    def __init__(self, job):
+        super(self.__class__, self).__init__(job)
+
+    @classmethod
+    def is_required(cls, job):
+        # TODO: sequence source should be an enum
+        # TODO: big issue: what to do when multiple are returned?
+        features = job.find_features('user', job.position, 'ACT_SITE')
+        return True if features else False
+
+    def make_section(self):
+        section = Section('Active Site')
+        section.add(Text('active_site', 'active_site'))
+        return section
+
+
 class ContactsSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
