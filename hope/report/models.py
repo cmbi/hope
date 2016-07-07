@@ -80,7 +80,7 @@ class Section(object):
     def score(self):
         return self._score
 
-    def add_element(self, element):
+    def add(self, element):
         self._elements.append(element)
 
     def adjust_score(self, change):
@@ -101,6 +101,7 @@ class Section(object):
 
 
 # TODO: Elements need getters
+# TODO: Is this base class needed. If so make sure children call super
 class Element(object):
     def render(self, renderer):
         raise NotImplemented
@@ -111,17 +112,21 @@ class Text(object):
     ini = SafeConfigParser()
     ini.read('/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini')
 
-    def __init__(self, section, option):
-        super(self.__class__, self).__init__()
+    def __init__(self, section, option, *args):
         self._section = section
         self._option = option
+        self._args = args
 
     @property
     def text(self):
-        return Text.ini.get(self._section, self._option)
+        text = Text.ini.get(self._section, self._option)
+        if len(self._args) > 0:
+            text = text.format(*self._args)
+        return text
 
     def render(self, renderer):
         return renderer.render_text(self)
+
 
 class Link(object):
     def __init__(self, text, url):
@@ -168,6 +173,10 @@ class Image(object):
     def __init__(self, uri):
         self._uri = uri
 
+    @property
+    def uri(self):
+        return self._uri
+
     def render(self, renderer):
         return renderer.render_image(self)
 
@@ -204,33 +213,33 @@ class MethodSectionFactory(SectionFactory):
         pdb_blast_hit = self._job.get_blast_hit("pdb")
         if pdb_blast_hit:
             if pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
-                section.add_element(Text('method', 'model'))
+                section.add(Text('method', 'model'))
                 # TODO: Find out what this is doing and make it a single
                 # function in BlastHit.
                 if pdb_blast_hit.get_identity() - pdb_blast_hit.get_required_identity() < 5:
-                    section.add_element(Text('method', 'low_identity'))
-                section.add_element(Text('method', 'template'))
-                section.add_element(PdbLink(pdb_blast_hit.get_accession_code()))
+                    section.add(Text('method', 'low_identity'))
+                section.add(Text('method', 'template'))
+                section.add(PdbLink(pdb_blast_hit.get_accession_code()))
                 su_blast_hit = self._job.get_blast_hit("swissprot")
                 if su_blast_hit:
-                    section.add_element(Text('method', 'uniprot'))
-                    section.add_element(SpLink(su_blast_hit.get_accession_code()))
+                    section.add(Text('method', 'uniprot'))
+                    section.add(SpLink(su_blast_hit.get_accession_code()))
             elif pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
-                section.add_element(Text('method', 'structure'))
-                section.add_element(Text('method', 'pdb'))
-                section.add_element(PdbLink(pdb_blast_hit.get_accession_code()))
+                section.add(Text('method', 'structure'))
+                section.add(Text('method', 'pdb'))
+                section.add(PdbLink(pdb_blast_hit.get_accession_code()))
                 if su_blast_hit:
-                    section.add_element(Text('method', 'uniprot_annotation'))
-                    section.add_element(SpLink(su_blast_hit.get_accession_code()))
+                    section.add(Text('method', 'uniprot_annotation'))
+                    section.add(SpLink(su_blast_hit.get_accession_code()))
             else:
                 raise ValueError("Unexpected BLAST hit type: '{}'".format(
                     pdb_blast_hit.get_hit_type()))
         else:
-            section.add_element(Text('method', 'no_structure'))
+            section.add(Text('method', 'no_structure'))
             su_blast_hit = self._job.get_blast_hit('swissprot')
             if su_blast_hit:
-                section.add_element(Text('method', 'uniprot'))
-                section.add_element(SpLink(su_blast_hit.get_accession_code()))
+                section.add(Text('method', 'uniprot'))
+                section.add(SpLink(su_blast_hit.get_accession_code()))
         return section
 
 
@@ -238,13 +247,44 @@ class AminoAcidSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
-        raise NotImplemented
-
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section('Amino Acids')
+
+        wld = self._job.wildtype
+        mut = self._job.mutant
+        pos = self._job.position
+
+        section.add(Text('amino_acid', 'info', wld.name, mut.name, pos))
+        section.add(Text('amino_acid', 'figure'))
+        section.add(Image('images/aa/' + wld.code + '.jpg'))
+        section.add(Image('images/mutation_arrow.jpg'))
+        section.add(Image('images/aa/' + mut.code + '.jpg'))
+
+        if wld.charge != mut.charge or \
+           wld.hydrophobicity != mut.hydrophobicity or \
+           wld.size != mut.size:
+            section.add(Text('amino_acid', 'differences'))
+
+            if mut.size < wld.size:
+                section.add(Text('amino_acid', 'smaller'))
+            elif mut.size > wld.size:
+                section.add(Text('amino_acid', 'bigger'))
+
+            section.add(
+                Text('amino_acid', 'charge', wld.charge.name, mut.charge.name)
+            )
+
+            if wld.hydrophobicity.value != mut.hydrophobicity.value:
+                if wld.letter != 'G' or mut.letter != 'G':
+                    if wld.hydrophobicity.value > mut.hydrophobicity.value:
+                        section.add(Text('amino_acid', 'wld_more_hydrophobic'))
+                    else:
+                        section.add(Text('amino_acid', 'mut_more_hydrophobic'))
+
+            if mut.code == 'SEC' or mut.code == 'PYL':
+               section.add(Text('amino_acid', 'unnatural_mutant'))
+
+        section.add(Text('amino_acid', 'explain_report'))
         return section
 
 

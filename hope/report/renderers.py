@@ -54,7 +54,7 @@ class TestReportRenderer(object):
     def render_image(self, image_element):
         return {
             'type': 'image',
-            'image': image_element.image,
+            'image': image_element.uri,
         }
 
     def render_link(self, link_element):

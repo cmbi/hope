@@ -7,7 +7,7 @@ from hope.models.job import Job
 from hope.models.blast_hit import BlastHit
 #from hope.models.sequence import Sequence
 #from hope.models.feature import Feature
-from hope.report.models import MethodSectionFactory
+from hope.report.models import AminoAcidSectionFactory, MethodSectionFactory
 from hope.report.renderers import TestReportRenderer
 
 # TODO: test method names are stupidly long. use packages.
@@ -18,8 +18,7 @@ def test_method_section_factory_make_section_no_structure():
 
     factory = MethodSectionFactory(job)
     section = factory.make_section()
-    renderer = TestReportRenderer()
-    renderings = section.render(renderer)
+    renderings = section.render(TestReportRenderer())
 
     eq_(len(renderings), 2)
     eq_(renderings[0]['type'], 'section')
@@ -43,8 +42,7 @@ def test_method_section_factory_make_section_template():
     # Create and render report
     factory = MethodSectionFactory(job)
     section = factory.make_section()
-    renderer = TestReportRenderer()
-    renderings = section.render(renderer)
+    renderings = section.render(TestReportRenderer())
 
     eq_(len(renderings), 7)
     eq_(renderings[0]['type'], 'section')
@@ -54,3 +52,15 @@ def test_method_section_factory_make_section_template():
     eq_(renderings[4]['type'], 'link')
     eq_(renderings[5]['type'], 'text')
     eq_(renderings[6]['type'], 'link')
+
+
+def test_amino_acid_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = AminoAcidSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 11)
+
