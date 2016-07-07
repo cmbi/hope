@@ -1,0 +1,56 @@
+from mock import MagicMock
+
+from nose.tools import eq_, ok_
+
+# TODO: models in a single module?
+from hope.models.job import Job
+from hope.models.blast_hit import BlastHit
+#from hope.models.sequence import Sequence
+#from hope.models.feature import Feature
+from hope.report.models import MethodSectionFactory
+from hope.report.renderers import TestReportRenderer
+
+# TODO: test method names are stupidly long. use packages.
+
+def test_method_section_factory_make_section_no_structure():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = MethodSectionFactory(job)
+    section = factory.make_section()
+    renderer = TestReportRenderer()
+    renderings = section.render(renderer)
+
+    eq_(len(renderings), 2)
+    eq_(renderings[0]['type'], 'section')
+    eq_(renderings[0]['title'], 'Method')
+    eq_(renderings[1]['type'], 'text')
+    ok_("no structural information" in renderings[1]['text'])
+
+
+def test_method_section_factory_make_section_template():
+    pdb_blast_hit = BlastHit('pdb', '1crn')
+    pdb_blast_hit.set_hit_type(BlastHit.HitType.template)
+    pdb_blast_hit.get_identity = MagicMock(return_value=100)
+    pdb_blast_hit.get_required_identity = MagicMock(return_value=100)
+
+    su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
+
+    job = Job('ABCDEFG', 5, 'P')
+    job.set_blast_hit('pdb', pdb_blast_hit)
+    job.set_blast_hit('swissprot', su_blast_hit)
+
+    # Create and render report
+    factory = MethodSectionFactory(job)
+    section = factory.make_section()
+    renderer = TestReportRenderer()
+    renderings = section.render(renderer)
+
+    eq_(len(renderings), 7)
+    eq_(renderings[0]['type'], 'section')
+    eq_(renderings[1]['type'], 'text')
+    eq_(renderings[2]['type'], 'text')
+    eq_(renderings[3]['type'], 'text')
+    eq_(renderings[4]['type'], 'link')
+    eq_(renderings[5]['type'], 'text')
+    eq_(renderings[6]['type'], 'link')
