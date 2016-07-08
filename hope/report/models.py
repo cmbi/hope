@@ -819,9 +819,9 @@ class StructureSectionFactory(SectionFactory):
 
             if wld.size != mut.size:
                 if wld.size > mut.size:
-                    section.add(Text('structure', ''))
+                    section.add(Text('structure', 'intramem_mut_smaller'))
                 else:
-                    section.add(Text('structure', ''))
+                    section.add(Text('structure', 'intramem_mut_bigger'))
         return section
 
     def _process_domains(self, section):
