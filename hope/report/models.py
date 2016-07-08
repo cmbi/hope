@@ -1,3 +1,4 @@
+from itertools import ifilter
 from ConfigParser import SafeConfigParser
 
 from hope.models.blast_hit import BlastHit
@@ -346,9 +347,9 @@ class ContactsSectionFactory(SectionFactory):
             if ca_binds:
                 note = "Calcium"
             elif cm_contacts:
-                note = cm_contacts[0].get_metadata('note')
+                note = cm_contacts[0].metadata['note']
             elif metals:
-                note = metals[0].get_metadata('note')
+                note = metals[0].metadata['note']
             else:
                 note = "unspecified metal"
 
@@ -356,7 +357,7 @@ class ContactsSectionFactory(SectionFactory):
                 section.add(Text('contacts', 'cysteine_metal', note))
             elif metals:
                 if metals[0].source == 'whatif':
-                    if metals[0].get_metadata('score') > 0.24:
+                    if metals[0].metadata['score'] > 0.24:
                         section.add(Text('contacts', 'metal_whatif'))
                 elif metals[0].source == 'uniprot':
                     section.add(Text('contacts', 'metal_uniprot'))
@@ -446,8 +447,8 @@ class ContactsSectionFactory(SectionFactory):
             if ligand.source == 'whatif':
                 section.add(Text('contacts', 'ligand_whatif'))
                 # TODO: hardcoded url
-                url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.get_metadata('note'))
-                section.add(Link(ligand.get_metadata('note'), url))
+                url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.metadata['note'])
+                section.add(Link(ligand.metadata['note'], url))
 
             if aa_differ(wld, mut):
                 section.add(Text('contacts', 'ligand_aa_prop_differ'))
@@ -477,13 +478,13 @@ class ContactsSectionFactory(SectionFactory):
             # not be selecting the most optimal.
             p_nucleic = p_nucleic[0]
             if p_nucleic.source != 'whatif' or \
-               p_nucleic.get_metadata('score') >= 0.25:
+               p_nucleic.metadata['score'] >= 0.25:
                 if aa_differ(wld, mut):
                     section.add(Text('contacts', 'dna_int_aa_prop_differ'))
                     if dna_binds:
                         dna_bind = dna_binds[0]
                         section.add(Text('contacts', 'dna_int_uniprot',
-                                         dna_bind.get_metadata('note')))
+                                         dna_bind.metadata['note']))
                     elif p_nucleic:
                         section.add(Text('contacts', 'dna_int_whatif'))
         return section
@@ -505,25 +506,177 @@ class ContactsSectionFactory(SectionFactory):
             if aa_differ(wld, mut):
                 np_bind = np_bind[0]
                 section.add(Text('contacts', 'nuc_int_aa_prop_differ',
-                                 np_bind.get_metadata('note')))
+                                 np_bind.metadata['note']))
 
     def _process_hydrogen_bonds(section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        h_bonds = self._job.find_features(pos, 'HYDROGEN_BONDS')
+        h_bonds = ifilter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
+        h_bonds = ifilter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
+        h_bonds = ifilter(lambda x: x.pos_from == pos, h_bonds)
+
+        if h_bonds:
+            h_bonds_valid = ifilter(lambda x: x.pos_to is not None, h_bonds)
+            if h_bonds_valid:
+                section.add(Text('contacts', 'hbond'))
+                for h_bond in h_bonds_valid:
+                    residue = self._job.get_residue(h_bond.pos_to)
+                    section.add(Text('contacts', 'hbond_acceptor',
+                                     residue.amino_acid.name, h_bond.pos_to))
+
+            # TODO: The below text is shown even in cases where the
+            # hydrogenbonds are considered invalid. Is this correct?
+            if wld.size != mut.size:
+                section.add(Text('contacts', 'hbond_size_differs'))
+
+            if wld.hydrophobicity != mut.hydrophobicity:
+                section.add(Text('contacts', 'hbond_hydr_differs'))
+        return section
 
     def _process_bindings_sites(section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        bindings = self._job.find_features(pos, 'BINDING')
+        sites = self._job.find_features(pos, 'SITES')
+
+        if not bindings or not sites:
+            bindings = self._job.find_features(pos - 1, 'BINDING')
+            bindings.extend(self._job.find_features(pos + 1, 'BINDING'))
+            sites = self._job.find_features(pos - 1, 'SITES')
+            sites.extend(self._job.find_features(pos + 1, 'SITES'))
+            if bindings or sites:
+                if aa_differ(wld, mut):
+                    section.add(Text('contacts', 'bindingsite_neighbour'))
+        else:
+            if aa_differ(wld, mut):
+                section.add(Text('contacts', 'bindingsite_aa_prop_differ',
+                                 binding[0].metadata['note']))
+
+        return section
 
     def _process_cross_links(section):
-        pass
+        pos = self._job.position
+
+        crosslinks = self._job.find_features(pos, 'CROSSLINK')
+        if crosslinks:
+            section.add(Text('contacts', 'crosslink'))
+        return section
 
     def _process_salt_bridges(section):
-        pass
+        pos = self._job.position
+
+        # TODO: Is it possible for a salt bridge to not start from the current
+        #       residue but still be a feature on it?
+        salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
+        salt_bridges = ifilter(lambda x: x.pos_from == pos)
+        salt_bridges = ifilter(lambda x: x.pos_to is not None)
+
+        if salt_bridges:
+            section.add(Text('contacts', 'salt_bridge'))
+
+        for salt_bridge in salt_bridges:
+            residue = self._job.get_residue(salt_bridge.pos_to)
+            section.add(Text('contacts', 'salt_bridge_contact', residue.name,
+                             salt_bridge.pos_to))
+
+        if salt_bridges:
+            if wld.charge != mut.charge:
+                section.add(Text('contacts', 'salt_bridge_charge_differs'))
+
+        return section
 
     def _process_lipid_contacts(section):
-        pass
+        pos = self._job.position
+
+        # TODO: Is it possible for a salt bridge to not start from the current
+        #       residue but still be a feature on it?
+        # XXX: Using first feature. See Issue #80
+        lipids = self._job.find_features(pos, 'LIPID')
+        if lipids:
+            section.add(Text('contacts', 'lipid', lipids[0].metadata['note']))
 
     def _process_multimer_contacts(section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        multimers = self._job.find_features(pos, 'MULTIMER')
+        access_assemblies = self._job.find_features(pos, 'PISA_ACCESS_ASSEMBLY')
+        access_chains = self._job.find_features(pos, 'PDB_ACCESS_CHAINONLY')
+
+        if multimers:
+            if access_assemblies and access_chains:
+                if access_assemblies[0].metadata['score'] < \
+                   access_chains[0].metadata['score']:
+                    section.add(Text('contacts', 'multimer_pdb_pisa'))
+                else:
+                    section.add(Text('contacts', 'multimer_pdb'))
+            else:
+                section.add(Text('contacts', 'multimer_pdb'))
+
+            if wld.size != mut.size:
+                if wld.size > mut.size:
+                    section.add(Text('contacts', 'multimer_wt_bigger'))
+                else:
+                    section.add(Text('contacts', 'multimer_wt_smaller'))
+
+            if wld.hydrophobicity != mut.hydrophobicity:
+                if wld.hydrophobicity > mut.hydrophobicity:
+                    section.add(Text('contacts', 'multimer_wt_hydrophobe'))
+                else:
+                    section.add(Text('contacts', 'multimer_mt_hydrophobe'))
+
+            if wld.charge != mut.charge:
+                # TODO: Is it possible for a salt bridge to not start from the current
+                #       residue but still be a feature on it?
+                salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
+                salt_bridges = ifilter(lambda x: x.pos_from == pos)
+                salt_bridges = ifilter(lambda x: x.pos_to is not None)
+                salt_bridges = ifilter(lambda x: x.metadata['score'] > 0.25)
+                if salt_bridges:
+                    if mut.charge == Charge.NEUTRAL:
+                        section.add(Text('contacts', 'multimer_lost_salt_bridge'))
+                    else:
+                        section.add(Text('contacts', 'multimer_lost_salt_bridge_repulsion'))
+        else:
+            if access_assemblies and access_chains:
+                if access_assemblies[0].metadata['score'] < \
+                   access_assemblies[0].metadata['score']:
+                    section.add(Text('contacts', 'multimer_pisa'))
+
+                    if wld.size != mut.size:
+                        if wld.size > mut.size:
+                            section.add(Text('contacts', 'multimer_wt_bigger'))
+                        else:
+                            section.add(Text('contacts', 'multimer_wt_smaller'))
+
+                    if wld.hydrophobicity != mut.hydrophobicity:
+                        if wld.hydrophobicity > mut.hydrophobicity:
+                            section.add(Text('contacts', 'multimer_wt_hydrophobe'))
+                        else:
+                            section.add(Text('contacts', 'multimer_mt_hydrophobe'))
+
+                    if wld.charge != mut.charge:
+                        # TODO: Is it possible for a salt bridge to not start from the current
+                        #       residue but still be a feature on it?
+                        salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
+                        salt_bridges = ifilter(lambda x: x.pos_from == pos)
+                        salt_bridges = ifilter(lambda x: x.pos_to is not None)
+                        salt_bridges = ifilter(lambda x: x.metadata['score'] > 0.25)
+                        if salt_bridges:
+                            if mut.charge == Charge.NEUTRAL:
+                                section.add(Text('contacts', 'multimer_lost_salt_bridge'))
+                            else:
+                                section.add(Text('contacts', 'multimer_lost_salt_bridge_repulsion'))
+        return section
 
 
 class StructureSectionFactory(SectionFactory):

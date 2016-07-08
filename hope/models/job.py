@@ -25,6 +25,10 @@ class Job(object):
     def position(self):
         return self._position
 
+    def get_residue(self, position):
+        amino_acid = get_aa_for_letter(sequence[position + 1])
+        return Residue(amino_acid, position)
+
     def find_features(self, position, feature_type):
         assert 'user' in self._sequences.keys()
         return self._sequences['user'].find_features(position, feature_type)
@@ -74,6 +78,21 @@ class Sequence(object):
         self._features.append(feature)
 
 
+# Not Persisted
+class Residue(object):
+    def __init__(self, amino_acid, position):
+        self._amino_acid = amino_acid
+        self._position = position
+
+    @property
+    def amino_acid(self):
+        return self._amino_acid
+
+    @property
+    def position(self):
+        return self._position
+
+
 # TODO: This is an ABC
 # TODO: Need to figure this part out.
 class Feature(object):
@@ -86,12 +105,13 @@ class Feature(object):
     def feature_type(self):
         return self._feature_type
 
+    @property
+    def metadata(self):
+        return self._metadata
+
     # TODO: Give this class a dict interface?
     def add_metadata(self, key, value):
         self._metadata[key] = value
-
-    def get_metadata(self, key):
-        return self._metadata[key]
 
     def is_at_position(self, position):
         raise NotImplemented
