@@ -4,7 +4,8 @@ from hope.models.blast_hit import BlastHit
 
 # TODO: Add logging
 # TODO: Do all these classes belong here? Maybe factories.py?
-# Something-else.py?
+#       something-else.py?
+# TODO: Could possibly use Specification pattern for the business rules.
 
 
 class Report(object):
@@ -202,6 +203,7 @@ class SectionFactory(object):
     def make_section(self, title):
         raise NotImplemented
 
+# TODO: Could use Specification pattern for all these rules.
 
 class MethodSectionFactory(SectionFactory):
     def __init__(self, job):
@@ -295,8 +297,8 @@ class ActiveSiteSectionFactory(SectionFactory):
     @classmethod
     def is_required(cls, job):
         # TODO: sequence source should be an enum
-        # TODO: big issue: what to do when multiple are returned?
-        features = job.find_features('user', job.position, 'ACT_SITE')
+        # XXX: Using first feature. See Issue #80
+        features = job.find_features(job.position, 'ACT_SITE')
         return True if features else False
 
     def make_section(self):
@@ -309,14 +311,241 @@ class ContactsSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
-        raise NotImplemented
-
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section('Contacts')
+        section = self._process_metal_contacts(section)
+        section = self._process_disulfide_bridges(section)
+        section = self._process_ligand_contacts(section)
+        section = self._process_dna_interactions(section)
+        section = self._process_nucleotide_interactions(section)
+        section = self._process_hydrogen_bonds(section)
+        section = self._process_bindings_sites(section)
+        section = self._process_cross_links(section)
+        section = self._process_salt_bridges(section)
+        section = self._process_lipid_contacts(section)
+        section = self._process_multimer_contacts(section)
         return section
+
+    def _process_metal_contacts(section):
+        pos = self._job.position
+
+        # XXX: Using first feature. See Issue #80
+        metals = self._job.find_features(pos, 'METAL')
+        ca_binds = self._job.find_features(pos, 'CA_BIND')
+        cm_contacts = self._job.find_features(pos, 'CYSTEINE_METAL_CONTACT')
+
+        # TODO: Not the most elegant; probably not fast either.
+        if not metals and not ca_binds and not cm_contacts:
+            if self._job.find_features(pos - 1, 'METAL') or \
+               self._job.find_features(pos + 1, 'METAL') or \
+               self._job.find_features(pos - 1, 'CA_BIND') or \
+               self._job.find_features(pos + 1, 'CA_BIND') or \
+               self._job.find_features(pos - 1, 'CYSTEINE_METAL_CONTACT') or \
+               self._job.find_features(pos + 1, 'CYSTEINE_METAL_CONTACT'):
+                section.add(Text('contacts', 'metal_neighbour'))
+        else:
+            if ca_binds:
+                note = "Calcium"
+            elif cm_contacts:
+                note = cm_contacts[0].get_metadata('note')
+            elif metals:
+                note = metals[0].get_metadata('note')
+            else:
+                note = "unspecified metal"
+
+            if cm_contacts:
+                section.add(Text('contacts', 'cysteine_metal', note))
+            elif metals:
+                if metals[0].source == 'whatif':
+                    if metals[0].get_metadata('score') > 0.24:
+                        section.add(Text('contacts', 'metal_whatif'))
+                elif metals[0].source == 'uniprot':
+                    section.add(Text('contacts', 'metal_uniprot'))
+
+            wld = self._job.wildtype
+            mut = self._job.mutant
+
+            if wld.size != mut.size:
+                # TODO: This is duplicated from amino_acid.
+                if mut.size < wld.size:
+                    section.add(Text('amino_acid', 'smaller'))
+                elif mut.size > wld.size:
+                    section.add(Text('amino_acid', 'bigger'))
+                section.add(Text('contacts', 'metal_size_differs', note))
+
+            if wld.charge != mut.charge:
+                section.add(Text('contacts', 'charges_differ', note))
+                section.add(Text('amino_acid', 'charge', wld.charge.name,
+                                 mut.charge.name))
+                if wld.charge == Charge.NEGATIVE:
+                    if mut.charge == Charge.NEUTRAL:
+                        section.add(Text('contacts', 'lost_negative_charge',
+                                         note))
+                    else:
+                        section.add(Text('contacts', 'intro_positive_charge',
+                                         note))
+                elif wld.charge == Charge.NEUTRAL:
+                    if mut.charge == Charge.NEGATIVE:
+                        section.add(Text('contacts', 'disturb_interaction',
+                                         note))
+                    else:
+                        section.add(Text('contacts', 'intro_positive_charge',
+                                         note))
+                elif wld.charge == Charge.POSITIVE:
+                    section.add(Text('contacts', 'disturb_interaction', note))
+
+            if wld.code == 'Cys' and 'iron' in note:
+                section.add(Text('contacts', 'fes_disturbed'))
+
+        return section
+
+    def _process_disulfide_bridges(section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        disulfides = self._job.find_features(pos, 'METAL')
+
+        if not disulfides:
+            disulfides = self._job.find_features(pos - 1, 'METAL')
+            disulfides.extend(self._job.find_features(pos + 1, 'METAL'))
+
+            if disulfides:
+                # TODO: This is a common condition. Function?
+                if wld.charge != mut.charge or \
+                   wld.hydrophobicity != mut.hydrophobicity or \
+                   wld.size != mut.size:
+                    section.add(Text('contacts', 'ss_bridge_neighbour'))
+
+        else:
+            # XXX: The source of the feature matters. Due to issue #80 we may
+            # not be selecting the most optimal.
+            disulfide = disulfide[0]
+            if disulfide.source == 'whatif':
+                section.add(Text('contacts', 'ss_bridge_whatif'))
+            elif disulfide.source == 'uniprot':
+                section.add(Text('contacts', 'ss_bridge_uniprot'))
+
+        # TODO: This is a common condition. Function?
+        if wld.charge != mut.charge or \
+           wld.hydrophobicity != mut.hydrophobicity or \
+           wld.size != mut.size:
+            section.add(Text('contacts', 'aa_prop_differ'))
+
+        return section
+
+    def _process_ligand_contacts(section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        ligands = self._job.find_features(pos, 'LIGAND')
+
+        if not ligands:
+            ligands = self._job.find_features(pos - 1, 'LIGAND')
+            ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
+            # TODO: This is a common condition. Function?
+            if wld.charge != mut.charge or \
+               wld.hydrophobicity != mut.hydrophobicity or \
+               wld.size != mut.size:
+                section.add(Text('contacts', 'ligand_neighbour'))
+        else:
+            ligand = ligands[0]
+            if ligand.source == 'whatif':
+                section.add(Text('contacts', 'ligand_whatif'))
+                # TODO: hardcoded url
+                url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.get_metadata('note'))
+                section.add(Link(ligand.get_metadata('note'), url))
+
+            # TODO: This is a common condition. Function?
+            if wld.charge != mut.charge or \
+               wld.hydrophobicity != mut.hydrophobicity or \
+               wld.size != mut.size:
+                section.add(Text('contacts', 'ligand_aa_prop_differ'))
+
+        return section
+
+    def _process_dna_interactions(section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        p_nucleics = self._job.find_features(pos, 'PROTEIN_NUCLEIC')
+        dna_binds = self._job.find_features(pos, 'DNA_BIND')
+
+        if p_nucleics or dna_binds:
+            p_nucleics = self._job.find_features(pos - 1, 'PROTEIN_NUCLEIC')
+            p_nucleics.extend(self._job.find_features(pos + 1, 'PROTEIN_NUCLEIC'))
+            dna_binds = self._job.find_features(pos - 1, 'DNA_BIND')
+            dna_binds.extend(self._job.find_features(pos + 1, 'DNA_BIND'))
+
+            if p_nucleics or dna_binds:
+                # TODO: This is a common condition. Function?
+                if wld.charge != mut.charge or \
+                   wld.hydrophobicity != mut.hydrophobicity or \
+                   wld.size != mut.size:
+                    section.add(Text('contacts', 'dna_int_neighbour'))
+        elif p_nucleics:
+            # XXX: The source of the feature matters. Due to issue #80 we may
+            # not be selecting the most optimal.
+            p_nucleic = p_nucleic[0]
+            if p_nucleic.source != 'whatif' or \
+               p_nucleic.get_metadata('score') >= 0.25:
+                # TODO: This is a common condition. Function?
+                if wld.charge != mut.charge or \
+                   wld.hydrophobicity != mut.hydrophobicity or \
+                   wld.size != mut.size:
+                    section.add(Text('contacts', 'dna_int_aa_prop_differ'))
+                    if dna_binds:
+                        dna_bind = dna_binds[0]
+                        section.add(Text('contacts', 'dna_int_uniprot',
+                                         dna_bind.get_metadata('note')))
+                    elif p_nucleic:
+                        section.add(Text('contacts', 'dna_int_whatif'))
+        return section
+
+    def _process_nucleotide_interactions(section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        np_binds = self._job.find_features(pos, 'NP_BIND')
+
+        if not np_binds:
+            np_binds = self._job.find_features(pos - 1, 'NP_BIND')
+            np_binds.extend(self._job.find_features(pos + 1, 'NP_BIND'))
+            if np_binds:
+                section.add(Text('contacts', 'nuc_int_neighbour'))
+        else:
+            # TODO: This is a common condition. Function?
+            if wld.charge != mut.charge or \
+               wld.hydrophobicity != mut.hydrophobicity or \
+               wld.size != mut.size:
+                np_bind = np_bind[0]
+                section.add(Text('contacts', 'nuc_int_aa_prop_differ',
+                                 np_bind.get_metadata('note')))
+
+    def _process_hydrogen_bonds(section):
+        pass
+
+    def _process_bindings_sites(section):
+        pass
+
+    def _process_cross_links(section):
+        pass
+
+    def _process_salt_bridges(section):
+        pass
+
+    def _process_lipid_contacts(section):
+        pass
+
+    def _process_multimer_contacts(section):
+        pass
 
 
 class StructureSectionFactory(SectionFactory):

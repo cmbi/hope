@@ -25,10 +25,9 @@ class Job(object):
     def position(self):
         return self._position
 
-    def find_features(self, source, position, feature_type):
-        if source not in self._sequences.keys():
-            raise ValueError("Unexpected source: '{}'".format(source))
-        return self._sequences[source].find_features(position, feature_type)
+    def find_features(self, position, feature_type):
+        assert 'user' in self._sequences.keys()
+        return self._sequences['user'].find_features(position, feature_type)
 
     def set_blast_hit(self, databank, blast_hit):
         if databank not in self._blast_hits.keys():
