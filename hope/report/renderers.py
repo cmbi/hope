@@ -2,6 +2,7 @@ class ReportRenderer(object):
     def render_begin(self): pass
     def render_end(self): pass
     def render_text(self, text_element): pass
+    def render_ftext(self, ftext_element): pass
     def render_image(self, image_element): pass
     def render_link(self, link_element): pass
     def render_section(self, section_element): pass
@@ -12,6 +13,9 @@ class HtmlReportRenderer(object):
         raise NotImplemented
 
     def render_end(self):
+        raise NotImplemented
+
+    def render_ftext(self, ftext_element):
         raise NotImplemented
 
     def render_text(self, text_element):
@@ -49,6 +53,12 @@ class TestReportRenderer(object):
         return {
             'type': 'text',
             'text': text_element.text,
+        }
+
+    def render_ftext(self, ftext_element):
+        return {
+            'type': 'text',
+            'text': ftext_element.text,
         }
 
     def render_image(self, image_element):

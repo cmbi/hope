@@ -7,6 +7,7 @@ from hope.models.job import Job, Sequence, RangeFeature
 from hope.models.blast_hit import BlastHit
 from hope.report.models import ActiveSiteSectionFactory
 from hope.report.models import AminoAcidSectionFactory
+from hope.report.models import CitationSectionFactory
 from hope.report.models import MethodSectionFactory
 from hope.report.renderers import TestReportRenderer
 
@@ -95,3 +96,13 @@ def test_active_site_section_factory_is_not_required():
     user_sequence = job.get_sequence('user')
 
     eq_(ActiveSiteSectionFactory.is_required(job), False)
+
+def test_citation_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = CitationSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 7)
