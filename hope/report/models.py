@@ -83,6 +83,10 @@ class Section(object):
     def score(self):
         return self._score
 
+    @property
+    def elements(self):
+        return self._elements
+
     def add(self, element):
         self._elements.append(element)
 
@@ -696,13 +700,172 @@ class StructureSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
-        raise NotImplemented
-
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section("Structure")
+
+        section = self._process_active_site(section)
+        section = self._process_transmembrane_domains(section)
+        section = self._process_intramembrane_domains(section)
+        section = self._process_domains(section)
+        section = self._process_motifs(section)
+        section = self._process_regions(section)
+        section = self._process_zinc_fingers(section)
+        section = self._process_signal_peptides(sections)
+        section = self._process_transit_peptides(section)
+        section = self._process_repeats(section)
+        section = self._process_topological_domains(section)
+        section = self._process_proline_effect(section)
+        section = self._process_glycine_effect(section)
+
+        # only show the secondary structure report if structure doesn't provide
+        # any information.
+        # TODO: It would be nicer if the condition were something like:
+        #       `if no_structure`.
+        if len(section.elements) == 1:
+            section = self._process_secondary_structure(section)
+        return section
+
+    def _process_active_site(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        active_sites = self._job.find_features(pos - 1, 'ACT_SITE')
+        active_sites.extend(self._job.find_features(pos + 1, 'ACT_SITE'))
+        if active_sites:
+            if aa_differ(wld, mut):
+                section.add(Text('structure', 'active_site'))
+        return section
+
+    def _process_transmembrane_domains(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        transmems = self._job.find_features(pos, 'TRANSMEM')
+        if transmems:
+            if transmems[0].source == 'uniprot':
+                section.add(Text('structure', 'transmem_uniprot'))
+            elif transmems[0].source == 'reprof':
+                section.add(Text('structure', 'transmem_reprof'))
+
+            # XXX: Explicitly checking for multiple. See Issue #80.
+            if len(transmems) > 1:
+                if wld.charge != mut.charge:
+                    section.add(Text('amino_acid', 'charge', wld.charge.name,
+                                     mut.charge.name))
+                section.add(Text('structure', 'transmem_charge_differs'))
+
+                if wld.size != mut.size:
+                    # TODO: This is duplicated from amino_acid.
+                    if mut.size < wld.size:
+                        section.add(Text('amino_acid', 'smaller'))
+                    elif mut.size > wld.size:
+                        section.add(Text('amino_acid', 'bigger'))
+                    section.add(Text('structure', 'transmem_size_differs'))
+
+                if wld.hydrophobicity != mut.hydrophobicity:
+                    # TODO: This is duplicated from amino_acid
+                    if wld.letter != 'G' or mut.letter != 'G':
+                        if wld.hydrophobicity.value > mut.hydrophobicity.value:
+                            section.add(
+                                Text('amino_acid', 'wld_more_hydrophobic'))
+                        else:
+                            section.add(
+                                Text('amino_acid', 'mut_more_hydrophobic'))
+                    section.add(Text('structure', 'transmem_hydr_differs'))
+            else:
+                # There is only one transmembrane domain
+                if wld.size != mut.size:
+                    # TODO: This is duplicated from amino_acid.
+                    if mut.size < wld.size:
+                        section.add(Text('amino_acid', 'smaller'))
+                    elif mut.size > wld.size:
+                        section.add(Text('amino_acid', 'bigger'))
+                    section.add(Text('structure', 'transmem_size_differs_one_tmb'))
+
+                if wld.hydrophobicity != mut.hydrophobicity:
+                    # TODO: This is duplicated from amino_acid
+                    if wld.letter != 'G' or mut.letter != 'G':
+                        if wld.hydrophobicity.value > mut.hydrophobicity.value:
+                            section.add(
+                                Text('amino_acid', 'wld_more_hydrophobic'))
+                        else:
+                            section.add(
+                                Text('amino_acid', 'mut_more_hydrophobic'))
+                    section.add(Text('structure', 'transmem_hydr_differs_one_tmb'))
+        return section
+
+    def _process_intramembrane_domains(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        intramems = self._job.find_features(pos, 'INTRAMEM')
+
+        if intramems:
+            section.add(Text('structure', 'intramem'))
+
+            if wld.hydrophobicity != mut.hydrophobicity:
+                # TODO: What is special about these amino acids? What is it
+                # really checking? Something to do with hydrophobicity. Can I
+                # just check the attribute on the amino acid?
+                if wld.letter in 'FCVIPWALM':
+                    section.add(Text('structure', 'intramem_mut_hydrophobic'))
+                elif wld.letter in 'RKDENQHYST':
+                    section.add(Text('structure', 'intramem_mut_hydrophylic'))
+
+            if wld.size != mut.size:
+                if wld.size > mut.size:
+                    section.add(Text('structure', ''))
+                else:
+                    section.add(Text('structure', ''))
+        return section
+
+    def _process_domains(self, section):
+        pass
+        return section
+
+    def _process_motifs(self, section):
+        pass
+        return section
+
+    def _process_regions(self, section):
+        pass
+        return section
+
+    def _process_zinc_fingers(self, section):
+        pass
+        return section
+
+    def _process_signal_peptides(self, sections):
+        pass
+        return section
+
+    def _process_transit_peptides(self, section):
+        pass
+        return section
+
+    def _process_repeats(self, section):
+        pass
+        return section
+
+    def _process_topological_domains(self, section):
+        pass
+        return section
+
+    def _process_proline_effect(self, section):
+        pass
+        return section
+
+    def _process_glycine_effect(self, section):
+        pass
+        return section
+
+    def _process_secondary_structure(self, section):
+        pass
         return section
 
 
