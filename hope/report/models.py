@@ -148,6 +148,18 @@ class Text(object):
         return renderer.render_text(self)
 
 
+class List(object):
+    def __init__(self, items):
+        self._items
+
+    @property
+    def items(self):
+        return self._items
+
+    def render(self, renderer):
+        return renderer.render_list(self)
+
+
 class Link(object):
     def __init__(self, text, url):
         self._text = text
@@ -710,7 +722,7 @@ class StructureSectionFactory(SectionFactory):
         section = self._process_motifs(section)
         section = self._process_regions(section)
         section = self._process_zinc_fingers(section)
-        section = self._process_signal_peptides(sections)
+        section = self._process_signal_peptides(section)
         section = self._process_transit_peptides(section)
         section = self._process_repeats(section)
         section = self._process_topological_domains(section)
@@ -825,23 +837,66 @@ class StructureSectionFactory(SectionFactory):
         return section
 
     def _process_domains(self, section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Explicitly uses all features, but doesn't check for duplicates.
+        #      See Issue #80.
+        domains = self._job.find_features(pos, 'DOMAIN')
+        if domains and aa_differ(wld, mut):
+            section.add(Text('structure', 'domain'))
+            section.add(List([d.metadata['note'] for d in domains]))
+            section.add(Text('structure', 'domain_props'))
         return section
 
     def _process_motifs(self, section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        motifs = self._job.find_features(pos, 'MOTIF')
+        if motifs and aa_differ(wld, mut):
+            section.add(Text('structure', 'domain_motif',
+                             motifs[0].metadata['note']))
         return section
 
     def _process_regions(self, section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        regions = self._job.find_features(pos, 'REGION')
+        if regions and aa_differ(wld, mut):
+            section.add(Text('structure', 'domain_region',
+                             regions[0].metadata['note']))
         return section
 
     def _process_zinc_fingers(self, section):
-        pass
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        fingers = self._job.find_features(pos, 'ZN_FING')
+        if fingers and aa_differ(wld, mut):
+            section.add(Text('structure', 'domain_finger'))
         return section
 
-    def _process_signal_peptides(self, sections):
-        pass
+    def _process_signal_peptides(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        signals = self._job.find_features(pos, 'SIGNAL')
+        if signals:
+            section.add(Text('structure', 'signal_peptide'))
+            if aa_differ(wld, mut):
+                section.add(Text('structure', 'signal_peptide_aa_prop_differ'))
+            else:
+                section.add(Text('structure', 'signal_peptide_aa_prop_equal'))
         return section
 
     def _process_transit_peptides(self, section):

@@ -9,6 +9,7 @@ from hope.report.models import ActiveSiteSectionFactory
 from hope.report.models import AminoAcidSectionFactory
 from hope.report.models import CitationSectionFactory
 from hope.report.models import MethodSectionFactory
+from hope.report.models import StructureSectionFactory
 from hope.report.renderers import TestReportRenderer
 
 # TODO: test method names are stupidly long. use packages.
@@ -96,6 +97,18 @@ def test_active_site_section_factory_is_not_required():
     user_sequence = job.get_sequence('user')
 
     eq_(ActiveSiteSectionFactory.is_required(job), False)
+
+
+def test_structure_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = StructureSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 1)
+
 
 def test_citation_section_factory_make_section():
     # This represents a job with no structure
