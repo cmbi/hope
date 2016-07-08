@@ -110,6 +110,12 @@ def get_aa_letter_for_code(code):
     return aa.letter
 
 
+def aa_differ(aa1, aa2):
+    return (aa1.charge != aa2.charge or
+            aa1.hydrophobicity != aa2.hydrophobicity or
+            aa1.size != aa2.size)
+
+
 class AminoAcidTransform(SONManipulator):
     """
     Encoder and decoder for the AminoAcid type so it can be persisted to a

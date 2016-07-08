@@ -1,6 +1,7 @@
 from ConfigParser import SafeConfigParser
 
 from hope.models.blast_hit import BlastHit
+from hope.domain.models import aa_differ
 
 # TODO: Add logging
 # TODO: Do all these classes belong here? Maybe factories.py?
@@ -262,9 +263,7 @@ class AminoAcidSectionFactory(SectionFactory):
         section.add(Image('images/mutation_arrow.jpg'))
         section.add(Image('images/aa/' + mut.code + '.jpg'))
 
-        if wld.charge != mut.charge or \
-           wld.hydrophobicity != mut.hydrophobicity or \
-           wld.size != mut.size:
+        if aa_differ(wld, mut):
             section.add(Text('amino_acid', 'differences'))
 
             if mut.size < wld.size:
@@ -412,10 +411,7 @@ class ContactsSectionFactory(SectionFactory):
             disulfides.extend(self._job.find_features(pos + 1, 'METAL'))
 
             if disulfides:
-                # TODO: This is a common condition. Function?
-                if wld.charge != mut.charge or \
-                   wld.hydrophobicity != mut.hydrophobicity or \
-                   wld.size != mut.size:
+                if aa_differ(wld, mut):
                     section.add(Text('contacts', 'ss_bridge_neighbour'))
 
         else:
@@ -427,10 +423,7 @@ class ContactsSectionFactory(SectionFactory):
             elif disulfide.source == 'uniprot':
                 section.add(Text('contacts', 'ss_bridge_uniprot'))
 
-        # TODO: This is a common condition. Function?
-        if wld.charge != mut.charge or \
-           wld.hydrophobicity != mut.hydrophobicity or \
-           wld.size != mut.size:
+        if aa_differ(wld, mut):
             section.add(Text('contacts', 'aa_prop_differ'))
 
         return section
@@ -446,10 +439,7 @@ class ContactsSectionFactory(SectionFactory):
         if not ligands:
             ligands = self._job.find_features(pos - 1, 'LIGAND')
             ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
-            # TODO: This is a common condition. Function?
-            if wld.charge != mut.charge or \
-               wld.hydrophobicity != mut.hydrophobicity or \
-               wld.size != mut.size:
+            if aa_differ(wld, mut):
                 section.add(Text('contacts', 'ligand_neighbour'))
         else:
             ligand = ligands[0]
@@ -459,10 +449,7 @@ class ContactsSectionFactory(SectionFactory):
                 url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.get_metadata('note'))
                 section.add(Link(ligand.get_metadata('note'), url))
 
-            # TODO: This is a common condition. Function?
-            if wld.charge != mut.charge or \
-               wld.hydrophobicity != mut.hydrophobicity or \
-               wld.size != mut.size:
+            if aa_differ(wld, mut):
                 section.add(Text('contacts', 'ligand_aa_prop_differ'))
 
         return section
@@ -483,10 +470,7 @@ class ContactsSectionFactory(SectionFactory):
             dna_binds.extend(self._job.find_features(pos + 1, 'DNA_BIND'))
 
             if p_nucleics or dna_binds:
-                # TODO: This is a common condition. Function?
-                if wld.charge != mut.charge or \
-                   wld.hydrophobicity != mut.hydrophobicity or \
-                   wld.size != mut.size:
+                if aa_differ(wld, mut):
                     section.add(Text('contacts', 'dna_int_neighbour'))
         elif p_nucleics:
             # XXX: The source of the feature matters. Due to issue #80 we may
@@ -494,10 +478,7 @@ class ContactsSectionFactory(SectionFactory):
             p_nucleic = p_nucleic[0]
             if p_nucleic.source != 'whatif' or \
                p_nucleic.get_metadata('score') >= 0.25:
-                # TODO: This is a common condition. Function?
-                if wld.charge != mut.charge or \
-                   wld.hydrophobicity != mut.hydrophobicity or \
-                   wld.size != mut.size:
+                if aa_differ(wld, mut):
                     section.add(Text('contacts', 'dna_int_aa_prop_differ'))
                     if dna_binds:
                         dna_bind = dna_binds[0]
@@ -521,10 +502,7 @@ class ContactsSectionFactory(SectionFactory):
             if np_binds:
                 section.add(Text('contacts', 'nuc_int_neighbour'))
         else:
-            # TODO: This is a common condition. Function?
-            if wld.charge != mut.charge or \
-               wld.hydrophobicity != mut.hydrophobicity or \
-               wld.size != mut.size:
+            if aa_differ(wld, mut):
                 np_bind = np_bind[0]
                 section.add(Text('contacts', 'nuc_int_aa_prop_differ',
                                  np_bind.get_metadata('note')))
