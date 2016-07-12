@@ -1083,7 +1083,7 @@ class VariantsSectionFactory(SectionFactory):
         section = self._process_sequence_vars(section)
         section = self._process_expasys(section)
         section = self._process_splices(section)
-        section = self._process_mutagenses(section)
+        section = self._process_mutagens(section)
         section = self._process_conflicts(section)
         section = self._process_unsure_residues(section)
 
@@ -1124,18 +1124,128 @@ class VariantsSectionFactory(SectionFactory):
         return section
 
     def _process_expasys(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        expasys = self._job.find_features(pos, 'EXPASY_VARIANT')
+        expasy = None
+        for f in expasys:
+            if f['variation'] == mut.letter:
+                expasy = f
+                break
+
+        if not expasy:
+            for v in expasys:
+                if not v['mutant']:
+                    section.add(Text('variant', 'non_match', 'missing'))
+                else:
+                    section.add(Text('variant', 'non_match', v['mutant'].name))
+
+                if variant['note']:
+                    section.add(Text('variant', 'mutant_annotation'), v['note'])
+                if variant['beg'] != variant['end']:
+                    section.add(Text('variant', 'larger_variant'))
+        else:
+            if expasy['note'] == '':
+                section.add(Text('variant', 'mutant_matches_variant',
+                                 'undefined effect'))
+            else:
+                section.add(Text('variant', 'mutant_matches_variant',
+                                 expasy['note']))
+
+            url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant['feature_id']
+            section.add(Text('variant', 'see_expasy'))
+            section.add(Link(variant['feature_id'], url))
+
+            if expasy['severity'] == 'UNCLASSIFIED':
+                section.add(Text('variant', 'severity_unknown'))
+            else:
+                section.add(Text('variant', 'severity', expasy['severity']))
+
+            if expasy['beg'] != expasy['end']:
+                section.add(Text('variant', 'larger_variant'))
         return section
 
     def _process_splices(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        splices = self._job.find_features(pos, 'EXPASY_VARIANT')
+
+        if splices:
+            section.add(Text('variant', 'splice'))
+            for splice in splices:
+                setion.add(FText(splice['note']))
         return section
 
-    def _process_mutagenses(self, section):
+    def _process_mutagens(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        mutagens = self._job.find_features(pos, 'MUTAGEN')
+        mutagen = None
+        for f in mutagens:
+            if f['variation'] == mut.letter:
+                mutagen = f
+                break
+
+        if not mutagen:
+            for m in mutagens:
+                section.add(Text('variant', 'mutagen_non_matching',
+                                 m['variation'], m['note']))
+        else:
+            section.add(Text('variant', 'mutagen_matching', mutagen['note']))
         return section
 
     def _process_conflicts(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
+        conflict = None
+        for f in conflicts:
+            if f['variation'] == mut.letter:
+                conflict = f
+                break
+
+        if not conflict:
+            for c in conflicts:
+                if v['mutant'] == '':
+                    section.add(Text('variant', 'mutant_unmappable'))
+
+                    if v['references']:
+                        url = 'http://dx.doi.org/' + v['references']
+                        section.add(FText('DOI:'))
+                        section.add(Link(v['references'], url))
+
+                    if c['beg'] != c['end']:
+                        section.add(Text('variant', 'larger_variant'))
+        else:
+            section.add(Text('variant', 'mutant_matches_conflict'),
+                             conflict['note'])
+            if v['references']:
+                url = 'http://dx.doi.org/' + v['references']
+                section.add(FText('DOI:'))
+                section.add(Link(v['references'], url))
+
+            if c['beg'] != c['end']:
+                section.add(Text('variant', 'larger_variant'))
+
         return section
 
     def _process_unsure_residues(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')
+        if u_residues:
+            section.add(Text('variant', 'unsure', u_residues[0]['note']))
         return section
 
 
