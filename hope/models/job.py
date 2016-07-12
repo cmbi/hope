@@ -26,6 +26,7 @@ class Job(object):
         return self._position
 
     def get_residue(self, position):
+        sequence = self._sequences['user'].residues
         amino_acid = get_aa_for_letter(sequence[position - 1])
         return Residue(amino_acid, position)
 
@@ -62,6 +63,10 @@ class Sequence(object):
         self._source = source
         self._residues = residues
         self._features = []
+
+    @property
+    def residues(self):
+        return self._residues
 
     # TODO: optimise using a lookup table
     def find_features(self, position, feature_type):

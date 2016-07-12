@@ -8,6 +8,7 @@ from hope.models.blast_hit import BlastHit
 from hope.report.models import ActiveSiteSectionFactory
 from hope.report.models import AminoAcidSectionFactory
 from hope.report.models import CitationSectionFactory
+from hope.report.models import ConservationSectionFactory
 from hope.report.models import MethodSectionFactory
 from hope.report.models import StructureSectionFactory
 from hope.report.models import VariantsSectionFactory
@@ -116,6 +117,17 @@ def test_variants_section_factory_make_section():
     job = Job('ABCDEFG', 5, 'P')
 
     factory = VariantsSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 1)
+
+
+def test_conservation_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = ConservationSectionFactory(job)
     section = factory.make_section()
     renderings = section.render(TestReportRenderer())
 
