@@ -1077,13 +1077,65 @@ class VariantsSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
-        raise NotImplemented
-
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section("Variants")
+
+        section = self._process_sequence_vars(section)
+        section = self._process_expasys(section)
+        section = self._process_splices(section)
+        section = self._process_mutagenses(section)
+        section = self._process_conflicts(section)
+        section = self._process_unsure_residues(section)
+
+        return section
+
+    def _process_sequence_vars(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
+        variant = None
+        for f in variants:
+            if f['variation'] == mut.letter:
+                variant = f
+                break
+
+        if not variant:
+            for v in variants:
+                section.add(Text('variant', 'seq_var_non_matching'),
+                                 v['variation'])
+                if variant['note']:
+                    section.add(Text('variant', 'mutant_annotation'),
+                                     v['note'])
+                if variant['beg'] != variant['end']:
+                    section.add(Text('variant', 'larger_variant'))
+        else:
+            section.add(Text('variant', 'seq_var_matching'))
+            if variant['feature_id']:
+                url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant['feature_id']
+                section.add(Text('variant', 'see_expasy'))
+                section.add(Link(variant['feature_id'], url))
+            if variant['note']:
+                section.add(Text('variant', 'mutant_annotation'), v['note'])
+            if variant['beg'] != variant['end']:
+                section.add(Text('variant', 'larger_variant'))
+
+        return section
+
+    def _process_expasys(self, section):
+        return section
+
+    def _process_splices(self, section):
+        return section
+
+    def _process_mutagenses(self, section):
+        return section
+
+    def _process_conflicts(self, section):
+        return section
+
+    def _process_unsure_residues(self, section):
         return section
 
 

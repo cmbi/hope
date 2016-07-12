@@ -10,6 +10,7 @@ from hope.report.models import AminoAcidSectionFactory
 from hope.report.models import CitationSectionFactory
 from hope.report.models import MethodSectionFactory
 from hope.report.models import StructureSectionFactory
+from hope.report.models import VariantsSectionFactory
 from hope.report.renderers import TestReportRenderer
 
 # TODO: test method names are stupidly long. use packages.
@@ -107,7 +108,16 @@ def test_structure_section_factory_make_section():
     section = factory.make_section()
     renderings = section.render(TestReportRenderer())
 
-    print renderings
+    eq_(len(renderings), 1)
+
+
+def test_variants_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = VariantsSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
 
     eq_(len(renderings), 1)
 
