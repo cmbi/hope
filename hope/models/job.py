@@ -10,7 +10,7 @@ class Job(object):
         self._sequences['user'] = Sequence(None, 'user', sequence)
         self._position = position
         self._mutant = get_aa_for_letter(mutant)
-        self._wildtype = get_aa_for_letter(sequence[position + 1])
+        self._wildtype = get_aa_for_letter(sequence[position - 1])
         self._blast_hits = {'pdb': None, 'swissprot': None}
 
     @property
@@ -26,7 +26,7 @@ class Job(object):
         return self._position
 
     def get_residue(self, position):
-        amino_acid = get_aa_for_letter(sequence[position + 1])
+        amino_acid = get_aa_for_letter(sequence[position - 1])
         return Residue(amino_acid, position)
 
     def find_features(self, position, feature_type):

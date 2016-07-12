@@ -107,6 +107,8 @@ def test_structure_section_factory_make_section():
     section = factory.make_section()
     renderings = section.render(TestReportRenderer())
 
+    print renderings
+
     eq_(len(renderings), 1)
 
 
