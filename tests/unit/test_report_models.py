@@ -9,6 +9,7 @@ from hope.report.models import ActiveSiteSectionFactory
 from hope.report.models import AminoAcidSectionFactory
 from hope.report.models import CitationSectionFactory
 from hope.report.models import ConservationSectionFactory
+from hope.report.models import DomainsSectionFactory
 from hope.report.models import MethodSectionFactory
 from hope.report.models import StructureSectionFactory
 from hope.report.models import VariantsSectionFactory
@@ -128,6 +129,16 @@ def test_conservation_section_factory_make_section():
     job = Job('ABCDEFG', 5, 'P')
 
     factory = ConservationSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 1)
+
+def test_domains_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = DomainsSectionFactory(job)
     section = factory.make_section()
     renderings = section.render(TestReportRenderer())
 
