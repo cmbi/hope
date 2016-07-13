@@ -11,6 +11,7 @@ from hope.report.models import CitationSectionFactory
 from hope.report.models import ConservationSectionFactory
 from hope.report.models import DomainsSectionFactory
 from hope.report.models import MethodSectionFactory
+from hope.report.models import ModificationsSectionFactory
 from hope.report.models import MotifsSectionFactory
 from hope.report.models import StructureSectionFactory
 from hope.report.models import VariantsSectionFactory
@@ -153,7 +154,15 @@ def test_motifs_section_factory_make_section():
     section = factory.make_section()
     renderings = section.render(TestReportRenderer())
 
-    print renderings
+    eq_(len(renderings), 1)
+
+def test_modifications_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = ModificationsSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
 
     eq_(len(renderings), 1)
 
