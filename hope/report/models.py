@@ -1874,11 +1874,24 @@ class ImagesSectionFactory(SectionFactory):
 
     @classmethod
     def is_required(cls, job):
-        raise NotImplemented
+        return len(job.get_images()) > 0
 
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section("Images")
+
+        images = self._job.get_images()
+
+        section.add(Image(images['overview.png']))
+        section.add(Text('images', 'overview'))
+        section.add(Image(images['grey.png']))
+        section.add(Text('images', 'grey'))
+        section.add(Image(images['zoom.png']))
+        section.add(Text('images', 'zoom'))
+        section.add(Image(images['zoom2.png']))
+        section.add(Text('images', 'zoom2'))
+        section.add(Image(images['zoom3.png']))
+        section.add(Text('images', 'zoom3'))
+
         return section
 
 
@@ -1888,11 +1901,18 @@ class MoviesSectionFactory(SectionFactory):
 
     @classmethod
     def is_required(cls, job):
-        raise NotImplemented
+        return len(job.get_movies()) > 0
 
     def make_section(self):
-        section = Section(title)
-        raise NotImplemented
+        section = Section("Movies")
+
+        movies = self._job.get_movies()
+
+        section.add(Image(movies['turning.gif']))
+        section.add(Text('movies', 'turning'))
+        section.add(Image(movies['morphing.gif']))
+        section.add(Text('movies', 'morphing'))
+
         return section
 
 

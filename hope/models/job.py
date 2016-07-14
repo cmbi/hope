@@ -1,4 +1,7 @@
+import os
+
 from hope.domain.models import get_aa_for_letter
+
 
 class Job(object):
     def __init__(self, sequence, position, mutant):
@@ -12,6 +15,8 @@ class Job(object):
         self._mutant = get_aa_for_letter(mutant)
         self._wildtype = get_aa_for_letter(sequence[position - 1])
         self._blast_hits = {'pdb': None, 'swissprot': None}
+        self._stills = []
+        self._movies = []
 
     @property
     def wildtype(self):
@@ -55,6 +60,28 @@ class Job(object):
         if source not in self._sequences.keys():
             raise ValueError("Unexpected source: '{}'".format(source))
         return self._sequences[source]
+
+    def set_images(self, images):
+        self._stills = images
+
+    def set_movies(self, movies):
+        self._movies = movies
+
+    def get_images(self):
+        stills = {
+            still.rsplit('_')[-1]: os.path.join(
+                os.path.basename(os.path.dirname(still)),
+                os.path.basename(still))
+            for still in self._stills}
+        return stills
+
+    def get_movies(self):
+        movies = {
+            movie.rsplit('_')[-1]: os.path.join(
+                os.path.basename(os.path.dirname(movie)),
+                os.path.basename(movie))
+            for movie in self._movies}
+        return movies
 
 
 class Sequence(object):

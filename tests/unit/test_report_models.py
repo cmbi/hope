@@ -11,9 +11,11 @@ from hope.report.models import AminoAcidPropertiesSectionFactory
 from hope.report.models import CitationSectionFactory
 from hope.report.models import ConservationSectionFactory
 from hope.report.models import DomainsSectionFactory
+from hope.report.models import ImagesSectionFactory
 from hope.report.models import MethodSectionFactory
 from hope.report.models import ModificationsSectionFactory
 from hope.report.models import MotifsSectionFactory
+from hope.report.models import MoviesSectionFactory
 from hope.report.models import StructureSectionFactory
 from hope.report.models import VariantsSectionFactory
 from hope.report.renderers import TestReportRenderer
@@ -176,6 +178,37 @@ def test_modifications_section_factory_make_section():
     renderings = section.render(TestReportRenderer())
 
     eq_(len(renderings), 11)
+
+def test_images_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+    job.set_images({
+        'overview.png': '',
+        'grey.png': '',
+        'zoom.png': '',
+        'zoom2.png': '',
+        'zoom3.png': ''
+    })
+
+    factory = ImagesSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 11)
+
+def test_movies_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+    job.set_movies({
+        'turning.gif': '',
+        'morphing.gif': ''
+    })
+
+    factory = MoviesSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 5)
 
 def test_citation_section_factory_make_section():
     # This represents a job with no structure
