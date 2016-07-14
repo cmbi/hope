@@ -7,6 +7,7 @@ from hope.models.job import Job, Sequence, RangeFeature
 from hope.models.blast_hit import BlastHit
 from hope.report.models import ActiveSiteSectionFactory
 from hope.report.models import AminoAcidSectionFactory
+from hope.report.models import AminoAcidPropertiesSectionFactory
 from hope.report.models import CitationSectionFactory
 from hope.report.models import ConservationSectionFactory
 from hope.report.models import DomainsSectionFactory
@@ -166,6 +167,15 @@ def test_modifications_section_factory_make_section():
 
     eq_(len(renderings), 1)
 
+def test_modifications_section_factory_make_section():
+    # This represents a job with no structure
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = AminoAcidSectionFactory(job)
+    section = factory.make_section()
+    renderings = section.render(TestReportRenderer())
+
+    eq_(len(renderings), 11)
 
 def test_citation_section_factory_make_section():
     # This represents a job with no structure

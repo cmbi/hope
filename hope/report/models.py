@@ -1742,9 +1742,73 @@ class AminoAcidPropertiesSectionFactory(SectionFactory):
                     else:
                         section.add(Text('aa_prop', 'lose_interactions'))
 
-            # TODO: hydrophobicity report
+            # hydrophobicity report
+            if wld.hydrophobicity != mut.hydrophobicity and wld.letter != 'G':
+                section.add(Text('aa_props', 'hydrophobicity_differs'))
+                if solvent:
+                    if wld.hydrophobicity.value > mut.hydrophobicity.value:
+                        if self._is_buried(post):
+                            section.add(Text('aa_prop', 'hydro_buried_wld_more_hydrophobic'))
+                        else:
+                            section.add(Text('aa_prop', 'hydro_notburied_wld_more_hydrophobic'))
+                    else:
+                        if self._is_buried(pos):
+                            section.add(Text('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
+
+                    if solvent.source == 'reprof':
+                        section.add(Text('aa_prop', 'reprof'))
+                else:
+                    if wld.hydrophobicity.value > mut.hydrophobicity.value:
+                        section.add(Text('aa_prop', 'no_solvent_hydro_wld_more_hydrophobic'))
+                    else:
+                        section.add(Text('aa_prop', 'no_solvent_hydro_mut_more_hydrophobic'))
         else:
             section.add(Text('aa_prop', 'no_difference'))
+
+        # Torsion angles
+        # XXX: Using first feature. See Issue #80
+        phis = self._job.find_features(pos, 'PHI')
+        psis = self._job.find_features(pos, 'PSI')
+        phi = phis[0] if phis else None
+        psi = psis[0] if psis else None
+
+        if not phi or not psi:
+            if wld.code == 'GLY':
+                section.add(Text('aa_prop', 'torsion_glycine'))
+            elif wld.code == 'PRO':
+                section.add(Text('aa_prop', 'torsion_proline'))
+        else:
+            phi_val = phi['score']
+            psi_val = psi['score']
+            if wld.code == 'GLY':
+                is_regular_helix = (
+                    (phi_val > -100 and phi_val < -40) and
+                    (psi_val > -65 and psi_val < -40)
+                )
+                is_beta_sheet = (
+                    (phi_val > -120 and phi_val < -60) and
+                    (psi_val > 120 and psi_val < 170)
+                )
+                is_left_handed_helix = (
+                    (phi_val > 40 and phi_val < 70) and
+                    (psi_val > 10 and psi_val < 50)
+                )
+                if not is_regular_helix and \
+                   not is_beta_sheet and \
+                   not is_left_handed_helix:
+                    section.add(Text('aa_prop', 'torsion_glycine'))
+            elif wld.code == 'PRO':
+                # TODO: What is this condition checking?
+                if (((phi_val >= -55) and (phi_val <= 65)) and
+                   (((psi_val >= -50) and (psi_val <= -40)) or
+                    ((psi_val >= 130) and (psi_val <= 140)))):
+                    section.add(Text('aa_prop', 'torsion_proline_within_range'))
+
+        # Non-standard amino acids report
+        # XXX: Using first feature. See Issue #80
+        non_stds = self._job.find_features(pos, 'NON_STD')
+        if non_stds and aa_differ(wld, mut):
+            section.add(Text('aa_prop', 'non_standard', non_stds[0]['note']))
 
         return section
 
