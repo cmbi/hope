@@ -95,16 +95,16 @@ def test_active_site_section_factory_is_required():
     user_sequence = job.get_sequence('user')
     feature = RangeFeature('ACT_SITE', 'uniprot', 4, 6)
     user_sequence.add_feature(feature)
-
-    eq_(ActiveSiteSectionFactory.is_required(job), True)
+    factory = ActiveSiteSectionFactory(job)
+    eq_(factory.is_required(job), True)
 
 
 def test_active_site_section_factory_is_not_required():
     # This represents a job with no structure
     job = Job('ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
-
-    eq_(ActiveSiteSectionFactory.is_required(job), False)
+    factory = ActiveSiteSectionFactory(job)
+    eq_(factory.is_required(job), False)
 
 
 def test_structure_section_factory_make_section():

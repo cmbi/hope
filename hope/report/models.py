@@ -14,62 +14,19 @@ from hope.models.blast_hit import BlastHit
 
 
 class Report(object):
-    def __init__(self, job, report_renderer_factory):
+    def __init__(self, job):
         self._job = job
-        self._report_renderer_factory = report_renderer_factory
         self._sections = []
+
+    @property
+    def sections(self):
+        return self._sections
 
     def add_section(self, section):
         self._sections.append(section)
 
-    def render(self, renderer_type):
-        # Get renderer
-        # TODO: This line is too long. Rename methods.
-        if not self._report_renderer_factory.is_valid_renderer_type(renderer_type):
-            raise ValueError("Type '{}' not supported".format(renderer_type))
-        renderer = self._report_renderer_factory.get_renderer(renderer_type)
-
-        # Render
-        # TODO: Make a note that in Report, render always returns a string.
-        result = ""
-        result += renderer.render_begin()
-        for section in self._sections:
-            # TODO: Note that section.render returns a list of the render
-            # result for each element.
-            for rendering in section.render(renderer):
-                result += rendering
-        result += renderer.render_end()
-        return result
-
-
-class ReportFactory(object):
-    def __init__(self, job, report_renderer_factory):
-        self._report = Report(job_id, report_renderer_factory)
-        # The order the section factories are added is the order the sections
-        # are shown in the report.
-        self._section_factories = []
-        self._section_factories.append(MethodSectionFactory(job))
-        self._section_factories.append(AminoAcidSectionFactory(job))
-        self._section_factories.append(ContactsSectionFactory(job))
-        self._section_factories.append(StructureSectionFactory(job))
-        self._section_factories.append(VariantsSectionFactory(job))
-        self._section_factories.append(ConservationSectionFactory(job))
-        self._section_factories.append(DomainsSectionFactory(job))
-        self._section_factories.append(MotifsSectionFactory(job))
-        self._section_factories.append(ModificationsSectionFactory(job))
-        self._section_factories.append(AminoAcidPropertiesSectionFactory(job))
-        self._section_factories.append(ImagesSectionFactory(job))
-        self._section_factories.append(MoviesSectionFactory(job))
-        self._section_factories.append(CitationSectionFactory(job))
-
-    def create(self):
-        for section_factory in self._section_factories:
-            # Only include section factories for sections that are required for
-            # the report for the given job.
-            if section_factory.is_required():
-                section = section_factory.make_section()
-                self._report.add_section(section)
-        return self._report
+    def render(self, renderer):
+        return renderer.render_report(self)
 
 
 class Section(object):
@@ -153,7 +110,7 @@ class Text(object):
 
 class List(object):
     def __init__(self, items):
-        self._items
+        self._items = items
 
     @property
     def items(self):
@@ -221,9 +178,7 @@ class SectionFactory(object):
     def __init__(self, job):
         self._job = job
 
-    # TODO: Am I overriding the class method correctly?
-    @classmethod
-    def is_required(cls, job):
+    def is_required(self, job):
         """
         Returns True if this section is required in the output; false
         otherwise.
@@ -326,11 +281,10 @@ class ActiveSiteSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
+    def is_required(self, job):
         # TODO: sequence source should be an enum
         # XXX: Using first feature. See Issue #80
-        features = job.find_features(job.position, 'ACT_SITE')
+        features = self._job.find_features(job.position, 'ACT_SITE')
         return True if features else False
 
     def make_section(self):
@@ -1256,8 +1210,7 @@ class ConservationSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
+    def is_required(self):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -1872,9 +1825,8 @@ class ImagesSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
-        return len(job.get_images()) > 0
+    def is_required(self):
+        return len(self._job.get_images()) > 0
 
     def make_section(self):
         section = Section("Images")
@@ -1899,8 +1851,7 @@ class MoviesSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    @classmethod
-    def is_required(cls, job):
+    def is_required(self):
         return len(job.get_movies()) > 0
 
     def make_section(self):
