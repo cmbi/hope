@@ -11,6 +11,7 @@ class BlastHit(Document):
     databank = StringField(required=True)
     ac_code = StringField(required=True)
     hit_type = IntField(required=True)
+    sequence_id = StringField(required=True)
     hsps = ListField(DictField)
 
     def get_identity(self):

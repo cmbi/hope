@@ -1,19 +1,19 @@
 import logging
 
 
-class ReportFilter(logging.Filter):
-    def __init__(self, report_id):
-        super(ReportFilter, self).__init__()
-        self._report_id = report_id
+class JobFilter(logging.Filter):
+    def __init__(self, job_id):
+        super(self.__class__, self).__init__()
+        self._job_id = job_id
 
     @property
-    def report_id(self):
-        return self._report_id
+    def job_id(self):
+        return self._job_id
 
-    @report_id.setter
-    def report_id(self, report_id):
-        self._report_id = report_id
+    @job_id.setter
+    def job_id(self, job_id):
+        self._job_id = job_id
 
     def filter(self, record):
-        record.report_id = self._report_id
+        record.job_id = self._job_id
         return True

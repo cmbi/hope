@@ -1,7 +1,7 @@
 from mongoengine import *
 
 
-class Structure(object):
+class Structure(Document):
     ac_code = StringField(required=True)
     ac_code_template = StringField()
 

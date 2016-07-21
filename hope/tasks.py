@@ -24,11 +24,13 @@ from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
-from hope.log import ReportFilter
+from hope.log import JobFilter
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
+
+from hope.models.job import Job
 
 _log = logging.getLogger(__name__)
 
@@ -39,6 +41,10 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     Cancel all running tasks when a task in the workflow fails.
     """
     _log.info("Task {} failed: {}".format(task_id, exception))
+
+    # TODO: Use job model to get this information
+    # TODO: revoke(terminate=True) is actually considered bad. Find another
+    #       way.
 
     report = storage.find_one('reports', {'tasks.id': task_id})
     if report is not None:
@@ -58,23 +64,23 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
 @task_prerun.connect
 def task_prerun_handler(task_id, task, *args, **kwargs):
     # Get the report id
-    report_id = None
+    job_id = None
     for task_arg in kwargs['args']:
         if isinstance(task_arg, ObjectId):
-            report_id = task_arg
+            job_id = task_arg
 
-    report_filter = ReportFilter(report_id)
+    job_filter = JobFilter(job_id)
     from hope.factory import sh
-    sh.addFilter(report_filter)
+    sh.addFilter(job_filter)
     formatter = logging.Formatter(
-        '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
+        '%(asctime)s - %(processName)s - %(name)s - %(job_id)s - %(levelname)s - %(message)s')
     sh.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
-    storage.update('reports',
-                   {'_id': report_id, 'tasks.name': task.name.split('.')[-1]},
-                   {'$set': {'tasks.$.id': task_id}})
+    job = Job.objects(id=job_id).get()
+    job.tasks.append({task.name.split('.')[-1], task_id})
+    job.save()
 
 
 @setup_logging.connect
@@ -90,7 +96,7 @@ def setup_logging_handler(*args, **kwargs):
 
 
 @celery_app.task(queue='hope_blast')
-def blast_pdb(report_id, sequence, position):
+def blast_pdb(job_id, sequence, position):
     """
     Blast the PDB with the given sequence and choose the the best PDB from the
     results.
@@ -119,18 +125,21 @@ def blast_pdb(report_id, sequence, position):
     if best is None:
         return None
 
-    # Add sequence to database
-    Gateway.insert_sequence(best['id'], 'pdb', report_id)
+    blast_hit = BlastHit(databank='pdb', ac_code=best['id'],
+                         hit_type=best['hit_type'],
+                         sequence_id=best['sequenceId'])
+    blast_hit.hsps = best['hsps']
+    blast_hit.save()
 
-    # Add best pdb hit to database
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'best_blast_pdb': best}})
+    job = Job.objects(id=job_id).get()
+    job.blast_hit_pdb = blast_hit
 
+    # TODO: Either return the blast_hit object or the id
     return best
 
 
 @celery_app.task(queue='hope_blast')
-def blast_swissprot_uniprot(report_id, sequence, position):
+def blast_swissprot_uniprot(job_id, sequence, position):
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
 
@@ -159,18 +168,21 @@ def blast_swissprot_uniprot(report_id, sequence, position):
     if best is None:
         return None
 
-    # Add sequence to database
-    Gateway.insert_sequence(best['id'], 'uniprot', report_id)
+    blast_hit = BlastHit(databank='swu', ac_code=best['id'],
+                         hit_type=best['hit_type'],
+                         sequence_id=best['sequenceId'])
+    blast_hit.hsps = best['hsps']
+    blast_hit.save()
 
-    # Add best pdb hit to database
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'best_blast_su': best}})
+    job = Job.objects(id=job_id).get()
+    job.blast_hit_swu = blast_hit
 
+    # TODO: Either return the blast_hit object or the id
     return best
 
 
 @celery_app.task(queue='hope_features')
-def get_kmad_features(report_id, sequence, position, mutation):
+def get_kmad_features(job_id, sequence, position, mutation):
     _log.info("Getting KMAD features")
     # TODO: Temporarily skip kmad features because it's failing a lot
     #features = KmadFeatureProvider.get_features(sequence, position, mutation)
@@ -180,12 +192,14 @@ def get_kmad_features(report_id, sequence, position, mutation):
     if len(features) == 0:
         return
 
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'user', report_id)
+    map(lambda f: f.save(), features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_structure_features(pdb_blast_hit, report_id, sequence, position):
+def get_structure_features(pdb_blast_hit, job_id, sequence, position):
     _log.info("Getting structure features")
 
     # workaround celery bug
@@ -201,17 +215,14 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     # then get structure features.
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
+    # TODO: Use enum here
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
-        target_seq = sequence
-        model = modeler.from_sequence(target_seq, position)
+        # TODO: Pass template to yasara
+        model = modeler.from_sequence(sequence, position)
         if model is None:
             return
         ac_code = model['ac_code']
-        # Add sequence to database
-        # TODO: Should the source change to 'hommod'. What is the effect of
-        # this?
         source = 'yasara'
-        Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
 
     features = WhatifFeatureProvider.get_features(ac_code)
@@ -220,16 +231,18 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         return
 
     source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, source, report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+
+    map(lambda f: f.save(), aligned_features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(aligned_features)
+    job.save()
+
     return ac_code, source
 
 
 @celery_app.task(queue='hope_features')
-def get_uniprot_features(uniprot_blast_hit, report_id):
+def get_uniprot_features(uniprot_blast_hit, job_id):
     _log.info("Getting uniprot features")
 
     # workaround celery bug
@@ -245,19 +258,18 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     if len(features) == 0:
         return
 
-    # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot', report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+
+    map(lambda f: f.save(), aligned_features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(aligned_features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_reprof_features(uniprot_blast_hit, report_id):
+def get_reprof_features(uniprot_blast_hit, job_id):
     _log.info("Gettings reprof features")
 
     # workaround celery bug
@@ -275,19 +287,18 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if len(features) == 0:
         return
 
-    # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot', report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+
+    map(lambda f: f.save(), aligned_features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(aligned_features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_pisa_features(pdb_blast_hit, report_id):
+def get_pisa_features(pdb_blast_hit, job_id):
     _log.info("Getting pisa features")
 
     # workaround celery bug
@@ -303,18 +314,18 @@ def get_pisa_features(pdb_blast_hit, report_id):
     if len(features) == 0:
         return
 
-    # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
     source_sequence = WhatifSequenceProvider.get_sequence(pdb_blast_hit['id'])
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'pdb', report_id)
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+
+    map(lambda f: f.save(), aligned_features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(aligned_features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_interpro_features(report_id, sequence):
+def get_interpro_features(job_id, sequence):
     _log.info("Getting interpro features")
 
     features = InterproFeatureProvider.get_features(sequence)
@@ -322,12 +333,14 @@ def get_interpro_features(report_id, sequence):
     if len(features) == 0:
         return
 
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'user', report_id)
+    map(lambda f: f.save(), features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_esp_features(uniprot_blast_hit, report_id):
+def get_esp_features(uniprot_blast_hit, job_id):
     _log.info("Getting ESP features")
 
     # workaround celery bug
@@ -343,19 +356,18 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if len(features) == 0:
         return
 
-    # Get sequences
     sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'uniprot', report_id)
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
     aligned_features = align_features(sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+
+    map(lambda f: f.save(), features)
+    job = Job.objects(id=job_id).get()
+    job.features.extend(features)
+    job.save()
 
 
 @celery_app.task(queue='hope_features')
-def get_hssp_features(structure_model_data, report_id):
+def get_hssp_features(structure_model_data, job_id):
     _log.info("Getting HSSP features")
 
     # workaround celery bug
@@ -370,16 +382,14 @@ def get_hssp_features(structure_model_data, report_id):
 
     # Get the HSSP features using either the PDB id as input, or the model's
     # sequence.
+    job = Job.objects(id=job_id).get()
     if structure_model_data[1] == 'pdb':
-        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        best_pdb = report['best_blast_pdb']
+        best_pdb = job.blast_hit_pdb
         assert best_pdb is not None
-        chain = best_pdb['sequenceId']
+        chain = best_pdb.sequence_id
 
-        sequence = WhatifSequenceProvider.get_sequence(
-            structure_model_data[0], chain)
-        features = HsspFeatureProvider.get_features(
-            'pdb_id', structure_model_data[0])
+        sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0], chain)
+        features = HsspFeatureProvider.get_features('pdb_id', structure_model_data[0])
     elif structure_model_data[1] == 'yasara':
         sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         features = HsspFeatureProvider.get_features('sequence', sequence)
@@ -390,17 +400,15 @@ def get_hssp_features(structure_model_data, report_id):
     if len(features) == 0:
         return
 
-    # Get sequences
-    user_sequence = UserSequenceProvider.get_sequence(report_id)
+    aligned_features = align_features(job.sequence, sequence, features)
 
-    # Add features to database for source sequence
-    Gateway.insert_features(features, structure_model_data[1], report_id)
-    aligned_features = align_features(user_sequence, sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+    map(lambda f: f.save(), aligned_features)
+    job.features.extend(features)
+    job.save()
 
 
 @celery_app.task(queue='hope_media')
-def create_stills(structure_model_data, report_id, position, mutant):
+def create_stills(structure_model_data, job_id, position, mutant):
     _log.info("Creating stills")
 
     assert len(mutant) == 1
@@ -443,7 +451,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
 
 
 @celery_app.task(queue='hope_media')
-def create_movies(structure_model_data, report_id, position, mutant):
+def create_movies(structure_model_data, job_id, position, mutant):
     _log.info("Creating movies")
 
     assert len(mutant) == 1
