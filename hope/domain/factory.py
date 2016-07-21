@@ -2,6 +2,9 @@ import datetime
 import logging
 
 
+from hope.models.feature import ContactFeature, PointFeature, RangeFeature
+
+
 __all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
            'make_report', 'make_sequence']
 
@@ -44,48 +47,6 @@ def make_sequence(accession_code, residues, source):
 
 
 def make_point_feature(type_, source, position):
-    feature = _make_feature(type_, source)
-    if feature is None:
-        return None
-    assert position > 0
-    feature['position'] = position
-
-    _log.debug("Making point feature for '{}' at {}".format(type_, position))
-
-    return feature
-
-
-def make_range_feature(type_, source, beg, end):
-    feature = _make_feature(type_, source)
-    if feature is None:
-        return None
-    assert beg > 0
-    feature['beg'] = beg
-    feature['end'] = end
-
-    _log.debug("Making range feature for '{}' at {} to {}".format(
-        type_, beg, end))
-
-    return feature
-
-
-def make_contact_feature(type_, source, pos_from, pos_to):
-    _log.debug("Making contact feature for '{}' from {} to {}".format(
-        type_, pos_from, pos_to))
-
-    feature = _make_feature(type_, source)
-    if feature is None:
-        return None
-    assert pos_from > 0
-    assert pos_to > 0
-
-    feature['pos_from'] = pos_from
-    feature['pos_to'] = pos_to
-
-    return feature
-
-
-def _make_feature(type_, source):
     if type_ in _TYPE_SYNONYMS:
         type_ = _TYPE_SYNONYMS[type_]
 
@@ -93,7 +54,52 @@ def _make_feature(type_, source):
         _log.debug("'{}' is in the ignore list".format(type_))
         return None
 
-    return dict(source=source, type_=type_)
+    assert position > 0
+
+    _log.debug("Making point feature for '{}' at {}".format(type_, position))
+
+    feature = PointFeature(feature_type=type_, source=source)
+    feature.position = position
+    return feature
+
+
+def make_range_feature(type_, source, beg, end):
+    if type_ in _TYPE_SYNONYMS:
+        type_ = _TYPE_SYNONYMS[type_]
+
+    if type_ in _IGNORED_TYPES:
+        _log.debug("'{}' is in the ignore list".format(type_))
+        return None
+
+    assert beg > 0
+
+    _log.debug("Making range feature for '{}' from {} to {}".format(
+        type_, beg, end))
+
+    feature = RangeFeature(feature_type=type_, source=source)
+    feature.pos_beg = beg
+    feature.pos_end = end
+    return feature
+
+
+def make_contact_feature(type_, source, pos_from, pos_to):
+    if type_ in _TYPE_SYNONYMS:
+        type_ = _TYPE_SYNONYMS[type_]
+
+    if type_ in _IGNORED_TYPES:
+        _log.debug("'{}' is in the ignore list".format(type_))
+        return None
+
+    assert pos_from > 0
+    assert pos_to > 0
+
+    _log.debug("Making contact feature for '{}' between {} and {}".format(
+        type_, pos_from, pos_to))
+
+    feature = ContactFeature(feature_type=type_, source=source)
+    feature.pos_from = pos_from
+    feature.pos_to = pos_to
+    return feature
 
 
 _IGNORED_TYPES = [

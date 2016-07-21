@@ -25,7 +25,7 @@ class AminoAcid(EmbeddedDocument):
         AminoAcid('ASN', 'N', 'Asparagine', Charge.NEUTRAL.value,
             Hydrophobicity.HYDROPHILIC.value, 6),
         AminoAcid('ASP', 'D', 'Aspartic Acid', Charge.NEGATIVE.value,
-            Hydrophobicity.HYDROPHILIC,.value 6),
+            Hydrophobicity.HYDROPHILIC.value, 6),
         AminoAcid('CYS', 'C', 'Cysteine', Charge.NEUTRAL.value,
             Hydrophobicity.HYDROPHOBIC.value, 3),
         AminoAcid('GLU', 'E', 'Glutamic Acid', Charge.NEGATIVE.value,

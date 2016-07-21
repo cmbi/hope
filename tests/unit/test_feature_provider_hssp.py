@@ -53,16 +53,16 @@ def test_parse_p68091():
     features = [f for f in features if f['position'] == 281]
 
     eq_(len(features), 5)
-    eq_(features[0]['position'], 281)
-    eq_(features[1]['position'], 281)
-    eq_(features[2]['position'], 281)
-    eq_(features[3]['position'], 281)
-    eq_(features[4]['position'], 281)
-    eq_(features[0]['score'], 1.0)
-    eq_(features[1]['score'], 1.0)
-    eq_(features[2]['score'], 96.0)
-    eq_(features[3]['score'], 2.0)
-    eq_(features[4]['score'], 1.0)
+    eq_(features[0].position, 281)
+    eq_(features[1].position, 281)
+    eq_(features[2].position, 281)
+    eq_(features[3].position, 281)
+    eq_(features[4].position, 281)
+    eq_(features[0].score, 1.0)
+    eq_(features[1].score, 1.0)
+    eq_(features[2].score, 96.0)
+    eq_(features[3].score, 2.0)
+    eq_(features[4].score, 1.0)
 
 
 def test_parse_p61764():

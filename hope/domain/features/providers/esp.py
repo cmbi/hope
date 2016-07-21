@@ -46,9 +46,9 @@ class EspFeatureProvider(object):
             pop_dist = '\t'.join(fields[5:])
 
             feature = make_point_feature('ESP_VARIANT', 'esp', pos)
-            feature['pop_dist'] = pop_dist
-            feature['feature_id'] = feature_id
-            feature['mutant'] = mutant
+            feature.pop_dist = pop_dist
+            feature.feature_id = feature_id
+            feature.mutant = mutant
 
             if feature is not None:
                 features.append(feature)

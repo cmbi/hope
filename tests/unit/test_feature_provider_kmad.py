@@ -50,7 +50,22 @@ def test_get_ptms(mock_kmad_create):
          'mutant_status': '0', 'position': 1, 'description': ''}
     ]
 
-    eq_(expected, KmadFeatureProvider._get_ptms("sequence", 1, "A"))
+    features = KmadFeatureProvider._get_ptms("sequence", 1, "A")
+
+    eq_(features[0].name, 'ptm2')
+    eq_(features[0].feature_type, 'PTM')
+    eq_(features[0].source, 'kmad')
+    eq_(features[0].wild_status, '3')
+    eq_(features[0].mutant_status, '0')
+    eq_(features[0].position, 1)
+    eq_(features[0].description, '')
+    eq_(features[1].name, 'ptm1')
+    eq_(features[1].feature_type, 'PTM')
+    eq_(features[1].source, 'kmad')
+    eq_(features[1].wild_status, '4')
+    eq_(features[1].mutant_status, '0')
+    eq_(features[1].position, 1)
+    eq_(features[1].description, '')
 
 
 @patch('hope.domain.features.providers.kmad.kmad.create')
@@ -75,7 +90,26 @@ def test_get_motifs(mock_kmad_create):
          'probability': 0.74, 'class': 'm2'}
     ]
 
-    eq_(expected, KmadFeatureProvider._get_motifs("sequence", 1, "A"))
+    features = KmadFeatureProvider._get_motifs("sequence", 1, "A")
+
+    eq_(features[0].name, 'motif1')
+    eq_(features[0].feature_type, 'SLIM')
+    eq_(features[0].source, 'kmad')
+    eq_(features[0].wild_status, '4')
+    eq_(features[0].mutant_status, '0')
+    eq_(features[0].pos_beg, 1)
+    eq_(features[0].pos_end, 3)
+    eq_(features[0].probability, 1)
+    eq_(features[0].motif_class, 'm1')
+    eq_(features[1].name, 'motif2')
+    eq_(features[1].feature_type, 'SLIM')
+    eq_(features[1].source, 'kmad')
+    eq_(features[1].wild_status, '3')
+    eq_(features[1].mutant_status, '0')
+    eq_(features[1].pos_beg, 1)
+    eq_(features[1].pos_end, 2)
+    eq_(features[1].probability, 0.74)
+    eq_(features[1].motif_class, 'm2')
 
 
 @patch('hope.domain.features.providers.kmad.kmad.create')
@@ -89,4 +123,18 @@ def test_get_disorder_features(mock_kmad_create):
         {'type_': 'DISORDER', 'source': 'kmad', 'position': 3, 'level': 2},
         {'type_': 'DISORDER', 'source': 'kmad', 'position': 5, 'level': 2}
     ]
-    eq_(expected, KmadFeatureProvider._get_disorder_features(sequence))
+
+    features = KmadFeatureProvider._get_disorder_features(sequence)
+
+    eq_(features[0].feature_type, 'DISORDER')
+    eq_(features[0].source, 'kmad')
+    eq_(features[0].position, 2)
+    eq_(features[0].level, 1)
+    eq_(features[1].feature_type, 'DISORDER')
+    eq_(features[1].source, 'kmad')
+    eq_(features[1].position, 3)
+    eq_(features[1].level, 2)
+    eq_(features[2].feature_type, 'DISORDER')
+    eq_(features[2].source, 'kmad')
+    eq_(features[2].position, 5)
+    eq_(features[2].level, 2)

@@ -7,32 +7,6 @@ from hope.domain.models import get_aa_for_letter
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
 
 
-@patch('hope.domain.features.providers.uniprot.humsavar')
-def test_get_humsavar_entry(mock_humsavar):
-    humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_humsavar.get_humsavar.return_value = humsavar
-
-    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_071042')
-
-    eq_(entry['main_gene_name'], 'CBL')
-    eq_(entry['swiss_prot_ac'], 'P22681')
-    eq_(entry['ft_id'], 'VAR_071042')
-    eq_(entry['aa_change'], 'Tyr371His')
-    eq_(entry['type_of_variant'], 'Unclassified')
-    eq_(entry['db_snp'], 'rs267606706')
-    eq_(entry['disease_name'], '-')
-
-
-@patch('hope.domain.features.providers.uniprot.humsavar')
-def test_get_humsavar_entry_not_found(mock_humsavar):
-    humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_humsavar.get_humsavar.return_value = humsavar
-
-    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_999999')
-
-    eq_(entry, None)
-
-
 def test_get_references():
     # This is partial data from P22681. Data not required for the test has been
     # removed.
@@ -175,78 +149,12 @@ def test_get_features_p22681(mock_uniprot):
 
     features = UniprotFeatureProvider.get_features('P22681')
     eq_(len(features), 2)
-    eq_(features[0]['type_'], 'SEQUENCE_CONFLICT')
-    eq_(features[0]['references'], 'PubMed:2030914')
-    eq_(features[0]['variation'], 'T')
-    eq_(features[1]['type_'], 'SEQUENCE_CONFLICT')
-    eq_(features[1]['references'],
-        'PubMed:2030914 ; 10.1101/gr.2596504')
-    eq_(features[1]['variation'], 'T')
-
-
-@patch('hope.domain.features.providers.uniprot.humsavar')
-@patch('hope.domain.features.providers.uniprot.uniprot')
-def test_get_features_sequence_variant(mock_uniprot, mock_humsavar):
-    # This is partial data from P22681. Data not required for the test has been
-    # removed and some data has been changed to suit the test.
-    test_data = """<?xml version="1.0" encoding="UTF-8"?>
-        <uniprot xmlns="http://uniprot.org/uniprot"
-                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                 xsi:schemaLocation="">
-        <entry dataset="Swiss-Prot"
-               created="1991-08-01"
-               modified="2014-10-01"
-               version="178">
-            <reference key="1">
-                <citation type="journal article" date="1991" name="Oncogene"
-                          volume="6" first="653" last="657">
-                    <title></title>
-                    <authorList>
-                    <person name="Blake T.J."/>
-                    <person name="Shapiro M."/>
-                    <person name="Morse H.C. III"/>
-                    <person name="Langdon W.Y."/>
-                    </authorList>
-                    <dbReference type="PubMed" id="2030914"/>
-                </citation>
-                <scope>NUCLEOTIDE SEQUENCE [MRNA]</scope>
-            </reference>
-            <reference key="2">
-                <citation type="journal article" date="2004" name="Genome Res."
-                          volume="14" first="2121" last="2127">
-                    <title></title>
-                    <authorList>
-                    <consortium name="The MGC Project Team"/>
-                    </authorList>
-                    <dbReference type="PubMed" id="15489334"/>
-                    <dbReference type="DOI" id="10.1101/gr.2596504"/>
-                </citation>
-                <scope>NUCLEOTIDE SEQUENCE [LARGE SCALE MRNA]</scope>
-            </reference>
-            <feature type="sequence variant"
-                     description="Found in patients with acute myeloid leukemia; unknown pathological significance."
-                     id="VAR_071040" evidence="48">
-                <original>K</original>
-                <variation>R</variation>
-                <location>
-                    <position position="287"/>
-                </location>
-            </feature>
-        </entry>
-        </uniprot>
-    """
-    mock_uniprot.get_dataset_entry.return_value = test_data
-    humsavar = "CBL       P22681     VAR_071040  p.Lys287Arg    Unclassified  -           -"
-    mock_humsavar.get_humsavar.return_value = humsavar
-
-    features = UniprotFeatureProvider.get_features('P22681')
-    eq_(len(features), 1)
-    eq_(features[0]['type_'], 'EXPASY_VARIANT')
-    eq_(features[0]['references'], '')
-    eq_(features[0]['variation'], 'R')
-    eq_(features[0]['beg'], 287)
-    eq_(features[0]['end'], 287)
-    eq_(features[0]['severity'], 'UNCLASSIFIED')
+    eq_(features[0].feature_type, 'SEQUENCE_CONFLICT')
+    eq_(features[0].references, 'PubMed:2030914')
+    eq_(features[0].variation, 'T')
+    eq_(features[1].feature_type, 'SEQUENCE_CONFLICT')
+    eq_(features[1].references, 'PubMed:2030914 ; 10.1101/gr.2596504')
+    eq_(features[1].variation, 'T')
 
 
 @patch('hope.domain.features.providers.uniprot.uniprot')
@@ -293,8 +201,8 @@ def test_get_features_position_value_unknown(mock_uniprot):
 
     features = UniprotFeatureProvider.get_features('P46925')
     eq_(len(features), 1)
-    eq_(features[0]['beg'], 158)
-    eq_(features[0]['end'], 158)
+    eq_(features[0].pos_beg, 158)
+    eq_(features[0].pos_end, 158)
 
 
 @patch('hope.domain.features.providers.uniprot.uniprot')
@@ -322,9 +230,9 @@ def test_get_features_disulfid_bond(mock_uniprot):
     eq_(features[0]['pos_to'], 26)
 
 
-@patch('hope.domain.features.providers.uniprot.UniprotFeatureProvider._get_humsavar_entry')
+@patch('hope.domain.features.providers.uniprot.humsavar')
 @patch('hope.domain.features.providers.uniprot.uniprot')
-def test_get_features_p00439(mock_uniprot, mock_get_humsavar_entry):
+def test_get_features_p00439(mock_uniprot, mock_humsavar):
     # This is partial data from P00439. Data not required for the test has been
     # removed and some data has been changed to suit the test.
     test_data = """<?xml version="1.0" encoding="UTF-8"?>
@@ -394,16 +302,16 @@ def test_get_features_p00439(mock_uniprot, mock_get_humsavar_entry):
                 'main_gene_name': 'PAH', 'aa_change': 'His170Arg'},
         }
         return r_map.get(k)
-    mock_get_humsavar_entry.side_effect = get_response
+    mock_humsavar.get_entry = get_response
 
     features = UniprotFeatureProvider.get_features('P00439')
     eq_(len(features), 3)
-    eq_(features[0]['type_'], 'EXPASY_VARIANT')
-    eq_(features[0]['variation'], 'D')
-    eq_(features[0]['mutant'], get_aa_for_letter('D'))
-    eq_(features[1]['type_'], 'EXPASY_VARIANT')
-    eq_(features[1]['variation'], 'Q')
-    eq_(features[1]['mutant'], get_aa_for_letter('Q'))
-    eq_(features[2]['type_'], 'EXPASY_VARIANT')
-    eq_(features[2]['variation'], 'R')
-    eq_(features[2]['mutant'], get_aa_for_letter('R'))
+    eq_(features[0].feature_type, 'EXPASY_VARIANT')
+    eq_(features[0].variation, 'D')
+    eq_(features[0].mutant, get_aa_for_letter('D'))
+    eq_(features[1].feature_type, 'EXPASY_VARIANT')
+    eq_(features[1].variation, 'Q')
+    eq_(features[1].mutant, get_aa_for_letter('Q'))
+    eq_(features[2].feature_type, 'EXPASY_VARIANT')
+    eq_(features[2].variation, 'R')
+    eq_(features[2].mutant, get_aa_for_letter('R'))

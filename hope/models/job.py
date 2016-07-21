@@ -14,6 +14,6 @@ class Job(Document):
     blast_hit_pdb = ReferenceField(BlastHit)
     blast_hit_swu = ReferenceField(BlastHit)
     structure = ReferenceField(Structure)
-    features = ListField(ReferenceField(Feature)
+    features = ListField(ReferenceField(Feature))
     stills = ListField(StringField)
     movies = ListField(StringField)
