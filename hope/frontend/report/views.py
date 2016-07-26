@@ -15,6 +15,10 @@ from hope.frontend.report.models import Report
 from hope.frontend.dashboard.forms import InputForm
 
 
+from hope.models.job import JobFactory
+from hope.report import ReportGenerator
+
+
 _log = logging.getLogger(__name__)
 
 bp = Blueprint('report', __name__)
@@ -98,14 +102,14 @@ def report(report_id):
     }
 
     report = Report(report_id)
-    user_sequence = report.get_sequence('user')
-    position = raw_report['position']
+    job = JobFactory.make_job(report, method_data, raw_report['sequence'],
+                              raw_report['position'], raw_report['mutant'])
+
+    report_generator = ReportGenerator()
+    report_html = report_generator.generate_report(job, "html")
 
     return render_template("report/output.html",
-                           report=report,
-                           user_sequence=user_sequence,
-                           residue=user_sequence.get_residue(position),
-                           method_data=method_data)
+                           output=report_html)
 
 
 @bp.route('/get_sequence/')

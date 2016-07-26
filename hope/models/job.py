@@ -1,6 +1,68 @@
 import os
 
+
+from hope.models.blast_hit import BlastHit
+from hope.storage import storage
 from hope.domain.models import get_aa_for_letter
+
+from bson.objectid import ObjectId
+
+
+class FeatureFactory(object):
+    @staticmethod
+    def make_feature(feature):
+        feature_type = feature['type_']
+        source = feature['source']
+
+        if 'position' in feature:
+            f = PointFeature(feature_type, source, feature['position'])
+        elif 'beg' in feature and 'end' in feature:
+            f = RangeFeature(feature_type, source, feature['beg'], feature['end'])
+        elif 'pos_from' in feature and 'pos_to' in feature:
+            f = ContactFeature(feature_type, source, feature['pos_from'], feature['pos_to'])
+        else:
+            assert False
+
+        for k, v in feature.iteritems():
+            f.add_metadata(k, v)
+        return f
+
+
+class JobFactory(object):
+    @staticmethod
+    def make_job(report, method_data, sequence, position, mutant):
+        # Create job
+        job = Job(sequence, position, mutant)
+
+        # Add features
+        user_sequence = report.get_sequence('user')
+        features = storage.find('features',
+            {
+                'sequence_id': ObjectId(user_sequence.id)
+            }
+        )
+        features = map(FeatureFactory.make_feature, features)
+        job.get_sequence('user').add_features(features)
+
+        # Add PDB blast hit
+        if method_data['best_blast_pdb']:
+            bh = BlastHit('pdb', method_data['best_blast_pdb']['id'])
+            if method_data['best_blast_pdb']['hit_type'] == 'TEMPLATE':
+                ht = BlastHit.HitType.template
+            else:
+                ht = BlastHit.HitType.structure
+            bh.set_hit_type(ht)
+            job.set_blast_hit('pdb', bh)
+
+        # Add SWU
+        if method_data['best_blast_su']:
+            bh = BlastHit('swissprot', method_data['best_blast_pdb']['id'])
+            job.set_blast_hit('swissprot', bh)
+
+        job.set_images(report.get_stills())
+        job.set_movies(report.get_movies())
+
+        return job
 
 
 class Job(object):
@@ -109,6 +171,9 @@ class Sequence(object):
     def add_feature(self, feature):
         self._features.append(feature)
 
+    def add_features(self, features):
+        self._features.extend(features)
+
 
 # Not Persisted
 class Residue(object):
@@ -134,6 +199,10 @@ class Feature(object):
         self._metadata = {}
 
     @property
+    def source(self):
+        return self._source
+
+    @property
     def feature_type(self):
         return self._feature_type
 
@@ -154,6 +223,10 @@ class PointFeature(Feature):
         super(self.__class__, self).__init__(feature_type, source)
         self._position = position
 
+    @property
+    def position(self):
+        return self._position
+
     def is_at_position(self, position):
         return self._position == position
 
@@ -164,6 +237,14 @@ class ContactFeature(Feature):
         self._pos_from = pos_from
         self._pos_to = pos_to
 
+    @property
+    def pos_from(self):
+        return self._pos_from
+
+    @property
+    def pos_to(self):
+        return self._pos_to
+
     def is_at_position(self, position):
         return self._pos_from == position or self._pos_to == position
 
@@ -173,6 +254,14 @@ class RangeFeature(Feature):
         super(self.__class__, self).__init__(feature_type, source)
         self._pos_beg = pos_beg
         self._pos_end = pos_end
+
+    @property
+    def pos_beg(self):
+        return self._pos_beg
+
+    @property
+    def pos_end(self):
+        return self._pos_end
 
     def is_at_position(self, position):
         return self._pos_beg <= position and position <= self._pos_end

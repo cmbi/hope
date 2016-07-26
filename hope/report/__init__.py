@@ -1,12 +1,29 @@
 from hope.report.renderers import ReportRendererFactory, HtmlReportRenderer
+from hope.report.models import Report
+from hope.report.models import MethodSectionFactory
+from hope.report.models import AminoAcidSectionFactory
+from hope.report.models import ActiveSiteSectionFactory
+from hope.report.models import ContactsSectionFactory
+from hope.report.models import StructureSectionFactory
+from hope.report.models import VariantsSectionFactory
+from hope.report.models import ConservationSectionFactory
+from hope.report.models import DomainsSectionFactory
+from hope.report.models import MotifsSectionFactory
+from hope.report.models import ModificationsSectionFactory
+from hope.report.models import AminoAcidPropertiesSectionFactory
+from hope.report.models import ImagesSectionFactory
+from hope.report.models import MoviesSectionFactory
+from hope.report.models import CitationSectionFactory
+
 
 # TODO: docstrings
 # TODO: logging
+# TODO: enums for type
 
 class ReportGenerator(object):
     def __init__(self):
         self._report_renderer_factory = ReportRendererFactory()
-        self._report_renderer_factory.register("html", HtmlReportRenderer())
+        self._report_renderer_factory.register_renderer("html", HtmlReportRenderer())
 
     def get_renderer_types(self):
         return self._report_renderer_factory.get_renderer_types()
@@ -35,7 +52,7 @@ class ReportGenerator(object):
         # Only include section factories for sections that are required for
         # the report for the given job.
         report = Report(job)
-        for factory in self._section_factories:
+        for factory in section_factories:
             if factory.is_required():
                 report.add_section(factory.make_section())
-        return self._report.render(renderer)
+        return report.render(renderer)

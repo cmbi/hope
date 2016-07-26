@@ -29,3 +29,4 @@ def test_html_report_renderer():
 
     renderer = HtmlReportRenderer()
     output = renderer.render_report(report)
+    assert False

@@ -1,9 +1,16 @@
+import codecs
+import logging
+
 from itertools import chain, ifilter
 from ConfigParser import SafeConfigParser
 
 from hope.domain.models import aa_differ, get_aa_for_letter
 from hope.frontend.functions import blosum62
 from hope.models.blast_hit import BlastHit
+
+
+_log = logging.getLogger(__name__)
+
 
 # TODO: Add logging
 # TODO: Do all these classes belong here? Maybe factories.py?
@@ -54,17 +61,7 @@ class Section(object):
         self._score += change
 
     def render(self, renderer):
-        """
-        Renders the section
-
-        First the section itself is renderered, then each element within the
-        section.
-        """
-        renderings = []
-        renderings.append(renderer.render_section(self))
-        for element in self._elements:
-            renderings.append(element.render(renderer))
-        return renderings
+        return renderer.render_section(self)
 
 
 # TODO: Elements need getters
@@ -89,8 +86,10 @@ class FText(object):
 
 class Text(object):
     # TODO: hardcoded path
+    # Use codecs so we can force utf-8 reading.
     ini = SafeConfigParser()
-    ini.read('/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini')
+    path = '/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini'
+    ini.readfp(codecs.open(path, 'r', 'utf8'))
 
     def __init__(self, section, option, *args):
         self._section = section
@@ -100,6 +99,8 @@ class Text(object):
     @property
     def text(self):
         text = Text.ini.get(self._section, self._option)
+        _log.debug(self._section)
+        _log.debug(self._option)
         if len(self._args) > 0:
             text = text.format(*self._args)
         return text
@@ -178,7 +179,7 @@ class SectionFactory(object):
     def __init__(self, job):
         self._job = job
 
-    def is_required(self, job):
+    def is_required(self):
         """
         Returns True if this section is required in the output; false
         otherwise.
@@ -202,6 +203,7 @@ class MethodSectionFactory(SectionFactory):
         section = Section("Method")
 
         pdb_blast_hit = self._job.get_blast_hit("pdb")
+        su_blast_hit = self._job.get_blast_hit('swissprot')
         if pdb_blast_hit:
             if pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
                 section.add(Text('method', 'model'))
@@ -215,7 +217,7 @@ class MethodSectionFactory(SectionFactory):
                 if su_blast_hit:
                     section.add(Text('method', 'uniprot'))
                     section.add(SpLink(su_blast_hit.get_accession_code()))
-            elif pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
+            elif pdb_blast_hit.get_hit_type() == BlastHit.HitType.structure:
                 section.add(Text('method', 'structure'))
                 section.add(Text('method', 'pdb'))
                 section.add(PdbLink(pdb_blast_hit.get_accession_code()))
@@ -227,7 +229,6 @@ class MethodSectionFactory(SectionFactory):
                     pdb_blast_hit.get_hit_type()))
         else:
             section.add(Text('method', 'no_structure'))
-            su_blast_hit = self._job.get_blast_hit('swissprot')
             if su_blast_hit:
                 section.add(Text('method', 'uniprot'))
                 section.add(SpLink(su_blast_hit.get_accession_code()))
@@ -281,7 +282,7 @@ class ActiveSiteSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    def is_required(self, job):
+    def is_required(self):
         # TODO: sequence source should be an enum
         # XXX: Using first feature. See Issue #80
         features = self._job.find_features(job.position, 'ACT_SITE')
@@ -312,7 +313,7 @@ class ContactsSectionFactory(SectionFactory):
         section = self._process_multimer_contacts(section)
         return section
 
-    def _process_metal_contacts(section):
+    def _process_metal_contacts(self, section):
         pos = self._job.position
 
         # XXX: Using first feature. See Issue #80
@@ -385,7 +386,7 @@ class ContactsSectionFactory(SectionFactory):
 
         return section
 
-    def _process_disulfide_bridges(section):
+    def _process_disulfide_bridges(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -415,7 +416,7 @@ class ContactsSectionFactory(SectionFactory):
 
         return section
 
-    def _process_ligand_contacts(section):
+    def _process_ligand_contacts(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -441,7 +442,7 @@ class ContactsSectionFactory(SectionFactory):
 
         return section
 
-    def _process_dna_interactions(section):
+    def _process_dna_interactions(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -475,7 +476,7 @@ class ContactsSectionFactory(SectionFactory):
                         section.add(Text('contacts', 'dna_int_whatif'))
         return section
 
-    def _process_nucleotide_interactions(section):
+    def _process_nucleotide_interactions(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -493,8 +494,9 @@ class ContactsSectionFactory(SectionFactory):
                 np_bind = np_bind[0]
                 section.add(Text('contacts', 'nuc_int_aa_prop_differ',
                                  np_bind.metadata['note']))
+        return section
 
-    def _process_hydrogen_bonds(section):
+    def _process_hydrogen_bonds(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -523,7 +525,7 @@ class ContactsSectionFactory(SectionFactory):
                 section.add(Text('contacts', 'hbond_hydr_differs'))
         return section
 
-    def _process_bindings_sites(section):
+    def _process_bindings_sites(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -547,7 +549,7 @@ class ContactsSectionFactory(SectionFactory):
 
         return section
 
-    def _process_cross_links(section):
+    def _process_cross_links(self, section):
         pos = self._job.position
 
         crosslinks = self._job.find_features(pos, 'CROSSLINK')
@@ -555,14 +557,16 @@ class ContactsSectionFactory(SectionFactory):
             section.add(Text('contacts', 'crosslink'))
         return section
 
-    def _process_salt_bridges(section):
+    def _process_salt_bridges(self, section):
         pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
 
         # TODO: Is it possible for a salt bridge to not start from the current
         #       residue but still be a feature on it?
         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
-        salt_bridges = ifilter(lambda x: x.pos_from == pos)
-        salt_bridges = ifilter(lambda x: x.pos_to is not None)
+        salt_bridges = ifilter(lambda x: x.pos_from == pos, salt_bridges)
+        salt_bridges = ifilter(lambda x: x.pos_to is not None, salt_bridges)
 
         if salt_bridges:
             section.add(Text('contacts', 'salt_bridge'))
@@ -578,7 +582,7 @@ class ContactsSectionFactory(SectionFactory):
 
         return section
 
-    def _process_lipid_contacts(section):
+    def _process_lipid_contacts(self, section):
         pos = self._job.position
 
         # TODO: Is it possible for a salt bridge to not start from the current
@@ -587,8 +591,9 @@ class ContactsSectionFactory(SectionFactory):
         lipids = self._job.find_features(pos, 'LIPID')
         if lipids:
             section.add(Text('contacts', 'lipid', lipids[0].metadata['note']))
+        return section
 
-    def _process_multimer_contacts(section):
+    def _process_multimer_contacts(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
@@ -1218,13 +1223,13 @@ class ConservationSectionFactory(SectionFactory):
         hssp_profs = self._job.find_features(pos, 'PROFILE_HSSP')
         hssp_prof_wt = None
         for f in hssp_profs:
-            if f['mutant'] == wld.letter:
+            if f.metadata['mutant'] == wld.letter:
                 hssp_prof_wt = f
                 break
 
         hssp_prof_mt = None
         for f in hssp_profs:
-            if f['mutant'] == mut.letter:
+            if f.metadata['mutant'] == mut.letter:
                 hssp_prof_mt = f
                 break
 
@@ -1241,13 +1246,13 @@ class ConservationSectionFactory(SectionFactory):
         hssp_profs = self._job.find_features(pos, 'PROFILE_HSSP')
         hssp_prof_wt = None
         for f in hssp_profs:
-            if f['mutant'] == wld.letter:
+            if f.metadata['mutant'] == wld.letter:
                 hssp_prof_wt = f
                 break
 
         hssp_prof_mt = None
         for f in hssp_profs:
-            if f['mutant'] == mut.letter:
+            if f.metadata['mutant'] == mut.letter:
                 hssp_prof_mt = f
                 break
 
@@ -1312,17 +1317,17 @@ class ConservationSectionFactory(SectionFactory):
 
         res_l = self._job.get_residue(pos - 1)
         hssp_profs_l = self._job.find_features(pos - 1, 'PROFILE_HSSP')
-        hssp_profs_l = ifilter(lambda f: f['mutant'] == res_l.amino_acid.letter,
+        hssp_profs_l = ifilter(lambda f: f.metadata['mutant'] == res_l.amino_acid.letter,
                                hssp_profs_l)
 
         res_r = self._job.get_residue(pos + 1)
         hssp_profs_r = self._job.find_features(pos + 1, 'PROFILE_HSSP')
-        hssp_profs_r = ifilter(lambda f: f['mutant'] == res_r.amino_acid.letter,
+        hssp_profs_r = ifilter(lambda f: f.metadata['mutant'] == res_r.amino_acid.letter,
                                hssp_profs_r)
 
         features = chain(hssp_profs_l, hssp_profs_r)
         for f in features:
-            if feature['score'] >= minimum_conservation:
+            if f.metadata['score'] >= min_conservation:
                 return True
         return False
 
@@ -1348,30 +1353,32 @@ class DomainsSectionFactory(SectionFactory):
 
         url_base = 'http://www.ebi.ac.uk/interpro/entry/{}'
 
+        processed = []
         interpros = self._job.find_features(pos, 'INTERPRO')
         for interpro in interpros:
             # Skip duplicate accession codes
-            if interpro['ac_code'] in processed: continue
+            if interpro.metadata['ac_code'] in processed: continue
+            processed.append(interpro.metadata['ac_code'])
 
             section.add(Text('domains', 'hasdomain'))
-            url = url_base.format(interpro['ac_code'])
-            section.add(Link(interpro['ac_code'], url))
+            url = url_base.format(interpro.metadata['ac_code'])
+            section.add(Link(interpro.metadata['ac_code'], url))
 
-            if interpro['note'] == 'SH2 motif':
+            if interpro.metadata['note'] == 'SH2 motif':
                 section.add(Text('domains', 'sh2'))
 
-            if 'Cadherin' in interpro['note']:
+            if 'Cadherin' in interpro.metadata['note']:
                 section.add(Text('domains', 'cadherin'))
 
-            if 'Immunoglobulin' in interpro['note']:
+            if 'Immunoglobulin' in interpro.metadata['note']:
                 section.add(Text('domains', 'immunoglobulin'))
 
             # Process GO terms
-            if interpro['go_terms']:
+            if interpro.metadata['go_terms']:
                 secion.add(Text('domains', 'go_intro'))
 
                 parent_terms = []
-                for go_term in interpro['go_terms']:
+                for go_term in interpro.metadata['go_terms']:
                     section.add(FText(go_term['name']))
                     section.add(Link('', ''))
                     url = url_base.format(go_term['id'])
@@ -1468,14 +1475,14 @@ class DomainsSectionFactory(SectionFactory):
             if sa_feature is None:
                 return None
 
-            if sa_feature['source'] == 'whatif':
+            if sa_feature.source == 'whatif':
                 # If the accessibility is less then 25 square Angstrom (WhatIf
                 # scale) the residue is buried
-                return sa_feature['score'] <= 25.0
-            elif sa_feature['source'] == 'reprof':
+                return sa_feature.metadata['score'] <= 25.0
+            elif sa_feature.metadata['source'] == 'reprof':
                 # If the accessibility is less then 50 on the DAS scale the
                 # residue is buried
-                return sa_feature['score'] <= 50.0
+                return sa_feature.metadata['score'] <= 50.0
             else:
                 return None
 
@@ -1490,8 +1497,8 @@ class DomainsSectionFactory(SectionFactory):
             # Gather all direct GO annotations and GO-parents for this residue.
             go_annotations = []
             for domain in domains:
-                go_annotations.extend(domain['go_terms'])
-                for term in domain['go_terms']:
+                go_annotations.extend(domain.metadata['go_terms'])
+                for term in domain.metadata['go_terms']:
                     go_annotations.extend(term['interesting_parents'])
 
             for term in go_annotations:
@@ -1511,16 +1518,16 @@ class DomainsSectionFactory(SectionFactory):
         interpros = self._job.find_features(pos, 'INTERPRO')
         spatials = self._job.find_features(pos, 'SPATIAL')
         for spatial in spatials:
-            pos_to = spatial['pos_to']
+            pos_to = spatial.pos_to
             domains = filter(
-                lambda f: pos_to >= f['beg'] and pos_to <= f['end'], interpros
+                lambda f: pos_to >= f.pos_beg and pos_to <= f.pos_end, interpros
             )
 
         #_log.debug("Found {} unique contacted domains".format(len(domains)))
 
         result = []
         for td in domains:
-            go_terms = td['go_terms']
+            go_terms = td.metadata['go_terms']
 
             for gt in go_terms:
                 if gt['interesting_parents']:
@@ -1697,15 +1704,15 @@ class AminoAcidPropertiesSectionFactory(SectionFactory):
 
             # hydrophobicity report
             if wld.hydrophobicity != mut.hydrophobicity and wld.letter != 'G':
-                section.add(Text('aa_props', 'hydrophobicity_differs'))
+                section.add(Text('aa_prop', 'hydrophobicity_differs'))
                 if solvent:
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
-                        if self._is_buried(post):
+                        if self._residue_is_buried(pos):
                             section.add(Text('aa_prop', 'hydro_buried_wld_more_hydrophobic'))
                         else:
                             section.add(Text('aa_prop', 'hydro_notburied_wld_more_hydrophobic'))
                     else:
-                        if self._is_buried(pos):
+                        if self._residue_is_buried(pos):
                             section.add(Text('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
 
                     if solvent.source == 'reprof':
@@ -1731,8 +1738,8 @@ class AminoAcidPropertiesSectionFactory(SectionFactory):
             elif wld.code == 'PRO':
                 section.add(Text('aa_prop', 'torsion_proline'))
         else:
-            phi_val = phi['score']
-            psi_val = psi['score']
+            phi_val = phi.metadata['score']
+            psi_val = psi.metadata['score']
             if wld.code == 'GLY':
                 is_regular_helix = (
                     (phi_val > -100 and phi_val < -40) and
@@ -1809,14 +1816,14 @@ class AminoAcidPropertiesSectionFactory(SectionFactory):
             if sa_feature is None:
                 return None
 
-            if sa_feature['source'] == 'whatif':
+            if sa_feature.source == 'whatif':
                 # If the accessibility is less then 25 square Angstrom (WhatIf
                 # scale) the residue is buried
-                return sa_feature['score'] <= 25.0
-            elif sa_feature['source'] == 'reprof':
+                return sa_feature.metadata['score'] <= 25.0
+            elif sa_feature.metadata['source'] == 'reprof':
                 # If the accessibility is less then 50 on the DAS scale the
                 # residue is buried
-                return sa_feature['score'] <= 50.0
+                return sa_feature.metadata['score'] <= 50.0
             else:
                 return None
 
@@ -1852,7 +1859,7 @@ class MoviesSectionFactory(SectionFactory):
         super(self.__class__, self).__init__(job)
 
     def is_required(self):
-        return len(job.get_movies()) > 0
+        return len(self._job.get_movies()) > 0
 
     def make_section(self):
         section = Section("Movies")

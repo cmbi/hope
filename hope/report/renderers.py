@@ -1,5 +1,3 @@
-from jinja2 import Environment, PackageLoader
-
 # TODO: Document that child classes must call these base class methods first.
 class ReportRenderer(object):
     def render_report(self, report):
@@ -16,36 +14,31 @@ class ReportRenderer(object):
 
 
 class HtmlReportRenderer(ReportRenderer):
-    def __init__(self):
-        self._env = Environment(loader=PackageLoader('hope', 'report/templates'))
-
     def render_report(self, report):
         sections = super(self.__class__, self).render_report(report)
-        template = self._env.get_template('_report.html')
-        return template.render(sections=sections)
+        return ''.join(sections)
 
     def render_section(self, section):
         elements = super(self.__class__, self).render_section(section)
-        template = self._env.get_template('_section.html')
-        return template.render(title=section.title, elements=elements)
+        return '<h2>{}</h2>\n'.format(section.title) + '\n'.join(elements)
 
     def render_ftext(self, ftext_element):
-        return '<p>{}</p>'.format(ftext_element.text)
+        return u'<p>{}</p>'.format(ftext_element.text)
 
     def render_text(self, text_element):
-        return '<p>{}</p>'.format(text_element.text)
+        return u'<p>{}</p>'.format(text_element.text)
 
     def render_image(self, image_element):
-        return '<img src="{}">'.format(image_element.uri)
+        return u'<img src="{}">'.format(image_element.uri)
 
     def render_link(self, link_element):
-        return '<a href="{}">{}</a>'.format(link_element.url, link_element.text)
+        return u'<a href="{}">{}</a>'.format(link_element.url, link_element.text)
 
     def render_list(self, list_element):
-        html = '<ul>'
+        html = u'<ul>'
         for item in list_element.items:
-            html += '<li>{}</li>'.format(item)
-        html += '</ul>'
+            html += u'<li>{}</li>'.format(item)
+        html += u'</ul>'
         return html
 
 
