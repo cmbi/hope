@@ -1,5 +1,4 @@
 from mock import call, patch
-from mongoengine import connect
 from nose.tools import eq_, with_setup
 
 from hope.tasks import (blast_pdb, blast_swissprot_uniprot, get_hssp_features,
@@ -7,17 +6,11 @@ from hope.tasks import (blast_pdb, blast_swissprot_uniprot, get_hssp_features,
 
 from hope.services.helpers.cache import cache_manager as cm
 
-from hope.models.blast_hit import BlastHit, HitType
-from hope.models.job import Job
-from hope.models.mutation import Mutation
-from hope.models.amino_acid import AminoAcidFactory
-
 
 def setup():
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.null'}
     })
-    connect('mongoenginetest', host='mongomock://localhost', alias='default')
 
 
 def teardown():
@@ -104,17 +97,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
     mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
     mock_storage.find_one.return_value = {'best_blast_pdb': {'sequenceId': 'A'}}
 
-    mutation = Mutation(position=39, sequence='AMELK',
-                        mutant=AminoAcidFactory.make_from_letter('P'))
-    mutation.save()
-    hit = BlastHit(databank='pdb', ac_code='12345',
-                   hit_type=HitType.STRUCTURE.value, sequence_id='A')
-    hit.save()
-    job = Job(mutation=mutation, workflow_id='')
-    job.blast_hit_pdb = hit
-    job.save()
-
-    get_hssp_features(('2RHW', 'pdb'), job.id)
+    get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
     mock_whatif_sp.get_sequence.assert_called_with('2RHW', 'A')
     mock_hssp_fp.get_features.assert_called_with('pdb_id', '2RHW')
@@ -122,19 +105,20 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
     mock_whatif_sp.reset_mock()
     mock_hssp_fp.reset_mock()
 
-    get_hssp_features(('fake-whatif-id', 'yasara'), job.id)
+    get_hssp_features(('fake-whatif-id', 'yasara'), 'fake-report-id')
 
     mock_whatif_sp.get_sequence.assert_called_with('fake-whatif-id')
     mock_hssp_fp.get_features.assert_called_with('sequence', 'fake-sequence')
 
 
 @patch('hope.tasks.align_features')
+@patch('hope.tasks.Gateway')
 @patch('hope.tasks.UserSequenceProvider')
 @patch('hope.tasks.WhatifSequenceProvider')
 @patch('hope.tasks.WhatifFeatureProvider')
 @with_setup(setup, teardown)
 def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
-                                mock_align_features):
+                                mock_gateway, mock_align_features):
     test_blast_hit = {
         "hit_type": "STRUCTURE",
         "sequenceId": "A",
@@ -194,14 +178,11 @@ def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
                                                'DLRNERSQRALEALGAVREGVLRKNR' + \
                                                'RLPDGAFRDDVVYSVLKEEWPGVKAR' +\
                                                'LEARLYGASGNP'
+    get_structure_features(test_blast_hit, 'fake-report-id', test_sequence, 39)
 
-    mutation = Mutation(position=39, sequence=test_sequence,
-                        mutant=AminoAcidFactory.make_from_letter('P'))
-    mutation.save()
-    job = Job(mutation=mutation, workflow_id='')
-    job.save()
-
-    get_structure_features(test_blast_hit, job.id, test_sequence, 39)
+    mock_gateway.insert_features.assert_has_calls([
+        call(test_features, 'pdb', 'fake-report-id'),
+    ])
 
 
 @patch('hope.tasks.modeler.from_sequence')

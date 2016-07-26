@@ -3,7 +3,6 @@ import os
 from mongoengine import *
 
 from hope.models.blast_hit import BlastHit
-from hope.models.feature import Feature
 from hope.models.mutation import Mutation
 from hope.models.structure import Structure
 
@@ -18,4 +17,3 @@ class Job(Document):
     features = ListField(ReferenceField(Feature))
     stills = ListField(StringField)
     movies = ListField(StringField)
-    tasks = ListField(DictField(), default=[])
