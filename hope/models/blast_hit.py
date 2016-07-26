@@ -4,15 +4,20 @@ from enum import Enum
 from mongoengine import *
 
 
-HitType = Enum('HitType', 'STRUCTURE TEMPLATE')
+class HitType(Enum):
+    structure = 1
+    template = 2
 
 
 class BlastHit(Document):
     databank = StringField(required=True)
     ac_code = StringField(required=True)
-    hit_type = IntField(required=True)
+    hit_type = HitTypeField(required=True) # TODO: or EnumField? oooh!
     hsps = ListField(DictField)
 
+    # TODO: This becomes a customfield?
+
+    # TODO: Is the output a percentage?
     def get_identity(self):
         """
         Returns identity * 100 / query length
