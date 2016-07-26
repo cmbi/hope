@@ -1,21 +1,30 @@
 import math
 from enum import Enum
 
-from mongoengine import *
+
+# TODO: Use properties (hit.type instead of hit.get_hit_type())
 
 
-class HitType(Enum):
-    structure = 1
-    template = 2
+class BlastHit(object):
 
+    class HitType(Enum):
+        structure = 1
+        template = 2
 
-class BlastHit(Document):
-    databank = StringField(required=True)
-    ac_code = StringField(required=True)
-    hit_type = HitTypeField(required=True) # TODO: or EnumField? oooh!
-    hsps = ListField(DictField)
+    def __init__(self, databank, accession_code):
+        self._databank = databank
+        self._accession_code = accession_code
+        self._hit_type = None
+        self._hsps = []
 
-    # TODO: This becomes a customfield?
+    def set_hit_type(self, hit_type):
+        self._hit_type = hit_type
+
+    def get_hit_type(self):
+        return self._hit_type
+
+    def get_accession_code(self):
+        return self._accession_code
 
     # TODO: Is the output a percentage?
     def get_identity(self):
