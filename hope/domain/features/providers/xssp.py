@@ -104,8 +104,8 @@ class HsspFeatureProvider(object):
         reliability = nocc / (num_aligned + 1)
 
         feature = make_point_feature('VARIABILITY_HSSP', 'hssp', position)
-        feature.note = str(reliability)
-        feature.score = score
+        feature['note'] = str(reliability)
+        feature['score'] = score
 
         return feature
 
@@ -137,8 +137,8 @@ class HsspFeatureProvider(object):
 
             # Create a new feature
             feature = make_point_feature('PROFILE_HSSP', 'hssp', position)
-            feature.note = str(reliability)
-            feature.score = score
-            feature.mutant = mutant
+            feature['note'] = str(reliability)
+            feature['score'] = score
+            feature['mutant'] = mutant
             features.append(feature)
         return features

@@ -85,30 +85,30 @@ class PisaFeatureProvider(object):
                 # only
                 feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
                                              position)
-                feature.score = pdb_values[10]
+                feature['score'] = pdb_values[10]
                 features.append(feature)
 
                 # Structure with symmetry, number of extra contacts after
                 # symmetry operation
                 feature = make_point_feature('PDB_SYMM_RESIDUECONTACTS', 'pisa',
                                              position)
-                feature.score = pdb_values[12]
+                feature['score'] = pdb_values[12]
                 features.append(feature)
 
                 # Total number of biological contacts
                 feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
                                              position)
-                feature.score = pisa_values[10]
+                feature['score'] = pisa_values[10]
                 features.append(feature)
 
                 feature = make_point_feature('PDB_ACCESS_CHAINONLY', 'pisa',
                                              position)
-                feature.score = pdb_values[1]
+                feature['score'] = pdb_values[1]
                 features.append(feature)
 
                 feature = make_point_feature('PISA_ACCESS_ASSEMBLY', 'pisa',
                                              position)
-                feature.score = pisa_values[3]
+                feature['score'] = pisa_values[3]
                 features.append(feature)
 
         features = filter(lambda f: f is not None, features)

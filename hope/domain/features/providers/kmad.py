@@ -38,7 +38,7 @@ class KmadFeatureProvider(object):
                 #  possible disorder levels are 1 and 2: 1 is somewhere between
                 #  structured and unstructured, and 2 is very likely tpo be
                 #  disordered
-                feature.level = res
+                feature['level'] = res
                 features.append(feature)
 
         _log.info("Got {} features from KMAD".format(len(features)))
@@ -93,11 +93,11 @@ class KmadFeatureProvider(object):
             motif = residue['motifs'][motif_id]
             feature = make_range_feature(
                 'SLIM', 'kmad', motif['start'], motif['end'])
-            feature.name = motif_id
-            feature.wild_status = motif['wild']
-            feature.mutant_status = motif['mutant']
-            feature.motif_class = motif['class']
-            feature.probability = motif['probability']
+            feature['name'] = motif_id
+            feature['wild_status'] = motif['wild']
+            feature['mutant_status'] = motif['mutant']
+            feature['class'] = motif['class']
+            feature['probability'] = motif['probability']
             features.append(feature)
 
         _log.info("Got {} motif features".format(len(features)))
@@ -119,13 +119,13 @@ class KmadFeatureProvider(object):
                 feature = make_point_feature(
                     'PTM', 'kmad', res['position'])
                 ptm = res['ptms'][ptm_name]
-                feature.name = ptm_name
-                feature.wild_status = ptm['wild']
-                feature.mutant_status = ptm['mutant']
+                feature['name'] = ptm_name
+                feature['wild_status'] = ptm['wild']
+                feature['mutant_status'] = ptm['mutant']
                 if 'info' in ptm.keys():
-                    feature.description = ptm['info']
+                    feature['description'] = ptm['info']
                 else:
-                    feature.description = ""
+                    feature['description'] = ""
                 features.append(feature)
 
         _log.info("Got {} PTM features".format(len(features)))

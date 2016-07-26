@@ -2,8 +2,7 @@ from mongoengine import *
 
 
 class Feature(Document):
-    # TODO: source should be an enum
-    # TODO: feature_type should be an enum
+    # TODO: Can feature_type and source be enums?
 
     feature_type = StringField(required=True)
     source = StringField(required=True)

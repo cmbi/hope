@@ -96,13 +96,13 @@ class UniprotFeatureProvider(object):
 
                         feature = make_range_feature(
                             'EXPASY_VARIANT', 'uniprot', beg, end)
-                        feature.note = desc
-                        feature.variation = variation
-                        feature.references = refs
-                        feature.feature_id = feature_id
-                        feature.mutant = get_aa_for_code(
+                        feature['note'] = desc
+                        feature['variation'] = variation
+                        feature['references'] = refs
+                        feature['feature_id'] = feature_id
+                        feature['mutant'] = get_aa_for_code(
                             entry['aa_change'][-3:])
-                        feature.severity = entry['type_of_variant'].upper()
+                        feature['severity'] = entry['type_of_variant'].upper()
                         features.append(feature)
                         continue
 
@@ -112,10 +112,10 @@ class UniprotFeatureProvider(object):
                 feature = make_range_feature(type_, 'uniprot', beg, end)
 
             if feature is not None:
-                feature.note = desc
-                feature.variation = variation
-                feature.references = refs
-                feature.feature_id = feature_id
+                feature['note'] = desc
+                feature['variation'] = variation
+                feature['references'] = refs
+                feature['feature_id'] = feature_id
                 features.append(feature)
         return features
 
