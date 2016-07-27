@@ -1,3 +1,9 @@
+import logging
+
+
+_log = logging.getLogger(__name__)
+
+
 # TODO: Document that child classes must call these base class methods first.
 class ReportRenderer(object):
     def render_report(self, report):
@@ -18,34 +24,43 @@ class ReportRenderer(object):
 class HtmlReportRenderer(ReportRenderer):
     def render_report(self, report):
         sections = super(self.__class__, self).render_report(report)
-        return ''.join(sections)
+        return u''.join(sections)
 
+    # TODO: Section should be in <section> tags
     def render_section(self, section):
+        _log.info("Rendering section: {}".format(section.title))
+
         elements = super(self.__class__, self).render_section(section)
+        if not elements:
+            _log.debug("Section {} is empty; skipping".format(section.title))
+            return None
+        return u'<h3>{}</h3>\n'.format(section.title) + u'\n'.join(elements)
 
-        # Don't include empty sections
-        if not elements: return None
+    def render_paragraph(self, paragraph):
+        rendered_elements = []
+        for element in paragraph.elements:
+            rendered_elements.append(element.render(self))
+        html_elements = '\n'.join(rendered_elements)
+        return u'<p>{}<p>'.format(html_elements)
 
-        return '<h3>{}</h3>\n'.format(section.title) + '\n'.join(elements)
+    def render_list(self, list_element):
+        html = u'<ul>'
+        for item in list_element.items:
+            html += u'<li>{}</li>'.format(item.render(self))
+        html += u'</ul>'
+        return html
 
     def render_ftext(self, ftext_element):
-        return u'<p>{}</p>'.format(ftext_element.text)
+        return u'{}'.format(ftext_element.text)
 
     def render_text(self, text_element):
-        return u'<p>{}</p>'.format(text_element.text)
+        return u'{}'.format(text_element.text)
 
     def render_image(self, image_element):
         return u'<img src="{}">'.format(image_element.uri)
 
     def render_link(self, link_element):
         return u'<a href="{}">{}</a>'.format(link_element.url, link_element.text)
-
-    def render_list(self, list_element):
-        html = u'<ul>'
-        for item in list_element.items:
-            html += u'<li>{}</li>'.format(item)
-        html += u'</ul>'
-        return html
 
 
 class TestReportRenderer(ReportRenderer):
@@ -67,6 +82,9 @@ class TestReportRenderer(ReportRenderer):
     def render_section(self, section):
         elements = super(self.__class__, self).render_section(section)
         return {'type': 'section', 'title': section.title, 'num_elements': len(elements)}
+
+    def render_paragraph(self, paragraph):
+        raise NotImplemented
 
     def render_text(self, text_element):
         return {'type': 'text', 'text': text_element.text}

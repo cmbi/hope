@@ -36,6 +36,7 @@ class Report(object):
         return renderer.render_report(self)
 
 
+# TODO: Should this be part of the composite?
 class Section(object):
     def __init__(self, title):
         self._title = title
@@ -64,11 +65,20 @@ class Section(object):
         return renderer.render_section(self)
 
 
-# TODO: Elements need getters
-# TODO: Is this base class needed. If so make sure children call super
-class Element(object):
+class Paragraph(object):
+    def __init__(self):
+        self._elements = []
+
+    @property
+    def elements(self):
+        return self._elements
+
+    def add(self, element):
+        assert hasattr(element, 'render') # TODO: Ducktyping
+        self._elements.append(element)
+
     def render(self, renderer):
-        raise NotImplemented
+        return renderer.render_paragraph(self)
 
 
 # TODO: Should be Text, and other Text should be LookupText or something
@@ -99,8 +109,6 @@ class Text(object):
     @property
     def text(self):
         text = Text.ini.get(self._section, self._option)
-        _log.debug(self._section)
-        _log.debug(self._option)
         if len(self._args) > 0:
             text = text.format(*self._args)
         return text
@@ -110,12 +118,15 @@ class Text(object):
 
 
 class List(object):
-    def __init__(self, items):
-        self._items = items
+    def __init__(self):
+        self._items = []
 
     @property
     def items(self):
         return self._items
+
+    def add(self, item):
+        self._items.append(item)
 
     def render(self, renderer):
         return renderer.render_list(self)
@@ -190,38 +201,41 @@ class MethodSectionFactory(SectionFactory):
 
     def make_section(self):
         section = Section("Method")
+        p1 = Paragraph()
 
         pdb_blast_hit = self._job.get_blast_hit("pdb")
         su_blast_hit = self._job.get_blast_hit('swissprot')
         if pdb_blast_hit:
             if pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
-                section.add(Text('method', 'model'))
+                p1.add(Text('method', 'model'))
                 # TODO: Find out what this is doing and make it a single
                 # function in BlastHit.
                 if pdb_blast_hit.get_identity() - pdb_blast_hit.get_required_identity() < 5:
-                    section.add(Text('method', 'low_identity'))
-                section.add(Text('method', 'template'))
-                section.add(PdbLink(pdb_blast_hit.get_accession_code()))
+                    p1.add(Text('method', 'low_identity'))
+                p1.add(Text('method', 'template'))
+                p1.add(PdbLink(pdb_blast_hit.get_accession_code()))
                 su_blast_hit = self._job.get_blast_hit("swissprot")
                 if su_blast_hit:
-                    section.add(Text('method', 'uniprot'))
-                    section.add(SpLink(su_blast_hit.get_accession_code()))
+                    p1.add(Text('method', 'uniprot'))
+                    p1.add(SpLink(su_blast_hit.get_accession_code()))
             elif pdb_blast_hit.get_hit_type() == BlastHit.HitType.structure:
-                section.add(Text('method', 'structure'))
-                section.add(Text('method', 'pdb'))
-                section.add(PdbLink(pdb_blast_hit.get_accession_code()))
+                p1.add(Text('method', 'structure'))
+
+                p1.add(Text('method', 'pdb'))
+                p1.add(PdbLink(pdb_blast_hit.get_accession_code()))
                 if su_blast_hit:
-                    section.add(Text('method', 'uniprot_annotation'))
-                    section.add(SpLink(su_blast_hit.get_accession_code()))
+                    p1.add(Text('method', 'uniprot_annotation'))
+                    p1.add(SpLink(su_blast_hit.get_accession_code()))
             else:
                 raise ValueError("Unexpected BLAST hit type: '{}'".format(
                     pdb_blast_hit.get_hit_type()))
         else:
-            section.add(Text('method', 'no_structure'))
+            p1.add(Text('method', 'no_structure'))
             if su_blast_hit:
-                section.add(Text('method', 'uniprot'))
-                section.add(SpLink(su_blast_hit.get_accession_code()))
-        section.add(Text('method', 'method'))
+                p1.add(Text('method', 'uniprot'))
+                p1.add(SpLink(su_blast_hit.get_accession_code()))
+        p1.add(Text('method', 'method'))
+        section.add(p1)
         return section
 
 
@@ -236,35 +250,48 @@ class AminoAcidSectionFactory(SectionFactory):
         mut = self._job.mutant
         pos = self._job.position
 
-        section.add(Text('amino_acid', 'info', wld.name, mut.name, pos))
-        section.add(Text('amino_acid', 'figure'))
-        section.add(Image('images/aa/' + wld.code + '.jpg'))
-        section.add(Image('images/mutation_arrow.jpg'))
-        section.add(Image('images/aa/' + mut.code + '.jpg'))
+        p1 = Paragraph()
+        p1.add(Text('amino_acid', 'info', wld.name, mut.name, pos))
+        section.add(p1)
 
+        p2 = Paragraph()
+        p2.add(Text('amino_acid', 'figure'))
+        section.add(p2)
+
+        p3 = Paragraph()
+        p3.add(Image('images/aa/' + wld.code + '.jpg'))
+        p3.add(Image('images/mutation_arrow.jpg'))
+        p3.add(Image('images/aa/' + mut.code + '.jpg'))
+        section.add(p3)
+
+        p4 = Paragraph()
         if aa_differ(wld, mut):
-            section.add(Text('amino_acid', 'differences'))
+            p4.add(Text('amino_acid', 'differences'))
 
             if mut.size < wld.size:
-                section.add(Text('amino_acid', 'smaller'))
+                p4.add(Text('amino_acid', 'smaller'))
             elif mut.size > wld.size:
-                section.add(Text('amino_acid', 'bigger'))
+                p4.add(Text('amino_acid', 'bigger'))
 
             if wld.charge != mut.charge:
-                section.add(Text('amino_acid', 'charge',
-                                 wld.charge.name, mut.charge.name))
+                p4.add(Text('amino_acid', 'charge',
+                            wld.charge.name, mut.charge.name))
 
             if wld.hydrophobicity.value != mut.hydrophobicity.value:
                 if wld.letter != 'G' or mut.letter != 'G':
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
-                        section.add(Text('amino_acid', 'wld_more_hydrophobic'))
+                        p4.add(Text('amino_acid', 'wld_more_hydrophobic'))
                     else:
-                        section.add(Text('amino_acid', 'mut_more_hydrophobic'))
+                        p4.add(Text('amino_acid', 'mut_more_hydrophobic'))
 
             if mut.code == 'SEC' or mut.code == 'PYL':
-               section.add(Text('amino_acid', 'unnatural_mutant'))
+               p4.add(Text('amino_acid', 'unnatural_mutant'))
+            section.add(p4)
 
-        section.add(Text('amino_acid', 'explain_report'))
+        p5 = Paragraph()
+        p5.add(Text('amino_acid', 'explain_report'))
+        section.add(p5)
+
         return section
 
 
@@ -274,7 +301,9 @@ class ActiveSiteSectionFactory(SectionFactory):
 
     def make_section(self):
         section = Section('Active Site')
-        section.add(Text('active_site', 'active_site'))
+        p1 = Paragraph()
+        p1.add(Text('active_site', 'active_site'))
+        section.add(p1)
         return section
 
 
@@ -487,27 +516,35 @@ class ContactsSectionFactory(SectionFactory):
         mut = self._job.mutant
 
         # XXX: Using first feature. See Issue #80
-        h_bonds = self._job.find_features(pos, 'HYDROGEN_BONDS')
+        h_bonds = self._job.find_features(pos, 'HYDROGEN_BOND')
         h_bonds = filter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
         h_bonds = filter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
         h_bonds = filter(lambda x: x.pos_from == pos, h_bonds)
 
-        if len(h_bonds) > 0:
+        if h_bonds > 0:
+            p1 = Paragraph()
             h_bonds_valid = filter(lambda x: x.pos_to is not None, h_bonds)
-            if len(h_bonds_valid) > 0:
-                section.add(Text('contacts', 'hbond'))
+            if h_bonds_valid > 0:
+                p1.add(Text('contacts', 'hbond'))
+                l1 = List()
                 for h_bond in h_bonds_valid:
                     residue = self._job.get_residue(h_bond.pos_to)
-                    section.add(Text('contacts', 'hbond_acceptor',
-                                     residue.amino_acid.name, h_bond.pos_to))
+                    l1.add(Text('contacts', 'hbond_acceptor',
+                                residue.amino_acid.name, h_bond.pos_to))
+                p1.add(l1)
+                section.add(p1)
 
             # TODO: The below text is shown even in cases where the
             # hydrogenbonds are considered invalid. Is this correct?
             if wld.size != mut.size:
-                section.add(Text('contacts', 'hbond_size_differs'))
+                p = Paragraph()
+                p.add(Text('contacts', 'hbond_size_differs'))
+                section.add(p)
 
             if wld.hydrophobicity != mut.hydrophobicity:
-                section.add(Text('contacts', 'hbond_hydr_differs'))
+                p = Paragraph()
+                p.add(Text('contacts', 'hbond_hydr_differs'))
+                section.add(p)
         return section
 
     def _process_bindings_sites(self, section):
@@ -549,21 +586,30 @@ class ContactsSectionFactory(SectionFactory):
 
         # TODO: Is it possible for a salt bridge to not start from the current
         #       residue but still be a feature on it?
-        salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
+        salt_bridges = self._job.find_features(pos, 'SALT_BRIDGE')
         salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
         salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
 
         if salt_bridges:
-            section.add(Text('contacts', 'salt_bridge'))
+            p = Paragraph()
+            p.add(Text('contacts', 'salt_bridge'))
+            section.add(p)
 
+        p = Paragraph()
+        l1 = List()
         for salt_bridge in salt_bridges:
             residue = self._job.get_residue(salt_bridge.pos_to)
-            section.add(Text('contacts', 'salt_bridge_contact', residue.name,
-                             salt_bridge.pos_to))
+            l1.add(Text('contacts', 'salt_bridge_contact',
+                        residue.amino_acid.name,
+                        salt_bridge.pos_to))
+        p.add(l1)
+        section.add(p)
 
         if salt_bridges:
             if wld.charge != mut.charge:
-                section.add(Text('contacts', 'salt_bridge_charge_differs'))
+                p = Paragraph()
+                p.add(Text('contacts', 'salt_bridge_charge_differs'))
+                section.add(p)
 
         return section
 
@@ -680,7 +726,7 @@ class StructureSectionFactory(SectionFactory):
         # any information.
         # TODO: It would be nicer if the condition were something like:
         #       `if no_structure`.
-        if len(section.elements) == 1:
+        if len(section.elements) == 0:
             section = self._process_secondary_structure(section)
         return section
 
@@ -1320,41 +1366,60 @@ class DomainsSectionFactory(SectionFactory):
         processed = []
         interpros = self._job.find_features(pos, 'INTERPRO')
         for interpro in interpros:
+            p1 = Paragraph()
+
             # Skip duplicate accession codes
             if interpro.metadata['ac_code'] in processed: continue
             processed.append(interpro.metadata['ac_code'])
 
-            section.add(Text('domains', 'hasdomain'))
+            p1.add(Text('domains', 'hasdomain'))
             url = url_base.format(interpro.metadata['ac_code'])
-            section.add(Link(interpro.metadata['ac_code'], url))
+            p1.add(FText(interpro.metadata['note'].title()))
+            p1.add(Link(interpro.metadata['ac_code'], url))
 
             if interpro.metadata['note'] == 'SH2 motif':
-                section.add(Text('domains', 'sh2'))
+                p1.add(Text('domains', 'sh2'))
 
             if 'Cadherin' in interpro.metadata['note']:
-                section.add(Text('domains', 'cadherin'))
+                p1.add(Text('domains', 'cadherin'))
 
             if 'Immunoglobulin' in interpro.metadata['note']:
-                section.add(Text('domains', 'immunoglobulin'))
+                p1.add(Text('domains', 'immunoglobulin'))
+            section.add(p1)
 
             # Process GO terms
             if interpro.metadata['go_terms']:
-                secion.add(Text('domains', 'go_intro'))
+                p2 = Paragraph()
+                p2.add(Text('domains', 'go_intro'))
+                section.add(p2)
 
                 parent_terms = []
+                p3 = Paragraph()
+                l1 = List()
                 for go_term in interpro.metadata['go_terms']:
-                    section.add(FText(go_term['name']))
-                    section.add(Link('', ''))
+                    p = Paragraph()
+                    p.add(FText(go_term['name'].title()))
                     url = url_base.format(go_term['id'])
-                    section.add(Link(go_term['id'], url))
-                    go_terms.extend(go_term['interesting_parents'])
+                    p.add(Link(go_term['id'], url))
+                    l1.add(p)
+                    parent_terms.extend(go_term['interesting_parents'])
+                p3.add(l1)
+                section.add(p3)
 
                 if parent_terms:
-                    section.add(Text('domains', 'go_parents'))
+                    p4 = Paragraph()
+                    p4.add(Text('domains', 'go_parents'))
+                    section.add(p4)
+
+                    p5 = Paragraph()
+                    l2 = List()
                     for parent_term in parent_terms:
-                        section.add(FText(parent_term['name']))
+                        p = Paragraph()
+                        p.add(FText(parent_term['name'].title()))
                         url = url_base.format(parent_term['id'])
-                        section.add(Link(parent_term['id'], url))
+                        p.add(Link(parent_term['id'], url))
+                        l2.add(p)
+                    section.add(l2)
         return section
 
     def _process_spatial(self, section):
@@ -1373,27 +1438,31 @@ class DomainsSectionFactory(SectionFactory):
 
         if touched_domains:
             for td in touched_domains:
+                p = Paragraph()
                 # Create the key for the report text.
                 if td not in ['activity', 'binding', 'inhibitor', 'regulator']:
                     td = 'other'
-                text_key = "{}_{}".format(res_function, touched_domain)
-                section.add(Text('domains', text_key))
+                text_key = "{}_{}".format(res_function, td)
+                p.add(Text('domains', text_key))
+                section.add(p)
         else:
             solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
+            p = Paragraph()
             if solvents:
                 if self._residue_is_buried(pos):
                     text_key = "buried_{}".format(res_function)
                 else:
                     text_key = "notburied_{}".format(res_function)
-                section.add(Text('domains', text_key))
+                p.add(Text('domains', text_key))
 
                 # XXX: Using first feature. See Issue #80
                 if solvents[0].source == 'reprof':
-                    section.add(Text('domains', 'reprof'))
+                    p.add(Text('domains', 'reprof'))
             else:
                 if res_function != 'unknown':
                     text_key = "nonsolvent_{}".format(res_function)
-                    section.add(Text('domains', text_key))
+                    p.add(Text('domains', text_key))
+            section.add(p)
         return section
 
     def _residue_is_buried(self, pos):
@@ -1801,16 +1870,26 @@ class ImagesSectionFactory(SectionFactory):
 
         images = self._job.get_images()
 
-        section.add(Image(images['overview.png']))
-        section.add(Text('images', 'overview'))
-        section.add(Image(images['grey.png']))
-        section.add(Text('images', 'grey'))
-        section.add(Image(images['zoom.png']))
-        section.add(Text('images', 'zoom'))
-        section.add(Image(images['zoom2.png']))
-        section.add(Text('images', 'zoom2'))
-        section.add(Image(images['zoom3.png']))
-        section.add(Text('images', 'zoom3'))
+        p1 = Paragraph()
+        p1.add(Image(images['overview.png']))
+        p1.add(Text('images', 'overview'))
+        p2 = Paragraph()
+        p2.add(Image(images['grey.png']))
+        p2.add(Text('images', 'grey'))
+        p3 = Paragraph()
+        p3.add(Image(images['zoom.png']))
+        p3.add(Text('images', 'zoom'))
+        p4 = Paragraph()
+        p4.add(Image(images['zoom2.png']))
+        p4.add(Text('images', 'zoom2'))
+        p5 = Paragraph()
+        p5.add(Image(images['zoom3.png']))
+        p5.add(Text('images', 'zoom3'))
+        section.add(p1)
+        section.add(p2)
+        section.add(p3)
+        section.add(p4)
+        section.add(p5)
 
         return section
 
@@ -1824,10 +1903,15 @@ class MoviesSectionFactory(SectionFactory):
 
         movies = self._job.get_movies()
 
-        section.add(Image(movies['turning.gif']))
-        section.add(Text('movies', 'turning'))
-        section.add(Image(movies['morphing.gif']))
-        section.add(Text('movies', 'morphing'))
+        p1 = Paragraph()
+        p1.add(Image(movies['turning.gif']))
+        p1.add(Text('movies', 'turning'))
+        p2 = Paragraph()
+        p2.add(Image(movies['morphing.gif']))
+        p2.add(Text('movies', 'morphing'))
+
+        section.add(p1)
+        section.add(p2)
 
         return section
 

@@ -129,7 +129,7 @@ class Storage(object):
 
         _log.info("Aggregating documents in '{}'".format(collection))
         cursor = self._db[collection].aggregate(stages)
-        return [d for d in cursor['result']]
+        return [d for d in cursor]
 
     def find(self, collection, selector):
         if self._db is None:
