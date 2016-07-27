@@ -3,7 +3,9 @@ class ReportRenderer(object):
     def render_report(self, report):
         rendered_sections = []
         for section in report.sections:
-            rendered_sections.append(section.render(self))
+            rs = section.render(self)
+            if not rs: continue
+            rendered_sections.append(rs)
         return rendered_sections
 
     def render_section(self, section):
@@ -20,7 +22,11 @@ class HtmlReportRenderer(ReportRenderer):
 
     def render_section(self, section):
         elements = super(self.__class__, self).render_section(section)
-        return '<h2>{}</h2>\n'.format(section.title) + '\n'.join(elements)
+
+        # Don't include empty sections
+        if not elements: return None
+
+        return '<h3>{}</h3>\n'.format(section.title) + '\n'.join(elements)
 
     def render_ftext(self, ftext_element):
         return u'<p>{}</p>'.format(ftext_element.text)

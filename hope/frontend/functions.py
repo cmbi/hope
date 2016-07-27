@@ -7,6 +7,9 @@ from hope.domain.models import Charge
 _log = logging.getLogger(__name__)
 
 
+# TODO: Integrate into new reporting properly
+
+
 def blosum62(res1_letter, res2_letter):
     if res1_letter is None or res2_letter is None:
         return None
@@ -15,9 +18,9 @@ def blosum62(res1_letter, res2_letter):
 
 def residue_by_profile(wildtype, features, profile_val):
     for f in features:
-        if f['mutant'] == wildtype.letter:
+        if f.metadata['mutant'] == wildtype.letter:
             continue
-        if f['score'] >= profile_val:
+        if f.metadata['score'] >= profile_val:
             return f['mutant']
     return None
 

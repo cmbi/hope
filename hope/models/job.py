@@ -56,7 +56,7 @@ class JobFactory(object):
 
         # Add SWU
         if method_data['best_blast_su']:
-            bh = BlastHit('swissprot', method_data['best_blast_pdb']['id'])
+            bh = BlastHit('swissprot', method_data['best_blast_su']['id'])
             job.set_blast_hit('swissprot', bh)
 
         job.set_images(report.get_stills())

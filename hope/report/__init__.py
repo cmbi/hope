@@ -53,6 +53,5 @@ class ReportGenerator(object):
         # the report for the given job.
         report = Report(job)
         for factory in section_factories:
-            if factory.is_required():
-                report.add_section(factory.make_section())
+            report.add_section(factory.make_section())
         return report.render(renderer)

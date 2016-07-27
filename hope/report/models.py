@@ -5,7 +5,7 @@ from itertools import chain, ifilter
 from ConfigParser import SafeConfigParser
 
 from hope.domain.models import aa_differ, get_aa_for_letter
-from hope.frontend.functions import blosum62
+from hope.frontend.functions import blosum62, residue_by_profile
 from hope.models.blast_hit import BlastHit
 
 
@@ -179,17 +179,6 @@ class SectionFactory(object):
     def __init__(self, job):
         self._job = job
 
-    def is_required(self):
-        """
-        Returns True if this section is required in the output; false
-        otherwise.
-
-        Some jobs will result in sections that contain no data, so those
-        sections shouldn't be shown in the report. By default it's assumed that
-        a section is required because some sections always have data.
-        """
-        return True
-
     def make_section(self, title):
         raise NotImplemented
 
@@ -232,6 +221,7 @@ class MethodSectionFactory(SectionFactory):
             if su_blast_hit:
                 section.add(Text('method', 'uniprot'))
                 section.add(SpLink(su_blast_hit.get_accession_code()))
+        section.add(Text('method', 'method'))
         return section
 
 
@@ -260,9 +250,9 @@ class AminoAcidSectionFactory(SectionFactory):
             elif mut.size > wld.size:
                 section.add(Text('amino_acid', 'bigger'))
 
-            section.add(
-                Text('amino_acid', 'charge', wld.charge.name, mut.charge.name)
-            )
+            if wld.charge != mut.charge:
+                section.add(Text('amino_acid', 'charge',
+                                 wld.charge.name, mut.charge.name))
 
             if wld.hydrophobicity.value != mut.hydrophobicity.value:
                 if wld.letter != 'G' or mut.letter != 'G':
@@ -281,12 +271,6 @@ class AminoAcidSectionFactory(SectionFactory):
 class ActiveSiteSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
-
-    def is_required(self):
-        # TODO: sequence source should be an enum
-        # XXX: Using first feature. See Issue #80
-        features = self._job.find_features(job.position, 'ACT_SITE')
-        return True if features else False
 
     def make_section(self):
         section = Section('Active Site')
@@ -411,8 +395,8 @@ class ContactsSectionFactory(SectionFactory):
             elif disulfide.source == 'uniprot':
                 section.add(Text('contacts', 'ss_bridge_uniprot'))
 
-        if aa_differ(wld, mut):
-            section.add(Text('contacts', 'aa_prop_differ'))
+            if aa_differ(wld, mut):
+              section.add(Text('contacts', 'aa_prop_differ'))
 
         return section
 
@@ -427,8 +411,9 @@ class ContactsSectionFactory(SectionFactory):
         if not ligands:
             ligands = self._job.find_features(pos - 1, 'LIGAND')
             ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
-            if aa_differ(wld, mut):
-                section.add(Text('contacts', 'ligand_neighbour'))
+            if len(ligands) > 0:
+                if aa_differ(wld, mut):
+                    section.add(Text('contacts', 'ligand_neighbour'))
         else:
             ligand = ligands[0]
             if ligand.source == 'whatif':
@@ -503,13 +488,13 @@ class ContactsSectionFactory(SectionFactory):
 
         # XXX: Using first feature. See Issue #80
         h_bonds = self._job.find_features(pos, 'HYDROGEN_BONDS')
-        h_bonds = ifilter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
-        h_bonds = ifilter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
-        h_bonds = ifilter(lambda x: x.pos_from == pos, h_bonds)
+        h_bonds = filter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
+        h_bonds = filter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
+        h_bonds = filter(lambda x: x.pos_from == pos, h_bonds)
 
-        if h_bonds:
-            h_bonds_valid = ifilter(lambda x: x.pos_to is not None, h_bonds)
-            if h_bonds_valid:
+        if len(h_bonds) > 0:
+            h_bonds_valid = filter(lambda x: x.pos_to is not None, h_bonds)
+            if len(h_bonds_valid) > 0:
                 section.add(Text('contacts', 'hbond'))
                 for h_bond in h_bonds_valid:
                     residue = self._job.get_residue(h_bond.pos_to)
@@ -565,8 +550,8 @@ class ContactsSectionFactory(SectionFactory):
         # TODO: Is it possible for a salt bridge to not start from the current
         #       residue but still be a feature on it?
         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
-        salt_bridges = ifilter(lambda x: x.pos_from == pos, salt_bridges)
-        salt_bridges = ifilter(lambda x: x.pos_to is not None, salt_bridges)
+        salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
+        salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
 
         if salt_bridges:
             section.add(Text('contacts', 'salt_bridge'))
@@ -1215,27 +1200,6 @@ class ConservationSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    def is_required(self):
-        pos = self._job.position
-        wld = self._job.wildtype
-        mut = self._job.mutant
-
-        hssp_profs = self._job.find_features(pos, 'PROFILE_HSSP')
-        hssp_prof_wt = None
-        for f in hssp_profs:
-            if f.metadata['mutant'] == wld.letter:
-                hssp_prof_wt = f
-                break
-
-        hssp_prof_mt = None
-        for f in hssp_profs:
-            if f.metadata['mutant'] == mut.letter:
-                hssp_prof_mt = f
-                break
-
-        return hssp_prof_wt is not None and \
-               not self._near_conserved_pos(90)
-
     def make_section(self):
         section = Section('Conservation')
 
@@ -1257,14 +1221,14 @@ class ConservationSectionFactory(SectionFactory):
                 break
 
         if hssp_prof_wt:
-            if hssp_prof_wt['score'] == 100:
+            if hssp_prof_wt.metadata['score'] == 100:
                 section.add(Text('conservation', 'conserved'))
 
                 if blosum62(wld.letter, mut.letter) > 0:
                     section.add(Text('conservation', 'conserved_mutantsimilar'))
                 else:
                     section.add(Text('conservation', 'conserved_mutantdifferent'))
-            elif hssp_prof_wt['score'] > 75:
+            elif hssp_prof_wt.metadata['score'] > 75:
                 section.add(Text('conservation', 'veryconserved'))
 
                 # XXX: Where does features come from? Bug in template too?
@@ -1274,15 +1238,15 @@ class ConservationSectionFactory(SectionFactory):
                     section.add(Text('conservation', 'veryconserved_similarmutantoccurs'))
                 else:
                     section.add(Text('conservation', 'veryconserved_mutantoccursnever'))
-            elif hssp_prof_wt['score'] < 50:
+            elif hssp_prof_wt.metadata['score'] < 50:
                 section.add(Text('conservation', 'notconserved'))
 
-                if hssp_prof_mt and hssp_prof_mt['score'] > 50:
+                if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 50:
                     section.add(Text('conservation', 'notconserved_mutantcommon'))
                 elif residue_by_profile(wld, hssp_profs, 50):
                     section.add(Text('conservation', 'notconserved_othermutantcommon'))
 
-                    if hssp_prof_mt and hssp_prof_mt['score'] > 0:
+                    if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
                         section.add(Text('conservation', 'notconserved_mutantoccurs'))
                     else:
                         rbp = residue_by_profile(wld, hssp_profs, 50)
@@ -1290,7 +1254,7 @@ class ConservationSectionFactory(SectionFactory):
                             section.add(Text('conservation', 'notconserved_similarmutantcommon'))
                         else:
                             section.add(Text('conservation', 'notconserved_differentmutantcommon'))
-                elif hssp_prof_mt and hssp_prof_mt['score'] > 0:
+                elif hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
                     section.add(Text('conservation', 'notconserved_mutantoccursinfrequent'))
                 else:
                     section.add(Text('conservation', 'notconserved_mutantoccursnever'))
@@ -1300,7 +1264,7 @@ class ConservationSectionFactory(SectionFactory):
                 section.add(Text('conservation', 'mediumconserved'))
 
                 # XXX: Where does features come from? Bug in template too?
-                if hssp_prof_mt and hssp_prof_mt['score'] > 0:
+                if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
                     section.add(Text('conservation', 'mediumconserved_mutantoccurs'))
                 elif residue_by_blosum62('PROFILE_HSSP', wld, features, 0):
                     section.add(Text('conservation', 'mediumconserved_similarmutant'))
@@ -1832,9 +1796,6 @@ class ImagesSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
 
-    def is_required(self):
-        return len(self._job.get_images()) > 0
-
     def make_section(self):
         section = Section("Images")
 
@@ -1857,9 +1818,6 @@ class ImagesSectionFactory(SectionFactory):
 class MoviesSectionFactory(SectionFactory):
     def __init__(self, job):
         super(self.__class__, self).__init__(job)
-
-    def is_required(self):
-        return len(self._job.get_movies()) > 0
 
     def make_section(self):
         section = Section("Movies")
