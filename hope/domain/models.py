@@ -10,6 +10,9 @@ __all__ = ['AminoAcid', 'Charge', 'Hydrophobicity']
 _log = logging.getLogger(__name__)
 
 
+# TODO: Move into hope/models
+
+
 Charge = Enum('Charge', 'POSITIVE NEGATIVE NEUTRAL')
 Hydrophobicity = Enum('Hydrophobicity', ' HYDROPHILIC NEUTRAL HYDROPHOBIC')
 AminoAcid = namedtuple('AminoAcid', ['code', 'letter', 'name', 'charge',

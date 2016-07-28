@@ -1,0 +1,176 @@
+from hope.report.elements import *
+
+class VariantsSectionFactory(object):
+    def __init__(self, job):
+        self._job = job
+
+    def make_section(self):
+        section = Section("Variants")
+
+        section = self._process_sequence_vars(section)
+        section = self._process_expasys(section)
+        section = self._process_splices(section)
+        section = self._process_mutagens(section)
+        section = self._process_conflicts(section)
+        section = self._process_unsure_residues(section)
+
+        return section
+
+    def _process_sequence_vars(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
+        variant = None
+        for f in variants:
+            if f['variation'] == mut.letter:
+                variant = f
+                break
+
+        if not variant:
+            for v in variants:
+                section.add(Text('variant', 'seq_var_non_matching'),
+                                 v['variation'])
+                if variant['note']:
+                    section.add(Text('variant', 'mutant_annotation'),
+                                     v['note'])
+                if variant['beg'] != variant['end']:
+                    section.add(Text('variant', 'larger_variant'))
+        else:
+            section.add(Text('variant', 'seq_var_matching'))
+            if variant['feature_id']:
+                url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant['feature_id']
+                section.add(Text('variant', 'see_expasy'))
+                section.add(Link(variant['feature_id'], url))
+            if variant['note']:
+                section.add(Text('variant', 'mutant_annotation'), v['note'])
+            if variant['beg'] != variant['end']:
+                section.add(Text('variant', 'larger_variant'))
+
+        return section
+
+    def _process_expasys(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        expasys = self._job.find_features(pos, 'EXPASY_VARIANT')
+        expasy = None
+        for f in expasys:
+            if f.metadata['variation'] == mut.letter:
+                expasy = f
+                break
+
+        if not expasy:
+            for v in expasys:
+                if not v.metadata['mutant']:
+                    section.add(Text('variant', 'non_match', 'missing'))
+                else:
+                    section.add(Text('variant', 'non_match', v.metadata['mutant'].name))
+
+                if variant.metadata['note']:
+                    section.add(Text('variant', 'mutant_annotation'), v.metadata['note'])
+                if variant.metadata['beg'] != variant.metadata['end']:
+                    section.add(Text('variant', 'larger_variant'))
+        else:
+            if expasy.metadata['note'] == '':
+                section.add(Text('variant', 'mutant_matches_variant',
+                                 'undefined effect'))
+            else:
+                section.add(Text('variant', 'mutant_matches_variant',
+                                 expasy.metadata['note']))
+
+            url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + expasy.metadata['feature_id']
+            section.add(Text('variant', 'see_expasy'))
+            section.add(Link(expasy.metadata['feature_id'], url))
+
+            if expasy.metadata['severity'] == 'UNCLASSIFIED':
+                section.add(Text('variant', 'severity_unknown'))
+            else:
+                section.add(Text('variant', 'severity', expasy.metadata['severity']))
+
+            if expasy.pos_beg != expasy.pos_end:
+                section.add(Text('variant', 'larger_variant'))
+        return section
+
+    def _process_splices(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        splices = self._job.find_features(pos, 'EXPASY_VARIANT')
+
+        if splices:
+            section.add(Text('variant', 'splice'))
+            for splice in splices:
+                section.add(String(splice.metadata['note']))
+        return section
+
+    def _process_mutagens(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        mutagens = self._job.find_features(pos, 'MUTAGEN')
+        mutagen = None
+        for f in mutagens:
+            if f['variation'] == mut.letter:
+                mutagen = f
+                break
+
+        if not mutagen:
+            for m in mutagens:
+                section.add(Text('variant', 'mutagen_non_matching',
+                                 m.metadata['variation'], m.metadata['note']))
+        else:
+            section.add(Text('variant', 'mutagen_matching', mutagen.metadata['note']))
+        return section
+
+    def _process_conflicts(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
+        conflict = None
+        for f in conflicts:
+            if f.metadata['variation'] == mut.letter:
+                conflict = f
+                break
+
+        if not conflict:
+            for c in conflicts:
+                if v.metadata['mutant'] == '':
+                    section.add(Text('variant', 'mutant_unmappable'))
+
+                    if v.metadata['references']:
+                        url = 'http://dx.doi.org/' + v['references']
+                        section.add(String('DOI:'))
+                        section.add(Link(v['references'], url))
+
+                    if c.pos_beg != c.pos_end:
+                        section.add(Text('variant', 'larger_variant'))
+        else:
+            section.add(Text('variant', 'mutant_matches_conflict'),
+                             conflict.metadata['note'])
+            if v.metadata['references']:
+                url = 'http://dx.doi.org/' + v.metadata['references']
+                section.add(String('DOI:'))
+                section.add(Link(v['references'], url))
+
+            if c.pos_beg != c.pos_end:
+                section.add(Text('variant', 'larger_variant'))
+
+        return section
+
+    def _process_unsure_residues(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
+
+        # XXX: Using first feature. See Issue #80
+        u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')
+        if u_residues:
+            section.add(Text('variant', 'unsure', u_residues[0].metadata['note']))
+        return section
