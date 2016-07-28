@@ -21,6 +21,7 @@ class ReportGenerator(object):
         section_factories = []
         section_factories.append(MethodSectionFactory(job))
         section_factories.append(AminoAcidSectionFactory(job))
+        section_factories.append(ActiveSiteSectionFactory(job))
         section_factories.append(ContactsSectionFactory(job))
         section_factories.append(StructureSectionFactory(job))
         section_factories.append(VariantsSectionFactory(job))
