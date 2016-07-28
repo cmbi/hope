@@ -4,7 +4,7 @@ import logging
 from itertools import chain, ifilter
 from ConfigParser import SafeConfigParser
 
-from hope.domain.models import aa_differ, get_aa_for_letter
+from hope.domain.models import Charge, Hydrophobicity, aa_differ, get_aa_for_letter
 from hope.frontend.functions import blosum62, residue_by_profile
 from hope.models.blast_hit import BlastHit
 
@@ -924,7 +924,7 @@ class StructureSectionFactory(SectionFactory):
         # XXX: Using first feature. See Issue #80
         top_domains = self._job.find_features(pos, 'TOPO_DOM')
         if top_domains:
-            note = top_domains[0]['note']
+            note = top_domains[0].metadata['note']
             if aa_differ(wld, mut) and \
                note not in ['Cytoplasmic', 'Extracellular']:
                 section.add(Text('structure', 'repeated', note))
@@ -1124,39 +1124,39 @@ class VariantsSectionFactory(SectionFactory):
         expasys = self._job.find_features(pos, 'EXPASY_VARIANT')
         expasy = None
         for f in expasys:
-            if f['variation'] == mut.letter:
+            if f.metadata['variation'] == mut.letter:
                 expasy = f
                 break
 
         if not expasy:
             for v in expasys:
-                if not v['mutant']:
+                if not v.metadata['mutant']:
                     section.add(Text('variant', 'non_match', 'missing'))
                 else:
-                    section.add(Text('variant', 'non_match', v['mutant'].name))
+                    section.add(Text('variant', 'non_match', v.metadata['mutant'].name))
 
-                if variant['note']:
-                    section.add(Text('variant', 'mutant_annotation'), v['note'])
-                if variant['beg'] != variant['end']:
+                if variant.metadata['note']:
+                    section.add(Text('variant', 'mutant_annotation'), v.metadata['note'])
+                if variant.metadata['beg'] != variant.metadata['end']:
                     section.add(Text('variant', 'larger_variant'))
         else:
-            if expasy['note'] == '':
+            if expasy.metadata['note'] == '':
                 section.add(Text('variant', 'mutant_matches_variant',
                                  'undefined effect'))
             else:
                 section.add(Text('variant', 'mutant_matches_variant',
-                                 expasy['note']))
+                                 expasy.metadata['note']))
 
-            url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant['feature_id']
+            url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + expasy.metadata['feature_id']
             section.add(Text('variant', 'see_expasy'))
-            section.add(Link(variant['feature_id'], url))
+            section.add(Link(expasy.metadata['feature_id'], url))
 
-            if expasy['severity'] == 'UNCLASSIFIED':
+            if expasy.metadata['severity'] == 'UNCLASSIFIED':
                 section.add(Text('variant', 'severity_unknown'))
             else:
-                section.add(Text('variant', 'severity', expasy['severity']))
+                section.add(Text('variant', 'severity', expasy.metadata['severity']))
 
-            if expasy['beg'] != expasy['end']:
+            if expasy.pos_beg != expasy.pos_end:
                 section.add(Text('variant', 'larger_variant'))
         return section
 
@@ -1170,7 +1170,7 @@ class VariantsSectionFactory(SectionFactory):
         if splices:
             section.add(Text('variant', 'splice'))
             for splice in splices:
-                setion.add(FText(splice['note']))
+                section.add(FText(splice.metadata['note']))
         return section
 
     def _process_mutagens(self, section):
@@ -1188,9 +1188,9 @@ class VariantsSectionFactory(SectionFactory):
         if not mutagen:
             for m in mutagens:
                 section.add(Text('variant', 'mutagen_non_matching',
-                                 m['variation'], m['note']))
+                                 m.metadata['variation'], m.metadata['note']))
         else:
-            section.add(Text('variant', 'mutagen_matching', mutagen['note']))
+            section.add(Text('variant', 'mutagen_matching', mutagen.metadata['note']))
         return section
 
     def _process_conflicts(self, section):
@@ -1201,31 +1201,31 @@ class VariantsSectionFactory(SectionFactory):
         conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
         conflict = None
         for f in conflicts:
-            if f['variation'] == mut.letter:
+            if f.metadata['variation'] == mut.letter:
                 conflict = f
                 break
 
         if not conflict:
             for c in conflicts:
-                if v['mutant'] == '':
+                if v.metadata['mutant'] == '':
                     section.add(Text('variant', 'mutant_unmappable'))
 
-                    if v['references']:
+                    if v.metadata['references']:
                         url = 'http://dx.doi.org/' + v['references']
                         section.add(FText('DOI:'))
                         section.add(Link(v['references'], url))
 
-                    if c['beg'] != c['end']:
+                    if c.pos_beg != c.pos_end:
                         section.add(Text('variant', 'larger_variant'))
         else:
             section.add(Text('variant', 'mutant_matches_conflict'),
-                             conflict['note'])
-            if v['references']:
-                url = 'http://dx.doi.org/' + v['references']
+                             conflict.metadata['note'])
+            if v.metadata['references']:
+                url = 'http://dx.doi.org/' + v.metadata['references']
                 section.add(FText('DOI:'))
                 section.add(Link(v['references'], url))
 
-            if c['beg'] != c['end']:
+            if c.pos_beg != c.pos_end:
                 section.add(Text('variant', 'larger_variant'))
 
         return section
@@ -1238,7 +1238,7 @@ class VariantsSectionFactory(SectionFactory):
         # XXX: Using first feature. See Issue #80
         u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')
         if u_residues:
-            section.add(Text('variant', 'unsure', u_residues[0]['note']))
+            section.add(Text('variant', 'unsure', u_residues[0].metadata['note']))
         return section
 
 
@@ -1870,26 +1870,27 @@ class ImagesSectionFactory(SectionFactory):
 
         images = self._job.get_images()
 
-        p1 = Paragraph()
-        p1.add(Image(images['overview.png']))
-        p1.add(Text('images', 'overview'))
-        p2 = Paragraph()
-        p2.add(Image(images['grey.png']))
-        p2.add(Text('images', 'grey'))
-        p3 = Paragraph()
-        p3.add(Image(images['zoom.png']))
-        p3.add(Text('images', 'zoom'))
-        p4 = Paragraph()
-        p4.add(Image(images['zoom2.png']))
-        p4.add(Text('images', 'zoom2'))
-        p5 = Paragraph()
-        p5.add(Image(images['zoom3.png']))
-        p5.add(Text('images', 'zoom3'))
-        section.add(p1)
-        section.add(p2)
-        section.add(p3)
-        section.add(p4)
-        section.add(p5)
+        if images:
+            p1 = Paragraph()
+            p1.add(Image(images['overview.png']))
+            p1.add(Text('images', 'overview'))
+            p2 = Paragraph()
+            p2.add(Image(images['grey.png']))
+            p2.add(Text('images', 'grey'))
+            p3 = Paragraph()
+            p3.add(Image(images['zoom.png']))
+            p3.add(Text('images', 'zoom'))
+            p4 = Paragraph()
+            p4.add(Image(images['zoom2.png']))
+            p4.add(Text('images', 'zoom2'))
+            p5 = Paragraph()
+            p5.add(Image(images['zoom3.png']))
+            p5.add(Text('images', 'zoom3'))
+            section.add(p1)
+            section.add(p2)
+            section.add(p3)
+            section.add(p4)
+            section.add(p5)
 
         return section
 
@@ -1903,15 +1904,15 @@ class MoviesSectionFactory(SectionFactory):
 
         movies = self._job.get_movies()
 
-        p1 = Paragraph()
-        p1.add(Image(movies['turning.gif']))
-        p1.add(Text('movies', 'turning'))
-        p2 = Paragraph()
-        p2.add(Image(movies['morphing.gif']))
-        p2.add(Text('movies', 'morphing'))
-
-        section.add(p1)
-        section.add(p2)
+        if movies:
+            p1 = Paragraph()
+            p1.add(Image(movies['turning.gif']))
+            p1.add(Text('movies', 'turning'))
+            p2 = Paragraph()
+            p2.add(Image(movies['morphing.gif']))
+            p2.add(Text('movies', 'morphing'))
+            section.add(p1)
+            section.add(p2)
 
         return section
 
