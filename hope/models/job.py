@@ -130,12 +130,7 @@ class Job(object):
         self._movies = movies
 
     def get_images(self):
-        stills = {
-            still.rsplit('_')[-1]: os.path.join(
-                os.path.basename(os.path.dirname(still)),
-                os.path.basename(still))
-            for still in self._stills}
-        return stills
+        return self._stills
 
     def get_movies(self):
         movies = {

@@ -9,6 +9,8 @@ class ImagesSectionFactory(object):
 
         images = self._job.get_images()
 
+        print images
+
         if images:
             p1 = Paragraph()
             p1.add(Image(images['overview.png']))

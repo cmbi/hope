@@ -32,7 +32,7 @@ class TestRenderer(BaseRenderer):
         return {'type': 'text', 'text': ftext_element.text}
 
     def render_image(self, image_element):
-        return {'type': 'image', 'image': image_element.uri}
+        return {'type': 'image', 'uri': image_element.uri}
 
     def render_link(self, link_element):
         return {'type': 'link', 'text': link_element.text, 'url': link_element.url}
