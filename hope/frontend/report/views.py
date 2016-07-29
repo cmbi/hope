@@ -10,7 +10,7 @@ from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
-from hope.domain.report import create_report, recreate_report, get_status
+from hope.controllers.report import create_report, recreate_report, get_status
 from hope.frontend.report.models import Report
 from hope.frontend.dashboard.forms import InputForm
 

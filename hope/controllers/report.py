@@ -11,9 +11,6 @@ from hope.domain.fasta import parse_sequence
 _log = logging.getLogger(__name__)
 
 
-# TODO: Move to a controller
-
-
 def create_report(sequence, position, mutant):
 
     if sequence.startswith('>'):
