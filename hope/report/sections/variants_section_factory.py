@@ -24,29 +24,33 @@ class VariantsSectionFactory(object):
         variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
         variant = None
         for f in variants:
-            if f['variation'] == mut.letter:
+            if f.metadata['variation'] == mut.letter:
                 variant = f
                 break
 
+        p1 = Paragraph()
         if not variant:
             for v in variants:
-                section.add(Text('variant', 'seq_var_non_matching'),
-                                 v['variation'])
-                if variant['note']:
-                    section.add(Text('variant', 'mutant_annotation'),
+                p1.add(Text('variant', 'seq_var_non_matching'),
+                                 v.metadata['variation'])
+                if variant.metadata['note']:
+                    p1.add(Text('variant', 'mutant_annotation'),
                                      v['note'])
-                if variant['beg'] != variant['end']:
-                    section.add(Text('variant', 'larger_variant'))
+                if variant.pos_beg != variant.pos_end:
+                    p1.add(Text('variant', 'larger_variant'))
         else:
-            section.add(Text('variant', 'seq_var_matching'))
-            if variant['feature_id']:
-                url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant['feature_id']
-                section.add(Text('variant', 'see_expasy'))
-                section.add(Link(variant['feature_id'], url))
-            if variant['note']:
-                section.add(Text('variant', 'mutant_annotation'), v['note'])
-            if variant['beg'] != variant['end']:
-                section.add(Text('variant', 'larger_variant'))
+            p1.add(Text('variant', 'seq_var_matching'))
+            if variant.metadata['feature_id']:
+                url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant.metadata['feature_id']
+                p1.add(Text('variant', 'see_expasy'))
+                p1.add(Link(variant.metadata['feature_id'], url))
+            if variant.metadata['note']:
+                p1.add(Text('variant', 'mutant_annotation',
+                                 variant.metadata['note']))
+            if variant.pos_beg != variant.pos_end:
+                p1.add(Text('variant', 'larger_variant'))
+
+        section.add(p1)
 
         return section
 
