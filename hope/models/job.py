@@ -133,12 +133,7 @@ class Job(object):
         return self._stills
 
     def get_movies(self):
-        movies = {
-            movie.rsplit('_')[-1]: os.path.join(
-                os.path.basename(os.path.dirname(movie)),
-                os.path.basename(movie))
-            for movie in self._movies}
-        return movies
+        return self._movies
 
 
 class Sequence(object):

@@ -6,10 +6,9 @@ from hope.report.sections import ImagesSectionFactory
 from hope.report.renderers import TestRenderer
 
 
-def test_make_section_has_active_site():
+def test_make_section_has_images():
     """
-    Tests that the active site section is correct when the mutation is in an
-    active site.
+    Tests that the images section is correct when there are images to display.
     """
     job = Job('ABCDEFG', 5, 'P')
     images = {
@@ -24,9 +23,6 @@ def test_make_section_has_active_site():
     factory = ImagesSectionFactory(job)
     section = factory.make_section()
     output = section.render(TestRenderer())
-
-    import pprint
-    #pprint.pprint(output)
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Images')
