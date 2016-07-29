@@ -22,9 +22,9 @@ class AminoAcidSectionFactory(object):
         section.add(p2)
 
         p3 = Paragraph()
-        p3.add(Image('images/aa/' + wld.code + '.jpg'))
+        p3.add(Image('images/aa/' + wld.code.lower() + '.jpg'))
         p3.add(Image('images/mutation_arrow.jpg'))
-        p3.add(Image('images/aa/' + mut.code + '.jpg'))
+        p3.add(Image('images/aa/' + mut.code.lower() + '.jpg'))
         section.add(p3)
 
         p4 = Paragraph()
