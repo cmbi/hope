@@ -29,7 +29,7 @@ class TestRenderer(BaseRenderer):
         return {'type': 'text', 'text': text_element.text}
 
     def render_string(self, string_element):
-        return {'type': 'text', 'text': ftext_element.text}
+        return {'type': 'text', 'text': string_element.text}
 
     def render_image(self, image_element):
         return {'type': 'image', 'uri': image_element.uri}
