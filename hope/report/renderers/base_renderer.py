@@ -20,3 +20,9 @@ class BaseRenderer(object):
         for element in paragraph.elements:
             rendered_elements.append(element.render(self))
         return rendered_elements
+
+    def render_list(self, list_):
+        rendered_elements = []
+        for element in list_.elements:
+            rendered_elements.append(element.render(self))
+        return rendered_elements

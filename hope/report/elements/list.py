@@ -1,13 +1,14 @@
 class List(object):
     def __init__(self):
-        self._items = []
+        self._elements = []
 
     @property
-    def items(self):
-        return self._items
+    def elements(self):
+        return self._elements
 
-    def add(self, item):
-        self._items.append(item)
+    def add(self, element):
+        assert hasattr(element, 'render') # TODO: Ducktyping
+        self._elements.append(element)
 
     def render(self, renderer):
         return renderer.render_list(self)

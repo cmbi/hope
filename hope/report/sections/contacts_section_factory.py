@@ -212,16 +212,15 @@ class ContactsSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        # XXX: Using first feature. See Issue #80
         h_bonds = self._job.find_features(pos, 'HYDROGEN_BOND')
         h_bonds = filter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
         h_bonds = filter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
         h_bonds = filter(lambda x: x.pos_from == pos, h_bonds)
 
-        if h_bonds > 0:
-            p1 = Paragraph()
+        if h_bonds:
             h_bonds_valid = filter(lambda x: x.pos_to is not None, h_bonds)
-            if h_bonds_valid > 0:
+            if h_bonds_valid:
+                p1 = Paragraph()
                 p1.add(Text('contacts', 'hbond'))
                 l1 = List()
                 for h_bond in h_bonds_valid:
@@ -231,8 +230,6 @@ class ContactsSectionFactory(object):
                 p1.add(l1)
                 section.add(p1)
 
-            # TODO: The below text is shown even in cases where the
-            # hydrogenbonds are considered invalid. Is this correct?
             if wld.size != mut.size:
                 p = Paragraph()
                 p.add(Text('contacts', 'hbond_size_differs'))

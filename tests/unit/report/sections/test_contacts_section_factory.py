@@ -1,14 +1,11 @@
 from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
-from hope.models import BlastHit, Job, PointFeature
+from hope.models import BlastHit, ContactFeature, Job, PointFeature
 from hope.report.elements import Section
 from hope.report.sections import ContactsSectionFactory
 from hope.report.renderers import TestRenderer
 
-
-#def test_process_metal_contacts_none()
-#def test_process_metal_contacts_single()
 
 def test_process_metal_contacts_multiple():
     """
@@ -59,3 +56,47 @@ def test_process_metal_contacts_only_neighbour():
     eq_(len(output['elements']), 1)
     p = output['elements'][0]
     ok_('affected by the mutation in its vicinity' in p['elements'][0]['text'])
+
+
+def test_process_hydrogen_bonds_none():
+    """
+    Tests that the section is empty when there are no hydrogen bonds.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_hydrogen_bonds(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 0)
+
+
+def test_process_hydrogen_bonds_multiple():
+    """
+    Tests that the section is correct when there are multiple hydrogen bonds.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    c1 = ContactFeature('HYDROGEN_BOND', 'whatif', 5, 6)
+    c1.metadata['score'] = 3.5
+    c1.metadata['note'] = ''
+    user_sequence.add_feature(c1)
+    c2 = ContactFeature('HYDROGEN_BOND', 'whatif', 5, 7)
+    c2.metadata['score'] = 3.0
+    c2.metadata['note'] = ''
+    user_sequence.add_feature(c2)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_hydrogen_bonds(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 3)
+    p = output['elements'][0]
+    ok_('forms a hydrogen bond with' in p['elements'][0]['text'])
+    l = p['elements'][1]
+    eq_(len(l['elements']), 2)
+
+    eq_('Phenylalanine at position 6', l['elements'][0]['text'])
+    eq_('Glycine at position 7', l['elements'][1]['text'])

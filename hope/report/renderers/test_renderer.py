@@ -1,6 +1,8 @@
 from hope.report.renderers import BaseRenderer
 
 
+# TODO: docstrings
+
 class TestRenderer(BaseRenderer):
     """
     Renders the report in a ??? to aid testing.
@@ -19,11 +21,16 @@ class TestRenderer(BaseRenderer):
 
     def render_section(self, section):
         elements = super(self.__class__, self).render_section(section)
-        return {'type': 'section', 'title': section.title, 'elements': elements}
+        return {'type': 'section', 'title': section.title,
+                'elements': elements}
 
     def render_paragraph(self, paragraph):
         elements = super(self.__class__, self).render_paragraph(paragraph)
         return {'type': 'paragraph', 'elements': elements}
+
+    def render_list(self, list_element):
+        elements = super(self.__class__, self).render_list(list_element)
+        return {'type': 'list', 'elements': elements}
 
     def render_text(self, text_element):
         return {'type': 'text', 'text': text_element.text}
@@ -35,8 +42,5 @@ class TestRenderer(BaseRenderer):
         return {'type': 'image', 'uri': image_element.uri}
 
     def render_link(self, link_element):
-        return {'type': 'link', 'text': link_element.text, 'url': link_element.url}
-
-    def render_list(self, list_element):
-        return {'type': 'list', 'items': list_element.items}
-
+        return {'type': 'link', 'text': link_element.text,
+                'url': link_element.url}

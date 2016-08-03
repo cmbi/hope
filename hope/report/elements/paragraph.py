@@ -12,4 +12,3 @@ class Paragraph(object):
 
     def render(self, renderer):
         return renderer.render_paragraph(self)
-
