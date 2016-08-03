@@ -40,7 +40,9 @@ class StructureSectionFactory(object):
         active_sites.extend(self._job.find_features(pos + 1, 'ACT_SITE'))
         if active_sites:
             if aa_differ(wld, mut):
-                section.add(Text('structure', 'active_site'))
+                p = Paragraph()
+                p.add(Text('structure', 'active_site'))
+                section.add(p)
         return section
 
     def _process_transmembrane_domains(self, section):
