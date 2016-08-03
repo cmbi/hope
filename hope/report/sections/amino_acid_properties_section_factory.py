@@ -1,5 +1,10 @@
+import logging
+
 from hope.report.elements import *
 from hope.domain.models import aa_differ, Charge
+
+
+_log = logging.getLogger(__name__)
 
 
 class AminoAcidPropertiesSectionFactory(object):
@@ -153,7 +158,7 @@ class AminoAcidPropertiesSectionFactory(object):
         pao_feature = paos[0] if paos else None
 
         if pao_feature:
-            accessibility = pao_feature['score']
+            accessibility = pao_feature.metadata['score']
 
             if amino_acid.code in ['ALA', 'GLY']:
                 return accessibility <= 4.5

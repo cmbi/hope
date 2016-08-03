@@ -1,5 +1,7 @@
 import itertools
 
+from hope.frontend.functions import (blosum62, residue_by_profile,
+                                     residue_by_blosum62)
 from hope.report.elements import *
 
 
@@ -57,7 +59,7 @@ class ConservationSectionFactory(object):
                         section.add(Text('conservation', 'notconserved_mutantoccurs'))
                     else:
                         rbp = residue_by_profile(wld, hssp_profs, 50)
-                        if blosum62(rbp.letter, mut.letter) > 0:
+                        if blosum62(rbp, mut.letter) > 0:
                             section.add(Text('conservation', 'notconserved_similarmutantcommon'))
                         else:
                             section.add(Text('conservation', 'notconserved_differentmutantcommon'))

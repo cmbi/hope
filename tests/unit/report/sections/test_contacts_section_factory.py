@@ -1,0 +1,61 @@
+from mock import MagicMock
+from nose.tools import eq_, ok_, raises
+
+from hope.models import BlastHit, Job, PointFeature
+from hope.report.elements import Section
+from hope.report.sections import ContactsSectionFactory
+from hope.report.renderers import TestRenderer
+
+
+#def test_process_metal_contacts_none()
+#def test_process_metal_contacts_single()
+
+def test_process_metal_contacts_multiple():
+    """
+    Tests that the section contains the correct output when processing multiple
+    metal contacts on the mutated residue.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = PointFeature('METAL', 'uniprot', 5)
+    p1.metadata['note'] = 'Copper 3'
+    p2 = PointFeature('METAL', 'uniprot', 5)
+    p2.metadata['note'] = 'Magnesium'
+    user_sequence.add_feature(p1)
+    user_sequence.add_feature(p2)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_metal_contacts(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 2)
+    p1 = output['elements'][0]
+    eq_(len(p1['elements']), 6)
+    p2 = output['elements'][1]
+    eq_(len(p2['elements']), 6)
+
+    ok_('Copper 3' in p1['elements'][2]['text'])
+    ok_('Because the negative charge is lost' in p1['elements'][5]['text'])
+    ok_('Magnesium' in p2['elements'][2]['text'])
+    ok_('Because the negative charge is lost' in p2['elements'][5]['text'])
+
+
+def test_process_metal_contacts_only_neighbour():
+    """
+    Tests that the section contains the correct output when processing a
+    single neighbour contact.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = PointFeature('METAL', 'uniprot', 4)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_metal_contacts(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    ok_('affected by the mutation in its vicinity' in p['elements'][0]['text'])

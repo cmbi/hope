@@ -142,7 +142,9 @@ class StructureSectionFactory(object):
         domains = self._job.find_features(pos, 'DOMAIN')
         if domains and aa_differ(wld, mut):
             section.add(Text('structure', 'domain'))
-            section.add(List([d.metadata['note'] for d in domains]))
+            l = List()
+            map(lambda d: l.add(String(d.metadata['note'])), domains)
+            section.add(l)
             section.add(Text('structure', 'domain_props'))
         return section
 

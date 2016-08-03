@@ -21,25 +21,25 @@ def residue_by_profile(wildtype, features, profile_val):
         if f.metadata['mutant'] == wildtype.letter:
             continue
         if f.metadata['score'] >= profile_val:
-            return f['mutant']
+            return f.metadata['mutant']
     return None
 
 
 def residue_by_blosum62(type_, wildtype, features, blosum62_val):
     fs = get_features(type_, features)
     for f in fs:
-        if f['mutant'] == wildtype.letter or \
-           f['mutant'] == 'U' or \
-           f['mutant'] == 'O':
+        if f.metadata['mutant'] == wildtype.letter or \
+           f.metadata['mutant'] == 'U' or \
+           f.metadata['mutant'] == 'O':
             continue
-        score = blosum62(f['mutant'], wildtype.letter)
+        score = blosum62(f.metadata['mutant'], wildtype.letter)
         if score > blosum62_val:
             return True
     return False
 
 
 def get_features(type_, features):
-    features = filter(lambda f: f['type_'] == type_, features)
+    features = filter(lambda f: f.feature_type == type_, features)
     return features
 
 

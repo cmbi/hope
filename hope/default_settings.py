@@ -47,7 +47,7 @@ MONGODB_DB_NAME = 'hope'
 # Service URLs
 ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
-GO_URL = 'http://www.ebi.ac.uk/ontology-lookup/OntologyQuery.wsdl'
+GO_URL = 'http://www.ebi.ac.uk/ols/v2/OntologyQuery.wsdl'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'

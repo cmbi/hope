@@ -1,5 +1,6 @@
 from hope.report.elements import *
-from hope.domain.models import aa_differ
+from hope.domain.models import aa_differ, Charge
+
 
 class ContactsSectionFactory(object):
     def __init__(self, job):
@@ -23,73 +24,75 @@ class ContactsSectionFactory(object):
     def _process_metal_contacts(self, section):
         pos = self._job.position
 
-        # XXX: Using first feature. See Issue #80
         metals = self._job.find_features(pos, 'METAL')
-        ca_binds = self._job.find_features(pos, 'CA_BIND')
-        cm_contacts = self._job.find_features(pos, 'CYSTEINE_METAL_CONTACT')
+        metals.extend(self._job.find_features(pos, 'CA_BIND'))
+        metals.extend(self._job.find_features(pos, 'CYSTEINE_METAL_CONTACT'))
 
         # TODO: Not the most elegant; probably not fast either.
-        if not metals and not ca_binds and not cm_contacts:
+        if not metals:
             if self._job.find_features(pos - 1, 'METAL') or \
                self._job.find_features(pos + 1, 'METAL') or \
                self._job.find_features(pos - 1, 'CA_BIND') or \
                self._job.find_features(pos + 1, 'CA_BIND') or \
                self._job.find_features(pos - 1, 'CYSTEINE_METAL_CONTACT') or \
                self._job.find_features(pos + 1, 'CYSTEINE_METAL_CONTACT'):
-                section.add(Text('contacts', 'metal_neighbour'))
+                p = Paragraph()
+                p.add(Text('contacts', 'metal_neighbour'))
+                section.add(p)
         else:
-            if ca_binds:
-                note = "Calcium"
-            elif cm_contacts:
-                note = cm_contacts[0].metadata['note']
-            elif metals:
-                note = metals[0].metadata['note']
-            else:
-                note = "unspecified metal"
+            for metal in metals:
+                p = Paragraph()
+                if metal.feature_type == 'CA_BIND':
+                    note = 'Calcium'
+                elif metal.feature_type == 'CYSTEINE_METAL_CONTACT':
+                    note = metal.metadata['note']
+                    p.add(Text('contacts', 'cysteine_metal', note))
+                elif metal.feature_type == 'METAL':
+                    note = metal.metadata['note']
+                    if metal.source == 'whatif':
+                        if metal.metadata['score'] > 0.24:
+                            p.add(Text('contacts', 'metal_whatif'))
+                    elif metal.source == 'uniprot':
+                        p.add(Text('contacts', 'metal_uniprot'))
+                else:
+                    note = 'unspecified metal'
 
-            if cm_contacts:
-                section.add(Text('contacts', 'cysteine_metal', note))
-            elif metals:
-                if metals[0].source == 'whatif':
-                    if metals[0].metadata['score'] > 0.24:
-                        section.add(Text('contacts', 'metal_whatif'))
-                elif metals[0].source == 'uniprot':
-                    section.add(Text('contacts', 'metal_uniprot'))
+                wld = self._job.wildtype
+                mut = self._job.mutant
 
-            wld = self._job.wildtype
-            mut = self._job.mutant
+                if wld.size != mut.size:
+                    # TODO: This is duplicated from amino_acid.
+                    if mut.size < wld.size:
+                        p.add(Text('amino_acid', 'smaller'))
+                    elif mut.size > wld.size:
+                        p.add(Text('amino_acid', 'bigger'))
+                    p.add(Text('contacts', 'metal_size_differs', note))
 
-            if wld.size != mut.size:
-                # TODO: This is duplicated from amino_acid.
-                if mut.size < wld.size:
-                    section.add(Text('amino_acid', 'smaller'))
-                elif mut.size > wld.size:
-                    section.add(Text('amino_acid', 'bigger'))
-                section.add(Text('contacts', 'metal_size_differs', note))
+                if wld.charge != mut.charge:
+                    p.add(Text('contacts', 'charges_differ', note))
+                    p.add(Text('amino_acid', 'charge', wld.charge.name,
+                                     mut.charge.name))
+                    if wld.charge == Charge.NEGATIVE:
+                        if mut.charge == Charge.NEUTRAL:
+                            p.add(Text('contacts', 'lost_negative_charge',
+                                             note))
+                        else:
+                            p.add(Text('contacts', 'intro_positive_charge',
+                                             note))
+                    elif wld.charge == Charge.NEUTRAL:
+                        if mut.charge == Charge.NEGATIVE:
+                            p.add(Text('contacts', 'disturb_interaction',
+                                             note))
+                        else:
+                            p.add(Text('contacts', 'intro_positive_charge',
+                                             note))
+                    elif wld.charge == Charge.POSITIVE:
+                        p.add(Text('contacts', 'disturb_interaction', note))
 
-            if wld.charge != mut.charge:
-                section.add(Text('contacts', 'charges_differ', note))
-                section.add(Text('amino_acid', 'charge', wld.charge.name,
-                                 mut.charge.name))
-                if wld.charge == Charge.NEGATIVE:
-                    if mut.charge == Charge.NEUTRAL:
-                        section.add(Text('contacts', 'lost_negative_charge',
-                                         note))
-                    else:
-                        section.add(Text('contacts', 'intro_positive_charge',
-                                         note))
-                elif wld.charge == Charge.NEUTRAL:
-                    if mut.charge == Charge.NEGATIVE:
-                        section.add(Text('contacts', 'disturb_interaction',
-                                         note))
-                    else:
-                        section.add(Text('contacts', 'intro_positive_charge',
-                                         note))
-                elif wld.charge == Charge.POSITIVE:
-                    section.add(Text('contacts', 'disturb_interaction', note))
+                if wld.code == 'Cys' and 'iron' in note:
+                    p.add(Text('contacts', 'fes_disturbed'))
 
-            if wld.code == 'Cys' and 'iron' in note:
-                section.add(Text('contacts', 'fes_disturbed'))
+                section.add(p)
 
         return section
 
@@ -112,7 +115,7 @@ class ContactsSectionFactory(object):
         else:
             # XXX: The source of the feature matters. Due to issue #80 we may
             # not be selecting the most optimal.
-            disulfide = disulfide[0]
+            disulfide = disulfides[0]
             if disulfide.source == 'whatif':
                 section.add(Text('contacts', 'ss_bridge_whatif'))
             elif disulfide.source == 'uniprot':
