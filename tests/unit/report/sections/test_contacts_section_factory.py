@@ -1,3 +1,6 @@
+import codecs
+from ConfigParser import SafeConfigParser
+
 from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
@@ -5,6 +8,13 @@ from hope.models import BlastHit, ContactFeature, Job, PointFeature
 from hope.report.elements import Section
 from hope.report.sections import ContactsSectionFactory
 from hope.report.renderers import TestRenderer
+
+
+# TODO: Hardcoded path
+# TODO: Wrap it?
+ini = SafeConfigParser()
+path = '/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini'
+ini.readfp(codecs.open(path, 'r', 'utf8'))
 
 
 def test_process_metal_contacts_multiple():
@@ -82,6 +92,8 @@ def test_disulfide_bridges_one():
 
 def test_disulfide_bridges_neighbour_only():
     """
+    Tests that the section contains the correct output when processing a
+    single disulfide bridge on a neighbour.
     """
     job = Job('ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
@@ -96,6 +108,56 @@ def test_disulfide_bridges_neighbour_only():
     eq_(len(output['elements']), 1)
     p = output['elements'][0]
     ok_('that makes a cysteine bond' in p['elements'][0]['text'])
+
+
+def test_process_ligand_contacts_multiple():
+    """
+    Test that the section contains the correct output when processing
+    multiple ligands.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('LIGAND', 'whatif', 5, 6)
+    p1.metadata['note'] = 'TLA'
+    user_sequence.add_feature(p1)
+    p2 = ContactFeature('LIGAND', 'whatif', 5, 7)
+    p2.metadata['note'] = 'MAN'
+    user_sequence.add_feature(p2)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_ligand_contacts(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 3)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'ligand_whatif'))
+    eq_(p['elements'][1]['text'], 'TLA')
+    p = output['elements'][1]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'ligand_whatif'))
+    eq_(p['elements'][1]['text'], 'MAN')
+    p = output['elements'][2]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'ligand_aa_prop_differ'))
+
+
+def test_process_ligand_contacts_neighbour_only():
+    """
+    Test that the section contains the correct output when processing
+    multiple ligands.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('LIGAND', 'whatif', 4, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_ligand_contacts(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'ligand_neighbour'))
 
 
 def test_process_hydrogen_bonds_none():

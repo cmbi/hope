@@ -137,21 +137,27 @@ class ContactsSectionFactory(object):
         ligands = self._job.find_features(pos, 'LIGAND')
 
         if not ligands:
+            p1 = Paragraph()
             ligands = self._job.find_features(pos - 1, 'LIGAND')
             ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
             if len(ligands) > 0:
                 if aa_differ(wld, mut):
-                    section.add(Text('contacts', 'ligand_neighbour'))
+                    p1.add(Text('contacts', 'ligand_neighbour'))
+            section.add(p1)
         else:
-            ligand = ligands[0]
-            if ligand.source == 'whatif':
-                section.add(Text('contacts', 'ligand_whatif'))
-                # TODO: hardcoded url
-                url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.metadata['note'])
-                section.add(Link(ligand.metadata['note'], url))
+            for ligand in ligands:
+                p2 = Paragraph()
+                if ligand.source == 'whatif':
+                    p2.add(Text('contacts', 'ligand_whatif'))
+                    # TODO: hardcoded url
+                    url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.metadata['note'])
+                    p2.add(Link(ligand.metadata['note'], url))
+                section.add(p2)
 
+            p3 = Paragraph()
             if aa_differ(wld, mut):
-                section.add(Text('contacts', 'ligand_aa_prop_differ'))
+                p3.add(Text('contacts', 'ligand_aa_prop_differ'))
+            section.add(p3)
 
         return section
 
