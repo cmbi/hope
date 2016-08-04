@@ -101,28 +101,30 @@ class ContactsSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        # XXX: Using first feature. See Issue #80
-        disulfides = self._job.find_features(pos, 'METAL')
+        disulfides = self._job.find_features(pos, 'DISULFID')
 
+        p1 = Paragraph()
         if not disulfides:
-            disulfides = self._job.find_features(pos - 1, 'METAL')
-            disulfides.extend(self._job.find_features(pos + 1, 'METAL'))
+            disulfides = self._job.find_features(pos - 1, 'DISULFID')
+            disulfides.extend(self._job.find_features(pos + 1, 'DISULFID'))
 
             if disulfides:
                 if aa_differ(wld, mut):
-                    section.add(Text('contacts', 'ss_bridge_neighbour'))
-
+                    p1.add(Text('contacts', 'ss_bridge_neighbour'))
+                    section.add(p1)
         else:
-            # XXX: The source of the feature matters. Due to issue #80 we may
-            # not be selecting the most optimal.
+            # There can only be one
             disulfide = disulfides[0]
             if disulfide.source == 'whatif':
-                section.add(Text('contacts', 'ss_bridge_whatif'))
+                p1.add(Text('contacts', 'ss_bridge_whatif'))
             elif disulfide.source == 'uniprot':
-                section.add(Text('contacts', 'ss_bridge_uniprot'))
+                p1.add(Text('contacts', 'ss_bridge_uniprot'))
+            section.add(p1)
 
+            p2 = Paragraph()
             if aa_differ(wld, mut):
-              section.add(Text('contacts', 'aa_prop_differ'))
+              p2.add(Text('contacts', 'aa_prop_differ'))
+            section.add(p2)
 
         return section
 

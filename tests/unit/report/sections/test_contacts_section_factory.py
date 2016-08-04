@@ -58,6 +58,46 @@ def test_process_metal_contacts_only_neighbour():
     ok_('affected by the mutation in its vicinity' in p['elements'][0]['text'])
 
 
+def test_disulfide_bridges_one():
+    """
+    Tests that the section contains the correct output when processing a
+    single disulfide bridge.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('DISULFID', 'uniprot', 5, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_disulfide_bridges(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 2)
+    p = output['elements'][0]
+    ok_('residue is annotated in UniProt' in p['elements'][0]['text'])
+    p = output['elements'][1]
+    ok_('the differences between the old and new' in p['elements'][0]['text'])
+
+
+def test_disulfide_bridges_neighbour_only():
+    """
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('DISULFID', 'uniprot', 4, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_disulfide_bridges(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    ok_('that makes a cysteine bond' in p['elements'][0]['text'])
+
+
 def test_process_hydrogen_bonds_none():
     """
     Tests that the section is empty when there are no hydrogen bonds.
