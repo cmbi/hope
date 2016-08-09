@@ -202,3 +202,92 @@ def test_process_hydrogen_bonds_multiple():
 
     eq_('Phenylalanine at position 6', l['elements'][0]['text'])
     eq_('Glycine at position 7', l['elements'][1]['text'])
+
+
+def test_process_dna_interactions_neighbour_only():
+    """
+    Test that the section contains the correct output when processing
+    dna interactions on the neighbouring residues.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('DNA_BIND', 'whatif', 4, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_dna_interactions(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'dna_int_neighbour'))
+
+
+def test_process_bindings_sites_neighbour_only():
+    """
+    Test that the section contains the correct output when processing
+    bindings sites on the neighbouring residues.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('BINDING', 'whatif', 4, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_bindings_sites(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'bindingsite_neighbour'))
+
+
+def test_process_salt_bridges_multiple():
+    """
+    Test that the section contains the correct output when processing
+    multiple salt bridges.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('SALT_BRIDGE', 'whatif', 5, 6)
+    user_sequence.add_feature(p1)
+    p2 = ContactFeature('SALT_BRIDGE', 'whatif', 5, 7)
+    user_sequence.add_feature(p2)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_salt_bridges(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 3)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'salt_bridge'))
+    p = output['elements'][1]
+    l = p['elements'][0]['elements']
+    ok_('Phenylalanine at position 6' in l[0]['text'])
+    ok_('Glycine at position 7' in l[1]['text'])
+    p = output['elements'][2]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'salt_bridge_charge_differs'))
+
+
+def test_process_nucleotide_interactions_neighbour_only():
+    """
+    Test that the section contains the correct output when processing
+    nucleotide interactions on the neighbouring residues.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('NP_BIND', 'whatif', 4, 6)
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_nucleotide_interactions(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'nuc_int_neighbour'))
+

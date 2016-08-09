@@ -170,7 +170,7 @@ class ContactsSectionFactory(object):
         p_nucleics = self._job.find_features(pos, 'PROTEIN_NUCLEIC')
         dna_binds = self._job.find_features(pos, 'DNA_BIND')
 
-        if p_nucleics or dna_binds:
+        if not p_nucleics and not dna_binds:
             p_nucleics = self._job.find_features(pos - 1, 'PROTEIN_NUCLEIC')
             p_nucleics.extend(self._job.find_features(pos + 1, 'PROTEIN_NUCLEIC'))
             dna_binds = self._job.find_features(pos - 1, 'DNA_BIND')
@@ -178,7 +178,9 @@ class ContactsSectionFactory(object):
 
             if p_nucleics or dna_binds:
                 if aa_differ(wld, mut):
-                    section.add(Text('contacts', 'dna_int_neighbour'))
+                    p = Paragraph()
+                    p.add(Text('contacts', 'dna_int_neighbour'))
+                    section.add(p)
         elif p_nucleics:
             # XXX: The source of the feature matters. Due to issue #80 we may
             # not be selecting the most optimal.
@@ -186,13 +188,15 @@ class ContactsSectionFactory(object):
             if p_nucleic.source != 'whatif' or \
                p_nucleic.metadata['score'] >= 0.25:
                 if aa_differ(wld, mut):
-                    section.add(Text('contacts', 'dna_int_aa_prop_differ'))
+                    p = Paragraph()
+                    p.add(Text('contacts', 'dna_int_aa_prop_differ'))
                     if dna_binds:
                         dna_bind = dna_binds[0]
-                        section.add(Text('contacts', 'dna_int_uniprot',
-                                         dna_bind.metadata['note']))
+                        p.add(Text('contacts', 'dna_int_uniprot',
+                                   dna_bind.metadata['note']))
                     elif p_nucleic:
-                        section.add(Text('contacts', 'dna_int_whatif'))
+                        p.add(Text('contacts', 'dna_int_whatif'))
+                    section.add(p)
         return section
 
     def _process_nucleotide_interactions(self, section):
@@ -207,12 +211,16 @@ class ContactsSectionFactory(object):
             np_binds = self._job.find_features(pos - 1, 'NP_BIND')
             np_binds.extend(self._job.find_features(pos + 1, 'NP_BIND'))
             if np_binds:
-                section.add(Text('contacts', 'nuc_int_neighbour'))
+                p = Paragraph()
+                p.add(Text('contacts', 'nuc_int_neighbour'))
+                section.add(p)
         else:
             if aa_differ(wld, mut):
                 np_bind = np_bind[0]
-                section.add(Text('contacts', 'nuc_int_aa_prop_differ',
-                                 np_bind.metadata['note']))
+                p = Paragraph()
+                p.add(Text('contacts', 'nuc_int_aa_prop_differ',
+                           np_bind.metadata['note']))
+                section.add(p)
         return section
 
     def _process_hydrogen_bonds(self, section):
@@ -265,11 +273,15 @@ class ContactsSectionFactory(object):
             sites.extend(self._job.find_features(pos + 1, 'SITES'))
             if bindings or sites:
                 if aa_differ(wld, mut):
-                    section.add(Text('contacts', 'bindingsite_neighbour'))
+                    p = Paragraph()
+                    p.add(Text('contacts', 'bindingsite_neighbour'))
+                    section.add(p)
         else:
             if aa_differ(wld, mut):
-                section.add(Text('contacts', 'bindingsite_aa_prop_differ',
-                                 binding[0].metadata['note']))
+                p = Paragraph()
+                p.add(Text('contacts', 'bindingsite_aa_prop_differ',
+                           binding[0].metadata['note']))
+                section.add(p)
 
         return section
 
@@ -307,11 +319,10 @@ class ContactsSectionFactory(object):
         p.add(l1)
         section.add(p)
 
-        if salt_bridges:
-            if wld.charge != mut.charge:
-                p = Paragraph()
-                p.add(Text('contacts', 'salt_bridge_charge_differs'))
-                section.add(p)
+        if salt_bridges and wld.charge != mut.charge:
+            p = Paragraph()
+            p.add(Text('contacts', 'salt_bridge_charge_differs'))
+            section.add(p)
 
         return section
 
