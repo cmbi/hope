@@ -1,0 +1,74 @@
+import codecs
+from ConfigParser import SafeConfigParser
+
+from mock import MagicMock
+from nose.tools import eq_, ok_, raises
+
+from hope.models import BlastHit, Job, RangeFeature
+from hope.report.elements import Section
+from hope.report.sections import AminoAcidPropertiesSectionFactory
+from hope.report.renderers import TestRenderer
+
+from mock import MagicMock
+from nose.tools import eq_, ok_, raises
+
+from hope.models import BlastHit, ContactFeature, Job, PointFeature
+from hope.report.elements import Section
+from hope.report.sections import ContactsSectionFactory
+from hope.report.renderers import TestRenderer
+
+
+# TODO: Hardcoded path
+# TODO: Wrap it?
+ini = SafeConfigParser()
+path = '/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini'
+ini.readfp(codecs.open(path, 'r', 'utf8'))
+
+
+def test_process_solvent_access_no_difference():
+    """
+    Tests that the images section is correct when there is no difference
+    between the widltype and mutant residue properties.
+    """
+    job = Job('ABCDIFG', 5, 'L')
+
+    factory = AminoAcidPropertiesSectionFactory(job)
+    section = Section("Amino Acid Properties")
+    section = factory._process_solvent_access(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 1)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'no_difference'))
+
+
+def test_process_solvent_access_all_different_is_buried():
+    """
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
+    p1.metadata['score'] = 45
+    user_sequence.add_feature(p1)
+
+    factory = AminoAcidPropertiesSectionFactory(job)
+    section = Section("Amino Acid Properties")
+    section = factory._process_solvent_access(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 3)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'charge_difference'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'charge_buried_mut_neutral'))
+    p = output['elements'][1]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'size_differs'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'size_mut_smaller'))
+    eq_(p['elements'][2]['text'], ini.get('aa_prop', 'size_mut_smaller_buried'))
+    p = output['elements'][2]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'hydrophobicity_differs'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
+    eq_(p['elements'][2]['text'], ini.get('aa_prop', 'reprof'))

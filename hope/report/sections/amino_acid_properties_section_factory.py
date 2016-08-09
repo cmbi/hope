@@ -13,91 +13,109 @@ class AminoAcidPropertiesSectionFactory(object):
 
     def make_section(self):
         section = Section("Amino Acid Properties")
+        section = self._process_solvent_access(section)
+        section = self._process_torsion_angles(section)
+        return section
 
+    def _process_solvent_access(self, section):
         pos = self._job.position
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        # XXX: Using first feature. See Issue #80
-        solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
-        solvent = solvents[0] if solvents else None
-
         if aa_differ(wld, mut):
+            # XXX: Using first feature. See Issue #80
+            solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
+            solvent = solvents[0] if solvents else None
+
             # Charge report
             if wld.charge != mut.charge:
-                section.add(Text('aa_prop', 'charge_difference'))
+                p = Paragraph()
+                p.add(Text('aa_prop', 'charge_difference'))
 
                 if solvent:
-                    if self._is_buried(pos):
+                    if self._residue_is_buried(pos):
                         if mut.charge == Charge.NEUTRAL:
-                            section.add(Text('aa_prop', 'charge_buried_mut_neutral'))
+                            p.add(Text('aa_prop', 'charge_buried_mut_neutral'))
                         elif wld.charge == Charge.NEUTRAL:
-                            section.add(Text('aa_prop', 'charge_buried_wld_neutral'))
+                            p.add(Text('aa_prop', 'charge_buried_wld_neutral'))
                         else:
-                            section.add(Text('aa_prop', 'charge_buried_other'))
+                            p.add(Text('aa_prop', 'charge_buried_other'))
                     else:
                         if mut.charge == Charge.NEUTRAL:
-                            section.add(Text('aa_prop', 'charge_notburied_mut_neutral'))
+                            p.add(Text('aa_prop', 'charge_notburied_mut_neutral'))
                         elif wld.charge == Charge.NEUTRAL:
-                            section.add(Text('aa_prop', 'charge_notburied_wld_neutral'))
+                            p.add(Text('aa_prop', 'charge_notburied_wld_neutral'))
                         else:
-                            section.add(Text('aa_prop', 'charge_notburied_other'))
+                            p.add(Text('aa_prop', 'charge_notburied_other'))
 
                         if solvent.source == 'reprof':
-                            section.add(Text('aa_prop', 'reprof'))
+                            p.add(Text('aa_prop', 'reprof'))
                 else:
                     if mut.charge == Charge.NEUTRAL:
-                        section.add(Text('aa_prop', 'no_solvent_charge_mut_neutral'))
+                        p.add(Text('aa_prop', 'no_solvent_charge_mut_neutral'))
                     elif wld.charge == Charge.NEUTRAL:
-                        section.add(Text('aa_prop', 'no_solvent_charge_wld_neutral'))
+                        p.add(Text('aa_prop', 'no_solvent_charge_wld_neutral'))
                     else:
-                        section.add(Text('aa_prop', 'no_solvent_charge_other'))
+                        p.add(Text('aa_prop', 'no_solvent_charge_other'))
+                section.add(p)
 
             # Size report
             if wld.size != mut.size:
-                section.add(Text('aa_prop', 'size_differs'))
+                p = Paragraph()
+                p.add(Text('aa_prop', 'size_differs'))
 
                 if solvent:
                     if mut.size > wld.size:
-                        section.add(Text('aa_prop', 'size_mut_bigger'))
+                        p.add(Text('aa_prop', 'size_mut_bigger'))
                         if self._residue_is_buried(pos):
-                            section.add(Text('aa_prop', 'size_mut_bigger_buried'))
+                            p.add(Text('aa_prop', 'size_mut_bigger_buried'))
                         else:
-                            section.add(Text('aa_prop', 'size_mut_bigger_notburied'))
+                            p.add(Text('aa_prop', 'size_mut_bigger_notburied'))
                     else:
-                        section.add(Text('aa_prop', 'size_mut_smaller'))
+                        p.add(Text('aa_prop', 'size_mut_smaller'))
                         if self._residue_is_buried(pos):
-                            section.add(Text('aa_prop', 'size_mut_smaller_buried'))
+                            p.add(Text('aa_prop', 'size_mut_smaller_buried'))
                         else:
-                            section.add(Text('aa_prop', 'size_mut_smaller_notburied'))
+                            p.add(Text('aa_prop', 'size_mut_smaller_notburied'))
                 else:
                     if mut.size > wld.size:
-                        section.add(Text('aa_prop', 'bumps'))
+                        p.add(Text('aa_prop', 'bumps'))
                     else:
-                        section.add(Text('aa_prop', 'lose_interactions'))
+                        p.add(Text('aa_prop', 'lose_interactions'))
+                section.add(p)
 
             # hydrophobicity report
             if wld.hydrophobicity != mut.hydrophobicity and wld.letter != 'G':
-                section.add(Text('aa_prop', 'hydrophobicity_differs'))
+                p = Paragraph()
+                p.add(Text('aa_prop', 'hydrophobicity_differs'))
                 if solvent:
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
                         if self._residue_is_buried(pos):
-                            section.add(Text('aa_prop', 'hydro_buried_wld_more_hydrophobic'))
+                            p.add(Text('aa_prop', 'hydro_buried_wld_more_hydrophobic'))
                         else:
-                            section.add(Text('aa_prop', 'hydro_notburied_wld_more_hydrophobic'))
+                            p.add(Text('aa_prop', 'hydro_notburied_wld_more_hydrophobic'))
                     else:
                         if self._residue_is_buried(pos):
-                            section.add(Text('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
+                            p.add(Text('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
 
                     if solvent.source == 'reprof':
-                        section.add(Text('aa_prop', 'reprof'))
+                        p.add(Text('aa_prop', 'reprof'))
                 else:
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
-                        section.add(Text('aa_prop', 'no_solvent_hydro_wld_more_hydrophobic'))
+                        p.add(Text('aa_prop', 'no_solvent_hydro_wld_more_hydrophobic'))
                     else:
-                        section.add(Text('aa_prop', 'no_solvent_hydro_mut_more_hydrophobic'))
+                        p.add(Text('aa_prop', 'no_solvent_hydro_mut_more_hydrophobic'))
+                section.add(p)
         else:
-            section.add(Text('aa_prop', 'no_difference'))
+            p = Paragraph()
+            p.add(Text('aa_prop', 'no_difference'))
+            section.add(p)
+        return section
+
+    def _process_torsion_angles(self, section):
+        pos = self._job.position
+        wld = self._job.wildtype
+        mut = self._job.mutant
 
         # Torsion angles
         # XXX: Using first feature. See Issue #80
@@ -194,7 +212,7 @@ class AminoAcidPropertiesSectionFactory(object):
                 # If the accessibility is less then 25 square Angstrom (WhatIf
                 # scale) the residue is buried
                 return sa_feature.metadata['score'] <= 25.0
-            elif sa_feature.metadata['source'] == 'reprof':
+            elif sa_feature.source == 'reprof':
                 # If the accessibility is less then 50 on the DAS scale the
                 # residue is buried
                 return sa_feature.metadata['score'] <= 50.0
