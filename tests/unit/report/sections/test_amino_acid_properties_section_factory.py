@@ -46,6 +46,8 @@ def test_process_solvent_access_no_difference():
 
 def test_process_solvent_access_all_different_is_buried():
     """
+    Tests that the section is correct when all amino acid properties are
+    different and the residue is buried.
     """
     job = Job('ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
@@ -72,3 +74,38 @@ def test_process_solvent_access_all_different_is_buried():
     eq_(p['elements'][0]['text'], ini.get('aa_prop', 'hydrophobicity_differs'))
     eq_(p['elements'][1]['text'], ini.get('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
     eq_(p['elements'][2]['text'], ini.get('aa_prop', 'reprof'))
+
+
+
+def test_process_solvent_access_all_different_not_buried():
+    """
+    Tests that the section is correct when all amino acid properties are
+    different and the residue is not buried.
+    """
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
+    p1.metadata['score'] = 55
+    user_sequence.add_feature(p1)
+
+    factory = AminoAcidPropertiesSectionFactory(job)
+    section = Section("Amino Acid Properties")
+    section = factory._process_solvent_access(section)
+    output = section.render(TestRenderer())
+
+    import pprint
+    pprint.pprint(output)
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 3)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'charge_difference'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'charge_notburied_mut_neutral'))
+    p = output['elements'][1]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'size_differs'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'size_mut_smaller'))
+    eq_(p['elements'][2]['text'], ini.get('aa_prop', 'size_mut_smaller_notburied'))
+    p = output['elements'][2]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'hydrophobicity_differs'))
+    eq_(p['elements'][1]['text'], ini.get('aa_prop', 'reprof'))
