@@ -33,7 +33,7 @@ class AminoAcidPropertiesSectionFactory(object):
                 p.add(Text('aa_prop', 'charge_difference'))
 
                 if solvent:
-                    if self._residue_is_buried(pos):
+                    if self._job.is_residue_buried(pos):
                         if mut.charge == Charge.NEUTRAL:
                             p.add(Text('aa_prop', 'charge_buried_mut_neutral'))
                         elif wld.charge == Charge.NEUTRAL:
@@ -67,13 +67,13 @@ class AminoAcidPropertiesSectionFactory(object):
                 if solvent:
                     if mut.size > wld.size:
                         p.add(Text('aa_prop', 'size_mut_bigger'))
-                        if self._residue_is_buried(pos):
+                        if self._job.is_residue_buried(pos):
                             p.add(Text('aa_prop', 'size_mut_bigger_buried'))
                         else:
                             p.add(Text('aa_prop', 'size_mut_bigger_notburied'))
                     else:
                         p.add(Text('aa_prop', 'size_mut_smaller'))
-                        if self._residue_is_buried(pos):
+                        if self._job.is_residue_buried(pos):
                             p.add(Text('aa_prop', 'size_mut_smaller_buried'))
                         else:
                             p.add(Text('aa_prop', 'size_mut_smaller_notburied'))
@@ -90,12 +90,12 @@ class AminoAcidPropertiesSectionFactory(object):
                 p.add(Text('aa_prop', 'hydrophobicity_differs'))
                 if solvent:
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
-                        if self._residue_is_buried(pos):
+                        if self._job.is_residue_buried(pos):
                             p.add(Text('aa_prop', 'hydro_buried_wld_more_hydrophobic'))
                         else:
                             p.add(Text('aa_prop', 'hydro_notburied_wld_more_hydrophobic'))
                     else:
-                        if self._residue_is_buried(pos):
+                        if self._job.is_residue_buried(pos):
                             p.add(Text('aa_prop', 'hydro_buried_mut_more_hydrophobic'))
 
                     if solvent.source == 'reprof':
@@ -125,10 +125,12 @@ class AminoAcidPropertiesSectionFactory(object):
         psi = psis[0] if psis else None
 
         if not phi or not psi:
+            p = Paragraph()
             if wld.code == 'GLY':
-                section.add(Text('aa_prop', 'torsion_glycine'))
+                p.add(Text('aa_prop', 'torsion_glycine'))
             elif wld.code == 'PRO':
-                section.add(Text('aa_prop', 'torsion_proline'))
+                p.add(Text('aa_prop', 'torsion_proline'))
+            section.add(p)
         else:
             phi_val = phi.metadata['score']
             psi_val = psi.metadata['score']
@@ -163,58 +165,3 @@ class AminoAcidPropertiesSectionFactory(object):
             section.add(Text('aa_prop', 'non_standard', non_stds[0]['note']))
 
         return section
-
-    # TODO: Duplicated from above! :(
-    def _residue_is_buried(self, pos):
-        # XXX: This funcion return None in some cases, which isn't very truthy.
-        _log.debug("Checking if {} is buried".format(pos))
-
-        amino_acid = self._job.get_residue(pos).amino_acid
-
-        # XXX: Using first feature. See Issue #80
-        paos = self._job.find_features(pos, 'PDB_ACCESS_CHAINONLY')
-        pao_feature = paos[0] if paos else None
-
-        if pao_feature:
-            accessibility = pao_feature.metadata['score']
-
-            if amino_acid.code in ['ALA', 'GLY']:
-                return accessibility <= 4.5
-            elif amino_acid.code in ['CYS', 'SER']:
-                return accessibility <= 6.5
-            elif amino_acid.code in ['PRO', 'VAL']:
-                return accessibility <= 7.0
-            elif amino_acid.code in ['THR']:
-                return accessibility <= 7.5
-            elif amino_acid.code in ['ASN', 'ASP']:
-                return accessibility <= 8.0
-            elif amino_acid.code in ['ILE', 'LEU', 'MET']:
-                return accessibility <= 9.0
-            elif amino_acid.code in ['HIS', 'LYS', 'ARG']:
-                return accessibility <= 10.0
-            elif amino_acid.code in ['GLN', 'GLU']:
-                return accessibility <= 11.0
-            elif amino_acid.code in ['TYR', 'PHE']:
-                return accessibility <= 12.0
-            elif amino_acid.code in ['TRP']:
-                return accessibility <= 15.0
-            else:
-                assert False
-        else:
-            # Retrieve the accessibility data
-            # XXX: Using first feature. See Issue #80
-            solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
-            sa_feature = solvents[0] if solvents else None
-            if sa_feature is None:
-                return None
-
-            if sa_feature.source == 'whatif':
-                # If the accessibility is less then 25 square Angstrom (WhatIf
-                # scale) the residue is buried
-                return sa_feature.metadata['score'] <= 25.0
-            elif sa_feature.source == 'reprof':
-                # If the accessibility is less then 50 on the DAS scale the
-                # residue is buried
-                return sa_feature.metadata['score'] <= 50.0
-            else:
-                return None

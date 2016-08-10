@@ -93,9 +93,6 @@ def test_process_solvent_access_all_different_not_buried():
     section = factory._process_solvent_access(section)
     output = section.render(TestRenderer())
 
-    import pprint
-    pprint.pprint(output)
-
     eq_(output['type'], 'section')
     eq_(len(output['elements']), 3)
 
@@ -109,3 +106,26 @@ def test_process_solvent_access_all_different_not_buried():
     p = output['elements'][2]
     eq_(p['elements'][0]['text'], ini.get('aa_prop', 'hydrophobicity_differs'))
     eq_(p['elements'][1]['text'], ini.get('aa_prop', 'reprof'))
+
+
+def test_process_torsion_angles_neighbour_only_glycine():
+    """
+    Tests that the section is correct when the neighbouring residues have
+    torsion angles.
+    """
+    job = Job('ABCDEFG', 7, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = PointFeature('PHI', 'whatif', 7)
+    user_sequence.add_feature(p1)
+
+
+    factory = AminoAcidPropertiesSectionFactory(job)
+    section = Section("Amino Acid Properties")
+    section = factory._process_torsion_angles(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 1)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('aa_prop', 'torsion_glycine'))
