@@ -1,5 +1,6 @@
 from hope.report.elements import *
 
+
 class DomainsSectionFactory(object):
     # TODO: Factor out duplicate feature gathering
 
@@ -149,6 +150,7 @@ class DomainsSectionFactory(object):
                     function = 'binding'
         return function
 
+    # TODO: This is duplicated in frontend/reports/models.py
     def _get_touched_domains(self, pos):
         domains = []
 

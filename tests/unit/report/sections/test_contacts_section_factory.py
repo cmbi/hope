@@ -290,4 +290,3 @@ def test_process_nucleotide_interactions_neighbour_only():
     eq_(len(output['elements']), 1)
     p = output['elements'][0]
     eq_(p['elements'][0]['text'], ini.get('contacts', 'nuc_int_neighbour'))
-
