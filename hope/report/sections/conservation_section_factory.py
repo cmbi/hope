@@ -1,7 +1,6 @@
 import itertools
 
-from hope.frontend.functions import (blosum62, residue_by_profile,
-                                     residue_by_blosum62)
+from hope.frontend.functions import (blosum62, residue_by_profile)
 from hope.report.elements import *
 
 
@@ -23,67 +22,94 @@ class ConservationSectionFactory(object):
                 hssp_prof_wt = f
                 break
 
-        hssp_prof_mt = None
-        for f in hssp_profs:
-            if f.metadata['mutant'] == mut.letter:
-                hssp_prof_mt = f
-                break
-
         if hssp_prof_wt:
+            hssp_prof_mt = None
+            for f in hssp_profs:
+                if f.metadata['mutant'] == mut.letter:
+                    hssp_prof_mt = f
+                    break
+
+            p = Paragraph()
             if hssp_prof_wt.metadata['score'] == 100:
-                section.add(Text('conservation', 'conserved'))
+                p.add(Text('conservation', 'conserved'))
 
                 if blosum62(wld.letter, mut.letter) > 0:
-                    section.add(Text('conservation', 'conserved_mutantsimilar'))
+                    p.add(Text('conservation', 'conserved_mutantsimilar'))
                 else:
-                    section.add(Text('conservation', 'conserved_mutantdifferent'))
+                    p.add(Text('conservation', 'conserved_mutantdifferent'))
             elif hssp_prof_wt.metadata['score'] > 75:
-                section.add(Text('conservation', 'veryconserved'))
+                p.add(Text('conservation', 'veryconserved'))
 
-                # XXX: Where does features come from? Bug in template too?
-                if hssp_prof_mt and hssp_prof_mt['score'] > 0:
-                    section.add(Text('conservation', 'veryconserved_mutantoccurs'))
-                elif residue_by_blosum62('PROFILE_HSSP', wld, features, 0):
-                    section.add(Text('conservation', 'veryconserved_similarmutantoccurs'))
+                if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
+                    p.add(Text('conservation', 'veryconserved_mutantoccurs'))
+                elif self._residue_by_blosum62(hssp_profs, wld, 0):
+                    p.add(Text('conservation', 'veryconserved_similarmutantoccurs'))
                 else:
-                    section.add(Text('conservation', 'veryconserved_mutantoccursnever'))
+                    p.add(Text('conservation', 'veryconserved_mutantoccursnever'))
             elif hssp_prof_wt.metadata['score'] < 50:
-                section.add(Text('conservation', 'notconserved'))
+                p.add(Text('conservation', 'notconserved'))
 
                 if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 50:
-                    section.add(Text('conservation', 'notconserved_mutantcommon'))
-                elif residue_by_profile(wld, hssp_profs, 50):
-                    section.add(Text('conservation', 'notconserved_othermutantcommon'))
+                    p.add(Text('conservation', 'notconserved_mutantcommon'))
+                elif self._residue_by_profile(hssp_profs, wld, 50):
+                    p.add(Text('conservation', 'notconserved_othermutantcommon'))
+
+                    print "here"
 
                     if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
-                        section.add(Text('conservation', 'notconserved_mutantoccurs'))
+                        p.add(Text('conservation', 'notconserved_mutantoccurs'))
                     else:
-                        rbp = residue_by_profile(wld, hssp_profs, 50)
+                        rbp = self._residue_by_profile(hssp_profs, wld, 50)
+                        print rbp
+                        print blosum62(rbp, mut.letter)
                         if blosum62(rbp, mut.letter) > 0:
-                            section.add(Text('conservation', 'notconserved_similarmutantcommon'))
+                            print "wtf"
+                            p.add(Text('conservation', 'notconserved_similarmutantcommon'))
                         else:
-                            section.add(Text('conservation', 'notconserved_differentmutantcommon'))
+                            print "cmmmm"
+                            p.add(Text('conservation', 'notconserved_differentmutantcommon'))
                 elif hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
-                    section.add(Text('conservation', 'notconserved_mutantoccursinfrequent'))
+                    p.add(Text('conservation', 'notconserved_mutantoccursinfrequent'))
                 else:
-                    section.add(Text('conservation', 'notconserved_mutantoccursnever'))
+                    p.add(Text('conservation', 'notconserved_mutantoccursnever'))
             else:
                 # Remaining case which handles wildtype between 0.5 and 0.75
                 # conservation scores.
-                section.add(Text('conservation', 'mediumconserved'))
+                p.add(Text('conservation', 'mediumconserved'))
 
-                # XXX: Where does features come from? Bug in template too?
                 if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
-                    section.add(Text('conservation', 'mediumconserved_mutantoccurs'))
-                elif residue_by_blosum62('PROFILE_HSSP', wld, features, 0):
-                    section.add(Text('conservation', 'mediumconserved_similarmutant'))
+                    p.add(Text('conservation', 'mediumconserved_mutantoccurs'))
+                elif self._residue_by_blosum62(hssp_profs, wld, 0):
+                    p.add(Text('conservation', 'mediumconserved_similarmutant'))
                 else:
-                    section.add(Text('conservation', 'mediumconserved_mutantoccursnever'))
+                    p.add(Text('conservation', 'mediumconserved_mutantoccursnever'))
+            section.add(p)
 
         if self._near_conserved_pos(90):
-            section.add(Text('conservation', 'conservedneighbour'))
+            p = Paragraph()
+            p.add(Text('conservation', 'conservedneighbour'))
+            section.add(p)
 
         return section
+
+    def _residue_by_blosum62(self, features, wildtype, blosum62_val):
+        for f in features:
+            if f.metadata['mutant'] == wildtype.letter or \
+               f.metadata['mutant'] == 'U' or \
+               f.metadata['mutant'] == 'O':
+                continue
+            score = blosum62(f.metadata['mutant'], wildtype.letter)
+            if score > blosum62_val:
+                return True
+        return False
+
+    def _residue_by_profile(self, features, wildtype, profile_val):
+        for f in features:
+            if f.metadata['mutant'] == wildtype.letter:
+                continue
+            if f.metadata['score'] >= profile_val:
+                return f.metadata['mutant']
+        return None
 
     def _near_conserved_pos(self, min_conservation):
         pos = self._job.position
