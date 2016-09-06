@@ -124,13 +124,12 @@ class AminoAcidPropertiesSectionFactory(object):
         phi = phis[0] if phis else None
         psi = psis[0] if psis else None
 
+        p = Paragraph()
         if not phi or not psi:
-            p = Paragraph()
             if wld.code == 'GLY':
                 p.add(Text('aa_prop', 'torsion_glycine'))
             elif wld.code == 'PRO':
                 p.add(Text('aa_prop', 'torsion_proline'))
-            section.add(p)
         else:
             phi_val = phi.metadata['score']
             psi_val = psi.metadata['score']
@@ -147,21 +146,24 @@ class AminoAcidPropertiesSectionFactory(object):
                     (phi_val > 40 and phi_val < 70) and
                     (psi_val > 10 and psi_val < 50)
                 )
+
                 if not is_regular_helix and \
                    not is_beta_sheet and \
                    not is_left_handed_helix:
-                    section.add(Text('aa_prop', 'torsion_glycine'))
+                    p.add(Text('aa_prop', 'torsion_glycine'))
             elif wld.code == 'PRO':
                 # TODO: What is this condition checking?
                 if (((phi_val >= -55) and (phi_val <= 65)) and
                    (((psi_val >= -50) and (psi_val <= -40)) or
                     ((psi_val >= 130) and (psi_val <= 140)))):
-                    section.add(Text('aa_prop', 'torsion_proline_within_range'))
+                    p.add(Text('aa_prop', 'torsion_proline_within_range'))
 
         # Non-standard amino acids report
         # XXX: Using first feature. See Issue #80
         non_stds = self._job.find_features(pos, 'NON_STD')
         if non_stds and aa_differ(wld, mut):
-            section.add(Text('aa_prop', 'non_standard', non_stds[0]['note']))
+            p.add(Text('aa_prop', 'non_standard', non_stds[0]['note']))
+
+        section.add(p)
 
         return section
