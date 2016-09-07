@@ -82,3 +82,46 @@ def test_process_interpro_multiple_all_domains():
     eq_(p['elements'][2]['text'], 'G12321')
     eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/G12321')
     eq_(p['elements'][3]['text'], ini.get('domains', 'immunoglobulin'))
+
+
+def test_process_interpro_go_terms():
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
+    p1.metadata['note'] = 'empty'
+    p1.metadata['ac_code'] = 'A12345'
+    p1.metadata['go_terms'] = [
+        {
+            'name': 'gt1',
+            'id': 'gt1',
+            'interesting_parents': [
+                { 'name': 'ip1', 'id': 'ip1' },
+                { 'name': 'ip2', 'id': 'ip2' },
+                { 'name': 'ip3', 'id': 'ip3' },
+            ]
+        },
+    ]
+    user_sequence.add_feature(p1)
+
+    factory = DomainsSectionFactory(job)
+    section = Section('Domains')
+    section = factory._process_interpro(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 5)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
+    eq_(p['elements'][1]['text'], 'Empty')
+    eq_(p['elements'][2]['text'], 'A12345')
+    eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/A12345')
+    p = output['elements'][1]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'go_intro'))
+    p = output['elements'][2]
+    eq_(p['elements'][0]['type'], 'list')
+    l = p['elements'][0]
+    pprint.pprint(l)
+    eq_(l['elements'][0]['elements'][0]['text'], 'Gt1')
+    eq_(l['elements'][0]['elements'][1]['text'], 'gt1')
+    eq_(l['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/gt1')
