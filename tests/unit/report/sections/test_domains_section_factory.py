@@ -5,7 +5,8 @@ from ConfigParser import SafeConfigParser
 from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
-from hope.models import BlastHit, Job, RangeFeature
+from hope.models import (BlastHit, Job, ContactFeature, PointFeature,
+                         RangeFeature)
 from hope.report.elements import Section
 from hope.report.sections import DomainsSectionFactory
 from hope.report.renderers import TestRenderer
@@ -121,7 +122,94 @@ def test_process_interpro_go_terms():
     p = output['elements'][2]
     eq_(p['elements'][0]['type'], 'list')
     l = p['elements'][0]
-    pprint.pprint(l)
     eq_(l['elements'][0]['elements'][0]['text'], 'Gt1')
     eq_(l['elements'][0]['elements'][1]['text'], 'gt1')
     eq_(l['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/gt1')
+
+
+def test_process_spatial_no_touched_domains_not_buried_solvents():
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('SPATIAL', 'uniprot', 5, 7)
+    user_sequence.add_feature(p1)
+    p2 = PointFeature('SOLVENT_ACCESS', 'uniprot', 5)
+    user_sequence.add_feature(p2)
+
+    factory = DomainsSectionFactory(job)
+    section = Section('Domains')
+    section = factory._process_spatial(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 1)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'notburied_unknown'))
+
+
+def test_process_spatial_touched_domains():
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('SPATIAL', 'uniprot', 5, 7)
+    user_sequence.add_feature(p1)
+    p2 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
+    p2.metadata['note'] = 'empty'
+    p2.metadata['ac_code'] = 'A12345'
+    p2.metadata['go_terms'] = [
+        {
+            'name': 'binding',
+            'id': 'gt1',
+            'interesting_parents': [
+                { 'name': 'ip1', 'id': 'ip1' },
+                { 'name': 'ip2', 'id': 'ip2' },
+                { 'name': 'ip3', 'id': 'ip3' },
+            ]
+        },
+        {
+            'name': 'inhibitor',
+            'id': 'gt1',
+            'interesting_parents': [
+                { 'name': 'ip1', 'id': 'ip1' },
+                { 'name': 'ip2', 'id': 'ip2' },
+                { 'name': 'ip3', 'id': 'ip3' },
+            ]
+        },
+        {
+            'name': 'regulator',
+            'id': 'gt1',
+            'interesting_parents': [
+                { 'name': 'ip1', 'id': 'ip1' },
+                { 'name': 'ip2', 'id': 'ip2' },
+                { 'name': 'ip3', 'id': 'ip3' },
+            ]
+        },
+        {
+            'name': 'activity',
+            'id': 'gt1',
+            'interesting_parents': [
+                { 'name': 'ip1', 'id': 'ip1' },
+                { 'name': 'ip2', 'id': 'ip2' },
+                { 'name': 'ip3', 'id': 'ip3' },
+            ]
+        },
+    ]
+    user_sequence.add_feature(p2)
+
+    factory = DomainsSectionFactory(job)
+    section = Section('Domains')
+    section = factory._process_spatial(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(len(output['elements']), 5)
+
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_regulator'))
+    p = output['elements'][1]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_other'))
+    p = output['elements'][2]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_inhibitor'))
+    p = output['elements'][3]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_binding'))
+    p = output['elements'][4]
+    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_activity'))

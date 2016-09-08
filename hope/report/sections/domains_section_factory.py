@@ -102,6 +102,7 @@ class DomainsSectionFactory(object):
                 if td not in ['activity', 'binding', 'inhibitor', 'regulator']:
                     td = 'other'
                 text_key = "{}_{}".format(res_function, td)
+                print(text_key)
                 p.add(Text('domains', text_key))
                 section.add(p)
         else:
@@ -117,11 +118,12 @@ class DomainsSectionFactory(object):
                 # XXX: Using first feature. See Issue #80
                 if solvents[0].source == 'reprof':
                     p.add(Text('domains', 'reprof'))
+                section.add(p)
             else:
                 if res_function != 'unknown':
                     text_key = "nonsolvent_{}".format(res_function)
                     p.add(Text('domains', text_key))
-            section.add(p)
+                section.add(p)
         return section
 
     def _get_residue_function(self, pos):
@@ -169,7 +171,7 @@ class DomainsSectionFactory(object):
             go_terms = td.metadata['go_terms']
 
             for gt in go_terms:
-                if gt['interesting_parents']:
+                if 'interesting_parents' in gt:
                     go_terms.extend(gt['interesting_parents'])
 
                 category = 'unknown'
