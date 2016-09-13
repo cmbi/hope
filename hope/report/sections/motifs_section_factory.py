@@ -12,29 +12,37 @@ class MotifsSectionFactory(object):
         # TODO: What does it mean when a SLIM has a wild_status of 4?
         # TODO: Why is the wild_status a string represenation of a number?
         slims = self._job.find_features(pos, 'SLIM')
-        annotated_slims = filter(lambda f: f['wild_status'] in ['4'], slims)
-        predicted_slims = filter(lambda f: f['wild_status'] in ['0', '1', '2', '3'], slims)
+        annotated_slims = filter(lambda f: f.metadata['wild_status'] in ['4'], slims)
+        predicted_slims = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], slims)
 
         if list(annotated_slims):
-            section.add(String('The following motifs are annotated at this position:'))
-            for slim in slims:
-                section.add(String(slim['class']))
-                url = "http://elm.eu.org/elms/" + slim['name']
-                section.add(Link(slim['name'], url))
-                if slim['mutant_status'] != slim['wild_status']:
-                    section.add(String('The motif is damaged by the mutation.'))
+            p = Paragraph()
+            p.add(String('The following motifs are annotated at this position:'))
+            section.add(p)
+            for slim in annotated_slims:
+                p = Paragraph()
+                p.add(String(slim.metadata['class']))
+                url = "http://elm.eu.org/elms/" + slim.metadata['name']
+                p.add(Link(slim.metadata['name'], url))
+                if slim.metadata['mutant_status'] != slim.metadata['wild_status']:
+                    p.add(String('The motif is damaged by the mutation.'))
                 else:
-                    section.add(String('The motif is not damaged by the mutation.'))
+                    p.add(String('The motif is not damaged by the mutation.'))
+                section.add(p)
 
         if list(predicted_slims):
-            section.add(String('The following motifs are predicted at this position:'))
+            p = Paragraph()
+            p.add(String('The following motifs are predicted at this position:'))
+            section.add(p)
             for slim in predicted_slims:
-                section.add(String(slim['class']))
-                url = "http://elm.eu.org/elms/" + slim['name']
-                section.add(Link(slim['name'], url))
-                if slim['mutant_status'] != slim['wild_status']:
-                    section.add(String('The motif is damaged by the mutation.'))
+                p = Paragraph()
+                p.add(String(slim.metadata['class']))
+                url = "http://elm.eu.org/elms/" + slim.metadata['name']
+                p.add(Link(slim.metadata['name'], url))
+                if slim.metadata['mutant_status'] != slim.metadata['wild_status']:
+                    p.add(String('The motif is damaged by the mutation.'))
                 else:
-                    section.add(String('The motif is not damaged by the mutation.'))
+                    p.add(String('The motif is not damaged by the mutation.'))
+                section.add(p)
 
         return section

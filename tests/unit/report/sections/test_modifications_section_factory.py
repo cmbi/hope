@@ -40,4 +40,4 @@ def test_make_section_annotated_ptms():
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Modifications')
-    eq_(len(output['elements']), 5)
+    eq_(len(output['elements']), 9)
