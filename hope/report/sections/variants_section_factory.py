@@ -23,6 +23,7 @@ class VariantsSectionFactory(object):
 
         variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
         variant = None
+        # TODO: reduce
         for f in variants:
             if f.metadata['variation'] == mut.letter:
                 variant = f
@@ -31,12 +32,12 @@ class VariantsSectionFactory(object):
         p1 = Paragraph()
         if not variant:
             for v in variants:
-                p1.add(Text('variant', 'seq_var_non_matching'),
-                                 v.metadata['variation'])
-                if variant.metadata['note']:
-                    p1.add(Text('variant', 'mutant_annotation'),
-                                     v['note'])
-                if variant.pos_beg != variant.pos_end:
+                p1.add(Text('variant', 'seq_var_non_matching',
+                            v.metadata['variation']))
+                if v.metadata['note']:
+                    p1.add(Text('variant', 'mutant_annotation',
+                                     v.metadata['note']))
+                if v.pos_beg != v.pos_end:
                     p1.add(Text('variant', 'larger_variant'))
         else:
             p1.add(Text('variant', 'seq_var_matching'))

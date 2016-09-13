@@ -30,7 +30,7 @@ class HtmlRenderer(BaseRenderer):
 
     def render_list(self, list_element):
         html = u'<ul>'
-        for item in list_element.items:
+        for item in list_element.elements:
             html += u'<li>{}</li>'.format(item.render(self))
         html += u'</ul>'
         return html
