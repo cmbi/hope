@@ -370,7 +370,7 @@ class ContactsSectionFactory(object):
                     section.add(Text('contacts', 'multimer_wt_smaller'))
 
             if wld.hydrophobicity != mut.hydrophobicity:
-                if wld.hydrophobicity > mut.hydrophobicity:
+                if wld.hydrophobicity.value > mut.hydrophobicity.value:
                     section.add(Text('contacts', 'multimer_wt_hydrophobe'))
                 else:
                     section.add(Text('contacts', 'multimer_mt_hydrophobe'))
@@ -379,9 +379,9 @@ class ContactsSectionFactory(object):
                 # TODO: Is it possible for a salt bridge to not start from the current
                 #       residue but still be a feature on it?
                 salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
-                salt_bridges = filter(lambda x: x.pos_from == pos)
-                salt_bridges = filter(lambda x: x.pos_to is not None)
-                salt_bridges = filter(lambda x: x.metadata['score'] > 0.25)
+                salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
+                salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
+                salt_bridges = filter(lambda x: x.metadata['score'] > 0.25, salt_bridges)
                 if salt_bridges:
                     if mut.charge == Charge.NEUTRAL:
                         section.add(Text('contacts', 'multimer_lost_salt_bridge'))
@@ -400,7 +400,7 @@ class ContactsSectionFactory(object):
                             section.add(Text('contacts', 'multimer_wt_smaller'))
 
                     if wld.hydrophobicity != mut.hydrophobicity:
-                        if wld.hydrophobicity > mut.hydrophobicity:
+                        if wld.hydrophobicity.value > mut.hydrophobicity.value:
                             section.add(Text('contacts', 'multimer_wt_hydrophobe'))
                         else:
                             section.add(Text('contacts', 'multimer_mt_hydrophobe'))
