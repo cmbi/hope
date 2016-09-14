@@ -10,25 +10,29 @@ class ImagesSectionFactory(object):
         images = self._job.get_images()
 
         if images:
+            section.add(Image(images['overview.png'], 'report.yasara_file'))
             p1 = Paragraph()
-            p1.add(Image(images['overview.png']))
             p1.add(Text('images', 'overview'))
-            p2 = Paragraph()
-            p2.add(Image(images['grey.png']))
-            p2.add(Text('images', 'grey'))
-            p3 = Paragraph()
-            p3.add(Image(images['zoom.png']))
-            p3.add(Text('images', 'zoom'))
-            p4 = Paragraph()
-            p4.add(Image(images['zoom2.png']))
-            p4.add(Text('images', 'zoom2'))
-            p5 = Paragraph()
-            p5.add(Image(images['zoom3.png']))
-            p5.add(Text('images', 'zoom3'))
             section.add(p1)
+
+            section.add(Image(images['grey.png'], 'report.yasara_file'))
+            p2 = Paragraph()
+            p2.add(Text('images', 'grey'))
             section.add(p2)
+
+            section.add(Image(images['zoom.png'], 'report.yasara_file'))
+            p3 = Paragraph()
+            p3.add(Text('images', 'zoom'))
             section.add(p3)
+
+            section.add(Image(images['zoom2.png'], 'report.yasara_file'))
+            p4 = Paragraph()
+            p4.add(Text('images', 'zoom2'))
             section.add(p4)
+
+            section.add(Image(images['zoom3.png'], 'report.yasara_file'))
+            p5 = Paragraph()
+            p5.add(Text('images', 'zoom3'))
             section.add(p5)
 
         return section

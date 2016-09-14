@@ -1,5 +1,7 @@
 import logging
 
+from flask import url_for
+
 from hope.report.renderers import BaseRenderer
 
 
@@ -42,7 +44,10 @@ class HtmlRenderer(BaseRenderer):
         return u'{}'.format(text_element.text)
 
     def render_image(self, image_element):
-        return u'<img src="{}">'.format(image_element.uri)
+        from hope.application import app
+        with app.app_context():
+            img = url_for(image_element.context, filename=image_element.uri)
+        return u'<img src="{}">'.format(img)
 
     def render_link(self, link_element):
         return u'<a href="{}">{}</a>'.format(link_element.url, link_element.text)

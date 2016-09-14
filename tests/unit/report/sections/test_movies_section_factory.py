@@ -23,9 +23,9 @@ def test_make_section_has_movies():
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Movies')
-    eq_(len(output['elements']), 2)
+    eq_(len(output['elements']), 4)
 
-    p = output['elements'][0]
-    eq_(p['elements'][0]['uri'], movies['turning.gif'])
-    p = output['elements'][1]
-    eq_(p['elements'][0]['uri'], movies['morphing.gif'])
+    img = output['elements'][0]
+    eq_(img['uri'], movies['turning.gif'])
+    img = output['elements'][2]
+    eq_(img['uri'], movies['morphing.gif'])

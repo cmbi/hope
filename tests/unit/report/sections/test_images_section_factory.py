@@ -26,15 +26,15 @@ def test_make_section_has_images():
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Images')
-    eq_(len(output['elements']), 5)
+    eq_(len(output['elements']), 10)
 
-    p = output['elements'][0]
-    eq_(p['elements'][0]['uri'], images['overview.png'])
-    p = output['elements'][1]
-    eq_(p['elements'][0]['uri'], images['grey.png'])
-    p = output['elements'][2]
-    eq_(p['elements'][0]['uri'], images['zoom.png'])
-    p = output['elements'][3]
-    eq_(p['elements'][0]['uri'], images['zoom2.png'])
-    p = output['elements'][4]
-    eq_(p['elements'][0]['uri'], images['zoom3.png'])
+    img = output['elements'][0]
+    eq_(img['uri'], images['overview.png'])
+    img = output['elements'][2]
+    eq_(img['uri'], images['grey.png'])
+    img = output['elements'][4]
+    eq_(img['uri'], images['zoom.png'])
+    img = output['elements'][6]
+    eq_(img['uri'], images['zoom2.png'])
+    img = output['elements'][8]
+    eq_(img['uri'], images['zoom3.png'])

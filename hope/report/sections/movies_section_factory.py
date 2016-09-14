@@ -10,13 +10,14 @@ class MoviesSectionFactory(object):
         movies = self._job.get_movies()
 
         if movies:
+            section.add(Image(movies['turning.gif'], 'report.yasara_file'))
             p1 = Paragraph()
-            p1.add(Image(movies['turning.gif']))
             p1.add(Text('movies', 'turning'))
-            p2 = Paragraph()
-            p2.add(Image(movies['morphing.gif']))
-            p2.add(Text('movies', 'morphing'))
             section.add(p1)
+
+            section.add(Image(movies['morphing.gif'], 'report.yasara_file'))
+            p2 = Paragraph()
+            p2.add(Text('movies', 'morphing'))
             section.add(p2)
 
         return section

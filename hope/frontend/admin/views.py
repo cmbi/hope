@@ -7,7 +7,7 @@ from flask import (abort, Blueprint, flash, redirect, render_template, request,
 from flask.ext.paginate import Pagination
 
 from hope.storage import storage
-from hope.domain.report import get_status
+from hope.controllers.report import get_status
 from hope.services.whatif import whatif
 from hope.services.yasara import yasara_script
 from hope.cleanup import cleanup_report_files
