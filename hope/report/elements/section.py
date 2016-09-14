@@ -22,5 +22,8 @@ class Section(object):
     def adjust_score(self, change):
         self._score += change
 
+    def empty(self):
+        return len(self._elements) == 0
+
     def render(self, renderer):
         return renderer.render_section(self)

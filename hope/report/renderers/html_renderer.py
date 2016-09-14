@@ -18,9 +18,6 @@ class HtmlRenderer(BaseRenderer):
         _log.info("Rendering section: {}".format(section.title))
 
         elements = super(self.__class__, self).render_section(section)
-        if not elements:
-            _log.debug("Section {} is empty; skipping".format(section.title))
-            return None
         return u'<h3>{}</h3>\n'.format(section.title) + u'\n'.join(elements)
 
     def render_paragraph(self, paragraph):
@@ -44,6 +41,8 @@ class HtmlRenderer(BaseRenderer):
         return u'{}'.format(text_element.text)
 
     def render_image(self, image_element):
+        # Import the app to get the flask context for url_for. Must be done
+        # here to avoid circular dependency.
         from hope.application import app
         with app.app_context():
             img = url_for(image_element.context, filename=image_element.uri)

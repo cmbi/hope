@@ -29,9 +29,9 @@ class VariantsSectionFactory(object):
                 variant = f
                 break
 
-        p1 = Paragraph()
         if not variant:
             for v in variants:
+                p1 = Paragraph()
                 p1.add(Text('variant', 'seq_var_non_matching',
                             v.metadata['variation']))
                 if v.metadata['note']:
@@ -39,7 +39,9 @@ class VariantsSectionFactory(object):
                                      v.metadata['note']))
                 if v.pos_beg != v.pos_end:
                     p1.add(Text('variant', 'larger_variant'))
+                section.add(p1)
         else:
+            p1 = Paragraph()
             p1.add(Text('variant', 'seq_var_matching'))
             if variant.metadata['feature_id']:
                 url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant.metadata['feature_id']
@@ -50,8 +52,7 @@ class VariantsSectionFactory(object):
                                  variant.metadata['note']))
             if variant.pos_beg != variant.pos_end:
                 p1.add(Text('variant', 'larger_variant'))
-
-        section.add(p1)
+            section.add(p1)
 
         return section
 

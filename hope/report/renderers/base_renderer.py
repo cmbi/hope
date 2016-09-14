@@ -3,10 +3,8 @@ class BaseRenderer(object):
     def render_report(self, report):
         rendered_sections = []
         for section in report.sections:
-            rs = section.render(self)
-            # If the section is empty, don't include it
-            if not rs: continue
-            rendered_sections.append(rs)
+            if section.empty(): continue
+            rendered_sections.append(section.render(self))
         return rendered_sections
 
     def render_section(self, section):

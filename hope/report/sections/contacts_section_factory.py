@@ -103,28 +103,33 @@ class ContactsSectionFactory(object):
 
         disulfides = self._job.find_features(pos, 'DISULFID')
 
-        p1 = Paragraph()
         if not disulfides:
             disulfides = self._job.find_features(pos - 1, 'DISULFID')
             disulfides.extend(self._job.find_features(pos + 1, 'DISULFID'))
 
             if disulfides:
                 if aa_differ(wld, mut):
-                    p1.add(Text('contacts', 'ss_bridge_neighbour'))
-                    section.add(p1)
+                    p = Paragraph()
+                    p.add(Text('contacts', 'ss_bridge_neighbour'))
+                    section.add(p)
         else:
             # There can only be one
             disulfide = disulfides[0]
             if disulfide.source == 'whatif':
-                p1.add(Text('contacts', 'ss_bridge_whatif'))
+                p = Paragraph()
+                p.add(Text('contacts', 'ss_bridge_whatif'))
+                section.add(p)
             elif disulfide.source == 'uniprot':
-                p1.add(Text('contacts', 'ss_bridge_uniprot'))
-            section.add(p1)
+                p = Paragraph()
+                p.add(Text('contacts', 'ss_bridge_uniprot'))
+                section.add(p)
+            else:
+                assert False
 
-            p2 = Paragraph()
             if aa_differ(wld, mut):
-              p2.add(Text('contacts', 'aa_prop_differ'))
-            section.add(p2)
+                p = Paragraph()
+                p.add(Text('contacts', 'aa_prop_differ'))
+                section.add(p)
 
         return section
 
@@ -137,28 +142,27 @@ class ContactsSectionFactory(object):
         ligands = self._job.find_features(pos, 'LIGAND')
 
         if not ligands:
-            p1 = Paragraph()
             ligands = self._job.find_features(pos - 1, 'LIGAND')
             ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
             if len(ligands) > 0:
                 if aa_differ(wld, mut):
-                    p1.add(Text('contacts', 'ligand_neighbour'))
-            section.add(p1)
+                    p = Paragraph()
+                    p.add(Text('contacts', 'ligand_neighbour'))
+                    section.add(p)
         else:
             for ligand in ligands:
-                p2 = Paragraph()
                 if ligand.source == 'whatif':
-                    p2.add(Text('contacts', 'ligand_whatif'))
+                    p = Paragraph()
+                    p.add(Text('contacts', 'ligand_whatif'))
                     # TODO: hardcoded url
                     url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.metadata['note'])
-                    p2.add(Link(ligand.metadata['note'], url))
-                section.add(p2)
+                    p.add(Link(ligand.metadata['note'], url))
+                    section.add(p)
 
-            p3 = Paragraph()
             if aa_differ(wld, mut):
-                p3.add(Text('contacts', 'ligand_aa_prop_differ'))
-            section.add(p3)
-
+                p = Paragraph()
+                p.add(Text('contacts', 'ligand_aa_prop_differ'))
+                section.add(p)
         return section
 
     def _process_dna_interactions(self, section):
@@ -309,15 +313,17 @@ class ContactsSectionFactory(object):
             p.add(Text('contacts', 'salt_bridge'))
             section.add(p)
 
-        p = Paragraph()
-        l1 = List()
-        for salt_bridge in salt_bridges:
-            residue = self._job.get_residue(salt_bridge.pos_to)
-            l1.add(Text('contacts', 'salt_bridge_contact',
-                        residue.amino_acid.name,
-                        salt_bridge.pos_to))
-        p.add(l1)
-        section.add(p)
+
+        if len(salt_bridges) > 0:
+            p = Paragraph()
+            l1 = List()
+            for salt_bridge in salt_bridges:
+                residue = self._job.get_residue(salt_bridge.pos_to)
+                l1.add(Text('contacts', 'salt_bridge_contact',
+                            residue.amino_acid.name,
+                            salt_bridge.pos_to))
+            p.add(l1)
+            section.add(p)
 
         if salt_bridges and wld.charge != mut.charge:
             p = Paragraph()
