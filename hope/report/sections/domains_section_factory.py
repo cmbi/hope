@@ -25,12 +25,11 @@ class DomainsSectionFactory(object):
         processed = []
         interpros = self._job.find_features(pos, 'INTERPRO')
         for interpro in interpros:
-            p1 = Paragraph()
-
             # Skip duplicate accession codes
             if interpro.metadata['ac_code'] in processed: continue
             processed.append(interpro.metadata['ac_code'])
 
+            p1 = Paragraph()
             p1.add(Text('domains', 'hasdomain'))
             url = url_base.format(interpro.metadata['ac_code'])
             p1.add(String(interpro.metadata['note'].title()))
@@ -123,7 +122,7 @@ class DomainsSectionFactory(object):
                 if res_function != 'unknown':
                     text_key = "nonsolvent_{}".format(res_function)
                     p.add(Text('domains', text_key))
-                section.add(p)
+                    section.add(p)
         return section
 
     def _get_residue_function(self, pos):
