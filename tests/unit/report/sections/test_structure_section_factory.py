@@ -38,6 +38,4 @@ def test_process_transmembrane_domains():
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Structure')
-    eq_(len(output['elements']), 1)
-
-    p = output['elements'][0]
+    eq_(len(output['elements']), 5)
