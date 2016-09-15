@@ -17,6 +17,8 @@ class Section(object):
         return self._elements
 
     def add(self, element):
+        if not hasattr(element, 'render'):
+            raise ValueError('Element must have a render function')
         self._elements.append(element)
 
     def adjust_score(self, change):

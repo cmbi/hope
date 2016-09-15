@@ -7,7 +7,8 @@ class Paragraph(object):
         return self._elements
 
     def add(self, element):
-        assert hasattr(element, 'render') # TODO: Ducktyping
+        if not hasattr(element, 'render'):
+            raise ValueError('Element must have a render function')
         self._elements.append(element)
 
     def render(self, renderer):
