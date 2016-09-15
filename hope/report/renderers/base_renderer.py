@@ -1,4 +1,3 @@
-# TODO: Document that child classes must call these base class methods first.
 class BaseRenderer(object):
 
     def render_report(self, report):

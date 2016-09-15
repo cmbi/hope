@@ -10,8 +10,6 @@ class MotifsSectionFactory(object):
 
         pos = self._job.position
 
-        # TODO: What does it mean when a SLIM has a wild_status of 4?
-        # TODO: Why is the wild_status a string represenation of a number?
         slims = self._job.find_features(pos, 'SLIM')
         annotated_slims = filter(lambda f: f.metadata['wild_status'] in ['4'], slims)
         predicted_slims = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], slims)

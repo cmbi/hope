@@ -23,10 +23,7 @@ class StructureSectionFactory(object):
         section = self._process_proline_effect(section)
         section = self._process_glycine_effect(section)
 
-        # only show the secondary structure report if structure doesn't provide
-        # any information.
-        # TODO: It would be nicer if the condition were something like:
-        #       `if no_structure`.
+        # Only show the secondary structure report if there is no structure
         if len(section.elements) == 0:
             section = self._process_secondary_structure(section)
         return section
@@ -113,9 +110,6 @@ class StructureSectionFactory(object):
             section.add(Text('structure', 'intramem'))
 
             if wld.hydrophobicity != mut.hydrophobicity:
-                # TODO: What is special about these amino acids? What is it
-                # really checking? Something to do with hydrophobicity. Can I
-                # just check the attribute on the amino acid?
                 if wld.letter in 'FCVIPWALM':
                     section.add(Text('structure', 'intramem_mut_hydrophobic'))
                 elif wld.letter in 'RKDENQHYST':
@@ -246,7 +240,6 @@ class StructureSectionFactory(object):
                 if mut == AminoAcid.PROLINE:
                     # Is the current position one of the first three residues
                     # of a helix?
-                    # TODO: Condition was residue.in_structural_element
                     h_pos = (pos - helices[-1]['beg']) + 1
                     if h_pos >= 1 and h_pos <= 3:
                         if helices[-1].source == 'whatif':
@@ -266,7 +259,6 @@ class StructureSectionFactory(object):
                                                  'helix_proline_stabelise'))
                 else:
                     # Mutated into another residue other than a proline
-                    # TODO: More descriptive condition: what is it checking?
                     if wld.letter in 'AMELK' and mut.letter not in 'AMELK':
                         if helices[-1].source == 'whatif':
                             section.add(Text('structure', 'helix_whatif'))

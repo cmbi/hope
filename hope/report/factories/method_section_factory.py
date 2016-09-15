@@ -15,8 +15,6 @@ class MethodSectionFactory(object):
         if pdb_blast_hit:
             if pdb_blast_hit.hit_type == BlastHit.Type.TEMPLATE:
                 p1.add(Text('method', 'model'))
-                # TODO: Find out what this is doing and make it a single
-                # function in BlastHit.
                 hit_id = pdb_blast_hit.get_identity()
                 req_id = pdb_blast_hit.get_required_identity()
                 if hit_id >= (req_id - 5) and hit_id < req_id:

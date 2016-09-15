@@ -85,9 +85,6 @@ class Job(object):
         return self._movies
 
     def is_residue_buried(self, pos):
-        # TODO: This funcion return None in some cases, which isn't very
-        # truthy.
-
         amino_acid = self.get_residue(pos).amino_acid
 
         # XXX: Using first feature. See Issue #80
@@ -159,10 +156,9 @@ class JobFactory(object):
         if method_data['best_blast_pdb']:
             bh = BlastHit('pdb', method_data['best_blast_pdb']['id'])
             if method_data['best_blast_pdb']['hit_type'] == 'TEMPLATE':
-                ht = BlastHit.HitType.template
+                bh.hit_type = BlastHit.Type.TEMPLATE
             else:
-                ht = BlastHit.HitType.structure
-            bh.set_hit_type(ht)
+                bh.hit_type = BlastHit.Type.STRUCTURE
             job.set_blast_hit('pdb', bh)
 
         # Add SWU

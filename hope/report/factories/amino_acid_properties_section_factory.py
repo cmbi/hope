@@ -153,7 +153,6 @@ class AminoAcidPropertiesSectionFactory(object):
                    not is_left_handed_helix:
                     p.add(Text('aa_prop', 'torsion_glycine'))
             elif wld == AminoAcid.PROLINE:
-                # TODO: What is this condition checking?
                 if (((phi_val >= -55) and (phi_val <= 65)) and
                    (((psi_val >= -50) and (psi_val <= -40)) or
                     ((psi_val >= 130) and (psi_val <= 140)))):

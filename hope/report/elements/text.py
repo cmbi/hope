@@ -3,10 +3,8 @@ from ConfigParser import SafeConfigParser
 
 
 class Text(object):
-    # TODO: hardcoded path
-    # Use codecs so we can force utf-8 reading.
     ini = SafeConfigParser()
-    path = '/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini'
+    path = 'hope/report/content_text.ini'
     ini.readfp(codecs.open(path, 'r', 'utf8'))
 
     def __init__(self, section, option, *args):

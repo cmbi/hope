@@ -10,8 +10,6 @@ class ModificationsSectionFactory(object):
         mut = self._job.mutant
         pos = self._job.position
 
-        # TODO: What does it mean when a SLIM has a wild_status of 4?
-        # TODO: Why is the wild_status a string represenation of a number?
         ptms = self._job.find_features(pos, 'PTM')
         annotated_ptms = filter(lambda f: f.metadata['wild_status'] in ['4'], ptms)
         predicted_ptms = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], ptms)
@@ -25,8 +23,6 @@ class ModificationsSectionFactory(object):
 
             section.add(Text('modifications', 'annotated_important'))
 
-            # TODO: What does a mutant_status of 0 mean?
-            # TODO: Why is it a string representation of a number?
             if ptm.metadata['mutant_status'] == '0':
                 section.add(Text('modifications', 'annotated_disturb'))
             else:
