@@ -4,18 +4,19 @@ from hope.report.factories import *
 
 # TODO: docstrings
 # TODO: logging
-# TODO: enums for type
 
 class ReportGenerator(object):
     def __init__(self):
         self._renderer_factory = RendererFactory()
-        self._renderer_factory.register_renderer("html", HtmlRenderer())
+        self._renderer_factory.register_renderer(
+            Report.Type.HTML, HtmlRenderer()
+        )
 
     def get_renderer_types(self):
         return self._renderer_factory.get_renderer_types()
 
-    def generate_report(self, job, renderer_type):
-        renderer = self._renderer_factory.get_renderer(renderer_type)
+    def generate_report(self, job, report_type):
+        renderer = self._renderer_factory.get_renderer(report_type)
 
         # Add section factories
         section_factories = []

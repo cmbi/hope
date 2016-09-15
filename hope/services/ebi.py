@@ -214,7 +214,7 @@ class GoService(object):
     def call(self, method, *args, **kwargs):
         _log.info("Calling go search method '{}'".format(method))
 
-        # TODO: Migrate to new rest service.
+        # XXX: 344
         return ''
 
         # if self._url is None:

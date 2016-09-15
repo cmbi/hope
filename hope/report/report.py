@@ -1,4 +1,9 @@
+from enum import Enum
+
+
 class Report(object):
+    Type = Enum('Type', 'HTML')
+
     def __init__(self, job):
         self._job = job
         self._sections = []
