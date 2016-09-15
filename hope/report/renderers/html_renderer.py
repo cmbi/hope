@@ -13,12 +13,12 @@ class HtmlRenderer(BaseRenderer):
         sections = super(self.__class__, self).render_report(report)
         return u''.join(sections)
 
-    # TODO: Section should be in <section> tags
     def render_section(self, section):
         _log.info("Rendering section: {}".format(section.title))
 
         elements = super(self.__class__, self).render_section(section)
-        return u'<h3>{}</h3>\n'.format(section.title) + u'\n'.join(elements)
+        return u'<section><h3>{}</h3>{}</section>\n'.format(
+            section.title, u'\n'.join(elements))
 
     def render_paragraph(self, paragraph):
         rendered_elements = []
