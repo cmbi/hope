@@ -1,10 +1,6 @@
 from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
-
-from mock import MagicMock
-from nose.tools import eq_, ok_, raises
-
 from hope.models import BlastHit, ContactFeature, Job, PointFeature
 from hope.report.elements import Section
 from hope.report.factories import AminoAcidPropertiesSectionFactory

@@ -89,8 +89,6 @@ class Job(object):
         # code in any case.
 
         # XXX: This funcion return None in some cases, which isn't very truthy.
-        _log.debug("Checking if {} is buried".format(pos))
-
         amino_acid = self.get_residue(pos).amino_acid
 
         # XXX: Using first feature. See Issue #80

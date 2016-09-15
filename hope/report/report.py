@@ -17,4 +17,3 @@ class Report(object):
 
     def render(self, renderer):
         return renderer.render_report(self)
-

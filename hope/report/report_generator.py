@@ -1,9 +1,12 @@
+import logging
+
 from hope.report import Report
 from hope.report.renderers import HtmlRenderer, RendererFactory
 from hope.report.factories import *
 
-# TODO: docstrings
-# TODO: logging
+
+_log = logging.getLogger(__name__)
+
 
 class ReportGenerator(object):
     def __init__(self):
@@ -16,6 +19,9 @@ class ReportGenerator(object):
         return self._renderer_factory.get_renderer_types()
 
     def generate_report(self, job, report_type):
+        assert isinstance(report_type, Report.Type)
+        _log.info("Generating {} report".format(report_type.name))
+
         renderer = self._renderer_factory.get_renderer(report_type)
 
         # Add section factories
@@ -38,5 +44,6 @@ class ReportGenerator(object):
         # Create report
         report = Report(job)
         for factory in section_factories:
+            _log.debug("Making section with {}".format(factory.__class__.__name__))
             report.add_section(factory.make_section())
         return report.render(renderer)
