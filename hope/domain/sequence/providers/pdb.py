@@ -1,7 +1,7 @@
 import logging
 
-from hope.domain.models import get_aa_for_code
 from hope.domain.pdb import parse_atom_records
+from hope.models import get_aa_for_code
 from hope.services.whatif import whatif
 
 

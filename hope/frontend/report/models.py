@@ -5,7 +5,7 @@ import logging
 from itertools import ifilter
 from bson.objectid import ObjectId
 
-from hope.domain.models import get_aa_for_letter
+from hope.models import get_aa_for_letter
 from hope.storage import storage
 
 

@@ -1,4 +1,4 @@
-from hope.domain.models import aa_differ
+from hope.models import aa_differ
 from hope.report.elements import *
 
 

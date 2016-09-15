@@ -1,7 +1,7 @@
 from nose.tools import eq_
 
-from hope.domain.models import (_AMINO_ACIDS, get_aa_code_for_letter,
-                                get_aa_letter_for_code)
+from hope.models import (_AMINO_ACIDS, get_aa_code_for_letter,
+                         get_aa_letter_for_code)
 
 
 def test_get_aa_code_from_letter():

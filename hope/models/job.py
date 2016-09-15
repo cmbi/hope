@@ -1,7 +1,7 @@
 import os
 import logging
 
-from hope.domain.models import get_aa_for_letter
+from hope.models.amino_acid import get_aa_for_letter
 from hope.models.blast_hit import BlastHit
 from hope.models.residue import Residue
 from hope.models.sequence import Sequence

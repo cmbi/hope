@@ -1,5 +1,5 @@
+from hope.models import aa_differ, Charge
 from hope.report.elements import *
-from hope.domain.models import aa_differ, Charge
 
 
 class ContactsSectionFactory(object):

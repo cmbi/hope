@@ -9,7 +9,6 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
-from hope.domain.models import get_aa_code_for_letter
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -25,6 +24,7 @@ from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.log import ReportFilter
+from hope.models import get_aa_code_for_letter
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage

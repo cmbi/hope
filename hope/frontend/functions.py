@@ -1,7 +1,7 @@
 import logging
 
 from hope.domain import aligner
-from hope.domain.models import Charge
+from hope.models import Charge
 
 
 _log = logging.getLogger(__name__)

@@ -3,34 +3,8 @@ import xml.etree.ElementTree as ET
 from mock import patch
 from nose.tools import eq_
 
-from hope.domain.models import get_aa_for_letter
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
-
-
-@patch('hope.domain.features.providers.uniprot.humsavar')
-def test_get_humsavar_entry(mock_humsavar):
-    humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_humsavar.get_humsavar.return_value = humsavar
-
-    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_071042')
-
-    eq_(entry['main_gene_name'], 'CBL')
-    eq_(entry['swiss_prot_ac'], 'P22681')
-    eq_(entry['ft_id'], 'VAR_071042')
-    eq_(entry['aa_change'], 'Tyr371His')
-    eq_(entry['type_of_variant'], 'Unclassified')
-    eq_(entry['db_snp'], 'rs267606706')
-    eq_(entry['disease_name'], '-')
-
-
-@patch('hope.domain.features.providers.uniprot.humsavar')
-def test_get_humsavar_entry_not_found(mock_humsavar):
-    humsavar = 'CBL       P22681     VAR_071042  p.Tyr371His    Unclassified  rs267606706 -'
-    mock_humsavar.get_humsavar.return_value = humsavar
-
-    entry = UniprotFeatureProvider._get_humsavar_entry('VAR_999999')
-
-    eq_(entry, None)
+from hope.models import get_aa_for_letter
 
 
 def test_get_references():
@@ -239,6 +213,23 @@ def test_get_features_sequence_variant(mock_uniprot, mock_humsavar):
     humsavar = "CBL       P22681     VAR_071040  p.Lys287Arg    Unclassified  -           -"
     mock_humsavar.get_humsavar.return_value = humsavar
 
+    from hope.services.uniprot import humsavar
+    from hope.default_settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
+    humsavar.url = HUMSAVAR_URL
+    humsavar.output_dir = UNIPROT_OUTPUT_DIR
+
+    def get_response(k, *args, **kwargs):
+        r_map = {
+            'VAR_071040': {
+                'db_snp': '-', 'ft_id': 'VAR_071040',
+                'type_of_variant': 'Unclassified', 'swiss_prot_ac': 'P22681',
+                'disease_name': '',
+                'main_gene_name': 'CBL', 'aa_change': 'Lys287Arg'
+            },
+        }
+        return r_map.get(k)
+    mock_humsavar.get_entry.side_effect = get_response
+
     features = UniprotFeatureProvider.get_features('P22681')
     eq_(len(features), 1)
     eq_(features[0]['type_'], 'EXPASY_VARIANT')
@@ -322,9 +313,9 @@ def test_get_features_disulfid_bond(mock_uniprot):
     eq_(features[0]['pos_to'], 26)
 
 
-@patch('hope.domain.features.providers.uniprot.UniprotFeatureProvider._get_humsavar_entry')
+@patch('hope.domain.features.providers.uniprot.humsavar')
 @patch('hope.domain.features.providers.uniprot.uniprot')
-def test_get_features_p00439(mock_uniprot, mock_get_humsavar_entry):
+def test_get_features_p00439(mock_uniprot, mock_humsavar):
     # This is partial data from P00439. Data not required for the test has been
     # removed and some data has been changed to suit the test.
     test_data = """<?xml version="1.0" encoding="UTF-8"?>
@@ -394,7 +385,7 @@ def test_get_features_p00439(mock_uniprot, mock_get_humsavar_entry):
                 'main_gene_name': 'PAH', 'aa_change': 'His170Arg'},
         }
         return r_map.get(k)
-    mock_get_humsavar_entry.side_effect = get_response
+    mock_humsavar.get_entry.side_effect = get_response
 
     features = UniprotFeatureProvider.get_features('P00439')
     eq_(len(features), 3)

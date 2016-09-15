@@ -1,7 +1,7 @@
 import logging
 
+from hope.models import aa_differ, Charge
 from hope.report.elements import *
-from hope.domain.models import aa_differ, Charge
 
 
 _log = logging.getLogger(__name__)

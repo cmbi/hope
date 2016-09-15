@@ -2,8 +2,8 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.domain.models import get_aa_for_code
 from hope.domain.factory import make_contact_feature, make_range_feature
+from hope.models import get_aa_for_code
 from hope.services.uniprot import uniprot, humsavar
 
 
