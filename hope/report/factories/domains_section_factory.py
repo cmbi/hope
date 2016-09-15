@@ -1,4 +1,5 @@
-from hope.report.elements import *
+#from hope.report.elements import *
+from hope.report import elements as el
 
 
 class DomainsSectionFactory(object):
@@ -8,7 +9,7 @@ class DomainsSectionFactory(object):
         self._job = job
 
     def make_section(self):
-        section = Section("Domains")
+        section = el.Section("Domains")
 
         section = self._process_interpro(section)
         section = self._process_spatial(section)
@@ -29,53 +30,53 @@ class DomainsSectionFactory(object):
             if interpro.metadata['ac_code'] in processed: continue
             processed.append(interpro.metadata['ac_code'])
 
-            p1 = Paragraph()
-            p1.add(Text('domains', 'hasdomain'))
+            p1 = el.Paragraph()
+            p1.add(el.Text('domains', 'hasdomain'))
             url = url_base.format(interpro.metadata['ac_code'])
-            p1.add(String(interpro.metadata['note'].title()))
-            p1.add(Link(interpro.metadata['ac_code'], url))
+            p1.add(el.String(interpro.metadata['note'].title()))
+            p1.add(el.Link(interpro.metadata['ac_code'], url))
 
             if interpro.metadata['note'] == 'SH2 motif':
-                p1.add(Text('domains', 'sh2'))
+                p1.add(el.Text('domains', 'sh2'))
 
             if 'Cadherin' in interpro.metadata['note']:
-                p1.add(Text('domains', 'cadherin'))
+                p1.add(el.Text('domains', 'cadherin'))
 
             if 'Immunoglobulin' in interpro.metadata['note']:
-                p1.add(Text('domains', 'immunoglobulin'))
+                p1.add(el.Text('domains', 'immunoglobulin'))
             section.add(p1)
 
             # Process GO terms
             if interpro.metadata['go_terms']:
-                p2 = Paragraph()
-                p2.add(Text('domains', 'go_intro'))
+                p2 = el.Paragraph()
+                p2.add(el.Text('domains', 'go_intro'))
                 section.add(p2)
 
                 parent_terms = []
-                p3 = Paragraph()
-                l1 = List()
+                p3 = el.Paragraph()
+                l1 = el.List()
                 for go_term in interpro.metadata['go_terms']:
-                    p = Paragraph()
-                    p.add(String(go_term['name'].title()))
+                    p = el.Paragraph()
+                    p.add(el.String(go_term['name'].title()))
                     url = url_base.format(go_term['id'])
-                    p.add(Link(go_term['id'], url))
+                    p.add(el.Link(go_term['id'], url))
                     l1.add(p)
                     parent_terms.extend(go_term['interesting_parents'])
                 p3.add(l1)
                 section.add(p3)
 
                 if parent_terms:
-                    p4 = Paragraph()
-                    p4.add(Text('domains', 'go_parents'))
+                    p4 = el.Paragraph()
+                    p4.add(el.Text('domains', 'go_parents'))
                     section.add(p4)
 
-                    p5 = Paragraph()
-                    l2 = List()
+                    p5 = el.Paragraph()
+                    l2 = el.List()
                     for parent_term in parent_terms:
-                        p = Paragraph()
-                        p.add(String(parent_term['name'].title()))
+                        p = el.Paragraph()
+                        p.add(el.String(parent_term['name'].title()))
                         url = url_base.format(parent_term['id'])
-                        p.add(Link(parent_term['id'], url))
+                        p.add(el.Link(parent_term['id'], url))
                         l2.add(p)
                     section.add(l2)
         return section
@@ -96,32 +97,32 @@ class DomainsSectionFactory(object):
 
         if touched_domains:
             for td in touched_domains:
-                p = Paragraph()
-                # Create the key for the report text.
+                p = el.Paragraph()
+                # Create the key for the report el.Text.
                 if td not in ['activity', 'binding', 'inhibitor', 'regulator']:
                     td = 'other'
-                text_key = "{}_{}".format(res_function, td)
-                print(text_key)
-                p.add(Text('domains', text_key))
+                el.Text_key = "{}_{}".format(res_function, td)
+                print(el.Text_key)
+                p.add(el.Text('domains', el.Text_key))
                 section.add(p)
         else:
             solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
-            p = Paragraph()
+            p = el.Paragraph()
             if solvents:
                 if self._job.is_residue_buried(pos):
-                    text_key = "buried_{}".format(res_function)
+                    el.Text_key = "buried_{}".format(res_function)
                 else:
-                    text_key = "notburied_{}".format(res_function)
-                p.add(Text('domains', text_key))
+                    el.Text_key = "notburied_{}".format(res_function)
+                p.add(el.Text('domains', el.Text_key))
 
                 # XXX: Using first feature. See Issue #80
                 if solvents[0].source == 'reprof':
-                    p.add(Text('domains', 'reprof'))
+                    p.add(el.Text('domains', 'reprof'))
                 section.add(p)
             else:
                 if res_function != 'unknown':
-                    text_key = "nonsolvent_{}".format(res_function)
-                    p.add(Text('domains', text_key))
+                    el.Text_key = "nonsolvent_{}".format(res_function)
+                    p.add(el.Text('domains', el.Text_key))
                     section.add(p)
         return section
 

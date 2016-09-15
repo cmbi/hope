@@ -1,6 +1,6 @@
 from hope.report import Report
 from hope.report.renderers import HtmlRenderer, RendererFactory
-from hope.report.sections import *
+from hope.report.factories import *
 
 # TODO: docstrings
 # TODO: logging

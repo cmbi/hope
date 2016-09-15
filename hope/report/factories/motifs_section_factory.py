@@ -1,11 +1,12 @@
-from hope.report.elements import *
+from hope.report import elements as el
+
 
 class MotifsSectionFactory(object):
     def __init__(self, job):
         self._job = job
 
     def make_section(self):
-        section = Section("Motifs")
+        section = el.Section("Motifs")
 
         pos = self._job.position
 
@@ -16,33 +17,33 @@ class MotifsSectionFactory(object):
         predicted_slims = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], slims)
 
         if list(annotated_slims):
-            p = Paragraph()
-            p.add(String('The following motifs are annotated at this position:'))
+            p = el.Paragraph()
+            p.add(el.String('The following motifs are annotated at this position:'))
             section.add(p)
             for slim in annotated_slims:
-                p = Paragraph()
-                p.add(String(slim.metadata['class']))
+                p = el.Paragraph()
+                p.add(el.String(slim.metadata['class']))
                 url = "http://elm.eu.org/elms/" + slim.metadata['name']
-                p.add(Link(slim.metadata['name'], url))
+                p.add(el.Link(slim.metadata['name'], url))
                 if slim.metadata['mutant_status'] != slim.metadata['wild_status']:
-                    p.add(String('The motif is damaged by the mutation.'))
+                    p.add(el.String('The motif is damaged by the mutation.'))
                 else:
-                    p.add(String('The motif is not damaged by the mutation.'))
+                    p.add(el.String('The motif is not damaged by the mutation.'))
                 section.add(p)
 
         if list(predicted_slims):
-            p = Paragraph()
-            p.add(String('The following motifs are predicted at this position:'))
+            p = el.Paragraph()
+            p.add(el.String('The following motifs are predicted at this position:'))
             section.add(p)
             for slim in predicted_slims:
-                p = Paragraph()
-                p.add(String(slim.metadata['class']))
+                p = el.Paragraph()
+                p.add(el.String(slim.metadata['class']))
                 url = "http://elm.eu.org/elms/" + slim.metadata['name']
-                p.add(Link(slim.metadata['name'], url))
+                p.add(el.Link(slim.metadata['name'], url))
                 if slim.metadata['mutant_status'] != slim.metadata['wild_status']:
-                    p.add(String('The motif is damaged by the mutation.'))
+                    p.add(el.String('The motif is damaged by the mutation.'))
                 else:
-                    p.add(String('The motif is not damaged by the mutation.'))
+                    p.add(el.String('The motif is not damaged by the mutation.'))
                 section.add(p)
 
         return section
