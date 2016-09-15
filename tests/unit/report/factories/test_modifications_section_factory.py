@@ -2,7 +2,7 @@ from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
 from hope.models import BlastHit, Job, PointFeature
-from hope.report.sections import ModificationsSectionFactory
+from hope.report.factories import ModificationsSectionFactory
 from hope.report.renderers import TestRenderer
 
 

@@ -6,7 +6,7 @@ from nose.tools import eq_, ok_, raises
 
 from hope.models import BlastHit, ContactFeature, Job, PointFeature
 from hope.report.elements import Section
-from hope.report.sections import ContactsSectionFactory
+from hope.report.factories import ContactsSectionFactory
 from hope.report.renderers import TestRenderer
 
 

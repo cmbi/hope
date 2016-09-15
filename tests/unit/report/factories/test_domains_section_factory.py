@@ -8,7 +8,7 @@ from nose.tools import eq_, ok_, raises
 from hope.models import (BlastHit, Job, ContactFeature, PointFeature,
                          RangeFeature)
 from hope.report.elements import Section
-from hope.report.sections import DomainsSectionFactory
+from hope.report.factories import DomainsSectionFactory
 from hope.report.renderers import TestRenderer
 
 
