@@ -1,6 +1,6 @@
 import logging
 
-from hope.models import Charge
+from hope.models import AminoAcid, Charge
 from hope.report.elements import *
 
 
@@ -85,7 +85,8 @@ class AminoAcidPropertiesSectionFactory(object):
                 section.add(p)
 
             # hydrophobicity report
-            if wld.hydrophobicity != mut.hydrophobicity and wld.letter != 'G':
+            if wld.hydrophobicity != mut.hydrophobicity and \
+               wld != AminoAcid.GLYCINE:
                 p = Paragraph()
                 p.add(Text('aa_prop', 'hydrophobicity_differs'))
                 if solvent:
@@ -126,14 +127,14 @@ class AminoAcidPropertiesSectionFactory(object):
 
         p = Paragraph()
         if not phi or not psi:
-            if wld.code == 'GLY':
+            if wld == AminoAcid.GLYCINE:
                 p.add(Text('aa_prop', 'torsion_glycine'))
-            elif wld.code == 'PRO':
+            elif wld == AminoAcid.PROLINE:
                 p.add(Text('aa_prop', 'torsion_proline'))
         else:
             phi_val = phi.metadata['score']
             psi_val = psi.metadata['score']
-            if wld.code == 'GLY':
+            if wld == AminoAcid.GLYCINE:
                 is_regular_helix = (
                     (phi_val > -100 and phi_val < -40) and
                     (psi_val > -65 and psi_val < -40)
@@ -151,7 +152,7 @@ class AminoAcidPropertiesSectionFactory(object):
                    not is_beta_sheet and \
                    not is_left_handed_helix:
                     p.add(Text('aa_prop', 'torsion_glycine'))
-            elif wld.code == 'PRO':
+            elif wld == AminoAcid.PROLINE:
                 # TODO: What is this condition checking?
                 if (((phi_val >= -55) and (phi_val <= 65)) and
                    (((psi_val >= -50) and (psi_val <= -40)) or

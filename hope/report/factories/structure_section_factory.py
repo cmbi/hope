@@ -1,3 +1,4 @@
+from hope.models import AminoAcid
 from hope.report.elements import *
 
 
@@ -72,7 +73,7 @@ class StructureSectionFactory(object):
                     section.add(Text('structure', 'transmem_size_differs'))
 
                 if wld.hydrophobicity != mut.hydrophobicity:
-                    if wld.letter != 'G' or mut.letter != 'G':
+                    if wld != AminoAcid.GLYCINE or mut != AminoAcid.GLYCINE:
                         if wld.hydrophobicity.value > mut.hydrophobicity.value:
                             section.add(
                                 Text('amino_acid', 'wld_more_hydrophobic'))
@@ -90,7 +91,7 @@ class StructureSectionFactory(object):
                     section.add(Text('structure', 'transmem_size_differs_one_tmb'))
 
                 if wld.hydrophobicity != mut.hydrophobicity:
-                    if wld.letter != 'G' or mut.letter != 'G':
+                    if wld != AminoAcid.GLYCINE or mut != AminoAcid.GLYCINE:
                         if wld.hydrophobicity.value > mut.hydrophobicity.value:
                             section.add(
                                 Text('amino_acid', 'wld_more_hydrophobic'))
@@ -235,15 +236,14 @@ class StructureSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        # TODO: Support clearer comparision e.g. mut != AminoAcid.Proline
-        if mut.letter != 'P':
-            if wld.letter == 'P':
+        if mut != AminoAcid.PROLINE:
+            if wld == AminoAcid.PROLINE:
                 section.add(Text('structure', 'proline_wildtype'))
         else:
             # XXX: Using last feature. See Issue #80
             helices = self._job.find_features(pos, 'HELIX')
             if helices:
-                if mut.letter == 'P':
+                if mut == AminoAcid.PROLINE:
                     # Is the current position one of the first three residues
                     # of a helix?
                     # TODO: Condition was residue.in_structural_element
@@ -290,10 +290,10 @@ class StructureSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        if wld.letter == 'G':
+        if wld == AminoAcid.GLYCINE:
             section.add(Text('structure', 'glycine_flexible'))
 
-        if mut.letter == 'G':
+        if mut == AminoAcid.GLYCINE:
             section.add(Text('structure', 'glycine_introduced'))
 
         return section
@@ -304,7 +304,6 @@ class StructureSectionFactory(object):
         mut = self._job.mutant
 
         # XXX: Using first feature after reverse sorting. See Issue #80
-        # TODO: Why sort in reverse by source?
         helices = self._job.find_features(pos, 'HELIX')
         helices.sort(reverse=True, key=lambda x: x.source)
         helix = helices[0] if helices else None
@@ -318,11 +317,7 @@ class StructureSectionFactory(object):
         turn = turns[0] if turns else None
 
         if helix:
-            if mut.letter == 'P':
-                # XXX: Using last feature. See Issue #80
-                # TODO: This is slightly different to 3d structure version
-                #       because of sorting in reverse.
-                # TODO: Condition was residue.in_structural_element
+            if mut == AminoAcid.PROLINE:
                 h_pos = (pos - helix['beg']) + 1
                 if h_pos >= 1 and h_pos <= 3:
                     proline_mutations = self._job.find_features(
@@ -339,7 +334,6 @@ class StructureSectionFactory(object):
                     section.add(Text('structure', 'helix_proline_mut'))
                     section.add(Image('images/proline_in_helix.jpg'))
             elif wld.letter in 'AMELK' and not mut.letter in 'AMELK':
-                # TODO: More descriptive condition (above): what is it checking?
                 if helix.source == 'whatif':
                     section.add(Text('structure', 'helix_whatif'))
                 elif helix.source == 'uniprot':

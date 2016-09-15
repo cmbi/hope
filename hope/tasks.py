@@ -172,7 +172,7 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 @celery_app.task(queue='hope_features')
 def get_kmad_features(report_id, sequence, position, mutation):
     _log.info("Getting KMAD features")
-    # TODO: Temporarily skip kmad features because it's failing a lot
+    # XXX: 232 (temporarily skip kmad features because it's failing a lot)
     #features = KmadFeatureProvider.get_features(sequence, position, mutation)
     features = []
 

@@ -1,4 +1,4 @@
-from hope.models import Charge
+from hope.models import AminoAcid, Charge
 from hope.report.elements import *
 
 
@@ -28,7 +28,6 @@ class ContactsSectionFactory(object):
         metals.extend(self._job.find_features(pos, 'CA_BIND'))
         metals.extend(self._job.find_features(pos, 'CYSTEINE_METAL_CONTACT'))
 
-        # TODO: Not the most elegant; probably not fast either.
         if not metals:
             if self._job.find_features(pos - 1, 'METAL') or \
                self._job.find_features(pos + 1, 'METAL') or \
@@ -88,7 +87,7 @@ class ContactsSectionFactory(object):
                     elif wld.charge == Charge.POSITIVE:
                         p.add(Text('contacts', 'disturb_interaction', note))
 
-                if wld.code == 'Cys' and 'iron' in note:
+                if wld == AminoAcid.CYSTEINE and 'iron' in note:
                     p.add(Text('contacts', 'fes_disturbed'))
 
                 section.add(p)
@@ -300,8 +299,6 @@ class ContactsSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        # TODO: Is it possible for a salt bridge to not start from the current
-        #       residue but still be a feature on it?
         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGE')
         salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
         salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
@@ -333,8 +330,6 @@ class ContactsSectionFactory(object):
     def _process_lipid_contacts(self, section):
         pos = self._job.position
 
-        # TODO: Is it possible for a salt bridge to not start from the current
-        #       residue but still be a feature on it?
         # XXX: Using first feature. See Issue #80
         lipids = self._job.find_features(pos, 'LIPID')
         if lipids:
@@ -374,8 +369,6 @@ class ContactsSectionFactory(object):
                     section.add(Text('contacts', 'multimer_mt_hydrophobe'))
 
             if wld.charge != mut.charge:
-                # TODO: Is it possible for a salt bridge to not start from the current
-                #       residue but still be a feature on it?
                 salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
                 salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
                 salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
@@ -404,8 +397,6 @@ class ContactsSectionFactory(object):
                             section.add(Text('contacts', 'multimer_mt_hydrophobe'))
 
                     if wld.charge != mut.charge:
-                        # TODO: Is it possible for a salt bridge to not start from the current
-                        #       residue but still be a feature on it?
                         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
                         salt_bridges = filter(lambda x: x.pos_from == pos)
                         salt_bridges = filter(lambda x: x.pos_to is not None)

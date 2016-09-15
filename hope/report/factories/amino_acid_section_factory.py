@@ -1,3 +1,4 @@
+from hope.models import AminoAcid
 from hope.report.elements import *
 
 
@@ -40,13 +41,13 @@ class AminoAcidSectionFactory(object):
                             wld.charge.name, mut.charge.name))
 
             if wld.hydrophobicity.value != mut.hydrophobicity.value:
-                if wld.letter != 'G' or mut.letter != 'G':
+                if wld != AminoAcid.GLYCINE or mut != AminoAcid.GLYCINE:
                     if wld.hydrophobicity.value > mut.hydrophobicity.value:
                         p4.add(Text('amino_acid', 'wld_more_hydrophobic'))
                     else:
                         p4.add(Text('amino_acid', 'mut_more_hydrophobic'))
 
-            if mut.code == 'SEC' or mut.code == 'PYL':
+            if mut == AminoAcid.SELENOCYSTEINE or mut == AminoAcid.PYRROLYSINE:
                p4.add(Text('amino_acid', 'unnatural_mutant'))
             section.add(p4)
 

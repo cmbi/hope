@@ -12,6 +12,7 @@ Hydrophobicity = Enum('Hydrophobicity', ' HYDROPHILIC NEUTRAL HYDROPHOBIC')
 
 
 class AminoAcid(object):
+
     @staticmethod
     def make_from_letter(letter):
         matches = filter(lambda aa: aa.letter == letter.upper(), _AMINO_ACIDS)
@@ -119,6 +120,11 @@ _AMINO_ACIDS = (
     AminoAcid('OTH', 'X', 'Other',
               Charge.NEUTRAL, Hydrophobicity.NEUTRAL, 0)
 )
+
+# Create a property on AminoAcid for each amino acid. This allows
+# `AminoAcid.PROLINE`.
+for aa in _AMINO_ACIDS:
+    setattr(AminoAcid, aa.name.upper().replace(' ', '_'), aa)
 
 
 class AminoAcidTransform(SONManipulator):

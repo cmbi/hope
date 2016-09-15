@@ -23,7 +23,6 @@ class VariantsSectionFactory(object):
 
         variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
         variant = None
-        # TODO: reduce
         for f in variants:
             if f.metadata['variation'] == mut.letter:
                 variant = f
