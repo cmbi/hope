@@ -88,7 +88,7 @@ class ConservationSectionFactory(object):
 
         return section
 
-    def _blosum62(res1_letter, res2_letter):
+    def _blosum62(self, res1_letter, res2_letter):
         if res1_letter is None or res2_letter is None:
             return None
         return aligner.blosum62(res1_letter, res2_letter)

@@ -1,7 +1,3 @@
-# TODO: Check imports on all tests
-import codecs
-from ConfigParser import SafeConfigParser
-
 from mock import MagicMock
 from nose.tools import eq_, ok_, raises
 
@@ -10,13 +6,7 @@ from hope.models import (BlastHit, Job, ContactFeature, PointFeature,
 from hope.report.elements import Section
 from hope.report.factories import DomainsSectionFactory
 from hope.report.renderers import TestRenderer
-
-
-# TODO: Hardcoded path
-# TODO: Wrap it?
-ini = SafeConfigParser()
-path = '/home/jon/projects/jonblack/hope-flask/hope/report/content_text.ini'
-ini.readfp(codecs.open(path, 'r', 'utf8'))
+from tests.unit.report.factories.helpers import ini
 
 
 def test_process_interpro_empty():
