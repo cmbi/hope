@@ -2,34 +2,30 @@ import math
 from enum import Enum
 
 
-# TODO: Use properties (hit.type instead of hit.get_hit_type())
-
-
 class BlastHit(object):
+    Type = Enum('Type', 'STRUCTURE TEMPLATE')
 
-    class HitType(Enum):
-        structure = 1
-        template = 2
-
-    def __init__(self, databank, accession_code):
+    def __init__(self, databank, ac_code):
         self._databank = databank
-        self._accession_code = accession_code
+        self._ac_code = ac_code
         self._hit_type = None
         self._hsps = []
 
-    def set_hit_type(self, hit_type):
-        self._hit_type = hit_type
-
-    def get_hit_type(self):
+    @property
+    def hit_type(self):
         return self._hit_type
 
-    def get_accession_code(self):
-        return self._accession_code
+    @hit_type.setter
+    def hit_type(self, hit_type):
+        self._hit_type = hit_type
 
-    # TODO: Is the output a percentage?
+    @property
+    def ac_code(self):
+        return self._ac_code
+
     def get_identity(self):
         """
-        Returns identity * 100 / query length
+        Return the hit identity as a percentage
         """
         if len(self._hsps) == 0:
             return 0

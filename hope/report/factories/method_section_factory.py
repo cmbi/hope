@@ -13,7 +13,7 @@ class MethodSectionFactory(object):
         pdb_blast_hit = self._job.get_blast_hit("pdb")
         su_blast_hit = self._job.get_blast_hit('swissprot')
         if pdb_blast_hit:
-            if pdb_blast_hit.get_hit_type() == BlastHit.HitType.template:
+            if pdb_blast_hit.hit_type == BlastHit.Type.TEMPLATE:
                 p1.add(Text('method', 'model'))
                 # TODO: Find out what this is doing and make it a single
                 # function in BlastHit.
@@ -22,26 +22,26 @@ class MethodSectionFactory(object):
                 if hit_id >= (req_id - 5) and hit_id < req_id:
                     p1.add(Text('method', 'low_identity'))
                 p1.add(Text('method', 'template'))
-                p1.add(PdbLink(pdb_blast_hit.get_accession_code()))
+                p1.add(PdbLink(pdb_blast_hit.ac_code))
                 su_blast_hit = self._job.get_blast_hit("swissprot")
                 if su_blast_hit:
                     p1.add(Text('method', 'uniprot'))
-                    p1.add(SpLink(su_blast_hit.get_accession_code()))
-            elif pdb_blast_hit.get_hit_type() == BlastHit.HitType.structure:
+                    p1.add(SpLink(su_blast_hit.ac_code))
+            elif pdb_blast_hit.hit_type == BlastHit.Type.STRUCTURE:
                 p1.add(Text('method', 'structure'))
                 p1.add(Text('method', 'pdb'))
-                p1.add(PdbLink(pdb_blast_hit.get_accession_code()))
+                p1.add(PdbLink(pdb_blast_hit.ac_code))
                 if su_blast_hit:
                     p1.add(Text('method', 'uniprot_annotation'))
-                    p1.add(SpLink(su_blast_hit.get_accession_code()))
+                    p1.add(SpLink(su_blast_hit.ac_code))
             else:
                 raise ValueError("Unexpected BLAST hit type: '{}'".format(
-                    pdb_blast_hit.get_hit_type()))
+                    pdb_blast_hit.hit_type.name))
         else:
             p1.add(Text('method', 'no_structure'))
             if su_blast_hit:
                 p1.add(Text('method', 'uniprot'))
-                p1.add(SpLink(su_blast_hit.get_accession_code()))
+                p1.add(SpLink(su_blast_hit.ac_code))
         p1.add(Text('method', 'method'))
         section.add(p1)
         return section

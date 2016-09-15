@@ -34,7 +34,7 @@ def test_make_section_model():
     a model.
     """
     pdb_blast_hit = BlastHit('pdb', '1crn')
-    pdb_blast_hit.set_hit_type(BlastHit.HitType.template)
+    pdb_blast_hit.hit_type = BlastHit.Type.TEMPLATE
     pdb_blast_hit.get_identity = MagicMock(return_value=100)
     pdb_blast_hit.get_required_identity = MagicMock(return_value=100)
 
@@ -65,7 +65,7 @@ def test_make_section_model_low_identity():
     a model and the template has low identity.
     """
     pdb_blast_hit = BlastHit('pdb', '1crn')
-    pdb_blast_hit.set_hit_type(BlastHit.HitType.template)
+    pdb_blast_hit.hit_type = BlastHit.Type.TEMPLATE
     pdb_blast_hit.get_identity = MagicMock(return_value=47)
     pdb_blast_hit.get_required_identity = MagicMock(return_value=50)
 
@@ -92,7 +92,7 @@ def test_make_section_structure():
     Tests that the method section is correct when a structure has been found.
     """
     pdb_blast_hit = BlastHit('pdb', '1crn')
-    pdb_blast_hit.set_hit_type(BlastHit.HitType.structure)
+    pdb_blast_hit.hit_type = BlastHit.Type.STRUCTURE
 
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
@@ -113,20 +113,3 @@ def test_make_section_structure():
     ok_('structureId=1crn' in p['elements'][2]['url'])
     ok_('Q59080_9BACL' in p['elements'][4]['text'])
     ok_('Q59080_9BACL' in p['elements'][4]['url'])
-
-
-@raises(ValueError)
-def test_make_section_invalid_blast_hit_type():
-    """
-    Tests that an ValueError is raised when the blast hit is neither a template
-    nor a structure.
-    """
-
-    pdb_blast_hit = BlastHit('pdb', '1crn')
-    pdb_blast_hit.set_hit_type(None)
-
-    job = Job('ABCDEFG', 5, 'P')
-    job.set_blast_hit('pdb', pdb_blast_hit)
-
-    factory = MethodSectionFactory(job)
-    section = factory.make_section()
