@@ -1,6 +1,6 @@
 import itertools
 
-from hope.frontend.functions import (blosum62, residue_by_profile)
+from hope.domain import aligner
 from hope.report.elements import *
 
 
@@ -33,7 +33,7 @@ class ConservationSectionFactory(object):
             if hssp_prof_wt.metadata['score'] == 100:
                 p.add(Text('conservation', 'conserved'))
 
-                if blosum62(wld.letter, mut.letter) > 0:
+                if self._blosum62(wld.letter, mut.letter) > 0:
                     p.add(Text('conservation', 'conserved_mutantsimilar'))
                 else:
                     p.add(Text('conservation', 'conserved_mutantdifferent'))
@@ -54,15 +54,11 @@ class ConservationSectionFactory(object):
                 elif self._residue_by_profile(hssp_profs, wld, 50):
                     p.add(Text('conservation', 'notconserved_othermutantcommon'))
 
-                    print "here"
-
                     if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
                         p.add(Text('conservation', 'notconserved_mutantoccurs'))
                     else:
                         rbp = self._residue_by_profile(hssp_profs, wld, 50)
-                        print rbp
-                        print blosum62(rbp, mut.letter)
-                        if blosum62(rbp, mut.letter) > 0:
+                        if self._blosum62(rbp, mut.letter) > 0:
                             print "wtf"
                             p.add(Text('conservation', 'notconserved_similarmutantcommon'))
                         else:
@@ -92,13 +88,18 @@ class ConservationSectionFactory(object):
 
         return section
 
+    def _blosum62(res1_letter, res2_letter):
+        if res1_letter is None or res2_letter is None:
+            return None
+        return aligner.blosum62(res1_letter, res2_letter)
+
     def _residue_by_blosum62(self, features, wildtype, blosum62_val):
         for f in features:
             if f.metadata['mutant'] == wildtype.letter or \
                f.metadata['mutant'] == 'U' or \
                f.metadata['mutant'] == 'O':
                 continue
-            score = blosum62(f.metadata['mutant'], wildtype.letter)
+            score = self._blosum62(f.metadata['mutant'], wildtype.letter)
             if score > blosum62_val:
                 return True
         return False

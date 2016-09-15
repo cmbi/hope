@@ -293,8 +293,8 @@ def blosum62(res1, res2):
     elif res2 == 'U':
         res2 = 'C'
 
-    # If either of the two residues is an X it's unknown and we cannot determine
-    # the match, return -5
+    # If either of the two residues is an X it's unknown and we cannot
+    # determine the match, return -5
     if res1 == 'X' or res2 == 'X':
         return -5
 
