@@ -4,7 +4,7 @@ from mock import patch
 from nose.tools import eq_
 
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider
-from hope.models import get_aa_for_letter
+from hope.models import AminoAcid
 
 
 def test_get_references():
@@ -391,10 +391,10 @@ def test_get_features_p00439(mock_uniprot, mock_humsavar):
     eq_(len(features), 3)
     eq_(features[0]['type_'], 'EXPASY_VARIANT')
     eq_(features[0]['variation'], 'D')
-    eq_(features[0]['mutant'], get_aa_for_letter('D'))
+    eq_(features[0]['mutant'], AminoAcid.make_from_letter('D'))
     eq_(features[1]['type_'], 'EXPASY_VARIANT')
     eq_(features[1]['variation'], 'Q')
-    eq_(features[1]['mutant'], get_aa_for_letter('Q'))
+    eq_(features[1]['mutant'], AminoAcid.make_from_letter('Q'))
     eq_(features[2]['type_'], 'EXPASY_VARIANT')
     eq_(features[2]['variation'], 'R')
-    eq_(features[2]['mutant'], get_aa_for_letter('R'))
+    eq_(features[2]['mutant'], AminoAcid.make_from_letter('R'))

@@ -1,4 +1,4 @@
-from hope.models import aa_differ, Charge
+from hope.models import Charge
 from hope.report.elements import *
 
 
@@ -61,7 +61,6 @@ class ContactsSectionFactory(object):
                 mut = self._job.mutant
 
                 if wld.size != mut.size:
-                    # TODO: This is duplicated from amino_acid.
                     if mut.size < wld.size:
                         p.add(Text('amino_acid', 'smaller'))
                     elif mut.size > wld.size:
@@ -108,7 +107,7 @@ class ContactsSectionFactory(object):
             disulfides.extend(self._job.find_features(pos + 1, 'DISULFID'))
 
             if disulfides:
-                if aa_differ(wld, mut):
+                if wld.different_to(mut):
                     p = Paragraph()
                     p.add(Text('contacts', 'ss_bridge_neighbour'))
                     section.add(p)
@@ -126,7 +125,7 @@ class ContactsSectionFactory(object):
             else:
                 assert False
 
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 p = Paragraph()
                 p.add(Text('contacts', 'aa_prop_differ'))
                 section.add(p)
@@ -145,7 +144,7 @@ class ContactsSectionFactory(object):
             ligands = self._job.find_features(pos - 1, 'LIGAND')
             ligands.extend(self._job.find_features(pos + 1, 'LIGAND'))
             if len(ligands) > 0:
-                if aa_differ(wld, mut):
+                if wld.different_to(mut):
                     p = Paragraph()
                     p.add(Text('contacts', 'ligand_neighbour'))
                     section.add(p)
@@ -154,12 +153,11 @@ class ContactsSectionFactory(object):
                 if ligand.source == 'whatif':
                     p = Paragraph()
                     p.add(Text('contacts', 'ligand_whatif'))
-                    # TODO: hardcoded url
                     url = "http://ligand-expo.rcsb.org/pyapps/ldHandler.py?formid=cc-index-search&target={}&operation=ccid".format(ligand.metadata['note'])
                     p.add(Link(ligand.metadata['note'], url))
                     section.add(p)
 
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 p = Paragraph()
                 p.add(Text('contacts', 'ligand_aa_prop_differ'))
                 section.add(p)
@@ -181,7 +179,7 @@ class ContactsSectionFactory(object):
             dna_binds.extend(self._job.find_features(pos + 1, 'DNA_BIND'))
 
             if p_nucleics or dna_binds:
-                if aa_differ(wld, mut):
+                if wld.different_to(mut):
                     p = Paragraph()
                     p.add(Text('contacts', 'dna_int_neighbour'))
                     section.add(p)
@@ -191,7 +189,7 @@ class ContactsSectionFactory(object):
             p_nucleic = p_nucleic[0]
             if p_nucleic.source != 'whatif' or \
                p_nucleic.metadata['score'] >= 0.25:
-                if aa_differ(wld, mut):
+                if wld.different_to(mut):
                     p = Paragraph()
                     p.add(Text('contacts', 'dna_int_aa_prop_differ'))
                     if dna_binds:
@@ -219,7 +217,7 @@ class ContactsSectionFactory(object):
                 p.add(Text('contacts', 'nuc_int_neighbour'))
                 section.add(p)
         else:
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 np_bind = np_bind[0]
                 p = Paragraph()
                 p.add(Text('contacts', 'nuc_int_aa_prop_differ',
@@ -276,12 +274,12 @@ class ContactsSectionFactory(object):
             sites = self._job.find_features(pos - 1, 'SITES')
             sites.extend(self._job.find_features(pos + 1, 'SITES'))
             if bindings or sites:
-                if aa_differ(wld, mut):
+                if wld.different_to(mut):
                     p = Paragraph()
                     p.add(Text('contacts', 'bindingsite_neighbour'))
                     section.add(p)
         else:
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 p = Paragraph()
                 p.add(Text('contacts', 'bindingsite_aa_prop_differ',
                            binding[0].metadata['note']))

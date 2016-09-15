@@ -3,7 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from hope.domain.factory import make_contact_feature, make_range_feature
-from hope.models import get_aa_for_code
+from hope.models import AminoAcid
 from hope.services.uniprot import uniprot, humsavar
 
 
@@ -100,7 +100,7 @@ class UniprotFeatureProvider(object):
                         feature['variation'] = variation
                         feature['references'] = refs
                         feature['feature_id'] = feature_id
-                        feature['mutant'] = get_aa_for_code(
+                        feature['mutant'] = AminoAcid.make_from_code(
                             entry['aa_change'][-3:])
                         feature['severity'] = entry['type_of_variant'].upper()
                         features.append(feature)

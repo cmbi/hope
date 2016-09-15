@@ -1,7 +1,7 @@
 import logging
 
 from hope.domain.pdb import parse_atom_records
-from hope.models import get_aa_for_code
+from hope.models import AminoAcid
 from hope.services.whatif import whatif
 
 
@@ -33,6 +33,6 @@ class PdbSequenceProvider(object):
                 elif atom_record['res_name'] == 'HOH':
                     sequence += 'O'
                 else:
-                    sequence += get_aa_for_code(atom_record['res_name']).letter
+                    sequence += AminoAcid.make_from_code(atom_record['res_name']).letter
             res_num = atom_record['res_num']
         return sequence

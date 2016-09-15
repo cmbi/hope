@@ -14,9 +14,9 @@ def test_make_section_sequence_variant_matches_mutant():
     job = Job('ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     variant = RangeFeature('SEQUENCE_VARIANT', 'uniprot', 4, 6)
-    variant.add_metadata('variation', 'P')
-    variant.add_metadata('feature_id', 'ID123456')
-    variant.add_metadata('note', 'variant note')
+    variant.metadata['variation'] = 'P'
+    variant.metadata['feature_id'] = 'ID123456'
+    variant.metadata['note'] = 'variant note'
     user_sequence.add_feature(variant)
 
     factory = VariantsSectionFactory(job)

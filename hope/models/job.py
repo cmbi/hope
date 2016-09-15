@@ -1,7 +1,7 @@
 import os
 import logging
 
-from hope.models.amino_acid import get_aa_for_letter
+from hope.models.amino_acid import AminoAcid
 from hope.models.blast_hit import BlastHit
 from hope.models.residue import Residue
 from hope.models.sequence import Sequence
@@ -23,8 +23,8 @@ class Job(object):
         self._sequences = {}
         self._sequences['user'] = Sequence(None, 'user', sequence)
         self._position = position
-        self._mutant = get_aa_for_letter(mutant)
-        self._wildtype = get_aa_for_letter(sequence[position - 1])
+        self._mutant = AminoAcid.make_from_letter(mutant)
+        self._wildtype = AminoAcid.make_from_letter(sequence[position - 1])
         self._blast_hits = {'pdb': None, 'swissprot': None}
         self._stills = []
         self._movies = []
@@ -43,7 +43,7 @@ class Job(object):
 
     def get_residue(self, position):
         sequence = self._sequences['user'].residues
-        amino_acid = get_aa_for_letter(sequence[position - 1])
+        amino_acid = AminoAcid.make_from_letter(sequence[position - 1])
         return Residue(amino_acid, position)
 
     def find_features(self, position, feature_type):
@@ -85,10 +85,9 @@ class Job(object):
         return self._movies
 
     def is_residue_buried(self, pos):
-        # TODO: Not sure if this is the best place. Better than duplicating
-        # code in any case.
+        # TODO: This funcion return None in some cases, which isn't very
+        # truthy.
 
-        # XXX: This funcion return None in some cases, which isn't very truthy.
         amino_acid = self.get_residue(pos).amino_acid
 
         # XXX: Using first feature. See Issue #80

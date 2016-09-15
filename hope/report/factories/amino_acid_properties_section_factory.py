@@ -1,6 +1,6 @@
 import logging
 
-from hope.models import aa_differ, Charge
+from hope.models import Charge
 from hope.report.elements import *
 
 
@@ -22,7 +22,7 @@ class AminoAcidPropertiesSectionFactory(object):
         wld = self._job.wildtype
         mut = self._job.mutant
 
-        if aa_differ(wld, mut):
+        if wld.different_to(mut):
             # XXX: Using first feature. See Issue #80
             solvents = self._job.find_features(pos, 'SOLVENT_ACCESS')
             solvent = solvents[0] if solvents else None
@@ -161,7 +161,7 @@ class AminoAcidPropertiesSectionFactory(object):
         # Non-standard amino acids report
         # XXX: Using first feature. See Issue #80
         non_stds = self._job.find_features(pos, 'NON_STD')
-        if non_stds and aa_differ(wld, mut):
+        if non_stds and wld.different_to(mut):
             p.add(Text('aa_prop', 'non_standard', non_stds[0]['note']))
 
         section.add(p)

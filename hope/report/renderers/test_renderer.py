@@ -1,15 +1,12 @@
 from hope.report.renderers import BaseRenderer
 
 
-# TODO: docstrings
-
 class TestRenderer(BaseRenderer):
     """
-    Renders the report in a ??? to aid testing.
+    Renders the report to a dict for testing.
 
     Each element is rendererd as a dict. Each element has a `type` field in
     addition to fields specific to the type.
-    fields:
 
     This renderer is never registered with the ReportRendererFactory and should
     not be used in production code. It is only intended to aid testing.

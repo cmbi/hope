@@ -1,10 +1,7 @@
-#from hope.report.elements import *
 from hope.report import elements as el
 
 
 class DomainsSectionFactory(object):
-    # TODO: Factor out duplicate feature gathering
-
     def __init__(self, job):
         self._job = job
 
@@ -152,7 +149,7 @@ class DomainsSectionFactory(object):
                     function = 'binding'
         return function
 
-    # TODO: This is duplicated in frontend/reports/models.py
+    # XXX: 349 (duplicated in frontend/reports/models.py)
     def _get_touched_domains(self, pos):
         domains = []
 
@@ -163,8 +160,6 @@ class DomainsSectionFactory(object):
             domains = filter(
                 lambda f: pos_to >= f.pos_beg and pos_to <= f.pos_end, interpros
             )
-
-        #_log.debug("Found {} unique contacted domains".format(len(domains)))
 
         result = []
         for td in domains:

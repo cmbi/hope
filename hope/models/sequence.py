@@ -9,7 +9,6 @@ class Sequence(object):
     def residues(self):
         return self._residues
 
-    # TODO: optimise using a lookup table
     def find_features(self, position, feature_type):
         hits = []
         for feature in self._features:
@@ -25,4 +24,3 @@ class Sequence(object):
 
     def add_features(self, features):
         self._features.extend(features)
-

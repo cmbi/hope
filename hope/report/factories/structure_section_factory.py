@@ -1,4 +1,3 @@
-from hope.models import aa_differ
 from hope.report.elements import *
 
 
@@ -39,7 +38,7 @@ class StructureSectionFactory(object):
         active_sites = self._job.find_features(pos - 1, 'ACT_SITE')
         active_sites.extend(self._job.find_features(pos + 1, 'ACT_SITE'))
         if active_sites:
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 p = Paragraph()
                 p.add(Text('structure', 'active_site'))
                 section.add(p)
@@ -66,7 +65,6 @@ class StructureSectionFactory(object):
                 section.add(Text('structure', 'transmem_charge_differs'))
 
                 if wld.size != mut.size:
-                    # TODO: This is duplicated from amino_acid.
                     if mut.size < wld.size:
                         section.add(Text('amino_acid', 'smaller'))
                     elif mut.size > wld.size:
@@ -74,7 +72,6 @@ class StructureSectionFactory(object):
                     section.add(Text('structure', 'transmem_size_differs'))
 
                 if wld.hydrophobicity != mut.hydrophobicity:
-                    # TODO: This is duplicated from amino_acid
                     if wld.letter != 'G' or mut.letter != 'G':
                         if wld.hydrophobicity.value > mut.hydrophobicity.value:
                             section.add(
@@ -86,7 +83,6 @@ class StructureSectionFactory(object):
             else:
                 # There is only one transmembrane domain
                 if wld.size != mut.size:
-                    # TODO: This is duplicated from amino_acid.
                     if mut.size < wld.size:
                         section.add(Text('amino_acid', 'smaller'))
                     elif mut.size > wld.size:
@@ -94,7 +90,6 @@ class StructureSectionFactory(object):
                     section.add(Text('structure', 'transmem_size_differs_one_tmb'))
 
                 if wld.hydrophobicity != mut.hydrophobicity:
-                    # TODO: This is duplicated from amino_acid
                     if wld.letter != 'G' or mut.letter != 'G':
                         if wld.hydrophobicity.value > mut.hydrophobicity.value:
                             section.add(
@@ -140,7 +135,7 @@ class StructureSectionFactory(object):
         # XXX: Explicitly uses all features, but doesn't check for duplicates.
         #      See Issue #80.
         domains = self._job.find_features(pos, 'DOMAIN')
-        if domains and aa_differ(wld, mut):
+        if domains and wld.different_to(mut):
             section.add(Text('structure', 'domain'))
             l = List()
             map(lambda d: l.add(String(d.metadata['note'])), domains)
@@ -155,7 +150,7 @@ class StructureSectionFactory(object):
 
         # XXX: Using first feature. See Issue #80
         motifs = self._job.find_features(pos, 'MOTIF')
-        if motifs and aa_differ(wld, mut):
+        if motifs and wld.different_to(mut):
             section.add(Text('structure', 'domain_motif',
                              motifs[0].metadata['note']))
         return section
@@ -167,7 +162,7 @@ class StructureSectionFactory(object):
 
         # XXX: Using first feature. See Issue #80
         regions = self._job.find_features(pos, 'REGION')
-        if regions and aa_differ(wld, mut):
+        if regions and wld.different_to(mut):
             section.add(Text('structure', 'domain_region',
                              regions[0].metadata['note']))
         return section
@@ -179,7 +174,7 @@ class StructureSectionFactory(object):
 
         # XXX: Using first feature. See Issue #80
         fingers = self._job.find_features(pos, 'ZN_FING')
-        if fingers and aa_differ(wld, mut):
+        if fingers and wld.different_to(mut):
             section.add(Text('structure', 'domain_finger'))
         return section
 
@@ -191,7 +186,7 @@ class StructureSectionFactory(object):
         signals = self._job.find_features(pos, 'SIGNAL')
         if signals:
             section.add(Text('structure', 'signal_peptide'))
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 section.add(Text('structure', 'signal_peptide_aa_prop_differ'))
             else:
                 section.add(Text('structure', 'signal_peptide_aa_prop_equal'))
@@ -217,7 +212,7 @@ class StructureSectionFactory(object):
         # XXX: Using first feature. See Issue #80
         repeats = self._job.find_features(pos, 'REPEAT')
         if repeats:
-            if aa_differ(wld, mut):
+            if wld.different_to(mut):
                 section.add(Text('structure', 'repeated', repeats[0].source))
         return section
 
@@ -230,7 +225,7 @@ class StructureSectionFactory(object):
         top_domains = self._job.find_features(pos, 'TOPO_DOM')
         if top_domains:
             note = top_domains[0].metadata['note']
-            if aa_differ(wld, mut) and \
+            if wld.different_to(mut) and \
                note not in ['Cytoplasmic', 'Extracellular']:
                 section.add(Text('structure', 'repeated', note))
         return section

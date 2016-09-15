@@ -1,6 +1,15 @@
 # TODO: Document that child classes must call these base class methods first.
 class BaseRenderer(object):
+
     def render_report(self, report):
+        """
+        Renders each section in the report
+
+        If a section is empty it is skipped, preventing empty output in the
+        report.
+
+        Concrete renderers should call this method first.
+        """
         rendered_sections = []
         for section in report.sections:
             if section.empty(): continue
@@ -8,18 +17,33 @@ class BaseRenderer(object):
         return rendered_sections
 
     def render_section(self, section):
+        """
+        Renders each element in the section
+
+        Concrete renderers should call this method first.
+        """
         rendered_elements = []
         for element in section.elements:
             rendered_elements.append(element.render(self))
         return rendered_elements
 
     def render_paragraph(self, paragraph):
+        """
+        Renders each element in the paragraph.
+
+        Concrete renderers should call this method first.
+        """
         rendered_elements = []
         for element in paragraph.elements:
             rendered_elements.append(element.render(self))
         return rendered_elements
 
     def render_list(self, list_):
+        """
+        Renders each element in the list.
+
+        Concrete renderers should call this method first.
+        """
         rendered_elements = []
         for element in list_.elements:
             rendered_elements.append(element.render(self))

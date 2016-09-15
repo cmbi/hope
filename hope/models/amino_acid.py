@@ -1,19 +1,71 @@
 import logging
-from collections import namedtuple
 from enum import Enum
 
 from bson.binary import Binary
 from pymongo.son_manipulator import SONManipulator
 
-__all__ = ['AminoAcid', 'Charge', 'Hydrophobicity']
 
 _log = logging.getLogger(__name__)
 
-
 Charge = Enum('Charge', 'POSITIVE NEGATIVE NEUTRAL')
 Hydrophobicity = Enum('Hydrophobicity', ' HYDROPHILIC NEUTRAL HYDROPHOBIC')
-AminoAcid = namedtuple('AminoAcid', ['code', 'letter', 'name', 'charge',
-                                     'hydrophobicity', 'size'])
+
+
+class AminoAcid(object):
+    @staticmethod
+    def make_from_letter(letter):
+        matches = filter(lambda aa: aa.letter == letter.upper(), _AMINO_ACIDS)
+        if len(matches) == 0:
+            raise ValueError("'{}' is not an amino acid".format(letter))
+        assert len(matches) == 1
+        return matches[0]
+
+    @staticmethod
+    def make_from_code(code):
+        matches = filter(lambda aa: aa.code == code.upper(), _AMINO_ACIDS)
+        if len(matches) == 0:
+            _log.warn("'{}' is not an amino acid".format(code))
+            return filter(lambda aa: aa.letter == 'X', _AMINO_ACIDS)[0]
+        assert len(matches) == 1
+        return matches[0]
+
+    def __init__(self, code, letter, name, charge, hydrophobicity, size):
+        self._code = code
+        self._letter = letter
+        self._name = name
+        self._charge = charge
+        self._hydrophobicity = hydrophobicity
+        self._size = size
+
+    @property
+    def code(self):
+        return self._code
+
+    @property
+    def letter(self):
+        return self._letter
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def charge(self):
+        return self._charge
+
+    @property
+    def hydrophobicity(self):
+        return self._hydrophobicity
+
+    @property
+    def size(self):
+        return self._size
+
+    def different_to(self, other):
+        return (self.charge != other.charge or
+                self.hydrophobicity != other.hydrophobicity or
+                self.size != other.size)
+
 
 _AMINO_ACIDS = (
     AminoAcid('ALA', 'A', 'Alanine',
@@ -68,55 +120,6 @@ _AMINO_ACIDS = (
               Charge.NEUTRAL, Hydrophobicity.NEUTRAL, 0)
 )
 
-# TODO: Make these class functions
-
-assert len(_AMINO_ACIDS) == 23
-assert len(filter(lambda aa: aa.charge == Charge.NEUTRAL, _AMINO_ACIDS)) == 19
-assert len(filter(lambda aa: aa.charge == Charge.POSITIVE, _AMINO_ACIDS)) == 2
-assert len(filter(lambda aa: aa.charge == Charge.NEGATIVE, _AMINO_ACIDS)) == 2
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.NEUTRAL,
-                  _AMINO_ACIDS)) == 6
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC,
-                  _AMINO_ACIDS)) == 10
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHILIC,
-                  _AMINO_ACIDS)) == 7
-
-assert Hydrophobicity.HYDROPHILIC.value < Hydrophobicity.NEUTRAL.value
-assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value
-
-
-def get_aa_for_letter(letter):
-    matches = filter(lambda aa: aa.letter == letter.upper(), _AMINO_ACIDS)
-    if len(matches) == 0:
-        raise ValueError("'{}' is not an amino acid".format(letter))
-    assert len(matches) == 1
-    return matches[0]
-
-
-def get_aa_for_code(code):
-    matches = filter(lambda aa: aa.code == code.upper(), _AMINO_ACIDS)
-    if len(matches) == 0:
-        _log.warn("'{}' is not an amino acid".format(code))
-        return filter(lambda aa: aa.letter == 'X', _AMINO_ACIDS)[0]
-    assert len(matches) == 1
-    return matches[0]
-
-
-def get_aa_code_for_letter(letter):
-    aa = get_aa_for_letter(letter)
-    return aa.code
-
-
-def get_aa_letter_for_code(code):
-    aa = get_aa_for_code(code)
-    return aa.letter
-
-
-def aa_differ(aa1, aa2):
-    return (aa1.charge != aa2.charge or
-            aa1.hydrophobicity != aa2.hydrophobicity or
-            aa1.size != aa2.size)
-
 
 class AminoAcidTransform(SONManipulator):
     """
@@ -135,7 +138,22 @@ class AminoAcidTransform(SONManipulator):
     def transform_outgoing(self, son, collection):
         for (key, value) in son.items():
             if isinstance(value, Binary) and value.subtype == 128:
-                son[key] = get_aa_for_letter(value)
+                son[key] = AminoAcid.make_from_letter(value)
             elif isinstance(value, dict):
                 son[key] = self.transform_outgoing(value, collection)
         return son
+
+
+assert len(_AMINO_ACIDS) == 23
+assert len(filter(lambda aa: aa.charge == Charge.NEUTRAL, _AMINO_ACIDS)) == 19
+assert len(filter(lambda aa: aa.charge == Charge.POSITIVE, _AMINO_ACIDS)) == 2
+assert len(filter(lambda aa: aa.charge == Charge.NEGATIVE, _AMINO_ACIDS)) == 2
+assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.NEUTRAL,
+                  _AMINO_ACIDS)) == 6
+assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC,
+                  _AMINO_ACIDS)) == 10
+assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHILIC,
+                  _AMINO_ACIDS)) == 7
+
+assert Hydrophobicity.HYDROPHILIC.value < Hydrophobicity.NEUTRAL.value
+assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value

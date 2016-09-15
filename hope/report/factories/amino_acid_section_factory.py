@@ -1,4 +1,3 @@
-from hope.models import aa_differ
 from hope.report.elements import *
 
 
@@ -28,7 +27,7 @@ class AminoAcidSectionFactory(object):
         section.add(p3)
 
         p4 = Paragraph()
-        if aa_differ(wld, mut):
+        if wld.different_to(mut):
             p4.add(Text('amino_acid', 'differences'))
 
             if mut.size < wld.size:

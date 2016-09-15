@@ -14,12 +14,10 @@ class FeatureFactory(object):
             assert False
 
         for k, v in feature.iteritems():
-            f.add_metadata(k, v)
+            f.metadata[k] = v
         return f
 
 
-# TODO: This is an ABC
-# TODO: Need to figure this part out.
 class Feature(object):
     def __init__(self, feature_type, source):
         self._feature_type = feature_type
@@ -37,10 +35,6 @@ class Feature(object):
     @property
     def metadata(self):
         return self._metadata
-
-    # TODO: Give this class a dict interface?
-    def add_metadata(self, key, value):
-        self._metadata[key] = value
 
     def is_at_position(self, position):
         raise NotImplemented

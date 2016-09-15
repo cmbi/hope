@@ -1,6 +1,6 @@
 import logging
 
-from hope.models import get_aa_letter_for_code
+from hope.models import AminoAcid
 from hope.services.whatif import whatif
 
 
@@ -20,11 +20,10 @@ class WhatifSequenceProvider(object):
         result in a different sequence to that in the SEQRES records in the same
         PDB file.
         """
-        sequence = whatif.call('PDB_sequence', accession_code)
+        seq = whatif.call('PDB_sequence', accession_code)
 
         if chain is not None:
-            sequence = filter(lambda r: r['residue']['chain'] == chain,
-                              sequence)
+            seq = filter(lambda r: r['residue']['chain'] == chain, seq)
 
-        return ''.join([get_aa_letter_for_code(str(r['residue']['type']))
-                        for r in sequence])
+        aas = [AminoAcid.make_from_code(str(r['residue']['type'])).letter for r in seq]
+        return ''.join(aas)

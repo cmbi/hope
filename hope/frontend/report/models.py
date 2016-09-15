@@ -5,7 +5,7 @@ import logging
 from itertools import ifilter
 from bson.objectid import ObjectId
 
-from hope.models import get_aa_for_letter
+from hope.models import AminoAcid
 from hope.storage import storage
 
 
@@ -17,9 +17,9 @@ class Report(object):
         self._report_id = report_id
         self._report = storage.find_one('reports',
                                         {'_id': ObjectId(report_id)})
-        self._mutant = get_aa_for_letter(self._report['mutant'])
+        self._mutant = AminoAcid.make_from_letter(self._report['mutant'])
         self._position = self._report['position']
-        self._wildtype = get_aa_for_letter(
+        self._wildtype = AminoAcid.make_from_letter(
             self._report['sequence'][self._position-1])
 
     @property
@@ -114,7 +114,7 @@ class Residue(object):
         This function triggers the loading of features that apply to this
         residue (within the context of the current job) from the database.
         """
-        self._amino_acid = get_aa_for_letter(amino_acid_letter)
+        self._amino_acid = AminoAcid.make_from_letter(amino_acid_letter)
         self._features = None
         self._position = position
         self._sequence = sequence
