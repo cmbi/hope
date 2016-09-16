@@ -240,7 +240,7 @@ class StructureSectionFactory(object):
                 if mut == AminoAcid.PROLINE:
                     # Is the current position one of the first three residues
                     # of a helix?
-                    h_pos = (pos - helices[-1]['beg']) + 1
+                    h_pos = (pos - helices[-1].pos_beg) + 1
                     if h_pos >= 1 and h_pos <= 3:
                         if helices[-1].source == 'whatif':
                             section.add(Text('structure', 'helix_whatif'))
@@ -254,7 +254,7 @@ class StructureSectionFactory(object):
                         proline_mutations = self._job.find_features(
                                 pos, 'PROLINE_MUTATION')
                         if proline_mutations:
-                            if proline_mutations[0]['value'] > 0.5:
+                            if proline_mutations[0].metadata['value'] > 0.5:
                                 section.add(Text('structure',
                                                  'helix_proline_stabelise'))
                 else:
@@ -271,7 +271,7 @@ class StructureSectionFactory(object):
             # XXX: Using first feature. See Issue #80
             proline_mutations = self._job.find_features(pos, 'PROLINE_MUTATION')
             if proline_mutations:
-                if proline_mutations[0]['value'] > 0.5:
+                if proline_mutations[0].metadata['value'] > 0.5:
                     section.add(Text('structure', 'proline_stabelisation'))
                 else:
                     section.add(Text('structure', 'proline_inflexible'))
@@ -310,11 +310,11 @@ class StructureSectionFactory(object):
 
         if helix:
             if mut == AminoAcid.PROLINE:
-                h_pos = (pos - helix['beg']) + 1
+                h_pos = (pos - helix.pos_beg) + 1
                 if h_pos >= 1 and h_pos <= 3:
                     proline_mutations = self._job.find_features(
                         pos, 'PROLINE_MUTATION')
-                    if proline_mutations and proline_mutations[0]['score'] > 0.5:
+                    if proline_mutations and proline_mutations[0].metadata['score'] > 0.5:
                         section.add(Text('structure', 'helix_proline_stabelise'))
                 else:
                     if helix.source == 'whatif':

@@ -185,7 +185,7 @@ class ContactsSectionFactory(object):
         elif p_nucleics:
             # XXX: The source of the feature matters. Due to issue #80 we may
             # not be selecting the most optimal.
-            p_nucleic = p_nucleic[0]
+            p_nucleic = p_nucleics[0]
             if p_nucleic.source != 'whatif' or \
                p_nucleic.metadata['score'] >= 0.25:
                 if wld.different_to(mut):

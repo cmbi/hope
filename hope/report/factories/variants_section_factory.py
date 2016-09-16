@@ -120,7 +120,7 @@ class VariantsSectionFactory(object):
         mutagens = self._job.find_features(pos, 'MUTAGEN')
         mutagen = None
         for f in mutagens:
-            if f['variation'] == mut.letter:
+            if f.metadata['variation'] == mut.letter:
                 mutagen = f
                 break
 
@@ -139,30 +139,31 @@ class VariantsSectionFactory(object):
 
         conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
         conflict = None
-        for f in conflicts:
-            if f.metadata['variation'] == mut.letter:
-                conflict = f
+        for c in conflicts:
+            if c.metadata['variation'] == mut.letter:
+                conflict = c
                 break
 
         if not conflict:
             for c in conflicts:
-                if v.metadata['mutant'] == '':
+                print c.metadata
+                if 'mutant' in c.metadata and c.metadata['mutant'] == '':
                     section.add(Text('variant', 'mutant_unmappable'))
 
-                    if v.metadata['references']:
-                        url = 'http://dx.doi.org/' + v['references']
+                    if c.metadata['references']:
+                        url = 'http://dx.doi.org/' + c.metadata['references']
                         section.add(String('DOI:'))
-                        section.add(Link(v['references'], url))
+                        section.add(Link(c.metadata['references'], url))
 
                     if c.pos_beg != c.pos_end:
                         section.add(Text('variant', 'larger_variant'))
         else:
             section.add(Text('variant', 'mutant_matches_conflict'),
                              conflict.metadata['note'])
-            if v.metadata['references']:
-                url = 'http://dx.doi.org/' + v.metadata['references']
+            if c.metadata['references']:
+                url = 'http://dx.doi.org/' + c.metadata['references']
                 section.add(String('DOI:'))
-                section.add(Link(v['references'], url))
+                section.add(Link(c.metadata['references'], url))
 
             if c.pos_beg != c.pos_end:
                 section.add(Text('variant', 'larger_variant'))
