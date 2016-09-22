@@ -256,7 +256,7 @@ class StructureSectionFactory(object):
                         if proline_mutations:
                             if proline_mutations[0].metadata['value'] > 0.5:
                                 section.add(Text('structure',
-                                                 'helix_proline_stabelise'))
+                                                 'helix_proline_stabilise'))
                 else:
                     # Mutated into another residue other than a proline
                     if wld.letter in 'AMELK' and mut.letter not in 'AMELK':
@@ -272,7 +272,7 @@ class StructureSectionFactory(object):
             proline_mutations = self._job.find_features(pos, 'PROLINE_MUTATION')
             if proline_mutations:
                 if proline_mutations[0].metadata['value'] > 0.5:
-                    section.add(Text('structure', 'proline_stabelisation'))
+                    section.add(Text('structure', 'proline_stabilisation'))
                 else:
                     section.add(Text('structure', 'proline_inflexible'))
 
@@ -315,7 +315,7 @@ class StructureSectionFactory(object):
                     proline_mutations = self._job.find_features(
                         pos, 'PROLINE_MUTATION')
                     if proline_mutations and proline_mutations[0].metadata['score'] > 0.5:
-                        section.add(Text('structure', 'helix_proline_stabelise'))
+                        section.add(Text('structure', 'helix_proline_stabilise'))
                 else:
                     if helix.source == 'whatif':
                         section.add(Text('structure', 'helix_whatif'))
