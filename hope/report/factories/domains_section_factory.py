@@ -99,7 +99,6 @@ class DomainsSectionFactory(object):
                 if td not in ['activity', 'binding', 'inhibitor', 'regulator']:
                     td = 'other'
                 el.Text_key = "{}_{}".format(res_function, td)
-                print(el.Text_key)
                 p.add(el.Text('domains', el.Text_key))
                 section.add(p)
         else:

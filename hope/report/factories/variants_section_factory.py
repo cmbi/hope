@@ -146,7 +146,6 @@ class VariantsSectionFactory(object):
 
         if not conflict:
             for c in conflicts:
-                print c.metadata
                 if 'mutant' in c.metadata and c.metadata['mutant'] == '':
                     section.add(Text('variant', 'mutant_unmappable'))
 

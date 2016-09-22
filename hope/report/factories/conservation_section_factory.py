@@ -59,10 +59,8 @@ class ConservationSectionFactory(object):
                     else:
                         rbp = self._residue_by_profile(hssp_profs, wld, 50)
                         if self._blosum62(rbp, mut.letter) > 0:
-                            print "wtf"
                             p.add(Text('conservation', 'notconserved_similarmutantcommon'))
                         else:
-                            print "cmmmm"
                             p.add(Text('conservation', 'notconserved_differentmutantcommon'))
                 elif hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
                     p.add(Text('conservation', 'notconserved_mutantoccursinfrequent'))
