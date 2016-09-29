@@ -116,10 +116,13 @@ def _has_required_modeling_percentage(blast_hit):
     """
     Check whether blast_hit has the required identity in order to serve as a
     template for homology modeling.
+
+    Apply an error margin of 5%. Hits that lie in the error margin can be used
+    to create a model but are considered to have low identity.
     """
     pct_identity = calc_percentage_identity(blast_hit)
     required_modeling_pct = calc_required_modeling_percentage(blast_hit)
-    if pct_identity >= required_modeling_pct:
+    if pct_identity >= (required_modeling_pct - 5):
         return True
     else:
         return False

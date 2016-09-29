@@ -1,6 +1,7 @@
 from bson.objectid import ObjectId
 from nose.tools import eq_, ok_, with_setup
 
+from hope.models import AminoAcid
 from hope.storage import Gateway, storage
 
 
@@ -100,8 +101,7 @@ def test_insert_features():
 
 @with_setup(setup, teardown)
 def test_enum_transform():
-    from hope.domain.models import get_aa_for_letter
-    aa = get_aa_for_letter('G')
+    aa = AminoAcid.make_from_letter('G')
     storage.insert('reports', {'aa': aa})
     d = storage.find_one('reports', {})
     eq_(d['aa'], aa)

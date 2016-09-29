@@ -9,7 +9,6 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot)
-from hope.domain.models import get_aa_code_for_letter
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -25,6 +24,7 @@ from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.log import ReportFilter
+from hope.models import AminoAcid
 from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
@@ -172,7 +172,7 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 @celery_app.task(queue='hope_features')
 def get_kmad_features(report_id, sequence, position, mutation):
     _log.info("Getting KMAD features")
-    # TODO: Temporarily skip kmad features because it's failing a lot
+    # XXX: 232 (temporarily skip kmad features because it's failing a lot)
     #features = KmadFeatureProvider.get_features(sequence, position, mutation)
     features = []
 
@@ -207,9 +207,6 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         if model is None:
             return
         ac_code = model['ac_code']
-        # Add sequence to database
-        # TODO: Should the source change to 'hommod'. What is the effect of
-        # this?
         source = 'yasara'
         Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
@@ -431,7 +428,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
                   "Skipping image creation.")
         return
 
-    mutant_code = get_aa_code_for_letter(mutant)
+    mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating stills for '{}' at pos '{}' for mutant '{}'".format(
               structure_model_data[0], aligned_position, mutant))
@@ -476,7 +473,7 @@ def create_movies(structure_model_data, report_id, position, mutant):
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
-    mutant_code = get_aa_code_for_letter(mutant)
+    mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating movies for '{}' at pos '{}' for mutant '{}'".format(
               structure_model_data[0], aligned_position, mutant))

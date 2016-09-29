@@ -10,9 +10,12 @@ from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
-from hope.domain.report import create_report, recreate_report, get_status
-from hope.frontend.report.models import Report
+from hope.controllers.report import create_report, recreate_report, get_status
+from hope.frontend.report.models import Report as FrontendReport
 from hope.frontend.dashboard.forms import InputForm
+
+from hope.models.job import JobFactory
+from hope.report import Report, ReportGenerator
 
 
 _log = logging.getLogger(__name__)
@@ -97,15 +100,14 @@ def report(report_id):
         'pdb_required_pct_identity': required_pct_identity
     }
 
-    report = Report(report_id)
-    user_sequence = report.get_sequence('user')
-    position = raw_report['position']
+    report = FrontendReport(report_id)
+    job = JobFactory.make_job(report, method_data, raw_report['sequence'],
+                              raw_report['position'], raw_report['mutant'])
 
-    return render_template("report/output.html",
-                           report=report,
-                           user_sequence=user_sequence,
-                           residue=user_sequence.get_residue(position),
-                           method_data=method_data)
+    report_generator = ReportGenerator()
+    report_html = report_generator.generate_report(job, Report.Type.HTML)
+
+    return render_template("report/output.html", output=report_html)
 
 
 @bp.route('/get_sequence/')

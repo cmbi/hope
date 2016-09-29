@@ -214,13 +214,16 @@ class GoService(object):
     def call(self, method, *args, **kwargs):
         _log.info("Calling go search method '{}'".format(method))
 
-        if self._url is None:
-            raise ServiceError("GoService hasn't been configured")
+        # XXX: 344
+        return ''
 
-        if 'soap_timeout' not in kwargs:
-            soap_timeout = 90
+        # if self._url is None:
+            # raise ServiceError("GoService hasn't been configured")
 
-        return soap.run(self._url, soap_timeout, method, *args)
+        # if 'soap_timeout' not in kwargs:
+            # soap_timeout = 90
+
+        # return soap.run(self._url, soap_timeout, method, *args)
 
 
 

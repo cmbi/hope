@@ -6,7 +6,7 @@ from flask import Blueprint, render_template, request
 from flask.json import jsonify
 from bson.objectid import ObjectId
 
-from hope.domain.report import create_report, get_status
+from hope.controllers.report import create_report, get_status
 from hope.frontend.dashboard.forms import InputForm
 from hope.storage import storage
 

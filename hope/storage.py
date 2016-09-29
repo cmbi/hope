@@ -4,9 +4,6 @@ from bson.objectid import ObjectId
 from pymongo import MongoClient, ASCENDING
 
 from hope.domain.factory import make_sequence
-from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
-from hope.domain.sequence.providers.mrs import MrsSequenceProvider
-from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 
 
 _log = logging.getLogger(__name__)
@@ -15,6 +12,9 @@ _log = logging.getLogger(__name__)
 class Gateway(object):
     @classmethod
     def insert_sequence(cls, accession_code, source, report_id):
+        from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
+        from hope.domain.sequence.providers.mrs import MrsSequenceProvider
+        from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
         if source == 'mrs':
             raw_sequence = MrsSequenceProvider.get_sequence(accession_code)
         elif source == 'yasara' or source == 'pdb':
@@ -91,7 +91,7 @@ class Storage(object):
         self._db = self._client[self._db_name]
         assert self._db is not None
 
-        from hope.domain.models import AminoAcidTransform
+        from hope.models import AminoAcidTransform
         self.db.add_son_manipulator(AminoAcidTransform())
 
         # Assure to have indexes on cross-table references:
@@ -129,7 +129,7 @@ class Storage(object):
 
         _log.info("Aggregating documents in '{}'".format(collection))
         cursor = self._db[collection].aggregate(stages)
-        return [d for d in cursor['result']]
+        return [d for d in cursor]
 
     def find(self, collection, selector):
         if self._db is None:
