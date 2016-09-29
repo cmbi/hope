@@ -163,7 +163,8 @@ class PisaFeatureProvider(object):
         # meaning "structurally identical except for ChainIDs")
         pdb_entry_elems = filter(lambda e: e.find('pdb_code').text == ac_code,
                                  root.findall('./pdb_entry'))
-        assert len(pdb_entry_elems) == 1
+        if len(pdb_entry_elems) == 0:
+            return [], []
 
         # Check the status of the pdb_entry
         if pdb_entry_elems[0].find('./status').text != "Ok":

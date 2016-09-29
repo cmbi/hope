@@ -161,3 +161,19 @@ def test_get_chain_transformations_total_asm_zero(mock_pisa):
     cts, ias = PisaFeatureProvider._get_chain_transformations('1mom', 1, 1)
     eq_(cts, [])
     eq_(ias, [])
+
+
+@patch('hope.domain.features.providers.pisa.pisa')
+def test_get_chain_transformations_pdb_code_not_found(mock_pisa):
+    test_data = "<pisa_multimers>" + \
+                "  <status>Ok</status>" + \
+                "  <pdb_entry>" + \
+                "    <pdb_code>1mom</pdb_code>" + \
+                "    <status>Ok</status>" + \
+                "    <total_asm>0</total_asm>" + \
+                "  </pdb_entry>" + \
+                "</pisa_multimers>"
+    mock_pisa.get_assemblies_xml.return_value = test_data
+    cts, ias = PisaFeatureProvider._get_chain_transformations('1crn', 1, 1)
+    eq_(cts, [])
+    eq_(ias, [])
