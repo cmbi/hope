@@ -325,7 +325,7 @@ class StructureSectionFactory(object):
                         section.add(Text('structure', 'helix_reprof'))
                     section.add(Text('structure', 'helix_proline_mut'))
                     section.add(Image('images/proline_in_helix.jpg'))
-            elif wld.letter in 'AMELK' and not mut.letter in 'AMELK':
+            elif wld.letter in 'AMELK' and mut.letter not in 'AMELK':
                 if helix.source == 'whatif':
                     section.add(Text('structure', 'helix_whatif'))
                 elif helix.source == 'uniprot':

@@ -8,8 +8,6 @@ class ActiveSiteSectionFactory(object):
         section = Section('Active Site')
 
         pos = self._job.position
-        wld = self._job.wildtype
-        mut = self._job.mutant
 
         act_sites = self._job.find_features(pos, 'ACT_SITE')
         if act_sites:

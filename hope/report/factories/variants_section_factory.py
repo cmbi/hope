@@ -18,7 +18,6 @@ class VariantsSectionFactory(object):
 
     def _process_sequence_vars(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
         mut = self._job.mutant
 
         variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
@@ -57,7 +56,6 @@ class VariantsSectionFactory(object):
 
     def _process_expasys(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
         mut = self._job.mutant
 
         expasys = self._job.find_features(pos, 'EXPASY_VARIANT')
@@ -68,14 +66,14 @@ class VariantsSectionFactory(object):
                 break
 
         if not expasy:
-            for v in expasys:
-                if not v.metadata['mutant']:
+            for variant in expasys:
+                if not variant.metadata['mutant']:
                     section.add(Text('variant', 'non_match', 'missing'))
                 else:
-                    section.add(Text('variant', 'non_match', v.metadata['mutant'].name))
+                    section.add(Text('variant', 'non_match', variant.metadata['mutant'].name))
 
                 if variant.metadata['note']:
-                    section.add(Text('variant', 'mutant_annotation'), v.metadata['note'])
+                    section.add(Text('variant', 'mutant_annotation'), variant.metadata['note'])
                 if variant.metadata['beg'] != variant.metadata['end']:
                     section.add(Text('variant', 'larger_variant'))
         else:
@@ -101,7 +99,6 @@ class VariantsSectionFactory(object):
 
     def _process_splices(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
         mut = self._job.mutant
 
         splices = self._job.find_features(pos, 'EXPASY_VARIANT')
@@ -114,7 +111,6 @@ class VariantsSectionFactory(object):
 
     def _process_mutagens(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
         mut = self._job.mutant
 
         mutagens = self._job.find_features(pos, 'MUTAGEN')
@@ -134,7 +130,6 @@ class VariantsSectionFactory(object):
 
     def _process_conflicts(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
         mut = self._job.mutant
 
         conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
@@ -159,20 +154,18 @@ class VariantsSectionFactory(object):
         else:
             section.add(Text('variant', 'mutant_matches_conflict'),
                              conflict.metadata['note'])
-            if c.metadata['references']:
-                url = 'http://dx.doi.org/' + c.metadata['references']
+            if conflict.metadata['references']:
+                url = 'http://dx.doi.org/' + conflict.metadata['references']
                 section.add(String('DOI:'))
-                section.add(Link(c.metadata['references'], url))
+                section.add(Link(conflict.metadata['references'], url))
 
-            if c.pos_beg != c.pos_end:
+            if conflict.pos_beg != conflict.pos_end:
                 section.add(Text('variant', 'larger_variant'))
 
         return section
 
     def _process_unsure_residues(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
-        mut = self._job.mutant
 
         # XXX: Using first feature. See Issue #80
         u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')

@@ -15,8 +15,6 @@ class DomainsSectionFactory(object):
 
     def _process_interpro(self, section):
         pos = self._job.position
-        wld = self._job.wildtype
-        mut = self._job.mutant
 
         url_base = 'http://www.ebi.ac.uk/interpro/entry/{}'
 
@@ -67,7 +65,6 @@ class DomainsSectionFactory(object):
                     p4.add(el.Text('domains', 'go_parents'))
                     section.add(p4)
 
-                    p5 = el.Paragraph()
                     l2 = el.List()
                     for parent_term in parent_terms:
                         p = el.Paragraph()
@@ -85,10 +82,7 @@ class DomainsSectionFactory(object):
         """
 
         pos = self._job.position
-        wld = self._job.wildtype
-        mut = self._job.mutant
 
-        spatials = self._job.find_features(pos, 'SPATIAL')
         res_function = self._get_residue_function(pos)
         touched_domains = self._get_touched_domains(pos)
 
