@@ -32,8 +32,9 @@ def test_create_stills():
     pdb_content = whatif.call('DownloadPDB', '1crn')
     image_files = imager.create_stills(pdb_content, 30, 'Pro')
     eq_(len(image_files), 5)
-    map(lambda f: ok_(os.path.exists(f)), image_files)
-    map(os.remove, [f for f in image_files])
+    for image_file in image_files:
+        ok_(os.path.exists(image_file))
+        os.remove(image_file)
 
 
 @with_setup(setup, teardown)
@@ -41,8 +42,9 @@ def test_create_movies():
     pdb_content = whatif.call('DownloadPDB', '1crn')
     movie_files = imager.create_movies(pdb_content, 30, 'Pro')
     eq_(len(movie_files), 2)
-    map(lambda f: ok_(os.path.exists(f)), movie_files)
-    map(os.remove, [f for f in movie_files])
+    for movie_file in movie_files:
+        ok_(os.path.exists(movie_file))
+        os.remove(movie_file)
 
 
 @with_setup(setup, teardown)

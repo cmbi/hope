@@ -13,7 +13,7 @@ class FeatureFactory(object):
         else:
             assert False
 
-        for k, v in feature.iteritems():
+        for k, v in list(feature.items()):
             f.metadata[k] = v
         return f
 

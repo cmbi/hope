@@ -47,28 +47,28 @@ class Job(object):
         return Residue(amino_acid, position)
 
     def find_features(self, position, feature_type):
-        assert 'user' in self._sequences.keys()
+        assert 'user' in list(self._sequences.keys())
         return self._sequences['user'].find_features(position, feature_type)
 
     def set_blast_hit(self, databank, blast_hit):
-        if databank not in self._blast_hits.keys():
+        if databank not in list(self._blast_hits.keys()):
             raise ValueError("Unexpected BLAST databank '{}'".format(databank))
         self._blast_hits[databank] = blast_hit
 
     def get_blast_hit(self, databank):
-        if databank not in self._blast_hits.keys():
+        if databank not in list(self._blast_hits.keys()):
             raise ValueError("Unexpected BLAST databank '{}'".format(databank))
         return self._blast_hits[databank]
 
     def add_sequence(self, sequence):
         source = sequence.get_source()
-        if source in self._sequences.keys():
+        if source in list(self._sequences.keys()):
             raise ValueError("{} sequence already exists".format(source))
         self._sequences[source] = sequence
         return sequence
 
     def get_sequence(self, source):
-        if source not in self._sequences.keys():
+        if source not in list(self._sequences.keys()):
             raise ValueError("Unexpected source: '{}'".format(source))
         return self._sequences[source]
 
@@ -149,7 +149,7 @@ class JobFactory(object):
                 'sequence_id': ObjectId(user_sequence.id)
             }
         )
-        features = map(FeatureFactory.make_feature, features)
+        features = list(map(FeatureFactory.make_feature, features))
         job.get_sequence('user').add_features(features)
 
         # Add PDB blast hit

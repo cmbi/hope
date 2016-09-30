@@ -16,8 +16,8 @@ class ReprofFeatureProvider(object):
 
         residues = reprof.get(sequence, 'an_id')
 
-        features = []
-        features.extend(map(ReprofFeatureProvider._make_pbie_feature, residues))
+        features = list(
+            map(ReprofFeatureProvider._make_pbie_feature, residues))
 
         # Group the residues by secondary structure type. The residues must not
         # be sorted first.
@@ -42,8 +42,7 @@ class ReprofFeatureProvider(object):
                                  "data").format(group_rv[0]))
             features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
-
+        features = [f for f in features if f]
         assert None not in features
 
         return features

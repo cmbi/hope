@@ -71,9 +71,9 @@ class UniprotFeatureProvider(object):
             variation = feature_elem.findtext('u:variation', namespaces=ns_map)
             ref = feature_elem.get('ref', None)
             if ref is not None:
-                ref_keys = map(int, ref.split(' '))
-                ref_keys = filter(lambda x: x in references.keys(), ref_keys)
-                refs = ' ; '.join(v for k, v in references.iteritems()
+                ref_keys = list(map(int, ref.split(' ')))
+                ref_keys = [x for x in ref_keys if x in list(references.keys())]
+                refs = ' ; '.join(v for k, v in list(references.items())
                                   if k in ref_keys)
             else:
                 refs = ''

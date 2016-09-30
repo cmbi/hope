@@ -4,7 +4,7 @@ import re
 from bson.objectid import ObjectId
 from flask import (abort, Blueprint, flash, redirect, render_template, request,
                    Response, url_for)
-from flask.ext.paginate import Pagination
+from flask_paginate import Pagination
 
 from hope.storage import storage
 from hope.controllers.report import get_status
@@ -79,7 +79,7 @@ def reports():
                 raise ValueError("Unexpected report status")
 
     if status_filter:
-        reports = filter(lambda r: r['status'] == status_filter, reports)
+        reports = [r for r in reports if r['status'] == status_filter]
         total = len(reports)
 
     pagination = Pagination(page=page, total=total, per_page=per_page,
@@ -152,7 +152,7 @@ def info(report_id):
 def errors(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     statuses = get_status(report)
-    statuses = filter(lambda ts: ts['status'] == 'FAILURE', statuses)
+    statuses = [ts for ts in statuses if ts['status'] == 'FAILURE']
 
     return render_template('admin/errors.html', failures=statuses)
 

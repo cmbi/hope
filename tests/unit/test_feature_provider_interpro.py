@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, ok_
 
 from hope.domain.features.providers.interpro import InterproFeatureProvider
@@ -876,8 +877,8 @@ def test_merge_4nvb():
     ]
 
     features = InterproFeatureProvider._merge(features)
-    eq_(len(filter(lambda f: f['ac_code'] == 'IPR002016', features)), 1)
-    eq_(len(filter(lambda f: f['ac_code'] == 'IPR019794', features)), 1)
-    eq_(len(filter(lambda f: f['ac_code'] == 'IPR019793', features)), 1)
-    eq_(len(filter(lambda f: f['ac_code'] == 'IPR010255', features)), 1)
-    eq_(len(filter(lambda f: f['ac_code'] == 'IPR002207', features)), 3)
+    eq_(len([f for f in features if f['ac_code'] == 'IPR002016']), 1)
+    eq_(len([f for f in features if f['ac_code'] == 'IPR019794']), 1)
+    eq_(len([f for f in features if f['ac_code'] == 'IPR019793']), 1)
+    eq_(len([f for f in features if f['ac_code'] == 'IPR010255']), 1)
+    eq_(len([f for f in features if f['ac_code'] == 'IPR002207']), 3)

@@ -42,7 +42,8 @@ class Gateway(object):
                             source, report_id))
 
         # Set the sequence id on each feature
-        map(lambda f: f.update({'sequence_id': sequence['_id']}), features)
+        for f in features:
+            f.update({'sequence_id': sequence['_id']})
 
         return storage.insert('features', features)
 

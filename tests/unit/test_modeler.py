@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import ok_
 
 from hope.domain.modeler import from_sequence

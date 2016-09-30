@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, ok_
 
 from hope.domain.method import (_is_position_inside_alignment,

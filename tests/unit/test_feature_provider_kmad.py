@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, with_setup
 
 from hope.domain.features.providers.kmad import KmadFeatureProvider
@@ -44,9 +45,9 @@ def test_get_ptms(mock_kmad_create):
     }
 
     expected = [
-        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '3',
-         'mutant_status': '0', 'position': 1, 'description': ''},
         {'name': 'ptm1', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '4',
+         'mutant_status': '0', 'position': 1, 'description': ''},
+        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '3',
          'mutant_status': '0', 'position': 1, 'description': ''}
     ]
 
@@ -66,13 +67,13 @@ def test_get_motifs(mock_kmad_create):
     }
 
     expected = [
-        {'name': 'motif1', 'type_': 'SLIM', 'source': 'kmad',
-         'wild_status': '4', 'mutant_status': '0', 'beg': 1, 'end': 3,
-         'probability': 1, 'class': 'm1'},
         {'name': 'motif2', 'type_': 'SLIM', 'source': 'kmad',
          'wild_status': '3', 'mutant_status': '0', 'beg': 1,
          'end': 2,
-         'probability': 0.74, 'class': 'm2'}
+         'probability': 0.74, 'class': 'm2'},
+        {'name': 'motif1', 'type_': 'SLIM', 'source': 'kmad',
+         'wild_status': '4', 'mutant_status': '0', 'beg': 1, 'end': 3,
+         'probability': 1, 'class': 'm1'}
     ]
 
     eq_(expected, KmadFeatureProvider._get_motifs("sequence", 1, "A"))

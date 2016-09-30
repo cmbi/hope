@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, with_setup
 
 from hope.domain.aligner import (align_features, get_aligned_position,

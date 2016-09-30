@@ -1,4 +1,5 @@
-from mock import patch, mock_open
+from unittest.mock import patch, mock_open
+
 from nose.tools import ok_
 
 from hope.domain.stability_checker import is_structure_unstable

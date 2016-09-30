@@ -1,4 +1,5 @@
-from mock import MagicMock
+from unittest.mock import MagicMock
+
 from nose.tools import eq_, ok_, raises
 
 from hope.models import BlastHit, Job

@@ -1,9 +1,7 @@
-from __future__ import division
-
 import logging
 import math
 import re
-from functools import partial
+from functools import partial, reduce
 
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
@@ -23,14 +21,17 @@ def select_best_pdb(blast_hits, position):
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
-    filtered_hits = filter(_has_required_modeling_percentage, filtered_hits)
+    filtered_hits = list(
+            filter(partial(_is_position_inside_alignment, position), blast_hits))
+    filtered_hits = list(
+            filter(_has_required_modeling_percentage, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
     # Set the hit type to either STRUCTURE or TEMPLATE
-    map(_set_hit_type, filtered_hits)
+    for fh in filtered_hits:
+        _set_hit_type(fh)
+
     if len(filtered_hits) == 1:
         best = filtered_hits[0]
     else:
@@ -47,8 +48,8 @@ def select_best_swissprot(blast_hits, position):
     _log.info("Selecting the best swissprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
+    filtered_hits = list(
+        filter(partial(_is_position_inside_alignment, position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -62,8 +63,8 @@ def select_best_uniprot(blast_hits, position):
     _log.info("Selecting the best uniprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
+    filtered_hits = list(
+        filter(partial(_is_position_inside_alignment, position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 

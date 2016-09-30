@@ -54,3 +54,6 @@ hope/frontend/static/libs
 
 # vagrant
 .vagrant/
+
+# venv
+venv/

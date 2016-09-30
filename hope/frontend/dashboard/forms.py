@@ -1,17 +1,17 @@
-from flask_wtf import Form
+from flask_wtf import FlaskForm
 from wtforms import validators
 from wtforms.fields import HiddenField, IntegerField, TextAreaField
 from wtforms.fields.html5 import EmailField
 from wtforms.widgets import HiddenInput
 
 
-class InputForm(Form):
-    sequence = TextAreaField(u'Sequence')
+class InputForm(FlaskForm):
+    sequence = TextAreaField('Sequence')
     position = IntegerField(widget=HiddenInput())
     mutation = HiddenField()
 
 
-class SupportForm(Form):
-    email = EmailField(u'Email',
+class SupportForm(FlaskForm):
+    email = EmailField('Email',
                        [validators.DataRequired(), validators.Email()])
-    body = TextAreaField(u'Body')
+    body = TextAreaField('Body')

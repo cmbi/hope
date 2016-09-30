@@ -24,8 +24,7 @@ class EspFeatureProvider(object):
         assert os.path.exists(parsed_esp_filename)
 
         with open(parsed_esp_filename, 'r') as f:
-            lines = filter(lambda l: l.startswith(uniprot_ac_code),
-                           f.readlines())
+            lines = [l for l in f.readlines() if l.startswith(uniprot_ac_code)]
 
         features = []
         for line in lines:
@@ -67,7 +66,7 @@ class EspFeatureProvider(object):
 
         # Process the raw ESP files and write the results to the output file
         output = '\n'.join(
-            map(lambda f: EspFeatureProvider._process_esp_file(f), filenames))
+            [EspFeatureProvider._process_esp_file(f) for f in filenames])
         with open(output_filename, 'w') as of:
             of.write(output)
         return output_filename
@@ -161,8 +160,8 @@ class EspFeatureProvider(object):
 
             assert len(record.INFO['GTS']) == len(record.INFO['GTC'])
 
-            genotype_alleles = dict(zip(record.INFO['GTS'],
-                                        record.INFO['GTC']))
+            genotype_alleles = dict(list(zip(record.INFO['GTS'],
+                                             record.INFO['GTC'])))
             mi_na = None
             mi_na_count = None
             ma_na = None
@@ -173,7 +172,7 @@ class EspFeatureProvider(object):
             ma_ma_count = None
             mi_ma = None
             mi_ma_count = None
-            for gt, count in genotype_alleles.iteritems():
+            for gt, count in list(genotype_alleles.items()):
                 if len(gt) == 1:
                     if gt[0] == mi_allele:
                         mi_na = gt

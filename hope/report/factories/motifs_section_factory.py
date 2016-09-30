@@ -11,10 +11,12 @@ class MotifsSectionFactory(object):
         pos = self._job.position
 
         slims = self._job.find_features(pos, 'SLIM')
-        annotated_slims = filter(lambda f: f.metadata['wild_status'] in ['4'], slims)
-        predicted_slims = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], slims)
+        annotated_slims = [f for f in slims
+                           if f.metadata['wild_status'] in ['4']]
+        predicted_slims = [f for f in slims
+                           if f.metadata['wild_status'] in ['0', '1', '2', '3']]
 
-        if list(annotated_slims):
+        if annotated_slims:
             p = el.Paragraph()
             p.add(el.String('The following motifs are annotated at this position:'))
             section.add(p)
@@ -29,7 +31,7 @@ class MotifsSectionFactory(object):
                     p.add(el.String('The motif is not damaged by the mutation.'))
                 section.add(p)
 
-        if list(predicted_slims):
+        if predicted_slims:
             p = el.Paragraph()
             p.add(el.String('The following motifs are predicted at this position:'))
             section.add(p)

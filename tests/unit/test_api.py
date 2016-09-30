@@ -32,4 +32,4 @@ class TestEndpoints(object):
                 url = m.group(1)
                 url = url.replace('>', '&gt;')
                 url = url.replace('<', '&lt;')
-                assert "<samp>/api{}</samp>".format(url) in rv.data
+                assert "<samp>/api{}</samp>".format(url) in str(rv.data)

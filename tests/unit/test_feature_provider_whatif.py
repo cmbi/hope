@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, with_setup
 
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
@@ -313,10 +314,8 @@ def test_get_hydrogen_bonds_1crn_c26w(mock_whatif):
 
     features = WhatifFeatureProvider._get_hydrogen_bonds('1CRN')
     eq_(len(features), 6)
-    eq_(len(
-        filter(lambda f: f['type_'] == 'HYDROGEN_BOND', features)), 1)
-    eq_(len(
-        filter(lambda f: f['type_'] == 'BACKBONE_HYDROGEN_BOND', features)), 5)
+    eq_(len([f for f in features if f['type_'] == 'HYDROGEN_BOND']), 1)
+    eq_(len([f for f in features if f['type_'] == 'BACKBONE_HYDROGEN_BOND']), 5)
     eq_(features[0]['score'], 3.0761)
     eq_(features[1]['score'], 3.0761)
     eq_(features[2]['score'], 3.0252)
@@ -368,10 +367,8 @@ def test_get_hydrogen_bonds_1crn_t30w(mock_whatif):
 
     features = WhatifFeatureProvider._get_hydrogen_bonds('1CRN')
     eq_(len(features), 10)
-    eq_(len(
-        filter(lambda f: f['type_'] == 'HYDROGEN_BOND', features)), 3)
-    eq_(len(
-        filter(lambda f: f['type_'] == 'BACKBONE_HYDROGEN_BOND', features)), 7)
+    eq_(len([f for f in features if f['type_'] == 'HYDROGEN_BOND']), 3)
+    eq_(len([f for f in features if f['type_'] == 'BACKBONE_HYDROGEN_BOND']), 7)
 
 
 @patch('hope.domain.features.providers.whatif.whatif')

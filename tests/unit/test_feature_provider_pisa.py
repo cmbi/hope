@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_
 
 from hope.domain.features.providers.pisa import PisaFeatureProvider
