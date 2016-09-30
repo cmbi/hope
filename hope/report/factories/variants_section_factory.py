@@ -73,7 +73,7 @@ class VariantsSectionFactory(object):
                     section.add(Text('variant', 'non_match', variant.metadata['mutant'].name))
 
                 if variant.metadata['note']:
-                    section.add(Text('variant', 'mutant_annotation'), variant.metadata['note'])
+                    section.add(Text('variant', 'mutant_annotation', variant.metadata['note']))
                 if variant.metadata['beg'] != variant.metadata['end']:
                     section.add(Text('variant', 'larger_variant'))
         else:
