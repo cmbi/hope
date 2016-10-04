@@ -26,7 +26,7 @@ class AminoAcid(object):
         matches = [aa for aa in _AMINO_ACIDS if aa.code == code.upper()]
         if len(matches) == 0:
             _log.warn("'{}' is not an amino acid".format(code))
-            return filter(lambda aa: aa.letter == 'X', _AMINO_ACIDS)[0]
+            return AminoAcid.OTHER
         assert len(matches) == 1
         return matches[0]
 

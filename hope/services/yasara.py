@@ -88,7 +88,7 @@ class ScriptService(object):
         _log.info("Unzipping response")
         zip_data = StringIO()
         for chunk in response.iter_content(512):
-            zip_data.write(chunk)
+            zip_data.write(str(chunk))
 
         zip_file = ZipFile(zip_data)
         if len(zip_file.namelist()) == 0:
