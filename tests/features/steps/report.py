@@ -57,9 +57,9 @@ def step_create_report(context):
 
         ok_('FAILURE' not in status_values and 'REVOKED' not in status_values)
 
-        if any(map(lambda s: s in ['FAILURE', 'REVOKED'], status_values)):
+        if any([s in ['FAILURE', 'REVOKED'] for s in status_values]):
             assert False
-        elif all(map(lambda s: s == 'SUCCESS', status_values)):
+        elif all([s == 'SUCCESS' for s in status_values]):
             break
         else:
             time.sleep(5)
@@ -82,7 +82,7 @@ def step_section_contains(context, section):
         cw = textwrap.wrap(c, 79)
         ew = textwrap.wrap(e, 79)
         diff = difflib.ndiff(ew, cw)
-        diff_lines = u'\n'.join(diff).encode('utf-8')
+        diff_lines = '\n'.join(diff).encode('utf-8')
         ok_(False, 'See diff below:\n' + diff_lines)
 
 

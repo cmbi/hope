@@ -23,7 +23,7 @@ class WhatifSequenceProvider(object):
         seq = whatif.call('PDB_sequence', accession_code)
 
         if chain is not None:
-            seq = filter(lambda r: r['residue']['chain'] == chain, seq)
+            seq = [r for r in seq if r['residue']['chain'] == chain]
 
         aas = [AminoAcid.make_from_code(str(r['residue']['type'])).letter for r in seq]
         return ''.join(aas)

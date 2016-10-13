@@ -1,7 +1,7 @@
 import json
+from unittest.mock import Mock, patch
 
 import requests
-from mock import Mock, patch
 from nose.tools import with_setup
 
 from hope.services.helpers.cache import cache_manager as cm

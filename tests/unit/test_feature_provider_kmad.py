@@ -1,4 +1,6 @@
-from mock import patch
+from collections import OrderedDict
+from unittest.mock import patch
+
 from nose.tools import eq_, with_setup
 
 from hope.domain.features.providers.kmad import KmadFeatureProvider
@@ -31,22 +33,16 @@ def test_get_features(mock_get_motifs, mock_get_ptms, mock_get_disorder):
 
 @patch('hope.domain.features.providers.kmad.kmad.create')
 def test_get_ptms(mock_kmad_create):
+    ptms = (('ptm1', {'wild': '4', 'mutant': '0'}),
+            ('ptm2', {'wild': '3', 'mutant': '0'}))
     mock_kmad_create.return_value = {
-        'residues': [
-            {
-                'position': 1,
-                'ptms': {
-                    'ptm1': {'wild': '4', 'mutant': '0'},
-                    'ptm2': {'wild': '3', 'mutant': '0'}
-                }
-            }
-        ]
+        'residues': [ { 'position': 1, 'ptms': OrderedDict(ptms) } ]
     }
 
     expected = [
-        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '3',
-         'mutant_status': '0', 'position': 1, 'description': ''},
         {'name': 'ptm1', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '4',
+         'mutant_status': '0', 'position': 1, 'description': ''},
+        {'name': 'ptm2', 'type_': 'PTM', 'source': 'kmad', 'wild_status': '3',
          'mutant_status': '0', 'position': 1, 'description': ''}
     ]
 
@@ -55,14 +51,13 @@ def test_get_ptms(mock_kmad_create):
 
 @patch('hope.domain.features.providers.kmad.kmad.create')
 def test_get_motifs(mock_kmad_create):
+    motifs = (('motif1', {'wild': '4', 'mutant': '0', 'class': 'm1',
+                          'probability': 1, 'start': 1, 'end': 3}),
+              ('motif2', {'wild': '3', 'mutant': '0', 'class': 'm2',
+                          'probability': 0.74, 'start': 1, 'end': 2}))
     mock_kmad_create.return_value = {
         'position': 1,
-        'motifs': {
-            'motif1': {'wild': '4', 'mutant': '0', 'class': 'm1',
-                       'probability': 1, 'start': 1, 'end': 3},
-            'motif2': {'wild': '3', 'mutant': '0', 'class': 'm2',
-                       'probability': 0.74, 'start': 1, 'end': 2}
-        }
+        'motifs': OrderedDict(motifs)
     }
 
     expected = [

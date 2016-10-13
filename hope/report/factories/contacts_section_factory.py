@@ -230,12 +230,13 @@ class ContactsSectionFactory(object):
         mut = self._job.mutant
 
         h_bonds = self._job.find_features(pos, 'HYDROGEN_BOND')
-        h_bonds = filter(lambda x: x.metadata['score'] <= 3.5, h_bonds)
-        h_bonds = filter(lambda x: x.metadata['note'] not in ['O', 'N'], h_bonds)
-        h_bonds = filter(lambda x: x.pos_from == pos, h_bonds)
+        h_bonds = [f for f in h_bonds
+                   if f.metadata['score'] <= 3.5
+                   and f.metadata['note'] not in ['O', 'N']
+                   and f.pos_from == pos]
 
         if h_bonds:
-            h_bonds_valid = filter(lambda x: x.pos_to is not None, h_bonds)
+            h_bonds_valid = [f for f in h_bonds if f.pos_to is not None]
             if h_bonds_valid:
                 p1 = Paragraph()
                 p1.add(Text('contacts', 'hbond'))
@@ -300,8 +301,8 @@ class ContactsSectionFactory(object):
         mut = self._job.mutant
 
         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGE')
-        salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
-        salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
+        salt_bridges = [x for x in salt_bridges
+                        if x.pos_from == pos and x.pos_to is not None]
 
         if salt_bridges:
             p = Paragraph()
@@ -370,9 +371,10 @@ class ContactsSectionFactory(object):
 
             if wld.charge != mut.charge:
                 salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
-                salt_bridges = filter(lambda x: x.pos_from == pos, salt_bridges)
-                salt_bridges = filter(lambda x: x.pos_to is not None, salt_bridges)
-                salt_bridges = filter(lambda x: x.metadata['score'] > 0.25, salt_bridges)
+                salt_bridges = [f for f in salt_bridges
+                                if f.pos_from == pos
+                                and f.pos_to
+                                and f.metadata['score'] > 0.25]
                 if salt_bridges:
                     if mut.charge == Charge.NEUTRAL:
                         section.add(Text('contacts', 'multimer_lost_salt_bridge'))
@@ -398,9 +400,10 @@ class ContactsSectionFactory(object):
 
                     if wld.charge != mut.charge:
                         salt_bridges = self._job.find_features(pos, 'SALT_BRIDGES')
-                        salt_bridges = filter(lambda x: x.pos_from == pos)
-                        salt_bridges = filter(lambda x: x.pos_to is not None)
-                        salt_bridges = filter(lambda x: x.metadata['score'] > 0.25)
+                        salt_bridges = [f for f in salt_bridges
+                                        if f.pos_from == pos
+                                        and f.pos_to
+                                        and f.metadata['score'] > 0.25]
                         if salt_bridges:
                             if mut.charge == Charge.NEUTRAL:
                                 section.add(Text('contacts', 'multimer_lost_salt_bridge'))

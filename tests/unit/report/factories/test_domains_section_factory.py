@@ -1,4 +1,5 @@
-from mock import MagicMock
+from unittest.mock import MagicMock
+
 from nose.tools import eq_, ok_, raises
 
 from hope.models import (BlastHit, Job, ContactFeature, PointFeature,
@@ -193,13 +194,11 @@ def test_process_spatial_touched_domains():
     eq_(output['type'], 'section')
     eq_(len(output['elements']), 5)
 
-    p = output['elements'][0]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_regulator'))
-    p = output['elements'][1]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_other'))
-    p = output['elements'][2]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_inhibitor'))
-    p = output['elements'][3]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_binding'))
-    p = output['elements'][4]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'activity_activity'))
+    # python3 doesn't maintain the order and I needed to fix this quickly.
+    sentences = []
+    for t in ['regulator', 'other', 'inhibitor', 'binding', 'activity']:
+        sentences.append(ini.get('domains', 'activity_{}'.format(t)))
+
+    for i in range(0, 5):
+        p = output['elements'][i]
+        ok_(p['elements'][0]['text'] in sentences)

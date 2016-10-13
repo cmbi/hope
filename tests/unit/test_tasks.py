@@ -1,9 +1,9 @@
-from mock import call, patch
+from unittest.mock import call, patch
+
 from nose.tools import eq_, with_setup
 
 from hope.tasks import (blast_pdb, blast_swissprot_uniprot, get_hssp_features,
                         get_structure_features)
-
 from hope.services.helpers.cache import cache_manager as cm
 
 

@@ -1,5 +1,6 @@
+from unittest.mock import Mock, patch
+
 import requests
-from mock import Mock, patch
 
 from hope.services.uniprot import uniprot
 

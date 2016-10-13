@@ -129,7 +129,7 @@ def get_sequence():
     else:
         abort(400)
 
-    sequence = filter(lambda r: r != 'X', sequence)
+    sequence = [r for r in sequence if r != 'X']
 
     return sequence
 

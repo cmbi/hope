@@ -1,7 +1,7 @@
 import os
 import tempfile
+from unittest.mock import patch
 
-from mock import patch
 from nose.tools import eq_, with_setup
 
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -35,8 +35,8 @@ def test_get_features(mock_esp, mock_parse_esp_files):
                 "C,1,G,13005,CC,0,GG,6502,CG,1,None,None,None,None\n" + \
                 "P30480,83,synonymous=K;R,105494367,rs149871083," + \
                 "G,1,A,13005,GG,0,AA,6502,GA,1,None,None,None,None"
-    tmp_file = tempfile.NamedTemporaryFile(prefix='tmp_parsed_', suffix='.txt',
-                                           delete=False)
+    tmp_file = tempfile.NamedTemporaryFile(mode='w', prefix='tmp_parsed_',
+                                           suffix='.txt', delete=False)
     try:
         tmp_file.write(test_data)
         tmp_file.close()
@@ -112,8 +112,8 @@ def test_process_esp_file(mock_mrs_search):
         }
         return r_map.get(method)
     mock_mrs_search.side_effect = get_response
-    tmp_file = tempfile.NamedTemporaryFile(prefix='tmp_esp_', suffix='.vcf',
-                                           delete=False)
+    tmp_file = tempfile.NamedTemporaryFile(mode='w', prefix='tmp_esp_',
+                                           suffix='.vcf', delete=False)
     try:
         tmp_file.write(test_data)
         tmp_file.close()

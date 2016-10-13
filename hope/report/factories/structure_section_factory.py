@@ -133,7 +133,8 @@ class StructureSectionFactory(object):
         if domains and wld.different_to(mut):
             section.add(Text('structure', 'domain'))
             l = List()
-            map(lambda d: l.add(String(d.metadata['note'])), domains)
+            for d in domains:
+                l.add(String(d.metadata['note']))
             section.add(l)
             section.add(Text('structure', 'domain_props'))
         return section

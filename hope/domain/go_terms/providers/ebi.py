@@ -42,7 +42,7 @@ class GoTermProvider(object):
         # When there are no parents, an emtpy string is returned instead of
         # a dict.
         term_parents = go.call('getTermParents', accession_code, "GO")
-        if isinstance(term_parents, basestring) and term_parents == '':
+        if isinstance(term_parents, str) and term_parents == '':
             return []
 
         term_parents = set([item['key'] for item in term_parents['item']])
@@ -61,7 +61,7 @@ class GoTermProvider(object):
             # When there are no parents, an emtpy string is returned instead of
             # a dict.
             term_parents = go.call('getTermParents', next_accession_code, "GO")
-            if isinstance(term_parents, basestring) and term_parents == '':
+            if isinstance(term_parents, str) and term_parents == '':
                 continue
             term_parents = set([item['key'] for item in term_parents['item']])
 
@@ -92,7 +92,7 @@ class GoTermProvider(object):
             # When there are no parents, an emtpy string is returned instead of
             # a dict.
             term_parents = go.call('getTermParents', next_accession_code, "GO")
-            if isinstance(term_parents, basestring) and term_parents == '':
+            if isinstance(term_parents, str) and term_parents == '':
                 continue
             term_parents = set([item['key'] for item in term_parents['item']])
 

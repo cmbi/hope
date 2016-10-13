@@ -1,5 +1,5 @@
 import codecs
-from ConfigParser import SafeConfigParser
+from configparser import SafeConfigParser
 
 ini = SafeConfigParser()
 path = 'hope/report/content_text.ini'

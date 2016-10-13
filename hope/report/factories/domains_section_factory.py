@@ -150,9 +150,8 @@ class DomainsSectionFactory(object):
         spatials = self._job.find_features(pos, 'SPATIAL')
         for spatial in spatials:
             pos_to = spatial.pos_to
-            domains = filter(
-                lambda f: pos_to >= f.pos_beg and pos_to <= f.pos_end, interpros
-            )
+            domains = [f for f in interpros
+                       if pos_to >= f.pos_beg and pos_to <= f.pos_end]
 
         result = []
         for td in domains:

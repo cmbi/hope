@@ -11,8 +11,10 @@ class ModificationsSectionFactory(object):
         pos = self._job.position
 
         ptms = self._job.find_features(pos, 'PTM')
-        annotated_ptms = filter(lambda f: f.metadata['wild_status'] in ['4'], ptms)
-        predicted_ptms = filter(lambda f: f.metadata['wild_status'] in ['0', '1', '2', '3'], ptms)
+        annotated_ptms = [f for f in ptms
+                          if f.metadata['wild_status'] in ['4']]
+        predicted_ptms = [f for f in ptms
+                          if f.metadata['wild_status'] in ['0', '1', '2', '3']]
 
         for ptm in annotated_ptms:
             if ptm.metadata['name'] == 'N-glycosylation' or \

@@ -4,7 +4,7 @@ import os
 import requests
 import tarfile
 import time
-from StringIO import StringIO
+from io import StringIO
 
 from hope.services.types import ServiceError
 

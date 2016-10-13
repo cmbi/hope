@@ -1,6 +1,7 @@
 import copy
 import logging
 from collections import namedtuple
+from functools import reduce
 
 from hope.services.ebi import emboss_needle
 
@@ -181,7 +182,7 @@ def align_features(user_sequence, source_sequence, source_features):
             # e.g. [[11,11], [14,18]] results in two features, one with the
             # start and end equal to 11, and the second with start equal to 14
             # and end equals to 18.
-            lu_user_ps = [v.user_sequence_pos for k, v in lt.iteritems()
+            lu_user_ps = [v.user_sequence_pos for k, v in list(lt.items())
                           if k >= feature['beg'] and k <= feature['end']
                           and v.above_threshold]
 
@@ -227,7 +228,7 @@ def get_aligned_position(sequence1, sequence2, position):
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['sequencea'],
                                   alignment['sequenceb'])
-    for k, v in lt.iteritems():
+    for k, v in list(lt.items()):
         if v.user_sequence_pos == position:
             return k
     return None
@@ -265,7 +266,7 @@ def _create_alignment_lookup(user_alignment, source_alignment):
     usr_pos = 1
     src_pos = 1
     lt = {}
-    for pos in xrange(0, len(user_alignment)):
+    for pos in range(0, len(user_alignment)):
         if user_alignment[pos].isalpha() and source_alignment[pos].isalpha():
             blosum_value = blosum62(user_alignment[pos], source_alignment[pos])
             lt[src_pos] = AlignmentMap(

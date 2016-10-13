@@ -1,4 +1,5 @@
-from mock import patch
+from unittest.mock import patch
+
 from nose.tools import eq_, raises, with_setup
 
 from hope.services.helpers.cache import cache_manager as cm

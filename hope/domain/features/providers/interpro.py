@@ -77,11 +77,11 @@ class InterproFeatureProvider(object):
         # Reduce each list so that features with overlapping ranges are merged
         # into a single feature; go_ids are also merged.
         reduced = []
-        for ac_code, fs in f_dict.iteritems():
+        for ac_code, fs in list(f_dict.items()):
             # Sort fs by ascending start position. By sorting first, as soon as
             # a feature doesn't overlap the previous, it follows that all
             # previous features can be merged into one.
-            fs = sorted(fs, cmp=lambda f1, f2: cmp(f1['beg'], f2['beg']))
+            fs = sorted(fs, key=lambda f: f['beg'])
 
             # Check if features overlap
             if len(fs) == 1:

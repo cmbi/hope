@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
+from unittest.mock import patch
 
-from mock import patch
 from nose.tools import eq_
 
 from hope.domain.features.providers.uniprot import UniprotFeatureProvider

@@ -15,7 +15,7 @@ class AminoAcid(object):
 
     @staticmethod
     def make_from_letter(letter):
-        matches = filter(lambda aa: aa.letter == letter.upper(), _AMINO_ACIDS)
+        matches = [aa for aa in _AMINO_ACIDS if aa.letter == letter.upper()]
         if len(matches) == 0:
             raise ValueError("'{}' is not an amino acid".format(letter))
         assert len(matches) == 1
@@ -23,10 +23,10 @@ class AminoAcid(object):
 
     @staticmethod
     def make_from_code(code):
-        matches = filter(lambda aa: aa.code == code.upper(), _AMINO_ACIDS)
+        matches = [aa for aa in _AMINO_ACIDS if aa.code == code.upper()]
         if len(matches) == 0:
             _log.warn("'{}' is not an amino acid".format(code))
-            return filter(lambda aa: aa.letter == 'X', _AMINO_ACIDS)[0]
+            return AminoAcid.OTHER
         assert len(matches) == 1
         return matches[0]
 
@@ -134,32 +134,28 @@ class AminoAcidTransform(SONManipulator):
     """
 
     def transform_incoming(self, son, collection):
-        for (key, value) in son.items():
+        for (key, value) in list(son.items()):
             if isinstance(value, AminoAcid):
-                son[key] = Binary(value.letter, 128)
+                son[key] = Binary(value.letter.encode(), 128)
             elif isinstance(value, dict):
                 son[key] = self.transform_incoming(value, collection)
         return son
 
     def transform_outgoing(self, son, collection):
-        for (key, value) in son.items():
+        for (key, value) in list(son.items()):
             if isinstance(value, Binary) and value.subtype == 128:
-                son[key] = AminoAcid.make_from_letter(value)
+                son[key] = AminoAcid.make_from_letter(value.decode())
             elif isinstance(value, dict):
                 son[key] = self.transform_outgoing(value, collection)
         return son
 
 
 assert len(_AMINO_ACIDS) == 23
-assert len(filter(lambda aa: aa.charge == Charge.NEUTRAL, _AMINO_ACIDS)) == 19
-assert len(filter(lambda aa: aa.charge == Charge.POSITIVE, _AMINO_ACIDS)) == 2
-assert len(filter(lambda aa: aa.charge == Charge.NEGATIVE, _AMINO_ACIDS)) == 2
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.NEUTRAL,
-                  _AMINO_ACIDS)) == 6
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC,
-                  _AMINO_ACIDS)) == 10
-assert len(filter(lambda aa: aa.hydrophobicity == Hydrophobicity.HYDROPHILIC,
-                  _AMINO_ACIDS)) == 7
-
+assert len(list([aa for aa in _AMINO_ACIDS if aa.charge == Charge.NEUTRAL])) == 19
+assert len(list([aa for aa in _AMINO_ACIDS if aa.charge == Charge.POSITIVE])) == 2
+assert len(list([aa for aa in _AMINO_ACIDS if aa.charge == Charge.NEGATIVE])) == 2
+assert len(list([aa for aa in _AMINO_ACIDS if aa.hydrophobicity == Hydrophobicity.NEUTRAL])) == 6
+assert len(list([aa for aa in _AMINO_ACIDS if aa.hydrophobicity == Hydrophobicity.HYDROPHOBIC])) == 10
+assert len(list([aa for aa in _AMINO_ACIDS if aa.hydrophobicity == Hydrophobicity.HYDROPHILIC])) == 7
 assert Hydrophobicity.HYDROPHILIC.value < Hydrophobicity.NEUTRAL.value
 assert Hydrophobicity.NEUTRAL.value < Hydrophobicity.HYDROPHOBIC.value
