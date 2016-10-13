@@ -136,7 +136,7 @@ class AminoAcidTransform(SONManipulator):
     def transform_incoming(self, son, collection):
         for (key, value) in list(son.items()):
             if isinstance(value, AminoAcid):
-                son[key] = Binary(value.letter, 128)
+                son[key] = Binary(value.letter.encode(), 128)
             elif isinstance(value, dict):
                 son[key] = self.transform_incoming(value, collection)
         return son
@@ -144,7 +144,7 @@ class AminoAcidTransform(SONManipulator):
     def transform_outgoing(self, son, collection):
         for (key, value) in list(son.items()):
             if isinstance(value, Binary) and value.subtype == 128:
-                son[key] = AminoAcid.make_from_letter(value)
+                son[key] = AminoAcid.make_from_letter(value.decode())
             elif isinstance(value, dict):
                 son[key] = self.transform_outgoing(value, collection)
         return son

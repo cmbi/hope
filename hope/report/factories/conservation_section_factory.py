@@ -113,15 +113,19 @@ class ConservationSectionFactory(object):
     def _near_conserved_pos(self, min_conservation):
         pos = self._job.position
 
-        res_l = self._job.get_residue(pos - 1)
-        hssp_profs_l = self._job.find_features(pos - 1, 'PROFILE_HSSP')
-        hssp_profs_l = [f for f in hssp_profs_l
-                        if f.metadata['mutant'] == res_l.amino_acid.letter]
+        hssp_profs_l = []
+        if pos > 1:
+            res_l = self._job.get_residue(pos - 1)
+            hssp_profs_l = self._job.find_features(pos - 1, 'PROFILE_HSSP')
+            hssp_profs_l = [f for f in hssp_profs_l
+                            if f.metadata['mutant'] == res_l.amino_acid.letter]
 
-        res_r = self._job.get_residue(pos + 1)
-        hssp_profs_r = self._job.find_features(pos + 1, 'PROFILE_HSSP')
-        hssp_profs_r = [f for f in hssp_profs_r
-                        if f.metadata['mutant'] == res_r.amino_acid.letter]
+        hssp_profs_r = []
+        if pos < len(self._job.get_sequence('user').residues):
+            res_r = self._job.get_residue(pos + 1)
+            hssp_profs_r = self._job.find_features(pos + 1, 'PROFILE_HSSP')
+            hssp_profs_r = [f for f in hssp_profs_r
+                            if f.metadata['mutant'] == res_r.amino_acid.letter]
 
         features = itertools.chain(hssp_profs_l, hssp_profs_r)
         for f in features:

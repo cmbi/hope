@@ -43,6 +43,10 @@ class Job(object):
 
     def get_residue(self, position):
         sequence = self._sequences['user'].residues
+
+        if position < 1 or position > len(sequence):
+            msg = "Position must be between 1 and {}; got {}"
+            raise ValueError(msg.format(len(sequence), position))
         amino_acid = AminoAcid.make_from_letter(sequence[position - 1])
         return Residue(amino_acid, position)
 
