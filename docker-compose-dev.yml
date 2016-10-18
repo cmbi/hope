@@ -1,6 +1,27 @@
 version: "2"
 
 services:
-  hope_flask:
+  web:
     volumes:
-      - "/home/cbaakman/projects/hope-flask:/usr/src/app"
+      - ".:/usr/src/app"
+    command: flask run -h 0.0.0.0 -p 5000
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/dev_settings.py
+      - FLASK_DEBUG=1
+      - FLASK_APP=/usr/src/app/hope/application.py
+  celery-beat:
+    command: celery -A hope.application:celery beat
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/dev_settings.py
+  celery-blast:
+    command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/dev_settings.py
+  celery-features:
+    command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/dev_settings.py
+  celery-media:
+    command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/dev_settings.py

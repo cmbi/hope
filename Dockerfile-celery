@@ -1,7 +1,4 @@
-FROM python:2.7-onbuild
+FROM python:3.5-onbuild
 
 WORKDIR /usr/src/app
-ENV HOPE_SETTINGS /usr/src/app/dev_settings.py
 ENV C_FORCE_ROOT true
-
-CMD ["celery", "-A", "hope.application:celery", "worker", "-B", "-n", "hope.%n"]

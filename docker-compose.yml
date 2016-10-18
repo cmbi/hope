@@ -1,23 +1,66 @@
 version: "2"
 
 services:
-  hope_flask:
+  web:
     build:
       context: .
-      dockerfile: Dockerfile-flask
+      dockerfile: Dockerfile-web
+    depends_on:
+      - mongo
+      - redis
+      - celery-beat
+      - celery-blast
+      - celery-features
+      - celery-media
+    command: gunicorn -k gevent -b 0.0.0.0:5000 hope.application:app
     ports:
       - "5000:5000"
-    links:
-      - "mongo"
-      - "redis"
-  hope_celery:
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
+  celery-beat:
     build:
       context: .
       dockerfile: Dockerfile-celery
-    links:
-      - "mongo"
-      - "rabbitmq"
-      - "hope_flask"
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery beat
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
+  celery-blast:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
+  celery-features:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
+  celery-media:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
+    environment:
+      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
   mongo:
     image: mongo
     ports:

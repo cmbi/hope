@@ -95,9 +95,8 @@ class Storage(object):
         from hope.models import AminoAcidTransform
         self.db.add_son_manipulator(AminoAcidTransform())
 
-        # Assure to have indexes on cross-table references:
-        self.db['sequences'].create_index ([('report_id', ASCENDING)])
-        self.db['features'].create_index ([('sequence_id', ASCENDING)])
+        self.db['sequences'].create_index([('report_id', ASCENDING)])
+        self.db['features'].create_index([('sequence_id', ASCENDING)])
 
     def insert(self, collection, documents):
         if self._db is None:
