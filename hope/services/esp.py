@@ -4,7 +4,7 @@ import os
 import requests
 import tarfile
 import time
-from io import StringIO
+from io import BytesIO
 
 from hope.services.types import ServiceError
 
@@ -72,7 +72,7 @@ class EspService(object):
                        "will need updating if this is the case.")
         r.raise_for_status()
 
-        tar_data = StringIO()
+        tar_data = BytesIO()
         for chunk in r.iter_content(512):
             tar_data.write(chunk)
         tar_data.seek(0)
