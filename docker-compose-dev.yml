@@ -10,18 +10,26 @@ services:
       - FLASK_DEBUG=1
       - FLASK_APP=/usr/src/app/hope/application.py
   celery-beat:
-    command: celery -A hope.application:celery beat
+    volumes:
+      - ".:/usr/src/app"
+    command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery beat
     environment:
       - HOPE_SETTINGS=/usr/src/app/dev_settings.py
   celery-blast:
-    command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
+    volumes:
+      - ".:/usr/src/app"
+    command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
     environment:
       - HOPE_SETTINGS=/usr/src/app/dev_settings.py
   celery-features:
-    command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    volumes:
+      - ".:/usr/src/app"
+    command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
     environment:
       - HOPE_SETTINGS=/usr/src/app/dev_settings.py
   celery-media:
-    command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
+    volumes:
+      - ".:/usr/src/app"
+    command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
     environment:
       - HOPE_SETTINGS=/usr/src/app/dev_settings.py

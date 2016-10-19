@@ -28,5 +28,6 @@ requests==2.11.1
 requests-mock==1.1.0
 six==1.10.0
 hg+https://bitbucket.org/jurko/suds@94664ddd46a6#egg=suds-jurko
+watchdog==0.8.3
 Werkzeug==0.11.11
 WTForms==2.1
