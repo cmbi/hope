@@ -1,4 +1,5 @@
 FROM python:3.5-onbuild
 
-WORKDIR /usr/src/app
 ENV C_FORCE_ROOT true
+
+WORKDIR /usr/src/app
