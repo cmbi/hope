@@ -3,7 +3,7 @@ import logging
 import os
 import shutil
 import time
-from io import StringIO
+from io import BytesIO
 from zipfile import ZipFile
 
 import requests
@@ -72,23 +72,17 @@ class ScriptService(object):
 
         unzip_path = os.path.join(self._output_dir, job_id)
         _log.debug("Result will be extracted to '{}'".format(unzip_path))
-        # To workaround a race condition, try to create the path and if it
-        # fails, only re-raise if the folder doesn't exists. In python 3.2+
-        # makedirs has an exists_ok option.
-        try:
-            os.makedirs(unzip_path)
-        except OSError:
-            if not os.path.isdir(unzip_path):
-                raise
+
+        os.makedirs(unzip_path, exist_ok=True)
 
         return self._unzip_result(r, unzip_path)
 
     def _unzip_result(self, response, output_path):
         # Unzip response zip file to a unique folder in the system's tmp folder.
         _log.info("Unzipping response")
-        zip_data = StringIO()
+        zip_data = BytesIO()
         for chunk in response.iter_content(512):
-            zip_data.write(str(chunk))
+            zip_data.write(chunk)
 
         zip_file = ZipFile(zip_data)
         if len(zip_file.namelist()) == 0:
@@ -104,7 +98,7 @@ class ScriptService(object):
 
             # Copy file (taken from zipfile's extract)
             source = zip_file.open(member)
-            target = file(os.path.join(output_path, filename), "wb")
+            target = open(os.path.join(output_path, filename), "wb")
             _log.info("Extracting {}".format(os.path.join(output_path,
                                                           filename)))
             with source, target:
