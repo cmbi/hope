@@ -25,6 +25,6 @@ def teardown():
 @with_setup(setup, teardown)
 def test_from_sequence(mock_whatif):
     mock_whatif.call.return_value = '1234AB'
-    ac_code = modeler.from_sequence(
-        "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", 10)
-    eq_(ac_code, '1234AB')
+    sequence = "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
+    result = modeler.from_sequence(sequence, 10)
+    eq_(result['ac_code'], '1234AB')
