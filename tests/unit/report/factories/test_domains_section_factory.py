@@ -143,10 +143,12 @@ def test_process_spatial_touched_domains():
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SPATIAL', 'uniprot', 5, 7)
     user_sequence.add_feature(p1)
-    p2 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
-    p2.metadata['note'] = 'empty'
-    p2.metadata['ac_code'] = 'A12345'
-    p2.metadata['go_terms'] = [
+    p2 = ContactFeature('SPATIAL', 'uniprot', 5, None)
+    user_sequence.add_feature(p2)
+    p3 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
+    p3.metadata['note'] = 'empty'
+    p3.metadata['ac_code'] = 'A12345'
+    p3.metadata['go_terms'] = [
         {
             'name': 'binding',
             'id': 'gt1',
@@ -184,7 +186,7 @@ def test_process_spatial_touched_domains():
             ]
         },
     ]
-    user_sequence.add_feature(p2)
+    user_sequence.add_feature(p3)
 
     factory = DomainsSectionFactory(job)
     section = Section('Domains')

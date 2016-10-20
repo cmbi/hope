@@ -1,4 +1,6 @@
 import logging
+import sys
+import traceback
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
                    request, send_from_directory, url_for)
@@ -152,4 +154,5 @@ def report_invalid_id(error):
 
 @bp.errorhandler(Exception)
 def exception_error_handler(error):  # pragma: no cover
+    _log.error(traceback.format_exc())
     return render_template('error.html', msg=error), 500
