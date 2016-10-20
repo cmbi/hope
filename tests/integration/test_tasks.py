@@ -49,7 +49,7 @@ def test_tasks_no_blast_hit():
     Tests that tasks that use blast hits check correctly for None.
     """
     result = t.get_structure_features([None], 'fake-id', 'fake-seq', 10)
-    eq_(result, (None, None))
+    eq_(result, None)
 
     result = t.get_uniprot_features([None], 'fake-id')
     eq_(result, None)

@@ -17,6 +17,8 @@ class ModelingService(object):
     def __init__(self, url=None, output_dir=None):
         self._url = url
         self._output_dir = output_dir
+        if self._output_dir and not os.path.exists(self._output_dir):
+            os.makedirs(self._output_dir, exist_ok=True)
 
     @property
     def url(self):
@@ -33,6 +35,8 @@ class ModelingService(object):
     @output_dir.setter
     def output_dir(self, output_dir):
         self._output_dir = output_dir
+        if self._output_dir and not os.path.exists(self._output_dir):
+            os.makedirs(self._output_dir, exist_ok=True)
 
     def run(self, sequence, position, species_id):
         _log.info("Calling hommod")
