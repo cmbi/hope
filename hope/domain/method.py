@@ -167,7 +167,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         h1_pdbf_entry = mrs_search.call(
             'GetEntry', 'pdbfinder2', pdb_hit1['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in e.message:
+        if "does not exist in databank pdbfinder2" in str(e):
             h1_pdbf_entry = ""
         else:
             raise
@@ -176,7 +176,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         h2_pdbf_entry = mrs_search.call(
             'GetEntry', 'pdbfinder2', pdb_hit2['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in e.message:
+        if "does not exist in databank pdbfinder2" in str(e):
             h2_pdbf_entry = ""
         else:
             raise
