@@ -93,7 +93,7 @@ class MrsSearchService(object):
             soap_timeout = 90
 
         try:
-            result = soap.run(self._url, soap_timeout, method, *args)
+            return soap.run(self._url, soap_timeout, method, *args)
         except Exception as e:
             raise ServiceError from e
 
