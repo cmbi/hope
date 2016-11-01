@@ -39,3 +39,14 @@ def test_run():
 
     eq_(os.path.dirname(result['file_path']), HOMMOD_OUTPUT_DIR)
     ok_(os.path.exists(result['file_path']))
+
+
+@with_setup(setup, teardown)
+def test_run_with_template():
+    sequence = "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
+    result = modeling_service.run(sequence, 10, 'HUMAN', '1EJG_A')
+
+    eq_(result['metadata']['template'], '1ejg_A')
+    ok_('1ejg_A' in result['metadata']['alignment'])
+    eq_(result['metadata']['alignment']['1ejg_A'],
+        'TTCCPSIVARSNFNVCRLPGTPEALCATYTGCIIIPGATCPGDYAN')

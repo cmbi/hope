@@ -202,8 +202,8 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
-        target_seq = sequence
-        model = modeler.from_sequence(target_seq, position)
+        template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
+        model = modeler.from_sequence(sequence, position, template_id)
         if model is None:
             return
         ac_code = model['ac_code']

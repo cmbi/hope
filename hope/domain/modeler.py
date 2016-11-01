@@ -7,11 +7,11 @@ from hope.services.hommod import modeling_service
 _log = logging.getLogger(__name__)
 
 
-def from_sequence(target_sequence, position):
+def from_sequence(target_sequence, position, template_id):
     _log.info("Modeling from sequence")
-    _log.debug("Sequence: {}, Position: {}".format(target_sequence, position))
 
-    model = modeling_service.run(target_sequence, position, 'HUMAN')
+    model = modeling_service.run(target_sequence, position, 'HUMAN',
+                                 template_id)
     if model is None:
         return
 
