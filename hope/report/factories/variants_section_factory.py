@@ -152,8 +152,8 @@ class VariantsSectionFactory(object):
                     if c.pos_beg != c.pos_end:
                         section.add(Text('variant', 'larger_variant'))
         else:
-            section.add(Text('variant', 'mutant_matches_conflict'),
-                             conflict.metadata['note'])
+            section.add(Text('variant', 'mutant_matches_conflict',
+                             conflict.metadata['note']))
             if conflict.metadata['references']:
                 url = 'http://dx.doi.org/' + conflict.metadata['references']
                 section.add(String('DOI:'))
