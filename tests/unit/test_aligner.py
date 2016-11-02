@@ -184,6 +184,8 @@ def test_create_alignment_lookup_src_shorter():
     eq_(lt[5].user_sequence_pos, 10)
 
 
+
+
 @patch('hope.domain.aligner.emboss_needle')
 def test_get_aligned_pos(mock_emboss_needle):
     alignment = {
@@ -201,6 +203,32 @@ def test_get_aligned_pos(mock_emboss_needle):
 
     sequence1 = "DCCIIRVSLDVDNGNMYKSILVTSQDKAPAVIRKAMDKHNLEEEEPEDYELLQILSDD" +\
                 "RKLKIPENANVFYAMNSTANYDFVLKKRT"
+    sequence2 = "IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQNGSVYT" +\
+                "LTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRSSMVKFHCYTN" +\
+                "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
+                "VTDSCGTELLVL"
+    position = 70
+    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    eq_(aligned_position, 149)
+
+
+@patch('hope.domain.aligner.emboss_needle')
+def test_get_aligned_pos_lowercase(mock_emboss_needle):
+    alignment = {
+        'sequencea': '----------------------------------------------------' +
+                     '------------------------dcciirvsldvdngnmyksilvtsqdka' +
+                     'pavirkamdkhn--le-eeepedyellqilsddrklkipenanvfyamnsta' +
+                     'nyd----fvlkkrt-------------',
+        'sequenceb': 'IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQN' +
+                     'GSVYTLTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRS' +
+                     'SMVKFHCYTNHSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNI' +
+                     'QYEDNGIYFCKQKCNVTDSCGTELLVL'
+    }
+
+    mock_emboss_needle.run.return_value = alignment
+
+    sequence1 = "dcciirvsldvdngnmyksilvtsqdkapavirkamdkhnleeeepedyellqilsd" +\
+                "drklkipenanvfyamnstanydfvlkkrt"
     sequence2 = "IWQHPRFAAKKRSSMVKFHCYTNHSGALTWFRKRGSQQPQELVSGRIVQTQNGSVYT" +\
                 "LTIQNIQYEDNGIYFCKQKDSCGTELLVLGFCSQIWQHPRFAAKKRSSMVKFHCYTN" +\
                 "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
