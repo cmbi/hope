@@ -1,4 +1,5 @@
 from nose.tools import ok_, with_setup
+from nose.plugins.attrib import attr
 
 from hope.default_settings import KMAD_URL
 from hope.domain.features.providers.kmad import KmadFeatureProvider
@@ -19,6 +20,7 @@ def teardown():
     cm.reset()
 
 
+@attr('disabled')
 @with_setup(setup, teardown)
 def test_get_features():
     sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPV"\
@@ -33,6 +35,7 @@ def test_get_features():
     assert False
 
 
+@attr('disabled')
 @with_setup(setup, teardown)
 def test_get_disorder_features():
     sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPVQ" \

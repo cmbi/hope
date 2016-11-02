@@ -22,19 +22,6 @@ def test_uniprot_get_dataset_entry():
 
 
 @with_setup(setup, teardown)
-@timed(1)
-def test_humsavar_get_entry_timed():
-    entries = {
-        'VAR_045811', 'VAR_045533', 'VAR_045118', 'VAR_045030', 'VAR_045432',
-        'VAR_045101', 'VAR_045534', 'VAR_005959', 'VAR_045031', 'VAR_045433',
-        'VAR_045102', 'VAR_045535', 'VAR_045119', 'VAR_045032', 'VAR_045434',
-        'VAR_045103', 'VAR_045536', 'VAR_045120', 'VAR_045033', 'VAR_045435',
-    }
-    for entry in entries:
-        assert(humsavar.get_entry(entry) is not None)
-
-
-@with_setup(setup, teardown)
 def test_humsavar_get_entry():
     entry = humsavar.get_entry('VAR_014910')
     eq_(entry['main_gene_name'], 'POLG')
