@@ -73,5 +73,5 @@ def test_get_yasara_pos_off_by_one():
     pdb_content = whatif.call('DownloadPDB', '4aq3')
     chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 12)
     eq_(chain, 'A')
-    eq_(res_num, 19)
+    eq_(res_num, 20)
     eq_(insertion_code, '')

@@ -1,4 +1,5 @@
 from nose.tools import ok_
+from nose.plugins.attrib import attr
 
 from hope.default_settings import WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR
 from hope.domain.stability_checker import is_structure_unstable
@@ -17,6 +18,7 @@ def teardown():
     cm.reset()
 
 
+@attr('disabled')
 def test_stability_checker():
     whatif.url = WHATIF_URL
     yasara_script.output_dir = YASARA_OUTPUT_DIR

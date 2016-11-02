@@ -131,7 +131,7 @@ def get_sequence():
     else:
         abort(400)
 
-    sequence = [r for r in sequence if r != 'X']
+    sequence = ''.join([r for r in sequence if r != 'X'])
 
     return sequence
 

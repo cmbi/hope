@@ -1,4 +1,5 @@
 from nose.tools import ok_, with_setup
+from nose.plugins.attrib import attr
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.kmad import KmadService
@@ -14,6 +15,7 @@ def teardown():
     cm.reset()
 
 
+@attr('disabled')
 @with_setup(setup, teardown)
 def test_kmad():
     from hope.default_settings import KMAD_URL
