@@ -8,7 +8,8 @@ from celery.signals import setup_logging, task_failure, task_prerun
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
-                                select_best_swissprot_uniprot)
+                                select_best_swissprot_uniprot,
+                                calc_required_modeling_percentage)
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -114,19 +115,40 @@ def blast_pdb(report_id, sequence, position):
 
     _log.info("Found {} hits in PDB".format(len(results['hits'])))
 
-    best = select_best_pdb(results['hits'], position)
-    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
-    if best is None:
+    best_pdb = select_best_pdb(results['hits'], position)
+    _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
+    if best_pdb is None:
+        storage.update('reports', { '_id': report_id }, {
+            '$set': { 'structure': None, 'model': None }
+        })
         return None
 
     # Add sequence to database
-    Gateway.insert_sequence(best['id'], 'pdb', report_id)
+    Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id)
 
-    # Add best pdb hit to database
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'best_blast_pdb': best}})
+    if best_pdb['hit_type'] == 'STRUCTURE':
+        storage.update('reports', { '_id': report_id }, {
+            '$set': {
+                'structure': { 'ac_code': best_pdb['id'] }
+            }
+        })
+    elif best_pdb['hit_type'] == 'TEMPLATE':
+        required_identity = calc_required_modeling_percentage(best_pdb)
+        storage.update('reports', { '_id': report_id }, {
+            '$set': {
+                'structure': None,
+                'model': {
+                    'file_path': None,
+                    'template': {
+                        'ac_code': best_pdb['id'],
+                        'identity': best_pdb['hsps'][0]['identity'],
+                        'required_identity': required_identity,
+                    }
+                }
+            }
+        })
 
-    return best
+    return best_pdb
 
 
 @celery_app.task(queue='hope_blast')

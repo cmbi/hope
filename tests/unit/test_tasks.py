@@ -17,14 +17,12 @@ def teardown():
     cm.reset()
 
 
+@patch('hope.tasks.storage')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
-def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast):
-    """
-    Tests that when select_best_pdb returns None, that blast_pdb also returns
-    None.
-    """
+def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
+                                mock_storage):
     mock_mrs_blast.blast.return_value = {
         'hits': [
             {
@@ -46,6 +44,147 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast):
     position = 10
     result = blast_pdb('fake-id', 'fake-seq', position)
     eq_(result, None)
+
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
+                                        mock_mrs_blast, mock_gateway,
+                                        mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = {
+        'id': '1CRN',
+        'hit_type': 'STRUCTURE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+        }],
+    }
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_called_with(
+        '1CRN', 'pdb', 'test-report-id')
+    mock_storage.update.assert_called_with(
+        'reports',
+        { '_id': 'test-report-id' },
+        { '$set': { 'structure': { 'ac_code': '1CRN' } } }
+    )
+
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
+                                       mock_mrs_blast, mock_gateway,
+                                       mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = {
+        'id': '1CRN',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+        }],
+    }
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_called_with(
+        '1CRN', 'pdb', 'test-report-id')
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'structure': None,
+                'model': {
+                    'file_path': None,
+                    'template': {
+                        'ac_code': '1CRN',
+                        'identity': 46,
+                        'required_identity': 43.75196979346077
+                    }
+                }
+            }
+        }
+    )
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
+                                              mock_mrs_blast, mock_gateway,
+                                              mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = None
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_not_called()
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'structure': None,
+                'model': None
+            }
+        }
+    )
 
 
 @patch('hope.tasks.mrs_blast')
