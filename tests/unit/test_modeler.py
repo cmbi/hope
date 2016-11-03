@@ -12,10 +12,8 @@ def test_from_sequence_none(mock_hommod):
 
 
 @patch('hope.domain.modeler.modeling_service.run')
-@patch('hope.domain.modeler.whatif.call')
-def test_from_sequence_none(mock_whatif, mock_hommod):
-    mock_whatif.return_value = 'test_ac_code'
-    mock_hommod.return_value = {
+def test_from_sequence_none(mock_hommod):
+    test_model = {
         'file_path': '/var/local/hope/hommod/4d90fb0c-5846-4fa8-bd8f-391df6f34276.pdb',
         'metadata': {
             'alignment': {
@@ -26,8 +24,8 @@ def test_from_sequence_none(mock_whatif, mock_hommod):
             'template': '1ejg_A'
         }
     }
+    mock_hommod.return_value = test_model
 
     seq = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
-    with patch('hope.domain.modeler.open', mock_open(read_data='model_data')) as m:
-        result = from_sequence(seq, 10, '1EJG')
-    eq_(result['ac_code'], 'test_ac_code')
+    result = from_sequence(seq, 10, '1EJG')
+    eq_(result, test_model)

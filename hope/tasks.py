@@ -216,7 +216,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         pdb_blast_hit = pdb_blast_hit[0]
 
     if pdb_blast_hit is None:
-        return None
+        return None, None
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
@@ -224,11 +224,24 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
+        # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
         model = modeler.from_sequence(sequence, position, template_id)
         if model is None:
-            return
-        ac_code = model['ac_code']
+            storage.update('reports', { '_id': report_id }, {
+                '$set': { 'model': None }
+            })
+            return None, None
+
+        # update report with model
+        storage.update('reports', { '_id': report_id }, {
+            '$set': { 'model': { 'file_path': model['file_path'] } }
+        })
+
+        # upload model to whatif
+        with open(model['file_path'], 'r') as f:
+            model_content = f.read()
+        ac_code = whatif.call("UploadPDB", model_content)
         source = 'yasara'
         Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
@@ -236,7 +249,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     features = WhatifFeatureProvider.get_features(ac_code)
     _log.info("Found {} features in whatif".format(len(features)))
     if len(features) == 0:
-        return
+        return None, None
 
     source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
