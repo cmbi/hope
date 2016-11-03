@@ -89,7 +89,7 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
     mock_storage.update.assert_called_with(
         'reports',
         { '_id': 'test-report-id' },
-        { '$set': { 'structure': { 'ac_code': '1CRN' } } }
+        { '$set': { 'structure': { 'ac_code': '1CRN', 'chain': 'A' } } }
     )
 
 
@@ -141,6 +141,7 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
                     'file_path': None,
                     'template': {
                         'ac_code': '1CRN',
+                        'chain': 'A',
                         'identity': 46,
                         'required_identity': 43.75196979346077
                     }
@@ -234,7 +235,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
                            mock_object_id, mock_storage, mock_gateway,
                            mock_align_features):
     mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
-    mock_storage.find_one.return_value = {'best_blast_pdb': {'sequenceId': 'A'}}
+    mock_storage.find_one.return_value = {'structure': {'chain': 'A'}}
 
     get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 

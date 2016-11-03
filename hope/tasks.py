@@ -129,7 +129,10 @@ def blast_pdb(report_id, sequence, position):
     if best_pdb['hit_type'] == 'STRUCTURE':
         storage.update('reports', { '_id': report_id }, {
             '$set': {
-                'structure': { 'ac_code': best_pdb['id'] }
+                'structure': {
+                    'ac_code': best_pdb['id'],
+                    'chain': best_pdb['sequenceId']
+                }
             }
         })
     elif best_pdb['hit_type'] == 'TEMPLATE':
@@ -141,6 +144,7 @@ def blast_pdb(report_id, sequence, position):
                     'file_path': None,
                     'template': {
                         'ac_code': best_pdb['id'],
+                        'chain': best_pdb['sequenceId'],
                         'identity': best_pdb['hsps'][0]['identity'],
                         'required_identity': required_identity,
                     }
@@ -404,9 +408,9 @@ def get_hssp_features(structure_model_data, report_id):
     # sequence.
     if structure_model_data[1] == 'pdb':
         report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        best_pdb = report['best_blast_pdb']
-        assert best_pdb is not None
-        chain = best_pdb['sequenceId']
+        structure = report['structure']
+        assert structure is not None
+        chain = structure['chain']
 
         sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)

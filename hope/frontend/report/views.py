@@ -97,7 +97,7 @@ def report(report_id):
         raw_report['position'],
         raw_report['mutant'],
         raw_report['structure'],
-        raw_report['model'],
+        raw_report['model'] if 'model' in raw_report.keys() else None,
         raw_report['best_blast_su']
     )
 
