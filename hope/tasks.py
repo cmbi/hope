@@ -395,7 +395,7 @@ def get_hssp_features(structure_model_data, report_id):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
@@ -416,7 +416,7 @@ def get_hssp_features(structure_model_data, report_id):
         sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         features = HsspFeatureProvider.get_features('sequence', sequence)
     else:
-        assert False
+        assert False, "Unexpected source '{}'".format(structure_model_data[1])
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0:
@@ -442,7 +442,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
@@ -485,7 +485,7 @@ def create_movies(structure_model_data, report_id, position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])

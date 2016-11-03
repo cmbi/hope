@@ -91,20 +91,15 @@ def report(report_id):
                                               'source': 'user'})
     assert sequence is not None
 
-    pct_identity = calc_percentage_identity(raw_report['best_blast_pdb'])
-    required_pct_identity = calc_required_modeling_percentage(
-        raw_report['best_blast_pdb'])
-
-    method_data = {
-        'best_blast_pdb': raw_report['best_blast_pdb'],
-        'best_blast_su': raw_report['best_blast_su'],
-        'pdb_pct_identity': pct_identity,
-        'pdb_required_pct_identity': required_pct_identity
-    }
-
     report = FrontendReport(report_id)
-    job = JobFactory.make_job(report, method_data, raw_report['sequence'],
-                              raw_report['position'], raw_report['mutant'])
+    job = JobFactory.make_job(
+        report, raw_report['sequence'],
+        raw_report['position'],
+        raw_report['mutant'],
+        raw_report['structure'],
+        raw_report['model'],
+        raw_report['best_blast_su']
+    )
 
     report_generator = ReportGenerator()
     report_html = report_generator.generate_report(job, Report.Type.HTML)
