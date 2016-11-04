@@ -169,9 +169,9 @@ def download_structure(report_id):
         ac_code = sequence['accession_code']
     else:
         report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        if not report or not report['best_blast_pdb']:
+        if not report or not report['structure']:
             abort(404)
-        ac_code = report['best_blast_pdb']['id']
+        ac_code = report['structure']['ac_code']
     _log.debug("Downloading PDB for accession code '{}'".format(ac_code))
     pdb_data = whatif.call('DownloadPDB', ac_code)
 

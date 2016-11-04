@@ -104,7 +104,8 @@ def recreate_report(report):
             'stills': [],
             'movies': [],
             'best_blast_su': None,
-            'best_blast_pdb': None}})
+            'structure': None,
+            'model': None}})
 
     # Remove existing sequences (excluding the user sequence) and features for
     # from the report
