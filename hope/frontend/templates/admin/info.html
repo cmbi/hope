@@ -4,16 +4,21 @@
 <div class="panel panel-default">
   <div class="panel-heading">Properties</div>
 
-  <table class="table table-bordered table-hover">
+  <table style="table-layout: fixed; word-wrap: break-word;"
+         class="table table-bordered table-hover">
+    <colgroup>
+      <col span="1" style="width: 15%;">
+      <col span="1" style="width: 85%;">
+    </colgroup>
     <tbody>
       <tr>
         <th>ID</th>
-        <td>{{ report['_id'] }}</td>
+        <td style="font-family: monospace;">{{ report['_id'] }}</td>
       </tr>
       <tr>
         <th>Sequence</th>
         <td style="font-family: monospace;">
-          {{ report['sequence'][:49] }}...
+          {{ report['sequence'] }}
         </td>
       </tr>
       <tr>
@@ -25,31 +30,19 @@
         </td>
       </tr>
       <tr>
-        <th>Best PDB</th>
-        <td>{{ report['best_blast_pdb']['id'] }}</td>
-      </tr>
-      <tr>
         <th>Best SU</th>
         <td>{{ report['best_blast_su']['id'] }}</td>
       </tr>
       <tr>
         <th>Structure</th>
         <td>
-          {% if sequences|selectattr('source', 'equalto', 'yasara')|list|length == 1 %}
-            Model
-            <a href="{{ url_for('admin.download_structure',
-                                report_id=report._id.__str__()) }}">
-              <i class="fa fa-download"></i></a>
-            </a>
-          {% elif report['best_blast_pdb']['id'] %}
-            Template
-            <a href="{{ url_for('admin.download_structure',
-                                report_id=report._id.__str__()) }}">
-              <i class="fa fa-download"></i></a>
-            </a>
-          {% else %}
-            No structure information available.
-          {% endif %}
+            {{ report['structure'] }}
+        </td>
+      </tr>
+      <tr>
+        <th>Model</th>
+        <td>
+            {{ report['model'] }}
         </td>
       </tr>
     </tbody>

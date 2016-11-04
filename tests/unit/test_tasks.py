@@ -1,4 +1,4 @@
-from unittest.mock import call, patch
+from unittest.mock import call, mock_open, patch
 
 from nose.tools import eq_, with_setup
 
@@ -17,14 +17,12 @@ def teardown():
     cm.reset()
 
 
+@patch('hope.tasks.storage')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
-def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast):
-    """
-    Tests that when select_best_pdb returns None, that blast_pdb also returns
-    None.
-    """
+def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
+                                mock_storage):
     mock_mrs_blast.blast.return_value = {
         'hits': [
             {
@@ -46,6 +44,148 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast):
     position = 10
     result = blast_pdb('fake-id', 'fake-seq', position)
     eq_(result, None)
+
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
+                                        mock_mrs_blast, mock_gateway,
+                                        mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = {
+        'id': '1CRN',
+        'hit_type': 'STRUCTURE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+        }],
+    }
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_called_with(
+        '1CRN', 'pdb', 'test-report-id')
+    mock_storage.update.assert_called_with(
+        'reports',
+        { '_id': 'test-report-id' },
+        { '$set': { 'structure': { 'ac_code': '1CRN', 'chain': 'A' } } }
+    )
+
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
+                                       mock_mrs_blast, mock_gateway,
+                                       mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = {
+        'id': '1CRN',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+        }],
+    }
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_called_with(
+        '1CRN', 'pdb', 'test-report-id')
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'structure': None,
+                'model': {
+                    'file_path': None,
+                    'template': {
+                        'ac_code': '1CRN',
+                        'chain': 'A',
+                        'identity': 46,
+                        'required_identity': 43.75196979346077
+                    }
+                }
+            }
+        }
+    )
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.mrs_blast')
+@patch('hope.tasks.select_best_pdb')
+@with_setup(setup, teardown)
+def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
+                                              mock_mrs_blast, mock_gateway,
+                                              mock_storage):
+    mock_mrs_blast.blast.return_value = {
+        'hits': [{
+            'id': '1CRN',
+            'sequenceId': 'A',
+            'hsps': [{
+                'queryStart': 1,
+                'bitScore': 105.0,
+                'queryAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+                'identity': 46,
+                'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            }],
+        }],
+    }
+    mock_select_best_pdb.return_value = None
+
+    test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+    test_position = 10
+    blast_pdb('test-report-id', test_sequence, test_position)
+
+    mock_gateway.insert_sequence.assert_not_called()
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'structure': None,
+                'model': None
+            }
+        }
+    )
 
 
 @patch('hope.tasks.mrs_blast')
@@ -95,7 +235,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
                            mock_object_id, mock_storage, mock_gateway,
                            mock_align_features):
     mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
-    mock_storage.find_one.return_value = {'best_blast_pdb': {'sequenceId': 'A'}}
+    mock_storage.find_one.return_value = {'structure': {'chain': 'A'}}
 
     get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
@@ -185,65 +325,10 @@ def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
     ])
 
 
-@patch('hope.tasks.modeler.from_sequence')
-@patch('hope.tasks.Gateway')
-@with_setup(setup, teardown)
-def test_get_structure_features_empty_model(mock_gateway, mock_modeler):
-
-    from hope.services.whatif import whatif
-    from hope.default_settings import WHATIF_URL
-
-    whatif.url = WHATIF_URL
-
-    mock_modeler.return_value = None
-
-    test_blast_hit = {
-        "hit_type": "TEMPLATE",
-        "sequenceId": "A",
-        "hsps": [
-            {
-                "queryStart": 1, "bitScore": 394,
-                "positive": 194, "subjectStart": 1,
-                "subjectLength": 194, "score": 1011,
-                "gaps": 0, "expect": 9.158872112842061e-110,
-                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
-                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
-                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
-                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
-                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
-                           "RLYGASGNP",
-                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
-                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
-                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
-                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
-                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
-                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
-                                  "ARLEARLYGASGNP",
-                "identity": 194,
-                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
-                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
-                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
-                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
-                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
-                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
-                                    "YSVLKEEWPGVKARLEARLYGASGNP"
-                }
-            ],
-        "id": "2Z0Z",
-        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
-                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
-                 " putative uncharacterized protein ttha1799;" +
-                 " EC: 2.3.1.128"}
-    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
-                    "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
-                    "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
-                    "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
-    eq_(None, get_structure_features(test_blast_hit, 'fake-report-id',
-                                     test_sequence, 39))
-
+@patch('hope.tasks.storage')
 @patch('hope.tasks.modeler')
 @with_setup(setup, teardown)
-def test_get_structure_features_template_no_model(mock_modeler):
+def test_get_structure_features_template_no_model(mock_modeler, mock_storage):
     test_blast_hit = {
         "hit_type": "TEMPLATE",
         "sequenceId": "A",
@@ -286,9 +371,101 @@ def test_get_structure_features_template_no_model(mock_modeler):
                     "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
                     "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
     mock_modeler.from_sequence.return_value = None
-    result = get_structure_features(test_blast_hit, 'fake-report-id', test_sequence, 39)
-    eq_(result, None)
 
-    mock_modeler.from_sequence.assert_has_calls([
-        call(test_sequence, 39, '2Z0Z_A')
-    ])
+    result = get_structure_features(test_blast_hit, 'test-report-id',
+                                    test_sequence, 39)
+    eq_(result, (None, None))
+    mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'model': None
+            }
+        }
+    )
+
+
+@patch('hope.tasks.WhatifFeatureProvider')
+@patch('hope.tasks.Gateway')
+@patch('hope.tasks.whatif')
+@patch('hope.tasks.storage')
+@patch('hope.tasks.modeler')
+@with_setup(setup, teardown)
+def test_get_structure_features_template_created_model(mock_modeler,
+                                                       mock_storage,
+                                                       mock_whatif,
+                                                       mock_gateway,
+                                                       mock_whatif_fp):
+    test_blast_hit = {
+        "hit_type": "TEMPLATE",
+        "sequenceId": "A",
+        "hsps": [
+            {
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
+                }
+            ],
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"}
+    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
+                    "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
+                    "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
+                    "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
+    mock_modeler.from_sequence.return_value = {
+        'file_path': '/var/local/hope/hommod/12345.pdb',
+        'metadata': {
+            'alignment': {
+                '1ejg_A': 'TTCCPSIVARSNFNVCRLPGTPEALCATYTGCIIIPGATCPGDYAN',
+                 'target': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            },
+            'targets': {
+                'A': 'c6a0deb5-0c4f-6961-9d19-3f0fde0517c2'
+            },
+            'template': '1ejg_A'
+        }
+    }
+
+    mock_whatif.call.return_value = '12345-678890-abcdef'
+    mock_whatif_fp.get_features.return_value = []
+
+    with patch('hope.tasks.open', mock_open(read_data='model-content')):
+        result = get_structure_features(test_blast_hit, 'test-report-id',
+                                        test_sequence, 39)
+
+    eq_(result, (None, None))
+    mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'model': {
+                    'file_path': '/var/local/hope/hommod/12345.pdb'
+                }
+            }
+        }
+    )

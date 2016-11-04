@@ -10,36 +10,41 @@ class MethodSectionFactory(object):
         section = Section("Method")
         p1 = Paragraph()
 
-        pdb_blast_hit = self._job.get_blast_hit("pdb")
+        structure = self._job.get_structure()
+        model = self._job.get_model()
         su_blast_hit = self._job.get_blast_hit('swissprot')
-        if pdb_blast_hit:
-            if pdb_blast_hit.hit_type == BlastHit.Type.TEMPLATE:
+
+        if structure:
+            p1.add(Text('method', 'structure'))
+            p1.add(Text('method', 'pdb'))
+            p1.add(PdbLink(structure['ac_code']))
+            if su_blast_hit:
+                p1.add(Text('method', 'uniprot_annotation'))
+                p1.add(SpLink(su_blast_hit.ac_code))
+        elif model:
+            if model['file_path']:
                 p1.add(Text('method', 'model'))
-                hit_id = pdb_blast_hit.get_identity()
-                req_id = pdb_blast_hit.get_required_identity()
+
+                hit_id = model['template']['identity']
+                req_id = model['template']['required_identity']
                 if hit_id >= (req_id - 5) and hit_id < req_id:
                     p1.add(Text('method', 'low_identity'))
+
                 p1.add(Text('method', 'template'))
-                p1.add(PdbLink(pdb_blast_hit.ac_code))
-                su_blast_hit = self._job.get_blast_hit("swissprot")
-                if su_blast_hit:
-                    p1.add(Text('method', 'uniprot'))
-                    p1.add(SpLink(su_blast_hit.ac_code))
-            elif pdb_blast_hit.hit_type == BlastHit.Type.STRUCTURE:
-                p1.add(Text('method', 'structure'))
-                p1.add(Text('method', 'pdb'))
-                p1.add(PdbLink(pdb_blast_hit.ac_code))
-                if su_blast_hit:
-                    p1.add(Text('method', 'uniprot_annotation'))
-                    p1.add(SpLink(su_blast_hit.ac_code))
+                p1.add(PdbLink(model['template']['ac_code']))
             else:
-                raise ValueError("Unexpected BLAST hit type: '{}'".format(
-                    pdb_blast_hit.hit_type.name))
-        else:
-            p1.add(Text('method', 'no_structure'))
+                p1.add(Text('method', 'no_structure_or_model'))
+
             if su_blast_hit:
                 p1.add(Text('method', 'uniprot'))
                 p1.add(SpLink(su_blast_hit.ac_code))
+        else:
+            p1.add(Text('method', 'no_structure_or_model'))
+            if su_blast_hit:
+                p1.add(Text('method', 'uniprot'))
+                p1.add(SpLink(su_blast_hit.ac_code))
+
         p1.add(Text('method', 'method'))
         section.add(p1)
+
         return section

@@ -8,7 +8,8 @@ from celery.signals import setup_logging, task_failure, task_prerun
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
-                                select_best_swissprot_uniprot)
+                                select_best_swissprot_uniprot,
+                                calc_required_modeling_percentage)
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -114,19 +115,44 @@ def blast_pdb(report_id, sequence, position):
 
     _log.info("Found {} hits in PDB".format(len(results['hits'])))
 
-    best = select_best_pdb(results['hits'], position)
-    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
-    if best is None:
+    best_pdb = select_best_pdb(results['hits'], position)
+    _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
+    if best_pdb is None:
+        storage.update('reports', { '_id': report_id }, {
+            '$set': { 'structure': None, 'model': None }
+        })
         return None
 
     # Add sequence to database
-    Gateway.insert_sequence(best['id'], 'pdb', report_id)
+    Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id)
 
-    # Add best pdb hit to database
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'best_blast_pdb': best}})
+    if best_pdb['hit_type'] == 'STRUCTURE':
+        storage.update('reports', { '_id': report_id }, {
+            '$set': {
+                'structure': {
+                    'ac_code': best_pdb['id'],
+                    'chain': best_pdb['sequenceId']
+                }
+            }
+        })
+    elif best_pdb['hit_type'] == 'TEMPLATE':
+        required_identity = calc_required_modeling_percentage(best_pdb)
+        storage.update('reports', { '_id': report_id }, {
+            '$set': {
+                'structure': None,
+                'model': {
+                    'file_path': None,
+                    'template': {
+                        'ac_code': best_pdb['id'],
+                        'chain': best_pdb['sequenceId'],
+                        'identity': best_pdb['hsps'][0]['identity'],
+                        'required_identity': required_identity,
+                    }
+                }
+            }
+        })
 
-    return best
+    return best_pdb
 
 
 @celery_app.task(queue='hope_blast')
@@ -194,7 +220,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         pdb_blast_hit = pdb_blast_hit[0]
 
     if pdb_blast_hit is None:
-        return None
+        return None, None
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
@@ -202,11 +228,24 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
+        # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
         model = modeler.from_sequence(sequence, position, template_id)
         if model is None:
-            return
-        ac_code = model['ac_code']
+            storage.update('reports', { '_id': report_id }, {
+                '$set': { 'model': None }
+            })
+            return None, None
+
+        # update report with model
+        storage.update('reports', { '_id': report_id }, {
+            '$set': { 'model': { 'file_path': model['file_path'] } }
+        })
+
+        # upload model to whatif
+        with open(model['file_path'], 'r') as f:
+            model_content = f.read()
+        ac_code = whatif.call("UploadPDB", model_content)
         source = 'yasara'
         Gateway.insert_sequence(ac_code, source, report_id)
     assert ac_code is not None
@@ -214,7 +253,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     features = WhatifFeatureProvider.get_features(ac_code)
     _log.info("Found {} features in whatif".format(len(features)))
     if len(features) == 0:
-        return
+        return None, None
 
     source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
@@ -360,7 +399,7 @@ def get_hssp_features(structure_model_data, report_id):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
@@ -369,9 +408,9 @@ def get_hssp_features(structure_model_data, report_id):
     # sequence.
     if structure_model_data[1] == 'pdb':
         report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        best_pdb = report['best_blast_pdb']
-        assert best_pdb is not None
-        chain = best_pdb['sequenceId']
+        structure = report['structure']
+        assert structure is not None
+        chain = structure['chain']
 
         sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)
@@ -381,7 +420,7 @@ def get_hssp_features(structure_model_data, report_id):
         sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         features = HsspFeatureProvider.get_features('sequence', sequence)
     else:
-        assert False
+        assert False, "Unexpected source '{}'".format(structure_model_data[1])
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0:
@@ -407,7 +446,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
@@ -450,7 +489,7 @@ def create_movies(structure_model_data, report_id, position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
+    if structure_model_data == (None, None):
         return
 
     pdb_content = whatif.call('DownloadPDB', structure_model_data[0])

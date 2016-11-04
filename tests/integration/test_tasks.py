@@ -49,7 +49,7 @@ def test_tasks_no_blast_hit():
     Tests that tasks that use blast hits check correctly for None.
     """
     result = t.get_structure_features([None], 'fake-id', 'fake-seq', 10)
-    eq_(result, None)
+    eq_(result, (None, None))
 
     result = t.get_uniprot_features([None], 'fake-id')
     eq_(result, None)
@@ -59,11 +59,11 @@ def test_tasks_no_blast_hit():
     eq_(result, None)
     result = t.get_esp_features([None], 'fake-id')
     eq_(result, None)
-    result = t.get_hssp_features([None], 'fake-id')
+    result = t.get_hssp_features((None, None), 'fake-id')
     eq_(result, None)
 
-    t.create_stills([None], 'fake-id', 10, 'P')
-    t.create_movies([None], 'fake-id', 10, 'P')
+    t.create_stills((None, None), 'fake-id', 10, 'P')
+    t.create_movies((None, None), 'fake-id', 10, 'P')
 
 
 @with_setup(setup, teardown)

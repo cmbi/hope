@@ -25,9 +25,11 @@ class Job(object):
         self._position = position
         self._mutant = AminoAcid.make_from_letter(mutant)
         self._wildtype = AminoAcid.make_from_letter(sequence[position - 1])
-        self._blast_hits = {'pdb': None, 'swissprot': None}
+        self._blast_hits = {'swissprot': None}
         self._stills = []
         self._movies = []
+        self._structure = None
+        self._model = None
 
     @property
     def wildtype(self):
@@ -40,6 +42,18 @@ class Job(object):
     @property
     def position(self):
         return self._position
+
+    def set_structure(self, structure):
+        self._structure = structure
+
+    def set_model(self, model):
+        self._model = model
+
+    def get_structure(self):
+        return self._structure
+
+    def get_model(self):
+        return self._model
 
     def get_residue(self, position):
         sequence = self._sequences['user'].residues
@@ -142,32 +156,26 @@ class Job(object):
 
 class JobFactory(object):
     @staticmethod
-    def make_job(report, method_data, sequence, position, mutant):
+    def make_job(report, sequence, position, mutant, structure, model,
+                 blast_su):
         # Create job
         job = Job(sequence, position, mutant)
 
         # Add features
         user_sequence = report.get_sequence('user')
         features = storage.find('features',
-            {
-                'sequence_id': ObjectId(user_sequence.id)
-            }
+            { 'sequence_id': ObjectId(user_sequence.id) }
         )
         features = list(map(FeatureFactory.make_feature, features))
         job.get_sequence('user').add_features(features)
 
-        # Add PDB blast hit
-        if method_data['best_blast_pdb']:
-            bh = BlastHit('pdb', method_data['best_blast_pdb']['id'])
-            if method_data['best_blast_pdb']['hit_type'] == 'TEMPLATE':
-                bh.hit_type = BlastHit.Type.TEMPLATE
-            else:
-                bh.hit_type = BlastHit.Type.STRUCTURE
-            job.set_blast_hit('pdb', bh)
+        # add structure and model
+        job.set_structure(structure)
+        job.set_model(model)
 
-        # Add SWU
-        if method_data['best_blast_su']:
-            bh = BlastHit('swissprot', method_data['best_blast_su']['id'])
+        # Add swissprot/uniprot blast hit
+        if blast_su:
+            bh = BlastHit('swissprot', blast_su['id'])
             job.set_blast_hit('swissprot', bh)
 
         job.set_images(report.get_stills())
