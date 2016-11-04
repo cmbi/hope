@@ -259,6 +259,8 @@ def _create_alignment_lookup(user_alignment, source_alignment):
     """
     _log.debug("Creating alignment lookup table")
 
+    user_alignment = user_alignment.upper()
+    source_alignment = source_alignment.upper()
     assert len(user_alignment) == len(source_alignment)
 
     AlignmentMap = namedtuple('AlignmentMap',

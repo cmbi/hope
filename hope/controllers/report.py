@@ -19,6 +19,9 @@ def create_report(sequence, position, mutant):
     # Remove whitespace from the sequence
     sequence = re.sub(r'\s', '', sequence)
 
+    # Make sure it's uppercase
+    sequence = sequence.upper()
+
     if sequence[position - 1] == mutant:
         raise ValueError("Wildtype and mutant must differ")
 
