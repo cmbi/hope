@@ -4,6 +4,7 @@ services:
   web:
     volumes:
       - ".:/usr/src/app"
+      - "/usr/src/app/hope/frontend/static/libs"
     command: flask run -h 0.0.0.0 -p 5000
     environment:
       - HOPE_SETTINGS=/usr/src/app/dev_settings.py
