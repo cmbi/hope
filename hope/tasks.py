@@ -239,7 +239,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 
         # update report with model
         storage.update('reports', { '_id': report_id }, {
-            '$set': { 'model': { 'file_path': model['file_path'] } }
+            '$set': { 'model.file_path': model['file_path'] }
         })
 
         # upload model to whatif
