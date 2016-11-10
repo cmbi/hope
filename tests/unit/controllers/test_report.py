@@ -1,11 +1,12 @@
 from unittest.mock import patch
+from nose.tools import assert_raises, ok_
 
 from hope.controllers.report import create_report
 
 
 @patch('hope.controllers.report._create_report')
 @patch('hope.controllers.report.storage')
-def test_run(mock_storage, mock_create_report):
+def test_create_report(mock_storage, mock_create_report):
     mock_storage.find_one.return_value = None
     mock_create_report.return_value = 'some_id'
 
@@ -14,9 +15,10 @@ def test_run(mock_storage, mock_create_report):
 
     mock_create_report.assert_called_with("AMELKAMELKAMELKAMELK", 10, 'P')
 
+
 @patch('hope.controllers.report._create_report')
 @patch('hope.controllers.report.storage')
-def test_run_fasta(mock_storage, mock_create_report):
+def test_create_report_fasta(mock_storage, mock_create_report):
     mock_storage.find_one.return_value = None
     mock_create_report.return_value = 'some_id'
 
@@ -24,3 +26,19 @@ def test_run_fasta(mock_storage, mock_create_report):
     create_report(fasta, 10, 'P')
 
     mock_create_report.assert_called_with("AMELKAMELKAMELKAMELK", 10, 'P')
+
+
+@patch('hope.controllers.report._create_report')
+@patch('hope.storage.storage.find_one')
+def test_lowercase_sequence(mock_find_one, mock_create_report):
+    mock_find_one.return_value = None
+    create_report('aewvfawlifgaergh', 4, 'c')
+    mock_create_report.assert_called_with('AEWVFAWLIFGAERGH', 4, 'c')
+
+
+def test_create_report_invalid_mutant():
+    assert_raises(ValueError, create_report, 'AMELK', 2, '')
+    assert_raises(ValueError, create_report, 'AMELK', 2, 'SER')
+    assert_raises(ValueError, create_report, 'AMELK', 2, None)
+    for invalid_aa in ['B', 'J', 'Z']:
+        assert_raises(ValueError, create_report, 'AMELK', 2, invalid_aa)

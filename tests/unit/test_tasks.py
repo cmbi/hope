@@ -463,9 +463,7 @@ def test_get_structure_features_template_created_model(mock_modeler,
     mock_storage.update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
             '$set': {
-                'model': {
-                    'file_path': '/var/local/hope/hommod/12345.pdb'
-                }
+                'model.file_path': '/var/local/hope/hommod/12345.pdb'
             }
         }
     )
