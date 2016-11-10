@@ -4,6 +4,7 @@ from logging.handlers import SMTPHandler
 from celery import Celery
 from flask import Flask
 
+import hope
 
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
@@ -80,8 +81,7 @@ def create_app(settings=None):
     app.wsgi_app = ReverseProxied(app.wsgi_app)
 
     # Initialise extensions
-    from hope import mail, toolbar
-    toolbar.init_app(app)
+    from hope import mail
     mail.init_app(app)
 
     # Initialise services
@@ -129,21 +129,7 @@ def create_app(settings=None):
     # Register jinja2 filters
     from hope.frontend.filters import beautify_docstring
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
-
-    # Register function to be used from templates
-    from hope.frontend.functions import (get_features, blosum62,
-                                         residue_by_profile,
-                                         residue_by_blosum62,
-                                         is_charge_positive,
-                                         is_charge_negative,
-                                         is_charge_neutral)
-    app.jinja_env.globals['get_features'] = get_features
-    app.jinja_env.globals['blosum62'] = blosum62
-    app.jinja_env.globals['residue_by_profile'] = residue_by_profile
-    app.jinja_env.globals['residue_by_blosum62'] = residue_by_blosum62
-    app.jinja_env.globals['is_charge_positive'] = is_charge_positive
-    app.jinja_env.globals['is_charge_negative'] = is_charge_negative
-    app.jinja_env.globals['is_charge_neutral'] = is_charge_neutral
+    app.jinja_env.globals['HOPE_VERSION'] = hope.version
 
     # Backported from jinja 2.8.
     app.jinja_env.tests['equalto'] = lambda value, other: value == other

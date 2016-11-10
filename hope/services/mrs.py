@@ -92,7 +92,10 @@ class MrsSearchService(object):
         if 'soap_timeout' not in kwargs:
             soap_timeout = 90
 
-        return soap.run(self._url, soap_timeout, method, *args)
+        try:
+            return soap.run(self._url, soap_timeout, method, *args)
+        except Exception as e:
+            raise ServiceError from e
 
 
 mrs_blast = MrsBlastService()

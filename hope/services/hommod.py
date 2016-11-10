@@ -17,6 +17,8 @@ class ModelingService(object):
     def __init__(self, url=None, output_dir=None):
         self._url = url
         self._output_dir = output_dir
+        if self._output_dir and not os.path.exists(self._output_dir):
+            os.makedirs(self._output_dir, exist_ok=True)
 
     @property
     def url(self):
@@ -33,16 +35,20 @@ class ModelingService(object):
     @output_dir.setter
     def output_dir(self, output_dir):
         self._output_dir = output_dir
+        if self._output_dir and not os.path.exists(self._output_dir):
+            os.makedirs(self._output_dir, exist_ok=True)
 
-    def run(self, sequence, position, species_id):
+    def run(self, sequence, position, species_id, template_id=None):
         _log.info("Calling hommod")
-        _log.debug("Sequence: {}, Position: {}, Species ID: {}".format(
-            sequence, position, species_id))
+        _log.debug("Sequence: {}, Position: {}".format(sequence, position))
+        _log.debug("Species Id: {}, Template Id: {}".format(
+            species_id, template_id))
 
         payload = {
             'sequence': sequence,
             'position': position,
-            'species_id': species_id
+            'species_id': species_id,
+            'template_id': template_id
         }
         r = requests.post('{}/submit/'.format(self._url), data=payload)
         r.raise_for_status()
@@ -72,7 +78,7 @@ class ModelingService(object):
         file_path = self._download_file('{}/get_model_file/{}.pdb'.format(
             self._url, job_id))
         if not file_path:
-            return
+            return None
         metadata = self._get_metadata(job_id)
         return {'file_path': file_path, 'metadata': metadata}
 

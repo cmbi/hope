@@ -21,7 +21,7 @@ def create_stills(pdb_content, position, mutant_code):
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_stills.mcr')
     files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
                     insertion_code)
-    image_files = filter(lambda f: os.path.splitext(f)[1] == '.png', files)
+    image_files = [f for f in files if os.path.splitext(f)[1] == '.png']
     return image_files
 
 
@@ -35,14 +35,14 @@ def create_movies(pdb_content, position, mutant_code):
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_movies.mcr')
     files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
                     insertion_code)
-    image_files = filter(lambda f: os.path.splitext(f)[1] == '.gif', files)
+    image_files = [f for f in files if os.path.splitext(f)[1] == '.gif']
     return image_files
 
 
 def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
     # Write the pdb content to a temporary file
-    tmp_file = tempfile.NamedTemporaryFile(prefix='tmp_pdb_', suffix='.pdb',
-                                           delete=False)
+    tmp_file = tempfile.NamedTemporaryFile(mode='w', prefix='tmp_pdb_',
+                                           suffix='.pdb', delete=False)
     try:
         tmp_file.write(pdb_content)
         tmp_file.close()

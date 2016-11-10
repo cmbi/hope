@@ -70,7 +70,7 @@ class WhatifFeatureProvider(object):
                                                    pos_to, pos_to)
                     features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
 
         _log.info("Got {} cysteine bridge features".format(len(features)))
         return features
@@ -92,7 +92,7 @@ class WhatifFeatureProvider(object):
                 feature['note'] = metal['type']
                 features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
 
         _log.info("Got {} cysteine metal features".format(len(features)))
         return features
@@ -162,7 +162,8 @@ class WhatifFeatureProvider(object):
                 feature['score'] = params[0]
                 features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
+
         _log.info("Got {} hydrogen bond features".format(len(features)))
         return features
 
@@ -182,7 +183,9 @@ class WhatifFeatureProvider(object):
                 feature['note'] = types
                 feature['score'] = value
                 features.append(feature)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} ligand contact features".format(len(features)))
         return features
 
@@ -203,7 +206,9 @@ class WhatifFeatureProvider(object):
                 feature['note'] = types
                 feature['score'] = value
                 features.append(feature)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} metal contact features".format(len(features)))
         return features
 
@@ -215,7 +220,8 @@ class WhatifFeatureProvider(object):
         features = WhatifFeatureProvider._parse_residue_plus_values(
             "MULTIMER", residue_values)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
+
         _log.info("Got {} multimer contact features".format(len(features)))
         return features
 
@@ -226,7 +232,9 @@ class WhatifFeatureProvider(object):
         residue_vals = whatif.call('HasNucleicContacts', ac_code)
         features = WhatifFeatureProvider._parse_residue_plus_values(
             "PROTEIN_NUCLEIC", residue_vals)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} nucleic contact features".format(len(features)))
         return features
 
@@ -270,7 +278,8 @@ class WhatifFeatureProvider(object):
                 continue
             features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
+
         _log.info("Got {} residue dssp features".format(len(features)))
         return features
 
@@ -294,7 +303,9 @@ class WhatifFeatureProvider(object):
                                                    contact_residue['number'])
                     feature['score'] = residue_val['value']
                     features.append(feature)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} salt bridge features".format(len(features)))
         return features
 
@@ -315,7 +326,9 @@ class WhatifFeatureProvider(object):
                                                        other_residue['number'])
                         feature['score'] = value
                         features.append(feature)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} spatial contact features".format(len(features)))
         return features
 
@@ -336,7 +349,9 @@ class WhatifFeatureProvider(object):
                                              position)
                 feature['score'] = residue_val['access_tot']
                 features.append(feature)
-        features = filter(lambda f: f is not None, features)
+
+        features = [f for f in features if f]
+
         _log.info("Got {} solvent accessibility features".format(
             len(features)))
         return features

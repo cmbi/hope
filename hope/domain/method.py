@@ -1,9 +1,7 @@
-from __future__ import division
-
 import logging
 import math
 import re
-from functools import partial
+from functools import partial, reduce
 
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
@@ -23,14 +21,17 @@ def select_best_pdb(blast_hits, position):
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
-    filtered_hits = filter(_has_required_modeling_percentage, filtered_hits)
+    filtered_hits = list(
+            filter(partial(_is_position_inside_alignment, position), blast_hits))
+    filtered_hits = list(
+            filter(_has_required_modeling_percentage, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
     # Set the hit type to either STRUCTURE or TEMPLATE
-    map(_set_hit_type, filtered_hits)
+    for fh in filtered_hits:
+        _set_hit_type(fh)
+
     if len(filtered_hits) == 1:
         best = filtered_hits[0]
     else:
@@ -47,8 +48,8 @@ def select_best_swissprot(blast_hits, position):
     _log.info("Selecting the best swissprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
+    filtered_hits = list(
+        filter(partial(_is_position_inside_alignment, position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -62,8 +63,8 @@ def select_best_uniprot(blast_hits, position):
     _log.info("Selecting the best uniprot")
 
     # Filter hits that are outside the alignment
-    filtered_hits = filter(partial(_is_position_inside_alignment, position),
-                           blast_hits)
+    filtered_hits = list(
+        filter(partial(_is_position_inside_alignment, position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -116,10 +117,13 @@ def _has_required_modeling_percentage(blast_hit):
     """
     Check whether blast_hit has the required identity in order to serve as a
     template for homology modeling.
+
+    Apply an error margin of 5%. Hits that lie in the error margin can be used
+    to create a model but are considered to have low identity.
     """
     pct_identity = calc_percentage_identity(blast_hit)
     required_modeling_pct = calc_required_modeling_percentage(blast_hit)
-    if pct_identity >= required_modeling_pct:
+    if pct_identity >= (required_modeling_pct - 5):
         return True
     else:
         return False
@@ -163,7 +167,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         h1_pdbf_entry = mrs_search.call(
             'GetEntry', 'pdbfinder2', pdb_hit1['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in e.message:
+        if "does not exist in databank pdbfinder2" in str(e):
             h1_pdbf_entry = ""
         else:
             raise
@@ -172,7 +176,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         h2_pdbf_entry = mrs_search.call(
             'GetEntry', 'pdbfinder2', pdb_hit2['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in e.message:
+        if "does not exist in databank pdbfinder2" in str(e):
             h2_pdbf_entry = ""
         else:
             raise
@@ -284,6 +288,12 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
             if h1_mid_len < h2_mid_len:
                 return pdb_hit2
 
+    # If no other differences, base the decision on the date:
+    if _pdbf_is_later (h1_pdbf_entry, h2_pdbf_entry):
+        return pdb_hit1
+    elif _pdbf_is_later (h2_pdbf_entry, h1_pdbf_entry):
+        return pdb_hit2
+
     # The hits are equal on all properties, so pick whichever is first
     # alphabetically to circumvent problems that occur when exact matching files
     # or chains are compared (for example: 1u19)
@@ -295,6 +305,27 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         else:
             # The hits are identical in every way. Just pick the first.
             return pdb_hit1
+
+
+def _pdbf_is_later(h1_pdbf_entry, h2_pdbf_entry):
+    date_1 = None
+    for line in h1_pdbf_entry.split('\n'):
+        if line.startswith(" Date        : "):
+            date_1 = line.split(':')[1]
+            break
+
+    date_2 = None
+    for line in h2_pdbf_entry.split('\n'):
+        if line.startswith(" Date        : "):
+            date_2 = line.split(':')[1]
+            break
+
+    if not date_2 and date_1:
+        return True
+    elif not date_1:
+        return False
+
+    return int (date_1.replace ('-', '0')) < int (date_2.replace ('-', '0'))
 
 
 def _pick_best_sprot_uniprot_hit(hit1, hit2):

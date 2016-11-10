@@ -9,7 +9,7 @@
     <p>
       In summary, HOPE collects structural information from a series of sources,
       including calculations on the 3D protein structure, sequence annotations in
-      UniProt and predictions from DAS-servers. HOPE combines this information to
+      UniProt and prediction from the Reprof software. HOPE combines this information to
       give analyse the effect of a certain mutation on the protein structure.
       HOPE is an online web service where the user can submit a sequence and
       mutation. HOPE will show the effect of that mutation in such a way that
@@ -108,22 +108,15 @@
       sequence features for the entry EHMT1_human.
     </p>
 
-    <h3>Information from DAS</h3>
+    <h3>Information from Reprof</h3>
 
     <p>
-      <a href="http://www.ncbi.nlm.nih.gov/pubmed/17850653">
-        DAS (Distributed Annotation System)
-      </a> is a communication protocol used to exchange annotations on genomic or
-      protein sequences. The accesion code is used here to acces a server and make
-      it predict its features for the protein of interest. The total list of
-      available DAS-servers can be found
-      <a href="http://www.dasregistry.org">here</a>. Approximately 100 servers
-      provide information based on protein sequences. Of all these servers we
-      currently use 4 servers to predict structural features including:
-      transmembrane domains, secondary structure, phosphorylation sites and
-      accesibility scores. But more servers can easily be added in the future. It
-      is important to keep in mind that this information is obtained by
-      predictions. HOPE will only uses this when no other information source is
+      <a href="https://github.com/Rostlab/reprof/wiki/Description">
+        Reprof
+      </a> is a secondary structure prediction program. HOPE uses it to acquire
+      information about both secondary structure and solvent accessibility.
+      It is important to keep in mind that this information is obtained by
+      predictions. HOPE will only use this when no other information source is
       available. Of course, other servers/services can be added in future.
     </p>
 
@@ -133,7 +126,7 @@
       In this step, all collected information is combined into a report. The three
       makes sure that the most reliable source of information is used, being
       information from the "real protein structure" followed by annotated
-      information in UniProt followed by predictions by DAS-servers. The three is
+      information in UniProt followed by predictions by Reprof. The three is
       divided in 5 branches that correspond with the paragraphs that appear in the
       report.
       <ul>

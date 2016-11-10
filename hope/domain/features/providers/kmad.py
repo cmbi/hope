@@ -62,8 +62,8 @@ class KmadFeatureProvider(object):
             'prediction_methods': 'd2p2'
         }
         result = kmad.create('predict', data)
-        if (result and 'prediction' in result.keys() and
-                'd2p2' in result['prediction'].keys()):
+        if (result and 'prediction' in list(result.keys()) and
+                'd2p2' in list(result['prediction'].keys())):
             return result['prediction']['d2p2']
         else:
             return None
@@ -122,7 +122,7 @@ class KmadFeatureProvider(object):
                 feature['name'] = ptm_name
                 feature['wild_status'] = ptm['wild']
                 feature['mutant_status'] = ptm['mutant']
-                if 'info' in ptm.keys():
+                if 'info' in list(ptm.keys()):
                     feature['description'] = ptm['info']
                 else:
                     feature['description'] = ""

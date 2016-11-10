@@ -2,11 +2,6 @@
 DEBUG = False
 SECRET_KEY = 'testing_key'
 
-# Debug toolbar
-DEBUG_TB_ENABLED = DEBUG
-DEBUG_TB_INTERCEPT_REDIRECTS = False
-DEBUG_TB_PROFILER_ENABLED = False
-
 # Email logging settings
 MAIL_SERVER = "131.174.165.22"
 MAIL_SMTP_PORT = 25

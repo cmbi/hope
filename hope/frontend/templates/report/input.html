@@ -29,7 +29,7 @@
         <div class="panel-body">
           <div class="form-group">
             <textarea id="sequence" class="form-control" name="sequence"
-                      placeholder="Enter a protein sequence or PDB accession code"
+                      placeholder="Enter a protein sequence (single letter code) or a Uniprot-accession code (for example P01542)"
                       rows="10"></textarea>
           </div>
           <div class="btn-group pull-right">
@@ -43,7 +43,7 @@
     <div class="panel panel-default">
       <div class="panel-heading">
         <h4 class="panel-title">
-          <a data-parent="#accordion">Select Wildtype</a>
+          <a data-parent="#accordion">Select a Residue to Mutate</a>
         </h4>
       </div>
       <div id="acc_wildtype" class="panel-collapse collapse">
@@ -182,9 +182,10 @@
       // the sequence.
       $('#id_not_found').addClass("hidden");
 
-      var accession_code = $('#sequence').val();
+      var accession_code = $('#sequence').val().trim();
       var re_pdb_id = /^[0-9][a-zA-Z0-9]{3}$/;
       var re_uniprot_id = /^[a-zA-Z][a-zA-Z0-9]{5}$/;
+      var re_fasta = /^>.+\n[a-zA-Z\n]+$/m;
       var sequence_found = false;
       if (accession_code.match(re_pdb_id)) {
         $.ajax({
@@ -216,6 +217,9 @@
           },
           async: false,
         })
+      } else if (accession_code.match(re_fasta)) {
+        $('#sequence').val(accession_code.substring(accession_code.indexOf('\n') + 1));
+        sequence_found = true;
       } else {
         // Assumed to be a sequence. It must contain only amino acids, which
         // may include whitespace. Remove all whitespace first.

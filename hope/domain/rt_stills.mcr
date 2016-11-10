@@ -1,4 +1,4 @@
- # YASARA MACRO - STILLS
+# YASARA MACRO - STILLS
 #makes a raytraced image of both the wildtype and mutation of a certain residue.
 #Call from commandline: /home/hvensela/Software/yasara/yasara /home/hvensela/Desktop/stilsmacro.mcr "resnum='326'" "inscode='A'" "chain='B'" "target='Tyr'" "pdb='2PAH.pdb'" "fig='test'"
 #So, this means Yasara, path to the macro, number of mutated residue (first residue gets nr 1),  three-letter-code for the target residue, name of the pdb pdb, standard name
@@ -32,7 +32,7 @@ DelObj !1
 
 #we use this instead, this will identify the residue with the number, the chain, and an insertion code of necessary, should be unique in the PDB file
 #resnum and inscode have to be one word, followed by a space, followed by chain
-mutant = '(resnum)'+'(inscode)'+' '+'(chain)'
+mutant = '(resnum)'+'(inscode)'+' Mol '+'(chain)'
 
 
 #Find the best position for an overview picture
@@ -116,12 +116,9 @@ ZoomRes (mutant),Steps=0
 Move Z=-3
 RayTrace (fig)zoom,X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
 #####
-
 ## Make 2 more stills from a slightly different angle
 RotateAll y=50.0
 RayTrace (fig)zoom2,X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
-
 RotateAll y=-100.0
 RayTrace (fig)zoom3,X=400,y=300,Zoom=1.0,Atoms=Balls,LabelShadow=No,Secalpha=100,Display=Off,Outline=0.0,Background=Yes
-
 Exit

@@ -2,10 +2,9 @@ import itertools
 import os
 import logging
 
-from itertools import ifilter
 from bson.objectid import ObjectId
 
-from hope.domain.models import get_aa_for_letter
+from hope.models import AminoAcid
 from hope.storage import storage
 
 
@@ -17,9 +16,9 @@ class Report(object):
         self._report_id = report_id
         self._report = storage.find_one('reports',
                                         {'_id': ObjectId(report_id)})
-        self._mutant = get_aa_for_letter(self._report['mutant'])
+        self._mutant = AminoAcid.make_from_letter(self._report['mutant'])
         self._position = self._report['position']
-        self._wildtype = get_aa_for_letter(
+        self._wildtype = AminoAcid.make_from_letter(
             self._report['sequence'][self._position-1])
 
     @property
@@ -68,9 +67,10 @@ class Sequence(object):
     def __init__(self, sequence_id):
         self._id = sequence_id
         sequence = storage.find_one('sequences', {'_id': ObjectId(sequence_id)})
-        self._residues = map(lambda aa, pos: Residue(aa, pos, self),
-                             sequence['residues'],
-                             range(1, len(sequence['residues']) + 1))
+        self._residues = list(
+            map(lambda aa, pos: Residue(aa, pos, self),
+                sequence['residues'],
+                list(range(1, len(sequence['residues']) + 1))))
 
     def __len__(self):
         return len(self._residues)
@@ -114,7 +114,7 @@ class Residue(object):
         This function triggers the loading of features that apply to this
         residue (within the context of the current job) from the database.
         """
-        self._amino_acid = get_aa_for_letter(amino_acid_letter)
+        self._amino_acid = AminoAcid.make_from_letter(amino_acid_letter)
         self._features = None
         self._position = position
         self._sequence = sequence
@@ -130,12 +130,12 @@ class Residue(object):
         return self._amino_acid
 
     def has_feature(self, type_):
-        return any(map(lambda f: f['type_'] == type_, self.features))
+        return any([f['type_'] == type_ for f in self.features])
 
     def get_feature(self, type_):
         _log.info("Getting '{}' feature".format(type_))
 
-        features = filter(lambda f: f['type_'] == type_, self.features)
+        features = [f for f in self.features if f['type_'] == type_]
 
         if len(features) == 0:
             return None
@@ -147,7 +147,7 @@ class Residue(object):
     def get_features(self, type_):
         _log.info("Getting '{}' features".format(type_))
 
-        return filter(lambda f: f['type_'] == type_, self.features)
+        return [f for f in self.features if f['type_'] == type_]
 
     def get_adjacent_feature(self, type_):
         _log.info("Getting adjacent '{}' feature".format(type_))
@@ -279,8 +279,8 @@ class Residue(object):
         domain_fts = self.get_features("INTERPRO")
         for spatial_ft in spatial_fts:
             pos_to = spatial_ft['pos_to']
-            touched_domains = filter(
-                lambda f: pos_to >= f['beg'] and pos_to <= f['end'], domain_fts)
+            touched_domains = [f for f in domain_fts
+                               if pos_to >= f['beg'] and pos_to <= f['end']]
 
         _log.debug("Found {} unique contacted domains".format(
             len(touched_domains)))
@@ -310,19 +310,15 @@ class Residue(object):
         if self._position > 1:
             res_l = self._sequence.get_residue(self._position - 1)
             res_l_features = res_l.get_features("PROFILE_HSSP")
-            res_l_features = filter(
-                lambda f: f['mutant'] == res_l.amino_acid.letter,
-                res_l_features
-            )
+            res_l_features = [f for f in res_l_features
+                              if f['mutant'] == res_l.amino_acid.letter]
 
         res_r_features = []
         if self._position < len(self._sequence):
             res_r = self._sequence.get_residue(self._position + 1)
             res_r_features = res_r.get_features("PROFILE_HSSP")
-            res_r_features = filter(
-                lambda f: f['mutant'] == res_r.amino_acid.letter,
-                res_r_features
-            )
+            res_r_features = [f for f in res_r_features
+                              if f['mutant'] == res_r.amino_acid.letter]
 
         features = itertools.chain(res_l_features, res_r_features)
 

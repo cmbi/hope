@@ -2,8 +2,8 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.domain.models import get_aa_for_code
 from hope.domain.factory import make_contact_feature, make_range_feature
+from hope.models import AminoAcid
 from hope.services.uniprot import uniprot, humsavar
 
 
@@ -71,9 +71,9 @@ class UniprotFeatureProvider(object):
             variation = feature_elem.findtext('u:variation', namespaces=ns_map)
             ref = feature_elem.get('ref', None)
             if ref is not None:
-                ref_keys = map(int, ref.split(' '))
-                ref_keys = filter(lambda x: x in references.keys(), ref_keys)
-                refs = ' ; '.join(v for k, v in references.iteritems()
+                ref_keys = list(map(int, ref.split(' ')))
+                ref_keys = [x for x in ref_keys if x in list(references.keys())]
+                refs = ' ; '.join(v for k, v in list(references.items())
                                   if k in ref_keys)
             else:
                 refs = ''
@@ -100,7 +100,7 @@ class UniprotFeatureProvider(object):
                         feature['variation'] = variation
                         feature['references'] = refs
                         feature['feature_id'] = feature_id
-                        feature['mutant'] = get_aa_for_code(
+                        feature['mutant'] = AminoAcid.make_from_code(
                             entry['aa_change'][-3:])
                         feature['severity'] = entry['type_of_variant'].upper()
                         features.append(feature)

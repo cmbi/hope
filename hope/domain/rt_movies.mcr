@@ -1,4 +1,4 @@
- # YASARA MACRO - MOVIES
+# YASARA MACRO - MOVIES
 #makes turning and morphing gifs of both the wildtype and mutation of a certain
 #residue.  Call from commandline: /home/hvensela/Software/yasara/yasara /home/hvensela/Desktop/rt_movies.mcr "resnum='326'" "inscode='A'" "chain='B'" "target='Tyr'" "pdb='2PAH.pdb'" "fig='test'"
 #So, this means Yasara, path to the macro, number of mutated residue (first residue gets nr 1),  three-letter-code for the target residue, name of the pdb pdb, standard name
@@ -39,7 +39,7 @@ DelObj !1
 
 #we use this instead, this will identify the residue with the number, the chain, and an insertion code of necessary, should be unique in the PDB file
 #resnum and inscode have to be one word, followed by a space, followed by chain
-mutant = '(resnum)'+'(inscode)'+' '+'(chain)'
+mutant = '(resnum)'+'(inscode)'+' Mol '+'(chain)'
 
 #Find the best position for the protein
 NiceOri
@@ -145,6 +145,3 @@ Shell rm movie_*
 #####
 
 Exit
-
-
-

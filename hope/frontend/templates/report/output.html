@@ -5,75 +5,7 @@
 <div class="panel panel-default">
   <div class="panel-body">
     <article>
-      <section>
-        <header><h3>Method</h3></header>
-        {% include "report/_method.html" %}
-      </section>
-      <section>
-        <header><h3>Amino Acids</h3></header>
-        {% include "report/_amino_acids.html" %}
-      </section>
-      {% if residue.has_feature('ACT_SITE') %}
-        <section>
-          <header><h3>Active Site</h3></header>
-          <p>
-            This residue is located in the active site, a mutation here will
-            always disable the function of the protein.
-          </p>
-        </section>
-      {% else %}
-        <section>
-          <header><h3>Contacts</h3></header>
-          {% include "report/_contacts.html" %}
-        </section>
-        <section>
-          <header><h3>Structure</h3></header>
-          {% include "report/_structure.html" %}
-        </section>
-        <section>
-          <header><h3>Variants</h3></header>
-          {% include "report/_variants.html" %}
-        </section>
-        <section>
-          <header><h3>Conservation</h3></header>
-          {% include "report/_conservation.html" %}
-        </section>
-        <section>
-          <header><h3>Domains</h3></header>
-          {% include "report/_domains.html" %}
-        </section>
-        <section>
-            <header><h3>Motifs</h3></header>
-            {% include "report/_motifs.html" %}
-        </section>
-        <section>
-          <header><h3>Modifications</h3></header>
-          {% include "report/_modifications.html" %}
-        </section>
-        <section>
-          <header><h3>Amino Acid Properties</h3></header>
-          {% include "report/_amino_acid_properties.html" %}
-        </section>
-      {% endif %}
-
-      {% if report.get_stills()|length != 0 %}
-      <section>
-        <header><h3>Images</h3></header>
-        {% include "report/_images.html" %}
-      </section>
-      {% endif %}
-
-      {% if report.get_movies()|length != 0 %}
-      <section>
-        <header><h3>Movies</h3></header>
-        {% include "report/_movies.html" %}
-      </section>
-      {% endif %}
-
-      <section>
-        <header><h3>Citation</h3></header>
-        {% include "_citation.html" %}
-      </section>
+      {{ output|safe }}
     </article>
   </div>
 </div>

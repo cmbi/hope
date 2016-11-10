@@ -6,7 +6,10 @@ from kombu import Exchange, Queue
 # Celery
 default_exchange = Exchange('hope', type='direct')
 
-CELERY_BROKER_URL = 'amqp://guest@localhost'
+CELERY_TASK_SERIALIZER = 'pickle'
+CELERY_RESULT_SERIALIZER='pickle'
+CELERY_ACCEPT_CONTENT = ['pickle']
+CELERY_BROKER_URL = 'amqp://guest@hopeflask_rabbitmq_1'
 CELERY_DEFAULT_EXCHANGE = 'default'
 CELERY_DEFAULT_QUEUE = 'hope_features'
 CELERY_QUEUES = (
@@ -14,7 +17,7 @@ CELERY_QUEUES = (
     Queue('hope_features', default_exchange, routing_key='hope_features'),
     Queue('hope_media', default_exchange, routing_key='hope_media'),
 )
-CELERY_RESULT_BACKEND = 'redis://localhost/2'
+CELERY_RESULT_BACKEND = 'redis://hopeflask_redis_1/0'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
 CELERYBEAT_SCHEDULE = {
@@ -29,22 +32,22 @@ CELERYBEAT_SCHEDULE = {
 CACHE_CONFIG = {
     'redis': {
         'redis.backend': 'dogpile.cache.redis',
-        'redis.arguments.host': 'localhost',
+        'redis.arguments.host': 'hopeflask_redis_1',
         'redis.arguments.port': 6379,
-        'redis.arguments.db': 8,
+        'redis.arguments.db': 1,
         'redis.arguments.redis_expiration_time': 60*60*24*30,  # 30 days
         'redis.arguments.distributed_lock': True
     }
 }
 
 # Database
-MONGODB_URI = 'mongodb://localhost'
+MONGODB_URI = 'mongodb://hopeflask_mongo_1'
 MONGODB_DB_NAME = 'hope'
 
 # Service URLs
 ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
-GO_URL = 'http://www.ebi.ac.uk/ontology-lookup/OntologyQuery.wsdl'
+GO_URL = 'http://www.ebi.ac.uk/ols/v2/OntologyQuery.wsdl'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
@@ -65,7 +68,7 @@ EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
 
 # Service Paths
-YASARA_OUTPUT_DIR = '/var/local/hope/yasara/'
-HOMMOD_OUTPUT_DIR = '/var/local/hope/hommod/'
-ESP_OUTPUT_DIR = '/var/local/hope/esp/'
-UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot/'
+YASARA_OUTPUT_DIR = '/var/local/hope/yasara'
+HOMMOD_OUTPUT_DIR = '/var/local/hope/hommod'
+ESP_OUTPUT_DIR = '/var/local/hope/esp'
+UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot'

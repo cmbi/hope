@@ -1,0 +1,236 @@
+from unittest.mock import patch
+
+from nose.tools import eq_, ok_, raises
+
+from hope.domain.method import (_is_position_inside_alignment,
+                                _has_required_modeling_percentage,
+                                _set_hit_type,
+                                _pick_best_pdb_hit)
+from hope.services.types import ServiceError
+
+
+def test_is_position_inside_alignment():
+    # Only fields required in test are included in the hits below.
+    hit = {
+        'id': '1CRN',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }
+
+    eq_(_is_position_inside_alignment(0, hit), False)
+    eq_(_is_position_inside_alignment(1, hit), True)
+    eq_(_is_position_inside_alignment(15, hit), True)
+    eq_(_is_position_inside_alignment(46, hit), True)
+    eq_(_is_position_inside_alignment(47, hit), False)
+
+
+def test_has_required_modeling_percentage():
+    # Only fields required in test are included in the hits below.
+    hit = {
+        'id': '1CRN',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }
+    eq_(_has_required_modeling_percentage(hit), True)
+
+
+def test_set_hit_type():
+    # Only fields required in test are included in the hits below.
+    hit = {
+        'id': '1CRN',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }
+    _set_hit_type(hit)
+    ok_('hit_type' in hit)
+    eq_(hit['hit_type'], 'STRUCTURE')
+
+
+@patch('hope.domain.method.mrs_search.call')
+def test_pick_best_pdb_hit_s_t_low_id(mock_mrs_search):
+    """
+    Tests that when the first hit is a STRUCTURE and the second is a TEMPLATE,
+    that when the percentage identity of the second hit is below 90, the first
+    hit is chosen.
+    """
+
+    # Only Exp-Method and Resolution are returned as no other values are used by
+    # the function under test.
+    def get_search_result(method, databank, id_, *args, **kwargs):
+        r_map = {
+            ('GetEntry', 'pdbfinder2', '1CRN'): """Exp-Method   : X
+                                                    Resolution  : 1.50""",
+            ('GetEntry', 'pdbfinder2', '3SZS'): """Exp-Method   : X
+                                                    Resolution  : 1.95""",
+        }
+        return r_map.get((method, databank, id_))
+    mock_mrs_search.side_effect = get_search_result
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '1CRN',
+        'hit_type': 'STRUCTURE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }, {
+        'id': '3SZS',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'G',
+        'hsps': [{
+            'queryStart': 2,
+            'bitScore': 38.0,
+            'queryAlignment': 'TCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDY',
+            'identity': 14,
+            'midline': '+CC + +AR+ +N CR  G  +  C     CI +   TCP  +'
+        }],
+    }]
+
+    hit = _pick_best_pdb_hit(hits[0], hits[1])
+    eq_(hit, hits[0])
+
+
+@patch('hope.domain.method.mrs_search.call')
+def test_pick_best_pdb_hit_s_t_equal_all_properties(mock_mrs_search):
+    """
+    Tests that when the hits are equal on all properties, the hit that is first
+    alphabetically is chosen.
+    """
+
+    # Only Exp-Method and Resolution are returned as no other values are used by
+    # the function under test.
+    def get_search_result(method, databank, id_, *args, **kwargs):
+        r_map = {
+            ('GetEntry', 'pdbfinder2', '1CCM'): "Exp-Method   : NMR",
+            ('GetEntry', 'pdbfinder2', '1CCN'): "Exp-Method   : NMR"
+        }
+        return r_map.get((method, databank, id_))
+    mock_mrs_search.side_effect = get_search_result
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '1CCM',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 104.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 45,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEA+CATYTGCIIIPGATCPGDYAN'}
+        ],
+    }, {
+        'id': '1CCN',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 104.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 45,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEA+CATYTGCIIIPGATCPGDYAN'
+        }],
+    }]
+
+    hit = _pick_best_pdb_hit(hits[0], hits[1])
+    eq_(hit, hits[0])
+
+
+@patch('hope.domain.method.mrs_search.call')
+@raises(ServiceError)
+def test_pick_best_pdb_hit_mrs_error(mock_mrs_search):
+    mock_mrs_search.side_effect = ServiceError('error in mrs')
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '1CRN',
+        'hit_type': 'STRUCTURE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }, {
+        'id': '3SZS',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'G',
+        'hsps': [{
+            'queryStart': 2,
+            'bitScore': 38.0,
+            'queryAlignment': 'TCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDY',
+            'identity': 14,
+            'midline': '+CC + +AR+ +N CR  G  +  C     CI +   TCP  +'
+        }],
+    }]
+
+    hit = _pick_best_pdb_hit(hits[0], hits[1])
+    eq_(hit, hits[0])
+
+
+@patch('hope.domain.method.mrs_search.call')
+def test_pick_best_pdb_hit_mrs_both_in_pdbfinder2(mock_mrs_search):
+    mock_mrs_search.side_effect = [
+        " Date        : 2008-12-23\nExp-Method   : X\n Resolution  : 2.90",
+        " Date        : 2012-06-06\nExp-Method   : X\n Resolution  : 2.75"
+    ]
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '3EQM',
+        'hit_type': 'STRUCTURE',
+        #'sequenceId': '',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 1015.0,
+            'queryAlignment': 'MVLEMLNPIHYNITSIVPEAMPAATMPVLLLTGLFLLVWNYEGTSSIPGPGYCMGIGPLISHGRFLWMGIGSACNYYNRVYGEFMRVWISGEETLIISKSSSMFHIMKHNHYSSRFGSKLGLQCIGMHEKGIIFNNNPELWKTTRPFFMKALSGPGLVRMVTVCAESLKTHLDRLEEVTNESGYVDVLTLLRRVMLDTSNTLFLRIPLDESAIVVKIQGYFDAWQALLIKPDIFFKISWLYKKYEKSVKDLKDAIEVLIAEKRRRISTEEKLEECMDFATELILAEKRGDLTRENVNQCILEMLIAAPDTMSVSLFFMLFLIAKHPNVEEAIIKEIQTVIGERDIKIDDIQKLKVMENFIYESMRYQPVVDLVMRKALEDDVIDGYPVKKGTNIILNIGRMHRLEFFPKPNEFTLENFAKNVPYRYFQPFGFGPRGCAGKYIAMVMMKAILVTLLRRFHVKTLQGQCVESIQKIHDLSLHPDETKNMLEMIFTPRNSDRCLEH',
+            'identity': 503,
+            'midline': 'MVLEMLNPIHYNITSIVPEAMPAATMPVLLLTGLFLLVWNYEGTSSIPGPGYCMGIGPLISHGRFLWMGIGSACNYYNRVYGEFMRVWISGEETLIISKSSSMFHIMKHNHYSSRFGSKLGLQCIGMHEKGIIFNNNPELWKTTRPFFMKALSGPGLVRMVTVCAESLKTHLDRLEEVTNESGYVDVLTLLRRVMLDTSNTLFLRIPLDESAIVVKIQGYFDAWQALLIKPDIFFKISWLYKKYEKSVKDLKDAIEVLIAEKRRRISTEEKLEECMDFATELILAEKRGDLTRENVNQCILEMLIAAPDTMSVSLFFMLFLIAKHPNVEEAIIKEIQTVIGERDIKIDDIQKLKVMENFIYESMRYQPVVDLVMRKALEDDVIDGYPVKKGTNIILNIGRMHRLEFFPKPNEFTLENFAKNVPYRYFQPFGFGPRGCAGKYIAMVMMKAILVTLLRRFHVKTLQGQCVESIQKIHDLSLHPDETKNMLEMIFTPRNSDRCLEH'}
+        ],
+    }, {
+        'id': '3S79',
+        'hit_type': 'STRUCTURE',
+        #'sequenceId': '',
+        'hsps': [{
+            'queryStart': 1,
+            'bitScore': 1015.0,
+            'queryAlignment': 'MVLEMLNPIHYNITSIVPEAMPAATMPVLLLTGLFLLVWNYEGTSSIPGPGYCMGIGPLISHGRFLWMGIGSACNYYNRVYGEFMRVWISGEETLIISKSSSMFHIMKHNHYSSRFGSKLGLQCIGMHEKGIIFNNNPELWKTTRPFFMKALSGPGLVRMVTVCAESLKTHLDRLEEVTNESGYVDVLTLLRRVMLDTSNTLFLRIPLDESAIVVKIQGYFDAWQALLIKPDIFFKISWLYKKYEKSVKDLKDAIEVLIAEKRRRISTEEKLEECMDFATELILAEKRGDLTRENVNQCILEMLIAAPDTMSVSLFFMLFLIAKHPNVEEAIIKEIQTVIGERDIKIDDIQKLKVMENFIYESMRYQPVVDLVMRKALEDDVIDGYPVKKGTNIILNIGRMHRLEFFPKPNEFTLENFAKNVPYRYFQPFGFGPRGCAGKYIAMVMMKAILVTLLRRFHVKTLQGQCVESIQKIHDLSLHPDETKNMLEMIFTPRNSDRCLEH',
+            'identity': 503,
+            'midline': 'MVLEMLNPIHYNITSIVPEAMPAATMPVLLLTGLFLLVWNYEGTSSIPGPGYCMGIGPLISHGRFLWMGIGSACNYYNRVYGEFMRVWISGEETLIISKSSSMFHIMKHNHYSSRFGSKLGLQCIGMHEKGIIFNNNPELWKTTRPFFMKALSGPGLVRMVTVCAESLKTHLDRLEEVTNESGYVDVLTLLRRVMLDTSNTLFLRIPLDESAIVVKIQGYFDAWQALLIKPDIFFKISWLYKKYEKSVKDLKDAIEVLIAEKRRRISTEEKLEECMDFATELILAEKRGDLTRENVNQCILEMLIAAPDTMSVSLFFMLFLIAKHPNVEEAIIKEIQTVIGERDIKIDDIQKLKVMENFIYESMRYQPVVDLVMRKALEDDVIDGYPVKKGTNIILNIGRMHRLEFFPKPNEFTLENFAKNVPYRYFQPFGFGPRGCAGKYIAMVMMKAILVTLLRRFHVKTLQGQCVESIQKIHDLSLHPDETKNMLEMIFTPRNSDRCLEH'
+        }],
+    }]
+
+    hit = _pick_best_pdb_hit(hits[0], hits[1])
+    eq_(hit, hits[1])

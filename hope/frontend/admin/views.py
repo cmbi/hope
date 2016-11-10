@@ -4,10 +4,10 @@ import re
 from bson.objectid import ObjectId
 from flask import (abort, Blueprint, flash, redirect, render_template, request,
                    Response, url_for)
-from flask.ext.paginate import Pagination
+from flask_paginate import Pagination
 
 from hope.storage import storage
-from hope.domain.report import get_status
+from hope.controllers.report import get_status
 from hope.services.whatif import whatif
 from hope.services.yasara import yasara_script
 from hope.cleanup import cleanup_report_files
@@ -79,7 +79,7 @@ def reports():
                 raise ValueError("Unexpected report status")
 
     if status_filter:
-        reports = filter(lambda r: r['status'] == status_filter, reports)
+        reports = [r for r in reports if r['status'] == status_filter]
         total = len(reports)
 
     pagination = Pagination(page=page, total=total, per_page=per_page,
@@ -152,7 +152,7 @@ def info(report_id):
 def errors(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     statuses = get_status(report)
-    statuses = filter(lambda ts: ts['status'] == 'FAILURE', statuses)
+    statuses = [ts for ts in statuses if ts['status'] == 'FAILURE']
 
     return render_template('admin/errors.html', failures=statuses)
 
@@ -169,9 +169,9 @@ def download_structure(report_id):
         ac_code = sequence['accession_code']
     else:
         report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        if not report or not report['best_blast_pdb']:
+        if not report or not report['structure']:
             abort(404)
-        ac_code = report['best_blast_pdb']['id']
+        ac_code = report['structure']['ac_code']
     _log.debug("Downloading PDB for accession code '{}'".format(ac_code))
     pdb_data = whatif.call('DownloadPDB', ac_code)
 

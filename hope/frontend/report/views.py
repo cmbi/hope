@@ -1,4 +1,6 @@
 import logging
+import sys
+import traceback
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
                    request, send_from_directory, url_for)
@@ -10,9 +12,12 @@ from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
-from hope.domain.report import create_report, recreate_report, get_status
-from hope.frontend.report.models import Report
+from hope.controllers.report import create_report, recreate_report, get_status
+from hope.frontend.report.models import Report as FrontendReport
 from hope.frontend.dashboard.forms import InputForm
+
+from hope.models.job import JobFactory
+from hope.report import Report, ReportGenerator
 
 
 _log = logging.getLogger(__name__)
@@ -28,7 +33,7 @@ class InvalidReportIdError(Exception):
     pass
 
 
-@bp.route("/input", methods=['GET', 'POST'])
+@bp.route("/input/", methods=['GET', 'POST'])
 def input():
     form = InputForm()
     if form.validate_on_submit():
@@ -39,7 +44,7 @@ def input():
     return render_template("report/input.html", form=form)
 
 
-@bp.route("/progress/<report_id>", methods=['GET'])
+@bp.route("/progress/<report_id>/", methods=['GET'])
 def progress(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
@@ -48,7 +53,7 @@ def progress(report_id):
     return render_template("report/progress.html", report_id=report_id)
 
 
-@bp.route("/retry/<report_id>", methods=['GET'])
+@bp.route("/retry/<report_id>/", methods=['GET'])
 def retry(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     if report is None:
@@ -59,7 +64,7 @@ def retry(report_id):
     return redirect(url_for('report.progress', report_id=report_id))
 
 
-@bp.route("/report/<report_id>", methods=['GET'])
+@bp.route("/report/<report_id>/", methods=['GET'])
 def report(report_id):
     try:
         raw_report = storage.find_one('reports', {'_id': ObjectId(report_id)})
@@ -86,29 +91,23 @@ def report(report_id):
                                               'source': 'user'})
     assert sequence is not None
 
-    pct_identity = calc_percentage_identity(raw_report['best_blast_pdb'])
-    required_pct_identity = calc_required_modeling_percentage(
-        raw_report['best_blast_pdb'])
+    report = FrontendReport(report_id)
+    job = JobFactory.make_job(
+        report, raw_report['sequence'],
+        raw_report['position'],
+        raw_report['mutant'],
+        raw_report['structure'] if 'structure' in raw_report.keys() else None,
+        raw_report['model'] if 'model' in raw_report.keys() else None,
+        raw_report['best_blast_su']
+    )
 
-    method_data = {
-        'best_blast_pdb': raw_report['best_blast_pdb'],
-        'best_blast_su': raw_report['best_blast_su'],
-        'pdb_pct_identity': pct_identity,
-        'pdb_required_pct_identity': required_pct_identity
-    }
+    report_generator = ReportGenerator()
+    report_html = report_generator.generate_report(job, Report.Type.HTML)
 
-    report = Report(report_id)
-    user_sequence = report.get_sequence('user')
-    position = raw_report['position']
-
-    return render_template("report/output.html",
-                           report=report,
-                           user_sequence=user_sequence,
-                           residue=user_sequence.get_residue(position),
-                           method_data=method_data)
+    return render_template("report/output.html", output=report_html)
 
 
-@bp.route('/get_sequence')
+@bp.route('/get_sequence/')
 def get_sequence():
     """
     Gets the sequence for the given pdb_id or uniprot_id, passed as a form
@@ -127,12 +126,12 @@ def get_sequence():
     else:
         abort(400)
 
-    sequence = filter(lambda r: r != 'X', sequence)
+    sequence = ''.join([r for r in sequence if r != 'X'])
 
     return sequence
 
 
-@bp.route('/yasara/<path:filename>')
+@bp.route('/yasara/<path:filename>/')
 def yasara_file(filename):
     return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
                                filename)
@@ -150,6 +149,5 @@ def report_invalid_id(error):
 
 @bp.errorhandler(Exception)
 def exception_error_handler(error):  # pragma: no cover
-    import traceback
-    _log.error("Unhandled exception:\n{}".format(traceback.format_exc(error)))
+    _log.error(traceback.format_exc())
     return render_template('error.html', msg=error), 500

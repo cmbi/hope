@@ -111,7 +111,7 @@ class PisaFeatureProvider(object):
                 feature['score'] = pisa_values[3]
                 features.append(feature)
 
-        features = filter(lambda f: f is not None, features)
+        features = [f for f in features if f]
         assert None not in features
 
         _log.info("Got {} features from pisa".format(len(features)))
@@ -161,9 +161,10 @@ class PisaFeatureProvider(object):
         # they are structurally identical So, we need indexing ("[1]") to get
         # only the first of an identical set of assemblies ('identical'
         # meaning "structurally identical except for ChainIDs")
-        pdb_entry_elems = filter(lambda e: e.find('pdb_code').text == ac_code,
-                                 root.findall('./pdb_entry'))
-        assert len(pdb_entry_elems) == 1
+        pdb_entry_elems = [e for e in root.findall('./pdb_entry')
+                           if e.find('pdb_code').text == ac_code]
+        if len(pdb_entry_elems) == 0:
+            return [], []
 
         # Check the status of the pdb_entry
         if pdb_entry_elems[0].find('./status').text != "Ok":
@@ -174,14 +175,13 @@ class PisaFeatureProvider(object):
             return [], []
 
         pdb_entry_elem = pdb_entry_elems[0]
-        asm_set_elems = filter(lambda e: e.find('ser_no').text == str(set_num),
-                               pdb_entry_elem.findall('asm_set'))
+        asm_set_elems = [e for e in pdb_entry_elem.findall('asm_set')
+                         if e.find('ser_no').text == str(set_num)]
         assert len(asm_set_elems) > 0
         asm_set_elem = asm_set_elems[0]
 
-        assembly_elems = filter(
-            lambda e: e.find('id').text == str(assembly_num),
-            asm_set_elem.findall('assembly'))
+        assembly_elems = [e for e in asm_set_elem.findall('assembly')
+                          if e.find('id').text == str(assembly_num)]
         if len(assembly_elems) == 0:
             return []
         assembly_elem = assembly_elems[0]

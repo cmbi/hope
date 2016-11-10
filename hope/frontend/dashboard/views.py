@@ -17,17 +17,17 @@ def index():
     return render_template('dashboard/index.html')
 
 
-@bp.route('/about', methods=['GET'])
+@bp.route('/about/', methods=['GET'])
 def about():
     return render_template('dashboard/about.html')
 
 
-@bp.route('/method', methods=['GET'])
+@bp.route('/method/', methods=['GET'])
 def method():
     return render_template('dashboard/method.html')
 
 
-@bp.route('/support', methods=['GET', 'POST'])
+@bp.route('/support/', methods=['GET', 'POST'])
 def support():
     form = SupportForm()
     if form.validate_on_submit():

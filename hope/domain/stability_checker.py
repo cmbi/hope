@@ -3,8 +3,6 @@ import logging
 import os
 import tempfile
 
-from itertools import ifilter
-
 from hope.services.yasara import yasara_script
 from hope.services.whatif import whatif
 
@@ -23,7 +21,7 @@ def is_structure_unstable(pdb_id):
     with open(tmp_file.name, 'w') as t:
         t.write(pdb_content)
     response = yasara_script.run(script_filename, tmp_file.name, None)
-    json_path = list(ifilter(lambda x: x.endswith('.json'), response))
+    json_path = [x for x in response if x.endswith('.json')]
     if len(json_path) == 1:
         json_path = json_path[0]
         try:
@@ -33,9 +31,13 @@ def is_structure_unstable(pdb_id):
                 result = _is_unstable(yasara_result)
         except ValueError as e:
             # json.load raises a ValueError when no JSON object can be decoded
-            _log.error(e.message)
+            _log.error(str(e))
         finally:
-            os.remove (json_path)
+            if os.path.exists(json_path):
+                try:
+                    os.remove(json_path)
+                except OSError:
+                    pass
     else:
         for path in json_path:
             os.remove (path)
@@ -61,6 +63,6 @@ def _check_rmsd(yasara_result):
 
 
 def _check_secondary_strct(yasara_result):
-    structured_perc = sum([v for k, v in yasara_result.items()
+    structured_perc = sum([v for k, v in list(yasara_result.items())
                            if k in ['helix', 'sheet', 'helixpi', 'helix310']])
     return structured_perc > 10
