@@ -12,6 +12,9 @@ _log = logging.getLogger(__name__)
 
 
 def create_report(sequence, position, mutant):
+    # Validate mutant
+    if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
+        raise ValueError("Invalid mutant")
 
     if sequence.startswith('>'):
         sequence = parse_sequence(sequence)
