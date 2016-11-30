@@ -3,7 +3,6 @@ import re
 import requests
 from time import sleep, time  # from style required to aid mocking
 
-from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
@@ -211,20 +210,13 @@ class GoService(object):
         self._url = url
 
     @cm.cache('redis')
-    def call(self, method, *args, **kwargs):
-        _log.info("Calling go search method '{}'".format(method))
+    def run(self, location, http_timeout=90):
+        _log.info("Getting go service location '{}'".format(location))
 
-        # XXX: 344
-        return ''
-
-        # if self._url is None:
-            # raise ServiceError("GoService hasn't been configured")
-
-        # if 'soap_timeout' not in kwargs:
-            # soap_timeout = 90
-
-        # return soap.run(self._url, soap_timeout, method, *args)
-
+        url = '/'.join(self.url, location)
+        r = requests.get(url, timeout=http_timeout)
+        r.raise_for_status()
+        return r.json()
 
 
 emboss_needle = EmbossNeedleService()

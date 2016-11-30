@@ -17,7 +17,7 @@ class GoTermProvider(object):
 
         term = {}
         term['id'] = accession_code
-        term['name'] = go.call('getTermById', accession_code, "GO")
+        term['name'] = go.run('ontologies/GO/terms?obo_id=%s' % accession_code)
         term['interesting_parents'] = []
 
         # Recursively set the term's parent
@@ -41,7 +41,8 @@ class GoTermProvider(object):
 
         # When there are no parents, an emtpy string is returned instead of
         # a dict.
-        term_parents = go.call('getTermParents', accession_code, "GO")
+        term_parents = go.run('ontologies/GO/terms/%s/parents'
+                              % accession_code)
         if isinstance(term_parents, str) and term_parents == '':
             return []
 
@@ -60,7 +61,8 @@ class GoTermProvider(object):
 
             # When there are no parents, an emtpy string is returned instead of
             # a dict.
-            term_parents = go.call('getTermParents', next_accession_code, "GO")
+            term_parents = go.run('ontologies/GO/terms/%s/parents'
+                                  % next_accession_code)
             if isinstance(term_parents, str) and term_parents == '':
                 continue
             term_parents = set([item['key'] for item in term_parents['item']])
@@ -91,7 +93,8 @@ class GoTermProvider(object):
 
             # When there are no parents, an emtpy string is returned instead of
             # a dict.
-            term_parents = go.call('getTermParents', next_accession_code, "GO")
+            term_parents = go.run('ontologies/GO/terms/%s/parents'
+                                  % next_accession_code)
             if isinstance(term_parents, str) and term_parents == '':
                 continue
             term_parents = set([item['key'] for item in term_parents['item']])
