@@ -264,6 +264,28 @@ def test_process_salt_bridges_multiple():
     eq_(p['elements'][0]['text'], ini.get('contacts', 'salt_bridge_charge_differs'))
 
 
+def test_process_nucleotide_interactions_mutant():
+    """
+    Test that the section contains the correct output when processing
+    nucleotide interactions on the mutated residue.
+    """
+
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    p1 = ContactFeature('NP_BIND', 'whatif', 5, 7)
+    p1.metadata['note'] = '{}'
+    user_sequence.add_feature(p1)
+
+    factory = ContactsSectionFactory(job)
+    section = Section("Contacts")
+    section = factory._process_nucleotide_interactions(section)
+    output = section.render(TestRenderer())
+
+    eq_(len(output['elements']), 1)
+    p = output['elements'][0]
+    eq_(p['elements'][0]['text'], ini.get('contacts', 'nuc_int_aa_prop_differ'))
+
+
 def test_process_nucleotide_interactions_neighbour_only():
     """
     Test that the section contains the correct output when processing

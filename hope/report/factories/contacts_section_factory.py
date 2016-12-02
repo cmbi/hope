@@ -217,7 +217,7 @@ class ContactsSectionFactory(object):
                 section.add(p)
         else:
             if wld.different_to(mut):
-                np_bind = np_bind[0]
+                np_bind = np_binds[0]
                 p = Paragraph()
                 p.add(Text('contacts', 'nuc_int_aa_prop_differ',
                            np_bind.metadata['note']))
