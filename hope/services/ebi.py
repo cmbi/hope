@@ -213,7 +213,7 @@ class GoService(object):
     def run(self, location, http_timeout=90):
         _log.info("Getting go service location '{}'".format(location))
 
-        url = '/'.join(self.url, location)
+        url = '/'.join([self.url, location])
         r = requests.get(url, timeout=http_timeout)
         r.raise_for_status()
         return r.json()

@@ -15,9 +15,16 @@ class GoTermProvider(object):
     def get_filtered_go_term(self, accession_code):
         _log.info("Getting filtered GO term for {}".format(accession_code))
 
+        obo_term = go.run('ontologies/GO/terms?obo_id=%s' % accession_code)
+        obo_term = obo_term['_embedded']['terms'][0]
+
         term = {}
         term['id'] = accession_code
-        term['name'] = go.run('ontologies/GO/terms?obo_id=%s' % accession_code)
+        if "obo_synonym" in obo_term and obo_term["obo_synonym"] is not None:
+            for entry in obo_term["obo_synonym"]:
+                if 'name' in entry and entry['name'] is not None:
+                    term['name'] = entry['name']
+                    break
         term['interesting_parents'] = []
 
         # Recursively set the term's parent
@@ -39,14 +46,16 @@ class GoTermProvider(object):
     def _get_direct_parents(self, accession_code):
         _log.info("Getting direct parents for {}".format(accession_code))
 
-        # When there are no parents, an emtpy string is returned instead of
-        # a dict.
-        term_parents = go.run('ontologies/GO/terms/%s/parents'
-                              % accession_code)
-        if isinstance(term_parents, str) and term_parents == '':
+        # When there are no parents, an obo_id of null is returned.
+        term_parents = go.run(
+                'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
+                % accession_code.replace(':', '_'))
+        if '_embedded' not in term_parents:
             return []
 
-        term_parents = set([item['key'] for item in term_parents['item']])
+        term_parents = set([term['obo_id'] for term in
+                            term_parents['_embedded']['terms']
+                            if term['obo_id'] is not None])
         return list(term_parents)
 
     def _get_all_parents(self, accession_code):
@@ -59,13 +68,15 @@ class GoTermProvider(object):
             next_accession_code = queue.pop()
             _log.debug('Processing term {}'.format(next_accession_code))
 
-            # When there are no parents, an emtpy string is returned instead of
-            # a dict.
-            term_parents = go.run('ontologies/GO/terms/%s/parents'
-                                  % next_accession_code)
-            if isinstance(term_parents, str) and term_parents == '':
+            # When there are no parents, an obo_id of null is returned.
+            term_parents = go.run(
+                    'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
+                    % next_accession_code.replace(':', '_'))
+            if '_embedded' not in term_parents:
                 continue
-            term_parents = set([item['key'] for item in term_parents['item']])
+            term_parents = set([term['obo_id'] for term in
+                                term_parents['_embedded']['terms']
+                                if term['obo_id'] is not None])
 
             # Add all parents to result
             result |= term_parents
@@ -91,13 +102,15 @@ class GoTermProvider(object):
             next_accession_code = queue.pop()
             _log.debug('Processing term {}'.format(next_accession_code))
 
-            # When there are no parents, an emtpy string is returned instead of
-            # a dict.
-            term_parents = go.run('ontologies/GO/terms/%s/parents'
-                                  % next_accession_code)
-            if isinstance(term_parents, str) and term_parents == '':
+            # When there are no parents, an obo_id of null is returned.
+            term_parents = go.run(
+                    'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
+                    % next_accession_code.replace(':', '_'))
+            if '_embedded' not in term_parents:
                 continue
-            term_parents = set([item['key'] for item in term_parents['item']])
+            term_parents = set([term['obo_id'] for term in
+                                term_parents['_embedded']['terms']
+                                if term['obo_id'] is not None])
 
             # Add all interesting parents in the result to the return value.
             # This is the set intersection of the interesting_parents with the
