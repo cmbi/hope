@@ -95,7 +95,7 @@ class MrsSearchService(object):
         try:
             return soap.run(self._url, soap_timeout, method, *args)
         except Exception as e:
-            raise ServiceError from e
+            raise ServiceError(str(e)) from e
 
 
 mrs_blast = MrsBlastService()
