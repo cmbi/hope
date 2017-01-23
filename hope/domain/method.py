@@ -25,6 +25,8 @@ def select_best_pdb(blast_hits, position):
             filter(partial(_is_position_inside_alignment, position), blast_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
+    filtered_hits = list(
+            filter(_has_usable_backbone, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -127,6 +129,25 @@ def _has_required_modeling_percentage(blast_hit):
         return True
     else:
         return False
+
+
+def _has_usable_backbone(blast_hit):
+    """
+    Check whether blast_hit has actual backbone atoms, not just C-alphas.
+
+    This is determined by checking there's a dssp entry for it.
+    """
+
+    # Get data for each hit from pdbfinder2
+    try:
+        dssp_entry = mrs_search.call(
+            'GetEntry', 'dssp', blast_hit['id'])
+        return len(dssp_entry) > 0
+    except Exception as e:
+        if "does not exist in databank dssp" in str(e):
+            return False
+        else:
+            raise
 
 
 def _set_hit_type(blast_hit):
