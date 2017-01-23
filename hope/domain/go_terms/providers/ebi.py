@@ -20,11 +20,7 @@ class GoTermProvider(object):
 
         term = {}
         term['id'] = accession_code
-        if "obo_synonym" in obo_term and obo_term["obo_synonym"] is not None:
-            for entry in obo_term["obo_synonym"]:
-                if 'name' in entry and entry['name'] is not None:
-                    term['name'] = entry['name']
-                    break
+        term['name'] = obo_term['label']
         term['interesting_parents'] = []
 
         # Recursively set the term's parent
