@@ -1,5 +1,10 @@
+import logging
+
 from hope.models import AminoAcid
 from hope.report.elements import *
+
+
+_log = logging.getLogger(__name__)
 
 
 class StructureSectionFactory(object):
@@ -209,7 +214,8 @@ class StructureSectionFactory(object):
         repeats = self._job.find_features(pos, 'REPEAT')
         if repeats:
             if wld.different_to(mut):
-                section.add(Text('structure', 'repeated', repeats[0].source))
+                section.add(Text('structure', 'repeated',
+                                 repeats[0].metadata['note']))
         return section
 
     def _process_topological_domains(self, section):

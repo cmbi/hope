@@ -11,6 +11,7 @@ _log = logging.getLogger(__name__)
 class HtmlRenderer(BaseRenderer):
     def render_report(self, report):
         sections = super(self.__class__, self).render_report(report)
+
         return ''.join(sections)
 
     def render_section(self, section):
