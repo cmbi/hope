@@ -7,7 +7,7 @@ from hope.storage import storage
 
 class TestReport(object):
     def setup(self):
-        storage.uri = 'mongodb://hopeflask_mongo_1'
+        storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
         storage.connect()
 
@@ -113,7 +113,7 @@ class TestReport(object):
 
 class TestSequence(object):
     def setup(self):
-        storage.uri = 'mongodb://hopeflask_mongo_1'
+        storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
         storage.connect()
 
@@ -191,7 +191,7 @@ class TestSequence(object):
 
 class TestResidue(object):
     def setup(self):
-        storage.uri = 'mongodb://hopeflask_mongo_1'
+        storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
         storage.connect()
 

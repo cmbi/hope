@@ -1,3 +1,8 @@
+import logging
+
+_log = logging.getLogger(__name__)
+
+
 class BaseRenderer(object):
 
     def render_report(self, report):
@@ -21,6 +26,9 @@ class BaseRenderer(object):
 
         Concrete renderers should call this method first.
         """
+        _log.debug("Rendering {} elements in section {}".format(
+            len(section.elements), section.title))
+
         rendered_elements = []
         for element in section.elements:
             rendered_elements.append(element.render(self))

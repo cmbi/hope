@@ -1,8 +1,6 @@
-from unittest.mock import MagicMock
+from nose.tools import eq_, ok_
 
-from nose.tools import eq_, ok_, raises
-
-from hope.models import BlastHit, Job, RangeFeature
+from hope.models import Job, RangeFeature
 from hope.report.elements import Section
 from hope.report.factories import StructureSectionFactory
 from hope.report.renderers import TestRenderer
@@ -40,3 +38,21 @@ def test_process_transmembrane_domains():
     eq_(output['type'], 'section')
     eq_(output['title'], 'Structure')
     eq_(len(output['elements']), 5)
+
+
+def test_process_repeats():
+    job = Job('ABCDEFG', 5, 'P')
+    user_sequence = job.get_sequence('user')
+    f1 = RangeFeature('REPEAT', 'uniprot', 2, 7)
+    f1.metadata['note'] = 'Test Name'
+    user_sequence.add_feature(f1)
+
+    factory = StructureSectionFactory(job)
+    section = Section('Structure')
+    section = factory._process_repeats(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(output['title'], 'Structure')
+    eq_(len(output['elements']), 1)
+    ok_('this repeat is named Test Name' in output['elements'][0]['text'])

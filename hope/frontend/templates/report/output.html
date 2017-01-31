@@ -17,16 +17,6 @@
     $(document).ready(function(){
       $('.images').slick({dots: true});
       $('.movies').slick({dots: true});
-
-      // Remove empty sections from the report
-      // This is not a very nice way to solve the problem but it's the easiest.
-      $('article > section').each(function() {
-        var content = $(this).find('p').text().trim();
-        if (!content) {
-          $(this).remove();
-        }
-      });
-
     });
   </script>
 {% endblock %}
