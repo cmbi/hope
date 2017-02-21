@@ -64,8 +64,9 @@ class ModelingService(object):
                     _log.info("Model job finished successully")
                     break
                 elif status in ['FAILURE', 'REVOKED']:
-                    _log.error("Model job failed")
-                    raise ServiceError(json.loads(r.text)['message'])
+                    msg = json.loads(r.text)['message']
+                    _log.error("Model job failed:\n{}".format(msg))
+                    raise ServiceError(msg)
                 else:
                     time.sleep(10)
 
