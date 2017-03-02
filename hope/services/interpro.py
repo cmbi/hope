@@ -22,7 +22,7 @@ class InterproService(object):
         self._url = url
 
     @cm.cache('redis')
-    def run(self, sequence, timeout=600, http_timeout=90, poll=10):
+    def run(self, sequence, timeout=1200, http_timeout=90, poll=10):
         if self._url is None:
             raise ServiceError("InterproService hasn't been configured")
 
