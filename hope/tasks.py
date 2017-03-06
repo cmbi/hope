@@ -30,6 +30,7 @@ from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
+from hope.services.types import ServiceError
 
 _log = logging.getLogger(__name__)
 
@@ -230,7 +231,10 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     if pdb_blast_hit['hit_type'] == 'TEMPLATE':
         # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
-        model = modeler.from_sequence(sequence, position, template_id)
+        try:
+            model = modeler.from_sequence(sequence, position, template_id)
+        except ServiceError:
+            model = None
         if model is None:
             storage.update('reports', { '_id': report_id }, {
                 '$set': { 'model': None }
