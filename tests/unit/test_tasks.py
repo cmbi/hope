@@ -6,6 +6,7 @@ from hope.tasks import (blast_pdb, blast_swissprot_uniprot, get_hssp_features,
                         get_structure_features)
 from hope.services.helpers.cache import cache_manager as cm
 
+from hope.services.types import ServiceError
 
 def setup():
     cm.load_config({
@@ -380,6 +381,67 @@ def test_get_structure_features_template_no_model(mock_modeler, mock_storage):
         'reports', { '_id': 'test-report-id' }, {
             '$set': {
                 'model': None
+            }
+        }
+    )
+
+
+@patch('hope.tasks.storage')
+@patch('hope.tasks.modeler')
+@with_setup(setup, teardown)
+def test_get_structure_features_templates_failed_model(mock_modeler, mock_storage):
+    test_blast_hit = {
+        "hit_type": "TEMPLATE",
+        "sequenceId": "A",
+        "hsps": [
+            {
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
+                }
+            ],
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"}
+    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
+                    "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
+                    "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
+                    "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
+    err_message = "this is a test"
+    mock_modeler.from_sequence.side_effect = ServiceError(err_message)
+
+    result = get_structure_features(test_blast_hit, 'test-report-id',
+                                    test_sequence, 39)
+    eq_(result, (None, None))
+    mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
+    mock_storage.update.assert_called_with(
+        'reports', { '_id': 'test-report-id' }, {
+            '$set': {
+                'model.error': err_message
             }
         }
     )

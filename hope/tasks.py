@@ -233,8 +233,12 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
         try:
             model = modeler.from_sequence(sequence, position, template_id)
-        except ServiceError:
-            model = None
+        except ServiceError as e:
+            storage.update('reports', { '_id': report_id }, {
+                '$set': { 'model.error': str(e) }
+            })
+            return None, None
+
         if model is None:
             storage.update('reports', { '_id': report_id }, {
                 '$set': { 'model': None }
