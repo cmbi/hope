@@ -96,6 +96,11 @@ div#wildtype_div a.selected {
     background: #DAC5FF;
 }
 
+.residues_div {
+    display: inline-block;
+    padding-bottom: 30px;
+}
+
 /* Sticky footer styles
 -------------------------------------------------- */
 html {
