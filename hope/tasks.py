@@ -30,7 +30,7 @@ from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RecoverableServiceError
 
 _log = logging.getLogger(__name__)
 
@@ -156,7 +156,9 @@ def blast_pdb(report_id, sequence, position):
     return best_pdb
 
 
-@celery_app.task(queue='hope_blast')
+@celery_app.task(queue='hope_blast',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def blast_swissprot_uniprot(report_id, sequence, position):
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(sequence, "sprot")
@@ -272,7 +274,9 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     return ac_code, source
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Getting uniprot features")
 
@@ -300,7 +304,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Gettings reprof features")
 
@@ -370,7 +376,9 @@ def get_interpro_features(report_id, sequence):
     Gateway.insert_features(features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Getting ESP features")
 

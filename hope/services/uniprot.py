@@ -5,7 +5,7 @@ import requests
 import time
 from ftplib import FTP
 
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RecoverableServiceError
 
 
 _log = logging.getLogger(__name__)
@@ -32,7 +32,10 @@ class UniprotService(object):
                                                                     unique_id))
         url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
         r = requests.get(url, stream=True)
-        r.raise_for_status()
+        if r.status_code == 503:
+            raise RecoverableServiceError(r.reason)
+        else:
+            r.raise_for_status()
 
         assert 'application/xml' in r.headers['content-type']
 
