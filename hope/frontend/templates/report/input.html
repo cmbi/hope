@@ -92,32 +92,75 @@
 
 {% block js %}
 <script type="text/javascript">
+
+  function seqnum_number_character(number) {
+    var next_display = 1,
+        right = number % 10;
+    if (number != next_display)
+      next_display = 10 * Math.ceil(number / 10);
+    if (right == 0)
+      right = 10;
+
+    var left = 10 - right,
+        power = Math.pow(10, left),
+        digit = Math.floor(next_display / power) % 10;
+
+    if (number == 1)
+      return '1';
+    else if (power <= next_display)
+      return '' + digit;
+    else
+      return '&nbsp;';
+  }
+
+  function seqnum_pointer_character(number) {
+    if (number == 1 || number % 10 == 0)
+      return '|';
+    else
+      return '&nbsp;';
+  }
+
   function update_wildtype_div() {
     // First clear the existing contents
     $('#wildtype_div').empty();
 
     // Then create links for each residue
     var seq = $('#sequence').val().replace(/\s+/g, '');
-    for (var i = 1; i <= seq.length; i++) {
-      // Add the link
-      var res = seq.charAt(i-1);
-      var res_html = '<a id="' + res + i + '" href="#"' +
-                     '   data-toggle="tooltip" data-placement="top"' +
-                     '   title="Position: ' + i + '">'
-                      + res + '</a>';
-      $('#wildtype_div').append(res_html);
+    for (var s = 0; s < seq.length; s += 10) {
+      var set_id = 'residues' + s + '-' + (s + 10);
+      $('#wildtype_div').append(
+        '<div id="' + set_id + '"' +
+        '    style="display:inline-block;padding-bottom:30px">' +
+        '<div class="res-number"></div>' +
+        '<div class="res-pointer"></div>' +
+        '<div class="res-value"></div>' +
+        '</div>');
 
-      // Add a click handler to mark it as selected (and unmark the currently
-      // selected, and set the value in the form's hidden field.
-      $('#' + res + i).click(function() {
-        $('#wildtype_div > a.selected').removeClass('selected');
-        $(this).addClass('selected');
-        $('#wildtype_next_btn').removeClass('disabled');
+      for (var i = s + 1; i <= (s + 10) && i <= seq.length; i++) {
+        // Add the link
+        var res = seq.charAt(i - 1);
+        $('#' + set_id + ' > .res-number').append(
+          seqnum_number_character(i))
+        $('#' + set_id + ' > .res-pointer').append(
+          seqnum_pointer_character(i))
+        $('#' + set_id + ' > .res-value').append(
+          '<a id="' + res + i + '" href="#"' +
+          '   data-toggle="tooltip" data-placement="top"' +
+          '   title="Position: ' + i + '">' +
+          res + '</a>');
 
-        // Position is set to a value from a 0-based index.
-        var position = $(this).attr('id').substring(1);
-        $('input#position').val(position);
-      });
+        // Add a click handler to mark it as selected (and unmark the currently
+        // selected, and set the value in the form's hidden field.
+        $('#' + res + i).click(function() {
+          $('#wildtype_div a.selected').removeClass('selected');
+          $(this).addClass('selected');
+          $('#wildtype_next_btn').removeClass('disabled');
+
+          // Position is set to a value from a 0-based index.
+          var position = $(this).attr('id').substring(1);
+          $('input#position').val(position);
+        });
+      }
     }
 
     $('[data-toggle="tooltip"]').tooltip({

@@ -92,7 +92,7 @@ a.amino_acid.selected > div.thumbnail {
   padding: .1em .25em;
 }
 
-div#wildtype_div > a.selected {
+div#wildtype_div a.selected {
     background: #DAC5FF;
 }
 
