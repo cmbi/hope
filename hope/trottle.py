@@ -3,7 +3,7 @@
 from multiprocessing import Semaphore
 
 
-def trottle(max_jobs):
+def trottle_calls(max_jobs):
     semaphore = Semaphore(max_jobs)
 
     def decorator(func):

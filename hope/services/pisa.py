@@ -3,7 +3,7 @@ import requests
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError
-from hope.trottle import trottle
+from hope.trottle import trottle_calls
 
 
 __all__ = ['pisa']
@@ -11,7 +11,7 @@ __all__ = ['pisa']
 _log = logging.getLogger(__name__)
 
 
-pisa_trottle = trottle(50)
+pisa_trottle = trottle_calls(50)
 
 class PisaService(object):
     def __init__(self, url=None):
