@@ -1,5 +1,7 @@
 from functools import wraps
 from flask import request, Response
+from hashlib import md5
+from flask import current_app as app
 
 import logging
 _log = logging.getLogger(__name__)
@@ -9,7 +11,9 @@ def check_auth(username, password):
     """This function is called to check if a username /
     password combination is valid.
     """
-    return username == 'admin' and password == 'secret'
+
+    return username == app.config['ADMIN_USERNAME'] and \
+        md5(password.encode('utf-8')).hexdigest() == app.config['ADMIN_PWHASH']
 
 
 def authenticate():
