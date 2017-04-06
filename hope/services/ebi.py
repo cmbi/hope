@@ -5,6 +5,7 @@ from time import sleep, time  # from style required to aid mocking
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
+from hope.trottle import trottle_calls
 
 
 __all__ = ['go', 'clustal_omega']
@@ -210,6 +211,7 @@ class GoService(object):
         self._url = url
 
     @cm.cache('redis')
+    @trottle_calls(30)
     def run(self, location, http_timeout=90):
         _log.info("Getting go service location '{}'".format(location))
 

@@ -4,7 +4,7 @@ from time import sleep, time  # from style required to aid mocking
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
-
+from hope.trottle import trottle_calls
 
 _log = logging.getLogger(__name__)
 
@@ -22,6 +22,7 @@ class InterproService(object):
         self._url = url
 
     @cm.cache('redis')
+    @trottle_calls(30)
     def run(self, sequence, timeout=3600, http_timeout=90, poll=10):
         if self._url is None:
             raise ServiceError("InterproService hasn't been configured")

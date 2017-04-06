@@ -3,12 +3,15 @@ import requests
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError
+from hope.trottle import trottle_calls
 
 
 __all__ = ['pisa']
 
 _log = logging.getLogger(__name__)
 
+
+pisa_trottle = trottle_calls(50)
 
 class PisaService(object):
     def __init__(self, url=None):
@@ -23,6 +26,7 @@ class PisaService(object):
         self._url = url
 
     @cm.cache('redis')
+    @pisa_trottle
     def get_interfaces(self, pdb_codes):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
@@ -36,6 +40,7 @@ class PisaService(object):
         return r.text
 
     @cm.cache('redis')
+    @pisa_trottle
     def get_assemblies_xml(self, pdb_codes):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
@@ -49,6 +54,7 @@ class PisaService(object):
         return r.text
 
     @cm.cache('redis')
+    @pisa_trottle
     def get_assembly_pdb(self, pdb_code, set_num, assembly_num):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
