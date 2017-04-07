@@ -12,12 +12,15 @@ from hope.services.whatif import whatif
 from hope.services.yasara import yasara_script
 from hope.cleanup import cleanup_report_files
 
+from hope.frontend.admin.auth import requires_auth
+
 _log = logging.getLogger(__name__)
 
 bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 
 @bp.route('/', methods=['GET'])
+@requires_auth
 def reports():
     try:
         page = int(request.args.get('page', 1))
@@ -90,6 +93,7 @@ def reports():
 
 
 @bp.route("/delete/<report_id>/", methods=['GET'])
+@requires_auth
 def delete(report_id):
     """
     Delete the report with the given id, and all related data.
@@ -111,6 +115,7 @@ def delete(report_id):
 
 
 @bp.route('/info/<report_id>/', methods=['GET'])
+@requires_auth
 def info(report_id):
     try:
         page = int(request.args.get('page', 1))
@@ -149,6 +154,7 @@ def info(report_id):
 
 
 @bp.route('/errors/<report_id>/', methods=['GET'])
+@requires_auth
 def errors(report_id):
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
     statuses = get_status(report)
@@ -158,6 +164,7 @@ def errors(report_id):
 
 
 @bp.route('/download/structure/<report_id>.pdb', methods=['GET'])
+@requires_auth
 def download_structure(report_id):
     _log.info("Downloading structure for report '{}'".format(report_id))
 
