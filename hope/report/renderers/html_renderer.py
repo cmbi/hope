@@ -28,6 +28,36 @@ class HtmlRenderer(BaseRenderer):
         html_elements = '\n'.join(rendered_elements)
         return '<p>{}<p>'.format(html_elements)
 
+    def render_table(self, table_element):
+        html = '<table>'
+        html += '<thead>'
+        html += '<tr>'
+        for item in table_element.header:
+            if type(item) == list:
+                html += '<th>'
+                for element in item:
+                    html += element.render(self)
+                html += '</th>'
+            else:
+                html += '<th>{}</th>'.format(item.render(self))
+        html += '</tr>'
+        html += '</thead>'
+        html += '<tbody>'
+        for row in table_element.rows:
+            html += '<tr>'
+            for item in row:
+                if type(item) == list:
+                    html += '<td>'
+                    for element in item:
+                        html += element.render(self)
+                    html += '</td>'
+                else:
+                    html += '<td>{}</td>'.format(item.render(self))
+            html += '</tr>'
+        html += '</tbody>'
+        html += '</table>'
+        return html
+
     def render_list(self, list_element):
         html = '<ul>'
         for item in list_element.elements:

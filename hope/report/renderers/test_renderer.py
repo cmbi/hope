@@ -25,6 +25,10 @@ class TestRenderer(BaseRenderer):
         elements = super(self.__class__, self).render_paragraph(paragraph)
         return {'type': 'paragraph', 'elements': elements}
 
+    def render_table(self, table_element):
+        elements = super(self.__class__, self).render_table(table_element)
+        return {'type': 'table', 'elements': elements}
+
     def render_list(self, list_element):
         elements = super(self.__class__, self).render_list(list_element)
         return {'type': 'list', 'elements': elements}
