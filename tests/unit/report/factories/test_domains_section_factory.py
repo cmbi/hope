@@ -22,7 +22,7 @@ def test_process_interpro_empty():
     output = section.render(TestRenderer())
 
     eq_(output['type'], 'section')
-    eq_(len(output['elements']), 0)
+    eq_(len(output['elements']), 1)
 
 
 def test_process_interpro_multiple_all_domains():
@@ -54,7 +54,7 @@ def test_process_interpro_multiple_all_domains():
     output = section.render(TestRenderer())
 
     eq_(output['type'], 'section')
-    eq_(len(output['elements']), 3)
+    eq_(len(output['elements']), 1)
 
     p = output['elements'][0]
     eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
@@ -101,7 +101,7 @@ def test_process_interpro_go_terms():
     output = section.render(TestRenderer())
 
     eq_(output['type'], 'section')
-    eq_(len(output['elements']), 5)
+    eq_(len(output['elements']), 1)
 
     p = output['elements'][0]
     eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
