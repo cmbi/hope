@@ -72,7 +72,9 @@ class DomainsSectionFactory(object):
                 c3 = el.String('None')
 
             table.add_row([c1, c2, c3])
-        section.add(table)
+
+        if len(table.rows) > 0:
+            section.add(table)
         return section
 
     def _process_spatial(self, section):
