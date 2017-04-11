@@ -30,41 +30,41 @@ class DomainsSectionFactory(object):
             if interpro.metadata['ac_code'] in processed: continue
             processed.append(interpro.metadata['ac_code'])
 
-            c1 = []
+            c1 = el.TableCell()
             url = url_base.format(interpro.metadata['ac_code'])
-            c1.append(el.String(interpro.metadata['note'].title() + ' '))
-            c1.append(el.Link(interpro.metadata['ac_code'], url))
-            c1.append(el.String(' '))
+            c1.add(el.String(interpro.metadata['note'].title() + ' '))
+            c1.add(el.Link(interpro.metadata['ac_code'], url))
+            c1.add(el.String(' '))
 
             if interpro.metadata['note'] == 'SH2 motif':
-                c1.append(el.Text('domains', 'sh2'))
+                c1.add(el.Text('domains', 'sh2'))
 
             if 'Cadherin' in interpro.metadata['note']:
-                c1.append(el.Text('domains', 'cadherin'))
+                c1.add(el.Text('domains', 'cadherin'))
 
             if 'Immunoglobulin' in interpro.metadata['note']:
-                c1.append(el.Text('domains', 'immunoglobulin'))
+                c1.add(el.Text('domains', 'immunoglobulin'))
 
             # Process GO terms
             if interpro.metadata['go_terms']:
                 parent_terms = []
-                c2 = []
+                c2 = el.TableCell()
                 for go_term in interpro.metadata['go_terms']:
                     p = el.Paragraph()
                     p.add(el.String(go_term['name'].title() + ' '))
                     url = url_base.format(go_term['id'])
                     p.add(el.Link(go_term['id'], url))
                     parent_terms.extend(go_term['interesting_parents'])
-                    c2.append(p)
+                    c2.add(p)
 
                 if len(parent_terms) > 0:
-                    c3 = []
+                    c3 = el.TableCell()
                     for parent_term in parent_terms:
                         p = el.Paragraph()
                         p.add(el.String(parent_term['name'].title() + ' '))
                         url = url_base.format(parent_term['id'])
                         p.add(el.Link(parent_term['id'], url))
-                        c3.append(p)
+                        c3.add(p)
                 else:
                     c3 = el.String('None')
             else:

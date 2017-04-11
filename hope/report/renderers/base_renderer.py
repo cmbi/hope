@@ -63,18 +63,21 @@ class BaseRenderer(object):
         Concrete renderers should call this method first.
         """
         rendered_elements = [[]]
-        for item in table.header:
-            if type(item) == list:
-                for element in item:
-                    rendered_elements[0].append(element.render(self))
-            else:
-                rendered_elements[0].append(item.render(self))
+        for cell in table.header:
+            rendered_elements[0].append(cell.render(self))
         for row in table.rows:
             rendered_elements.append([])
-            for item in row:
-                if type(item) == list:
-                    for element in item:
-                        rendered_elements[-1].append(element.render(self))
-                else:
-                    rendered_elements[-1].append(item.render(self))
+            for cell in row:
+                rendered_elements[-1].append(cell.render(self))
+        return rendered_elements
+
+    def render_table_cell(self, table_cell):
+        """
+        Renders the content of a table cell.
+
+        Concrete renderers should call this method first.
+        """
+        rendered_elements = []
+        for element in table_cell.elements:
+            rendered_elements.append(element.render(self))
         return rendered_elements

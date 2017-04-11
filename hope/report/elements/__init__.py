@@ -7,4 +7,4 @@ from hope.report.elements.section import Section
 from hope.report.elements.sp_link import SpLink
 from hope.report.elements.string import String
 from hope.report.elements.text import Text
-from hope.report.elements.table import Table
+from hope.report.elements.table import Table, TableCell

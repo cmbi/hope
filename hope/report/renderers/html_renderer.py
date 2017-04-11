@@ -32,30 +32,24 @@ class HtmlRenderer(BaseRenderer):
         html = '<table>'
         html += '<thead>'
         html += '<tr>'
-        for item in table_element.header:
-            if type(item) == list:
-                html += '<th>'
-                for element in item:
-                    html += element.render(self)
-                html += '</th>'
-            else:
-                html += '<th>{}</th>'.format(item.render(self))
+        for cell in table_element.header:
+            html += '<th>{}</th>'.format(cell.render(self))
         html += '</tr>'
         html += '</thead>'
         html += '<tbody>'
         for row in table_element.rows:
             html += '<tr>'
-            for item in row:
-                if type(item) == list:
-                    html += '<td>'
-                    for element in item:
-                        html += element.render(self)
-                    html += '</td>'
-                else:
-                    html += '<td>{}</td>'.format(item.render(self))
+            for cell in row:
+                html += '<td>{}</td>'.format(cell.render(self))
             html += '</tr>'
         html += '</tbody>'
         html += '</table>'
+        return html
+
+    def render_table_cell(self, table_cell_element):
+        html = ''
+        for element in table_cell_element.elements:
+            html += element.render(self)
         return html
 
     def render_list(self, list_element):
