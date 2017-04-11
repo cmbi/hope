@@ -18,6 +18,11 @@ class DomainsSectionFactory(object):
 
         url_base = 'http://www.ebi.ac.uk/interpro/entry/{}'
 
+        table = el.Table()
+        table.set_header([el.String("Interpro Domain"),
+                          el.String("Gene Ontology Term"),
+                          el.String("Broad Gene Ontology Term")])
+
         processed = []
         interpros = self._job.find_features(pos, 'INTERPRO')
         for interpro in interpros:
@@ -25,54 +30,51 @@ class DomainsSectionFactory(object):
             if interpro.metadata['ac_code'] in processed: continue
             processed.append(interpro.metadata['ac_code'])
 
-            p1 = el.Paragraph()
-            p1.add(el.Text('domains', 'hasdomain'))
+            c1 = el.TableCell()
             url = url_base.format(interpro.metadata['ac_code'])
-            p1.add(el.String(interpro.metadata['note'].title()))
-            p1.add(el.Link(interpro.metadata['ac_code'], url))
+            c1.add(el.String(interpro.metadata['note'].title() + ' '))
+            c1.add(el.Link(interpro.metadata['ac_code'], url))
+            c1.add(el.String(' '))
 
             if interpro.metadata['note'] == 'SH2 motif':
-                p1.add(el.Text('domains', 'sh2'))
+                c1.add(el.Text('domains', 'sh2'))
 
             if 'Cadherin' in interpro.metadata['note']:
-                p1.add(el.Text('domains', 'cadherin'))
+                c1.add(el.Text('domains', 'cadherin'))
 
             if 'Immunoglobulin' in interpro.metadata['note']:
-                p1.add(el.Text('domains', 'immunoglobulin'))
-            section.add(p1)
+                c1.add(el.Text('domains', 'immunoglobulin'))
 
             # Process GO terms
             if interpro.metadata['go_terms']:
-                p2 = el.Paragraph()
-                p2.add(el.Text('domains', 'go_intro'))
-                section.add(p2)
-
                 parent_terms = []
-                p3 = el.Paragraph()
-                l1 = el.List()
+                c2 = el.TableCell()
                 for go_term in interpro.metadata['go_terms']:
                     p = el.Paragraph()
-                    p.add(el.String(go_term['name'].title()))
+                    p.add(el.String(go_term['name'].title() + ' '))
                     url = url_base.format(go_term['id'])
                     p.add(el.Link(go_term['id'], url))
-                    l1.add(p)
                     parent_terms.extend(go_term['interesting_parents'])
-                p3.add(l1)
-                section.add(p3)
+                    c2.add(p)
 
-                if parent_terms:
-                    p4 = el.Paragraph()
-                    p4.add(el.Text('domains', 'go_parents'))
-                    section.add(p4)
-
-                    l2 = el.List()
+                if len(parent_terms) > 0:
+                    c3 = el.TableCell()
                     for parent_term in parent_terms:
                         p = el.Paragraph()
-                        p.add(el.String(parent_term['name'].title()))
+                        p.add(el.String(parent_term['name'].title() + ' '))
                         url = url_base.format(parent_term['id'])
                         p.add(el.Link(parent_term['id'], url))
-                        l2.add(p)
-                    section.add(l2)
+                        c3.add(p)
+                else:
+                    c3 = el.String('None')
+            else:
+                c2 = el.String('None')
+                c3 = el.String('None')
+
+            table.add_row([c1, c2, c3])
+
+        if len(table.rows) > 0:
+            section.add(table)
         return section
 
     def _process_spatial(self, section):

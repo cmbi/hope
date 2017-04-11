@@ -54,26 +54,23 @@ def test_process_interpro_multiple_all_domains():
     output = section.render(TestRenderer())
 
     eq_(output['type'], 'section')
-    eq_(len(output['elements']), 3)
+    eq_(len(output['elements']), 1)
 
-    p = output['elements'][0]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
-    eq_(p['elements'][1]['text'], 'Sh2 Motif')
-    eq_(p['elements'][2]['text'], 'A12345')
-    eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/A12345')
-    eq_(p['elements'][3]['text'], ini.get('domains', 'sh2'))
-    p = output['elements'][1]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
-    eq_(p['elements'][1]['text'], 'Abc Cadherin')
-    eq_(p['elements'][2]['text'], 'Z54321')
-    eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/Z54321')
-    eq_(p['elements'][3]['text'], ini.get('domains', 'cadherin'))
-    p = output['elements'][2]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
-    eq_(p['elements'][1]['text'], 'Def Immunoglobulin')
-    eq_(p['elements'][2]['text'], 'G12321')
-    eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/G12321')
-    eq_(p['elements'][3]['text'], ini.get('domains', 'immunoglobulin'))
+    row = output['elements'][0]['rows'][1]
+    eq_(row[0]['elements'][0]['text'].strip(), 'Sh2 Motif')
+    eq_(row[0]['elements'][1]['text'].strip(), 'A12345')
+    eq_(row[0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/A12345')
+    eq_(row[0]['elements'][3]['text'].strip(), ini.get('domains', 'sh2'))
+    row = output['elements'][0]['rows'][2]
+    eq_(row[0]['elements'][0]['text'].strip(), 'Abc Cadherin')
+    eq_(row[0]['elements'][1]['text'].strip(), 'Z54321')
+    eq_(row[0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/Z54321')
+    eq_(row[0]['elements'][3]['text'].strip(), ini.get('domains', 'cadherin'))
+    row = output['elements'][0]['rows'][3]
+    eq_(row[0]['elements'][0]['text'].strip(), 'Def Immunoglobulin')
+    eq_(row[0]['elements'][1]['text'].strip(), 'G12321')
+    eq_(row[0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/G12321')
+    eq_(row[0]['elements'][3]['text'].strip(), ini.get('domains', 'immunoglobulin'))
 
 
 def test_process_interpro_go_terms():
@@ -101,21 +98,17 @@ def test_process_interpro_go_terms():
     output = section.render(TestRenderer())
 
     eq_(output['type'], 'section')
-    eq_(len(output['elements']), 5)
+    eq_(len(output['elements']), 1)
 
-    p = output['elements'][0]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'hasdomain'))
-    eq_(p['elements'][1]['text'], 'Empty')
-    eq_(p['elements'][2]['text'], 'A12345')
-    eq_(p['elements'][2]['url'], 'http://www.ebi.ac.uk/interpro/entry/A12345')
-    p = output['elements'][1]
-    eq_(p['elements'][0]['text'], ini.get('domains', 'go_intro'))
-    p = output['elements'][2]
-    eq_(p['elements'][0]['type'], 'list')
-    l = p['elements'][0]
-    eq_(l['elements'][0]['elements'][0]['text'], 'Gt1')
-    eq_(l['elements'][0]['elements'][1]['text'], 'gt1')
-    eq_(l['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/gt1')
+    row = output['elements'][0]['rows'][1]
+    c = row[0]
+    eq_(c['elements'][0]['text'].strip(), 'Empty')
+    eq_(c['elements'][1]['text'].strip(), 'A12345')
+    eq_(c['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/A12345')
+    c = row[1]
+    eq_(c['elements'][0]['elements'][0]['text'].strip(), 'Gt1')
+    eq_(c['elements'][0]['elements'][1]['text'].strip(), 'gt1')
+    eq_(c['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/gt1')
 
 
 def test_process_spatial_no_touched_domains_not_buried_solvents():

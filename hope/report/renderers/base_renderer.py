@@ -55,3 +55,29 @@ class BaseRenderer(object):
         for element in list_.elements:
             rendered_elements.append(element.render(self))
         return rendered_elements
+
+    def render_table(self, table):
+        """
+        Renders the header and rows of the table.
+
+        Concrete renderers should call this method first.
+        """
+        rendered_elements = [[]]
+        for cell in table.header:
+            rendered_elements[0].append(cell.render(self))
+        for row in table.rows:
+            rendered_elements.append([])
+            for cell in row:
+                rendered_elements[-1].append(cell.render(self))
+        return rendered_elements
+
+    def render_table_cell(self, table_cell):
+        """
+        Renders the content of a table cell.
+
+        Concrete renderers should call this method first.
+        """
+        rendered_elements = []
+        for element in table_cell.elements:
+            rendered_elements.append(element.render(self))
+        return rendered_elements
