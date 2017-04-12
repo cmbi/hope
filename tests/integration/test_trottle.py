@@ -1,4 +1,4 @@
-from hope.trottle import trottle
+from hope.trottle import trottle_calls
 from hope.factory import create_app, create_celery_app
 from hope.default_settings import MONGODB_URI
 from nose.tools import eq_, with_setup
@@ -36,7 +36,7 @@ def test_trottle():
     from celery import current_app as celery_app
 
     @celery_app.task
-    @trottle(10)
+    @trottle_calls(10)
     def task(x):
         return x
 
