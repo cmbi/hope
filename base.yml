@@ -1,0 +1,7 @@
+version: "2"
+
+services:
+  dev:
+    environment:
+      - FLASK_DEBUG=1
+      - SECRET_KEY=development_key

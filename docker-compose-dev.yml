@@ -7,31 +7,38 @@ services:
       - "/usr/src/app/hope/frontend/static/libs"
     command: flask run -h 0.0.0.0 -p 5000
     environment:
-      - FLASK_DEBUG=1
       - FLASK_APP=/usr/src/app/hope/application.py
-    env_file:
-      - dev.env
+      # Authentication: user 'admin' with password 'admin'
+      - ADMIN_USERNAME=admin
+      - ADMIN_PWHASH=21232f297a57a5a743894a0e4a801fc3
+    extends:
+      file: base.yml
+      service: dev
   celery-beat:
     volumes:
       - ".:/usr/src/app"
     command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery beat
-    env_file:
-      - dev.env
+    extends:
+      file: base.yml
+      service: dev
   celery-blast:
     volumes:
       - ".:/usr/src/app"
     command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
-    env_file:
-      - dev.env
+    extends:
+      file: base.yml
+      service: dev
   celery-features:
     volumes:
       - ".:/usr/src/app"
     command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
-    env_file:
-      - dev.env
+    extends:
+      file: base.yml
+      service: dev
   celery-media:
     volumes:
       - ".:/usr/src/app"
     command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
-    env_file:
-      - dev.env
+    extends:
+      file: base.yml
+      service: dev

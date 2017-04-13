@@ -18,10 +18,6 @@ def create_app(settings=None):
     app.config.from_object('hope.settings')
     if settings:
         app.config.update(settings)
-    else:
-        # Use env values
-        if 'DEBUG' in os.environ:
-            app.debug = True
 
     # Set the jinja extensions
     app.jinja_options = {
@@ -78,6 +74,7 @@ def create_app(settings=None):
             hope_logger.setLevel(logging.DEBUG)
         else:
             hope_logger.setLevel(logging.INFO)
+
 
     # Use ProxyFix to correct URL's when redirecting.
     from hope.middleware import ReverseProxied
