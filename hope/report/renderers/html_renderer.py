@@ -29,7 +29,7 @@ class HtmlRenderer(BaseRenderer):
         return '<p>{}<p>'.format(html_elements)
 
     def render_table(self, table_element):
-        html = '<table>'
+        html = '<table class="table">'
         html += '<thead>'
         html += '<tr>'
         for cell in table_element.header:
