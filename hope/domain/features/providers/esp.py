@@ -110,7 +110,7 @@ class EspFeatureProvider(object):
             # Multiple lines can exist for a single id.
             #
             # The accession code is always the first one given.
-            if record.INFO['GS'][0] is None:
+            if 'GS' not in record.INFO or record.INFO['GS'][0] is None:
                 _log.debug(("Skipping '{}-{}': uniprot accession code not " +
                             "found for '{}'").format(
                                 record.CHROM, record.POS,
