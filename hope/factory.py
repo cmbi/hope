@@ -5,6 +5,7 @@ from celery import Celery
 from flask import Flask
 
 import hope
+import os
 
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
@@ -14,11 +15,13 @@ def create_app(settings=None):
 
     app = Flask(__name__, static_folder='frontend/static',
                 template_folder='frontend/templates')
-    app.config.from_object('hope.default_settings')
+    app.config.from_object('hope.settings')
     if settings:
         app.config.update(settings)
-    else:  # pragma: no cover
-        app.config.from_envvar('HOPE_SETTINGS')  # pragma: no cover
+    else:
+        # Use env values
+        if 'DEBUG' in os.environ:
+            app.debug = True
 
     # Set the jinja extensions
     app.jinja_options = {

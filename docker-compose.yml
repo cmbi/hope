@@ -24,10 +24,12 @@ services:
     command: gunicorn -k gevent -b 0.0.0.0:5000 hope.application:app
     ports:
       - "5000:5000"
-    environment:
-      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
     volumes_from:
-        - data
+      - data
+    environment:
+      - "SECRET_KEY='t$6dr8_99@8ab&$0snkzb##q*+754g5_k$d@_2__z6e)nsy8%8'"
+      - "ADMIN_USERNAME=admin"
+      - "ADMIN_PWHASH=b76e56cb58e05dbf462209f565465f70"
   celery-beat:
     build:
       context: .
@@ -37,8 +39,6 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery beat
-    environment:
-      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
     volumes_from:
         - data
   celery-blast:
@@ -50,8 +50,6 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
-    environment:
-      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
     volumes_from:
         - data
   celery-features:
@@ -63,8 +61,6 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
-    environment:
-      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
     volumes_from:
         - data
   celery-media:
@@ -76,8 +72,6 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
-    environment:
-      - HOPE_SETTINGS=/usr/src/app/prd_settings.py
     volumes_from:
         - data
   data:
