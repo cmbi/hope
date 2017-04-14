@@ -94,7 +94,7 @@ def show_report_no_images(mock_create_app,
 
     from hope.application import app
 
-    app.run()
+    app.run(host="0.0.0.0", port=5000)
 
 
 if __name__ == '__main__':
