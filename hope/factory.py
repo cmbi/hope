@@ -19,6 +19,8 @@ def create_app(settings=None):
     if settings:
         app.config.update(settings)
 
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
     # Set the jinja extensions
     app.jinja_options = {
         'extensions': ['jinja2.ext.autoescape',
@@ -43,10 +45,10 @@ def create_app(settings=None):
 
     # Only log to email during production.
     if not app.debug and not app.testing:  # pragma: no cover
-        mail_handler = SMTPHandler((app.config["MAIL_SERVER"],
-                                   app.config["MAIL_SMTP_PORT"]),
-                                   app.config["MAIL_FROM"],
-                                   app.config["MAIL_TO"],
+        mail_handler = SMTPHandler((os.environ["MAIL_SERVER"],
+                                   os.environ["MAIL_SMTP_PORT"]),
+                                   os.environ["MAIL_FROM"],
+                                   os.environ["MAIL_TO"].split(','),
                                    "hope failed")
         mail_handler.setLevel(logging.ERROR)
         hope_logger.addHandler(mail_handler)

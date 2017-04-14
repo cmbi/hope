@@ -27,9 +27,11 @@ services:
     volumes_from:
       - data
     environment:
-      - SECRET_KEY=hope_x88dfsuhet4365aghiawetp1235nsdf623
       - ADMIN_USERNAME=${HOPE_USERNAME}
       - ADMIN_PWHASH=${HOPE_PWHASH}
+    extends:
+      file: base.yml
+      service: prd
   celery-beat:
     build:
       context: .
@@ -41,6 +43,9 @@ services:
     command: celery -A hope.application:celery beat
     volumes_from:
         - data
+    extends:
+      file: base.yml
+      service: prd
   celery-blast:
     build:
       context: .
@@ -52,6 +57,9 @@ services:
     command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
     volumes_from:
         - data
+    extends:
+      file: base.yml
+      service: prd
   celery-features:
     build:
       context: .
@@ -63,6 +71,9 @@ services:
     command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
     volumes_from:
         - data
+    extends:
+      file: base.yml
+      service: prd
   celery-media:
     build:
       context: .
@@ -74,6 +85,9 @@ services:
     command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
     volumes_from:
         - data
+    extends:
+      file: base.yml
+      service: prd
   data:
     image: tianon/true
     volumes:

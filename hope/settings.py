@@ -3,12 +3,6 @@ import datetime
 from celery.schedules import crontab
 from kombu import Exchange, Queue
 
-# Email logging settings
-MAIL_SERVER = "smtp.umcn.nl"
-MAIL_SMTP_PORT = 25
-MAIL_FROM = "hope@cmbi.umcn.nl"
-MAIL_TO = ["Jon.Black@radboudumc.nl", "Coos.Baakman@radboudumc.nl"]
-
 # Celery
 default_exchange = Exchange('hope', type='direct')
 
