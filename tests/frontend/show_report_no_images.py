@@ -8,6 +8,8 @@ from mock import patch
 root_path = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 sys.path.append(root_path)
 
+from hope.factory import create_app as real_create_app
+
 from hope.default_settings import MONGODB_URI
 
 _log = logging.getLogger(__name__)
@@ -18,7 +20,9 @@ _log = logging.getLogger(__name__)
 @patch('hope.storage.storage.find')
 @patch('hope.storage.storage.find_one')
 @patch('hope.controllers.report.get_status')
-def show_report_no_images(mock_get_status,
+@patch('hope.factory.create_app')
+def show_report_no_images(mock_create_app,
+                          mock_get_status,
                           mock_storage_find_one,
                           mock_storage_find,
                           mock_storage_connect,
@@ -43,12 +47,19 @@ def show_report_no_images(mock_get_status,
         {'name': 'create_movies', 'status': 'PENDING'}
     ]
 
+    sequence = "LOL"
+
     report = {
         '_id': 'ffffffffffffffffffffffff',
         'created_on': datetime.datetime.utcnow(),
-        'sequence': 'LOL',
+        'sequence': sequence,
+        'mutant': 'A',
         'position': 1,
-        'tasks': tasks
+        'tasks': tasks,
+        'structure': {'ac_code': '1crn'},
+        'best_blast_su': {'id': 'LEL'},
+        'stills': [],
+        'movies': []
     }
 
     def do_nothing(*args):
@@ -62,11 +73,15 @@ def show_report_no_images(mock_get_status,
     def fake_find(collection, selector):
         if collection == 'reports':
             return [report]
+        elif collection == 'sequences':
+            return [{'_id': 'ffffffffffffffffffffffff'}]
         return []
 
     def fake_find_one(collection, selector):
         if collection == 'reports':
             return report
+        elif collection == 'sequences':
+            return {'residues': []}
         return None
 
     mock_get_status.return_value = tasks
@@ -75,11 +90,11 @@ def show_report_no_images(mock_get_status,
     mock_storage_find_one.side_effect = fake_find_one
     mock_storage_aggregate.side_effect = fake_aggregate
 
-    from hope.factory import create_app, create_celery_app
+    mock_create_app.return_value = real_create_app({'TESTING': True})
 
-    flask_app = create_app({'TESTING': True})
-    create_celery_app(flask_app)
-    flask_app.run(port=5001)
+    from hope.application import app
+
+    app.run()
 
 
 if __name__ == '__main__':

@@ -12,7 +12,8 @@ from hope.domain.method import (calc_percentage_identity,
                                 calc_required_modeling_percentage)
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
-from hope.controllers.report import create_report, recreate_report, get_status
+from hope.controllers.report import (create_report, recreate_report,
+                                     get_status, report_showable)
 from hope.frontend.report.models import Report as FrontendReport
 from hope.frontend.dashboard.forms import InputForm
 
@@ -83,7 +84,7 @@ def report(report_id):
         return redirect(url_for('report.progress', report_id=report_id))
 
     # If the report is still running, redirect to the progress page.
-    if any([s == "PENDING" or s == "STARTED" for s in status_values]):
+    if report_showable(statuses):
         _log.info("Report still running, redirecting to progress page.")
         return redirect(url_for('report.progress', report_id=report_id))
 

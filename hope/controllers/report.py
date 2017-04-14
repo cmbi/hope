@@ -74,6 +74,16 @@ def get_status(report):
     return statuses
 
 
+def report_showable(statuses):
+    for st in statuses:
+        if st['name'] in ['create_stills', 'create_movies']:
+            continue
+        if st['name'] != 'SUCCESS':
+            return False
+
+    return True
+
+
 def recreate_report(report):
     report_id = report['_id']
 
