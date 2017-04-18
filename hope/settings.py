@@ -3,10 +3,6 @@ import datetime
 from celery.schedules import crontab
 from kombu import Exchange, Queue
 
-# Authentication
-ADMIN_USERNAME = 'admin'
-ADMIN_PWHASH = 'b76e56cb58e05dbf462209f565465f70'
-
 # Celery
 default_exchange = Exchange('hope', type='direct')
 

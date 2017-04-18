@@ -1,0 +1,18 @@
+version: "2"
+
+services:
+  prd:
+    environment:
+      - SECRET_KEY=${HOPE_SECRET_KEY}
+      - MAIL_SERVER=${HOPE_MAIL_SERVER}
+      - MAIL_SMTP_PORT=${HOPE_MAIL_PORT}
+      - MAIL_FROM=${HOPE_MAIL_FROM}
+      - MAIL_TO=${HOPE_MAIL_TO}
+  dev:
+    environment:
+      - FLASK_DEBUG=1
+      - SECRET_KEY=development_key
+      - MAIL_SERVER=smtp.umcn.nl
+      - MAIL_SMTP_PORT=25
+      - MAIL_FROM=hope@cmbi.umcn.nl
+      - MAIL_TO=Jon.Black@radboudumc.nl,Coos.Baakman@radboudumc.nl

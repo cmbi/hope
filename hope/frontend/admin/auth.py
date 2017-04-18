@@ -6,14 +6,16 @@ from flask import current_app as app
 import logging
 _log = logging.getLogger(__name__)
 
+import os
+
 
 def check_auth(username, password):
     """This function is called to check if a username /
     password combination is valid.
     """
 
-    return username == app.config['ADMIN_USERNAME'] and \
-        md5(password.encode('utf-8')).hexdigest() == app.config['ADMIN_PWHASH']
+    return username == os.environ['ADMIN_USERNAME'] and \
+        md5(password.encode('utf-8')).hexdigest() == os.environ['ADMIN_PWHASH']
 
 
 def authenticate():
