@@ -84,7 +84,7 @@ def report(report_id):
         return redirect(url_for('report.progress', report_id=report_id))
 
     # If the report is still running, redirect to the progress page.
-    if report_showable(statuses):
+    if not report_showable(statuses):
         _log.info("Report still running, redirecting to progress page.")
         return redirect(url_for('report.progress', report_id=report_id))
 

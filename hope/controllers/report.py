@@ -78,7 +78,7 @@ def report_showable(statuses):
     for st in statuses:
         if st['name'] in ['create_stills', 'create_movies']:
             continue
-        if st['name'] != 'SUCCESS':
+        if st['status'] != 'SUCCESS':
             return False
 
     return True

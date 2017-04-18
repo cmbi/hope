@@ -1,7 +1,7 @@
 from unittest.mock import patch
-from nose.tools import assert_raises, ok_
+from nose.tools import assert_raises, ok_, eq_
 
-from hope.controllers.report import create_report
+from hope.controllers.report import create_report, report_showable
 
 
 @patch('hope.controllers.report._create_report')
@@ -42,3 +42,18 @@ def test_create_report_invalid_mutant():
     assert_raises(ValueError, create_report, 'AMELK', 2, None)
     for invalid_aa in ['B', 'J', 'Z']:
         assert_raises(ValueError, create_report, 'AMELK', 2, invalid_aa)
+
+
+def test_report_showable_1():
+    eq_(report_showable([
+        {'name': 'blast_pdb', 'status': 'SUCCESS'},
+        {'name': 'get_esp_features', 'status': 'STARTED'},
+        {'name': 'create_stills', 'status': 'SUCCESS'}
+    ]), False)
+
+def test_report_showable_2():
+    eq_(report_showable([
+        {'name': 'blast_pdb', 'status': 'SUCCESS'},
+        {'name': 'get_esp_features', 'status': 'SUCCESS'},
+        {'name': 'create_stills', 'status': 'STARTED'}
+    ]), True)
