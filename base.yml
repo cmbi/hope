@@ -3,7 +3,7 @@ version: "2"
 services:
   prd:
     environment:
-      - SECRET_KEY=hope_x88dfsuhet4365aghiawetp1235nsdf623
+      - SECRET_KEY=${HOPE_SECRET_KEY}
       - MAIL_SERVER=${HOPE_MAIL_SERVER}
       - MAIL_SMTP_PORT=${HOPE_MAIL_PORT}
       - MAIL_FROM=${HOPE_MAIL_FROM}
