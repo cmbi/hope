@@ -1,4 +1,5 @@
 from hope.report.elements.image import Image
+from hope.report.elements.loading_image import LoadingImage
 from hope.report.elements.link import Link
 from hope.report.elements.list import List
 from hope.report.elements.paragraph import Paragraph

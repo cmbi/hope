@@ -18,5 +18,27 @@
       $('.images').slick({dots: true});
       $('.movies').slick({dots: true});
     });
+
+    var image_load_interval = setInterval(function(){
+      var n_loading = 0;
+      $("div.hope-loading-image").each(function(){
+        var uri = this.id;
+        var response = $.ajax({type: "GET", url: uri,
+                               cache: false, async: false});
+        if (response.status == 404)
+        {
+          n_loading ++;
+        }
+        else
+        {
+          $(this).children('img').each(function(){
+            this.src = uri;
+          });
+        }
+      });
+
+      if (n_loading <= 0)
+        clearInterval(image_load_interval);
+    }, 5000);
   </script>
 {% endblock %}

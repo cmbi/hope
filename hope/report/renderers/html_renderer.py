@@ -4,7 +4,6 @@ from flask import url_for
 
 from hope.report.renderers import BaseRenderer
 
-
 _log = logging.getLogger(__name__)
 
 
@@ -72,6 +71,16 @@ class HtmlRenderer(BaseRenderer):
         with app.app_context():
             img = url_for(image_element.context, filename=image_element.uri)
         return '<img src="{}">'.format(img)
+
+    def render_loading_image(self, image_element):
+        # Import the app to get the flask context for url_for. Must be done
+        # here to avoid circular dependency.
+        from hope.application import app
+        with app.app_context():
+            img = url_for(image_element.context, filename=image_element.uri)
+        return '<div id="{}" class="hope-loading-image"><img src="{}"></div>'.format(
+            img, url_for('static', filename='images/loading.gif')
+        )
 
     def render_link(self, link_element):
         return '<a href="{}">{}</a>'.format(link_element.url, link_element.text)
