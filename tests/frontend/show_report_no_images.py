@@ -47,12 +47,13 @@ def show_report_no_images(mock_create_app,
         {'name': 'create_movies', 'status': 'PENDING'}
     ]
 
-    sequence = "LOL"
+    sequence = {'_id': 'ffffffffffffffffffffffff',
+                'residues': []}
 
     report = {
         '_id': 'ffffffffffffffffffffffff',
         'created_on': datetime.datetime.utcnow(),
-        'sequence': sequence,
+        'sequence': "LOL",
         'mutant': 'A',
         'position': 1,
         'tasks': tasks,
@@ -74,14 +75,14 @@ def show_report_no_images(mock_create_app,
         if collection == 'reports':
             return [report]
         elif collection == 'sequences':
-            return [{'_id': 'ffffffffffffffffffffffff'}]
+            return [sequence]
         return []
 
     def fake_find_one(collection, selector):
         if collection == 'reports':
             return report
         elif collection == 'sequences':
-            return {'residues': []}
+            return sequence
         return None
 
     mock_get_status.return_value = tasks
@@ -90,7 +91,8 @@ def show_report_no_images(mock_create_app,
     mock_storage_find_one.side_effect = fake_find_one
     mock_storage_aggregate.side_effect = fake_aggregate
 
-    mock_create_app.return_value = real_create_app({'TESTING': True})
+    mock_create_app.return_value = real_create_app({'TESTING': True,
+                                                    'SECRET_KEY': 'test_frontend'})
 
     from hope.application import app
 
