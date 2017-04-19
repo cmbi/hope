@@ -65,13 +65,15 @@
               <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-tasks'></>
               </a>
-              {% set report_showable = True %}
+              {% set vars = {'report_showable': True} %}
               {% for task in report.tasks %}
+                <!-- task {{ task.status }} {{ task.name }} -->
                 {% if task.status != "SUCCESS" and task.name not in ["create_stills", "create_movies"] %}
-                  {% set report_showable = False %}
+                  {% if vars.update({'report_showable': False}) %}{% endif %}
                 {% endif %}
               {% endfor %}
-              {% if report_showable %}
+              <!-- showable {{ vars.report_showable }} -->
+              {% if vars.report_showable %}
                 <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
                   <span class='glyphicon glyphicon-book'></>
                 </a>

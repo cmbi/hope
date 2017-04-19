@@ -60,6 +60,12 @@ def reports():
         statuses = get_status(report)
         status_values = [ts['status'] for ts in statuses]
 
+        # Place task status values in the report
+        for ts in statuses:
+            for task in report['tasks']:
+                if task['name'] == ts['name']:
+                    task['status'] = ts['status']
+
         # The order of the if statements below is important
         if all([s == "SUCCESS" for s in status_values]):
             report['status'] = "SUCCESS"
