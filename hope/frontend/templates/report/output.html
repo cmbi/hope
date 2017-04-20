@@ -38,14 +38,15 @@
         var uri = this.id;
         var response = $.ajax({type: "GET", url: uri,
                                cache: false, async: false});
-        if (response.status == 404)
-        {
+        if (response.status == 404) {
           // Image not found, assume still loading
           n_loading ++;
         }
-        else  // Assume the image is ready
-        {
-          // Replace the loading icon by the actual image
+        else {
+          /*
+            Assume the image is ready
+            Replace the loading icon by the actual image
+           */
           $(this).children('img').each(function(){
             this.src = uri;
           });
