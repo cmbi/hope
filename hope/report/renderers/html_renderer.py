@@ -72,13 +72,13 @@ class HtmlRenderer(BaseRenderer):
             img = url_for(image_element.context, filename=image_element.uri)
         return '<img src="{}">'.format(img)
 
-    def render_loading_image(self, image_element):
+    def render_lazy_image(self, image_element):
         # Import the app to get the flask context for url_for. Must be done
         # here to avoid circular dependency.
         from hope.application import app
         with app.app_context():
             img = url_for(image_element.context, filename=image_element.uri)
-        return '<div id="{}" class="hope-loading-image"><img src="{}"></div>'.format(
+        return '<div id="{}" class="hope-lazy-image"><img src="{}"></div>'.format(
             img, url_for('static', filename='images/loading.gif')
         )
 

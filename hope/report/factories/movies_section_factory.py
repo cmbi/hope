@@ -13,12 +13,12 @@ class MoviesSectionFactory(object):
         movies = self._job.get_movies()
 
         if movies:
-            section.add(LoadingImage(movies['turning.gif'], 'report.yasara_file'))
+            section.add(LazyImage(movies['turning.gif'], 'report.yasara_file'))
             p1 = Paragraph()
             p1.add(Text('movies', 'turning'))
             section.add(p1)
 
-            section.add(LoadingImage(movies['morphing.gif'], 'report.yasara_file'))
+            section.add(LazyImage(movies['morphing.gif'], 'report.yasara_file'))
             p2 = Paragraph()
             p2.add(Text('movies', 'morphing'))
             section.add(p2)

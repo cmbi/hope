@@ -1,4 +1,4 @@
-class LoadingImage(object):
+class LazyImage(object):
     def __init__(self, uri, context='static'):
         self._uri = uri
         self._context = context
@@ -12,4 +12,4 @@ class LoadingImage(object):
         return self._context
 
     def render(self, renderer):
-        return renderer.render_loading_image(self)
+        return renderer.render_lazy_image(self)

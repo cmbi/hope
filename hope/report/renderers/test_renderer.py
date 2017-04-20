@@ -46,8 +46,8 @@ class TestRenderer(BaseRenderer):
     def render_image(self, image_element):
         return {'type': 'image', 'uri': image_element.uri}
 
-    def render_loading_image(self, image_element):
-        return {'type': 'loading_image', 'uri': image_element.uri}
+    def render_lazy_image(self, image_element):
+        return {'type': 'lazy_image', 'uri': image_element.uri}
 
     def render_link(self, link_element):
         return {'type': 'link', 'text': link_element.text,
