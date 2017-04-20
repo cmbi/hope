@@ -44,14 +44,13 @@ def test_create_report_invalid_mutant():
         assert_raises(ValueError, create_report, 'AMELK', 2, invalid_aa)
 
 
-def test_report_showable_1():
+def test_report_showable():
     eq_(report_showable([
         {'name': 'blast_pdb', 'status': 'SUCCESS'},
         {'name': 'get_esp_features', 'status': 'STARTED'},
         {'name': 'create_stills', 'status': 'SUCCESS'}
     ]), False)
 
-def test_report_showable_2():
     eq_(report_showable([
         {'name': 'blast_pdb', 'status': 'SUCCESS'},
         {'name': 'get_esp_features', 'status': 'SUCCESS'},
