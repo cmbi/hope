@@ -6,6 +6,8 @@ from flask import Flask
 
 import hope
 
+from hope.controllers.report import report_showable
+
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
 
@@ -138,6 +140,9 @@ def create_app(settings=None):
     app.jinja_env.tests['gt'] = lambda value, other: value > other
     app.jinja_env.tests['gte'] = lambda value, other: value >= other
     app.jinja_env.tests['in'] = lambda value, other: value in other
+
+    # Helper functions
+    app.jinja_env.globals['report_showable'] = report_showable
 
     # Register blueprints
     from hope.frontend.admin.views import bp as admin_bp

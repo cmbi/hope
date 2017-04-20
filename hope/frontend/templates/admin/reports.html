@@ -65,13 +65,11 @@
               <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-tasks'></>
               </a>
-              {% for task in report.tasks if task.status != "SUCCESS" and task.name not in ["create_stills", "create_movies"] %}
-                <!-- Report not showable, because {{task.name}} has status {{task.status}} -->
-              {% else %}
+              {% if report_showable(report.tasks) %}
                 <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
                   <span class='glyphicon glyphicon-book'></>
                 </a>
-              {% endfor %}
+              {% endif %}
             {% elif report.status == "FAILURE" %}
               <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-tasks'></>
