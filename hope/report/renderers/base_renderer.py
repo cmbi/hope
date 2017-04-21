@@ -81,3 +81,25 @@ class BaseRenderer(object):
         for element in table_cell.elements:
             rendered_elements.append(element.render(self))
         return rendered_elements
+
+    def render_carousel(self, carousel):
+        """
+        Renders the slides of the carousel.
+
+        Concrete renderers should call this method first.
+        """
+        rendered_slides = []
+        for slide in carousel.slides:
+            rendered_slides.append(slide.render(self))
+        return rendered_slides
+
+    def render_carousel_slide(self, slide):
+        """
+        Renders each element in the slide.
+
+        Concrete renderers should call this method first.
+        """
+        rendered_elements = []
+        for element in slide.elements:
+            rendered_elements.append(element.render(self))
+        return rendered_elements

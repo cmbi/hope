@@ -9,6 +9,5 @@ from hope.report.factories.images_section_factory import ImagesSectionFactory
 from hope.report.factories.method_section_factory import MethodSectionFactory
 from hope.report.factories.modifications_section_factory import ModificationsSectionFactory
 from hope.report.factories.motifs_section_factory import MotifsSectionFactory
-from hope.report.factories.movies_section_factory import MoviesSectionFactory
 from hope.report.factories.structure_section_factory import StructureSectionFactory
 from hope.report.factories.variants_section_factory import VariantsSectionFactory

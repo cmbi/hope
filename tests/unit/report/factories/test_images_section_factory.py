@@ -17,9 +17,14 @@ def test_make_section_has_images():
         'grey.png': 'path/to/grey.png',
         'zoom.png': 'path/to/zoom.png',
         'zoom2.png': 'path/to/zoom2.png',
-        'zoom3.png': 'path/to/zoom3.png'
+        'zoom3.png': 'path/to/zoom3.png',
     }
     job.set_images(images)
+    movies = {
+        'turning.gif': 'path/to/turning.gif',
+        'morphing.gif': 'path/to/morphing.gif'
+    }
+    job.set_movies(movies)
 
     factory = ImagesSectionFactory(job)
     section = factory.make_section()
@@ -27,15 +32,22 @@ def test_make_section_has_images():
 
     eq_(output['type'], 'section')
     eq_(output['title'], 'Images')
-    eq_(len(output['elements']), 10)
+    eq_(len(output['elements']), 1)
+    carousel = output['elements'][0]
+    eq_(len(carousel['slides']), 7)
+    slides = carousel['slides']
 
-    img = output['elements'][0]
+    img = slides[0]['elements'][0]
     eq_(img['uri'], images['overview.png'])
-    img = output['elements'][2]
+    img = slides[1]['elements'][0]
     eq_(img['uri'], images['grey.png'])
-    img = output['elements'][4]
+    img = slides[2]['elements'][0]
     eq_(img['uri'], images['zoom.png'])
-    img = output['elements'][6]
+    img = slides[3]['elements'][0]
     eq_(img['uri'], images['zoom2.png'])
-    img = output['elements'][8]
+    img = slides[4]['elements'][0]
     eq_(img['uri'], images['zoom3.png'])
+    img = slides[5]['elements'][0]
+    eq_(img['uri'], movies['turning.gif'])
+    img = slides[6]['elements'][0]
+    eq_(img['uri'], movies['morphing.gif'])
