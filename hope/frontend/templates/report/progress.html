@@ -65,6 +65,13 @@
         });
       }
 
+      function _is_lazy_status(name) {
+        if (name == "create_stills" || name == "create_movies")
+          return true;
+
+        return false;
+      }
+
       var intervalId = setInterval(update_status, 10000);
 
       update_status();
@@ -77,6 +84,7 @@
             rows = '';
             job_succeeded = true;
             job_failed = false;
+            report_available = true;
             statuses = data['statuses'];
             for (var i = 0; i < statuses.length; i++) {
               var ts = statuses[i];
@@ -90,11 +98,17 @@
               rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
                       ts.status + "</span></td></tr>";
+              if (!_is_lazy_status(ts.name))
+              {
+                if (ts.status != "SUCCESS") {
+                  report_available = false;
+                }
+                if (ts.status == "FAILURE") {
+                  job_failed = true;
+                }
+              }
               if (ts.status != "SUCCESS") {
                 job_succeeded = false;
-              }
-              if (ts.status == "FAILURE") {
-                job_failed = true;
               }
             }
             $("table#status > tbody").empty();
@@ -104,6 +118,10 @@
             // polling.
             if (job_succeeded) {
               clearInterval(intervalId);
+              $('#report_success').removeClass('hidden');
+            }
+
+            if (report_available) {
               $('#report_success').removeClass('hidden');
             }
 
