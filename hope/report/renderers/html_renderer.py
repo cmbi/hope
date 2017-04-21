@@ -1,4 +1,5 @@
 import logging
+import os
 
 from flask import url_for
 
@@ -78,9 +79,13 @@ class HtmlRenderer(BaseRenderer):
         from hope.application import app
         with app.app_context():
             img = url_for(image_element.context, filename=image_element.uri)
-        return '<div id="{}" class="hope-lazy-image"><img src="{}"></div>'.format(
-            img, url_for('static', filename='images/loading.gif')
-        )
+        return """<div class=\"hope-lazy-image\">
+                    <img class=\"generated\" src=\"{}\">
+                    <img class=\"placeholder\" src=\"{}\">
+                  </div>""".format(img,
+                    url_for('static',
+                            filename='images/lazy_image_placeholder.gif')
+                  )
 
     def render_link(self, link_element):
         return '<a href="{}">{}</a>'.format(link_element.url, link_element.text)

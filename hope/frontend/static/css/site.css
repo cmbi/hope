@@ -125,3 +125,24 @@ body {
 table p {
     margin: 0 0 0 0;
 }
+
+/* Lazy images
+--------------------------------------------------- */
+.hope-lazy-image {
+    position:relative;
+    width:400px;
+    height:300px;
+}
+
+.hope-lazy-image img {
+    position:absolute;
+    left:0;
+    -webkit-transition: opacity 1s ease-in-out;
+    -moz-transition: opacity 1s ease-in-out;
+    -o-transition: opacity 1s ease-in-out;
+    transition: opacity 1s ease-in-out;
+}
+
+.hope-lazy-image img.transparent {
+    opacity:0;
+}

@@ -35,8 +35,8 @@
           The id given to this tag is actually the uri of the image it loads.
           Here, we test whether the image is already present or not.
          */
-        var uri = this.id;
-        var response = $.ajax({type: "GET", url: uri,
+        var img = $(this).find(".generated");
+        var response = $.ajax({type: "GET", url: img.attr("src"),
                                cache: false, async: false});
         if (response.status == 404) {
           // Image not found, assume still loading
@@ -45,11 +45,9 @@
         else {
           /*
             Assume the image is ready
-            Replace the loading icon by the actual image
+            Fade the loading image, revealing the actual image
            */
-          $(this).children('img').each(function(){
-            this.src = uri;
-          });
+          $(this).find(".placeholder").addClass("transparent");
         }
       });
 
