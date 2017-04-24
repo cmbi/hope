@@ -91,18 +91,13 @@ class HtmlRenderer(BaseRenderer):
         return '<a href="{}">{}</a>'.format(link_element.url, link_element.text)
 
     def render_carousel(self, carousel_element):
-        menu = '<div class="carousel-menu">\n'
-        for slide in carousel_element.slides:
-            menu += '<a href="#">{}</a>\n'.format(slide.name)
-        menu += '</div>'
-
         container = '<div class="carousel-container">' + \
                     '<div class="carousel-slideshow">'
         for slide in carousel_element.slides:
             container += '<div>{}</div>'.format(slide.render(self))
         container += '</div></div>'
 
-        return menu + container
+        return container
 
     def render_carousel_slide(self, slide_element):
         html = ''

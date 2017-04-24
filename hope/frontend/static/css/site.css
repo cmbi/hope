@@ -150,12 +150,6 @@ table p {
 
 /* Carousel
 --------------------------------------------------- */
-.carousel-menu {
-    text-align: center;
-}
-.carousel-menu a {
-    margin: 0 15px 0 15px
-}
 .carousel-container {
     width: 800px;
     margin: 1em auto;

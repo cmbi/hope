@@ -24,12 +24,6 @@
   <script>
     $(document).ready(function(){
       $(".carousel-slideshow").slick({dots: true});
-
-      $(".carousel-menu a").click(function(e){
-        e.preventDefault();
-        slideIndex = $(this).index();
-        $('.carousel-slideshow').slickGoTo(parseInt(slideIndex));
-      });
     });
 
     /*
