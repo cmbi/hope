@@ -130,12 +130,9 @@ table p {
 --------------------------------------------------- */
 .hope-lazy-image {
     position:relative;
-    width:402px;
-    height:302px;
+    width:400px;
+    height:300px;
     margin: 0 auto;
-    border-style: solid;
-    border-color: black;
-    border-width: 1px;
 }
 
 .hope-lazy-image img {
