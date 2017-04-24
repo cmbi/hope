@@ -108,7 +108,7 @@ def test_process_interpro_go_terms():
     c = row[1]
     eq_(c['elements'][0]['elements'][0]['text'].strip(), 'Gt1')
     eq_(c['elements'][0]['elements'][1]['text'].strip(), 'gt1')
-    eq_(c['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/interpro/entry/gt1')
+    eq_(c['elements'][0]['elements'][1]['url'], 'http://www.ebi.ac.uk/QuickGO/GTerm?id=gt1')
 
 
 def test_process_spatial_no_touched_domains_not_buried_solvents():
