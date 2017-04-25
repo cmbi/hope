@@ -17,6 +17,7 @@ class DomainsSectionFactory(object):
         pos = self._job.position
 
         url_base = 'http://www.ebi.ac.uk/interpro/entry/{}'
+        url_go_term = 'http://www.ebi.ac.uk/QuickGO/GTerm?id={}'
 
         table = el.Table()
         table.set_header([el.String("Interpro Domain"),
@@ -52,7 +53,7 @@ class DomainsSectionFactory(object):
                 for go_term in interpro.metadata['go_terms']:
                     p = el.Paragraph()
                     p.add(el.String(go_term['name'].title() + ' '))
-                    url = url_base.format(go_term['id'])
+                    url = url_go_term.format(go_term['id'])
                     p.add(el.Link(go_term['id'], url))
                     parent_terms.extend(go_term['interesting_parents'])
                     c2.add(p)
@@ -62,7 +63,7 @@ class DomainsSectionFactory(object):
                     for parent_term in parent_terms:
                         p = el.Paragraph()
                         p.add(el.String(parent_term['name'].title() + ' '))
-                        url = url_base.format(parent_term['id'])
+                        url = url_go_term.format(parent_term['id'])
                         p.add(el.Link(parent_term['id'], url))
                         c3.add(p)
                 else:
