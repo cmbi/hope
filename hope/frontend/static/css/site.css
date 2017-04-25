@@ -157,3 +157,13 @@ table p {
 .slick-prev:before, .slick-next:before {
     color: #673ab7 ! important;
 }
+
+/* Main page
+--------------------------------------------------- */
+#main-container {
+  width: 970px;
+}
+
+#main-container .panel-body {
+  padding: 30px;
+}
