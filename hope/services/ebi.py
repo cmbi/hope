@@ -211,7 +211,6 @@ class GoService(object):
         self._url = url
 
     @cm.cache('redis')
-    @trottle_calls(30)
     def run(self, location, http_timeout=90):
         _log.info("Getting go service location '{}'".format(location))
 
