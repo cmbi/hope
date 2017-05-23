@@ -1,6 +1,6 @@
 from nose.tools import eq_, with_setup
 
-from hope.default_settings import MRS_SEARCH_URL, PISA_URL, WHATIF_URL
+from hope.settings import MRS_SEARCH_URL, PISA_URL, WHATIF_URL
 from hope.domain.features.providers.pisa import PisaFeatureProvider
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.pisa import pisa

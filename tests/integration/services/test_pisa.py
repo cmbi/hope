@@ -19,7 +19,7 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_get_interfaces_single():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     result = service.get_interfaces(['1crn'])
@@ -32,7 +32,7 @@ def test_get_interfaces_single():
 
 @with_setup(setup, teardown)
 def test_get_interfaces_multiple():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     result = service.get_interfaces(['1crn', '101m'])
@@ -45,7 +45,7 @@ def test_get_interfaces_multiple():
 
 @with_setup(setup, teardown)
 def test_get_assemblies_xml_single():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     result = service.get_assemblies_xml(['1crn'])
@@ -58,7 +58,7 @@ def test_get_assemblies_xml_single():
 
 @with_setup(setup, teardown)
 def test_get_assemblies_xml_multiple():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     result = service.get_assemblies_xml(['1crn', '101m'])
@@ -71,7 +71,7 @@ def test_get_assemblies_xml_multiple():
 
 @with_setup(setup, teardown)
 def test_get_assembly_pdb():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     result = service.get_assembly_pdb('3gcb', 1, 1)
@@ -82,7 +82,7 @@ def test_get_assembly_pdb():
 @raises(ServiceError)
 @with_setup(setup, teardown)
 def test_get_assembly_pdb_out_of_range():
-    from hope.default_settings import PISA_URL
+    from hope.settings import PISA_URL
 
     service = PisaService(PISA_URL)
     service.get_assembly_pdb('1crn', 1, 1)

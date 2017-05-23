@@ -6,7 +6,7 @@ from hope.storage import Gateway, storage
 
 
 def setup():
-    from hope.default_settings import MONGODB_URI
+    from hope.settings import MONGODB_URI
     storage.uri = MONGODB_URI
     storage.db_name = 'test'
     storage.connect()

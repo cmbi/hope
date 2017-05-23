@@ -2,7 +2,7 @@ import os
 
 from nose.tools import eq_, ok_, with_setup
 
-from hope.default_settings import MONGODB_URI, HOMMOD_OUTPUT_DIR
+from hope.settings import MONGODB_URI, HOMMOD_OUTPUT_DIR
 from hope.factory import create_app, create_celery_app
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.hommod import modeling_service

@@ -1,6 +1,6 @@
 from nose.tools import ok_, eq_, with_setup
 
-from hope.default_settings import GO_URL
+from hope.settings import GO_URL
 from hope.domain.go_terms.providers.ebi import GoTermProvider
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.ebi import go

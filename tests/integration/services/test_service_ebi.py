@@ -16,7 +16,7 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_run():
-    from hope.default_settings import EMBOSSWATER_URL
+    from hope.settings import EMBOSSWATER_URL
 
     service = EmbossWaterService(EMBOSSWATER_URL)
     result = service.run(

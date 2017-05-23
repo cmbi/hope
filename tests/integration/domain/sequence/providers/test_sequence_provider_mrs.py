@@ -1,6 +1,6 @@
 from nose.tools import eq_, with_setup
 
-from hope.default_settings import MRS_SEARCH_URL
+from hope.settings import MRS_SEARCH_URL
 from hope.domain.sequence.providers.mrs import MrsSequenceProvider
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_search

@@ -6,7 +6,7 @@ from hope.services.uniprot import humsavar, uniprot
 
 
 def setup():
-    from hope.default_settings import HUMSAVAR_URL, UNIPROT_URL
+    from hope.settings import HUMSAVAR_URL, UNIPROT_URL
     humsavar.url = HUMSAVAR_URL
     humsavar.output_dir = '/tmp'
     uniprot.url = UNIPROT_URL

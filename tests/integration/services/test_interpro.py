@@ -16,7 +16,7 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_run():
-    from hope.default_settings import INTERPRO_URL
+    from hope.settings import INTERPRO_URL
 
     service = InterproService(INTERPRO_URL)
     result = service.run("TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN")

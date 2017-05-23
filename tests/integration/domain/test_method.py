@@ -2,7 +2,7 @@ from nose.tools import eq_, ok_, with_setup
 
 from hope.domain.method import (select_best_pdb, select_best_swissprot,
                                 _pick_best_pdb_hit)
-from hope.default_settings import MRS_BLAST_URL, MRS_SEARCH_URL
+from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_blast, mrs_search
 
