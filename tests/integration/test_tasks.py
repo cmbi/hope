@@ -4,7 +4,7 @@ from unittest.mock import patch
 from nose.tools import ok_, eq_, with_setup
 
 from hope import tasks as t
-from hope.default_settings import MONGODB_URI
+from hope.settings import MONGODB_URI
 from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.services.helpers.cache import cache_manager as cm

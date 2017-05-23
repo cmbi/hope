@@ -18,7 +18,7 @@ def teardown():
 @attr('disabled')
 @with_setup(setup, teardown)
 def test_kmad():
-    from hope.default_settings import KMAD_URL
+    from hope.settings import KMAD_URL
 
     kmad_service = KmadService(KMAD_URL)
     sequence = "MKTALILLSILGMACAFSMKNLHRRVKIEDSEENGVFKYRPRYYLYKHAYFYPHLKRFPVQ" \

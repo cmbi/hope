@@ -214,7 +214,7 @@ def test_get_features_sequence_variant(mock_uniprot, mock_humsavar):
     mock_humsavar.get_humsavar.return_value = humsavar
 
     from hope.services.uniprot import humsavar
-    from hope.default_settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
+    from hope.settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
     humsavar.url = HUMSAVAR_URL
     humsavar.output_dir = UNIPROT_OUTPUT_DIR
 
@@ -361,7 +361,7 @@ def test_get_features_p00439(mock_uniprot, mock_humsavar):
     mock_uniprot.get_dataset_entry.return_value = test_data
 
     from hope.services.uniprot import humsavar
-    from hope.default_settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
+    from hope.settings import HUMSAVAR_URL, UNIPROT_OUTPUT_DIR
     humsavar.url = HUMSAVAR_URL
     humsavar.output_dir = UNIPROT_OUTPUT_DIR
 

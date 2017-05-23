@@ -1,6 +1,6 @@
 from nose.tools import with_setup
 
-from hope.default_settings import WHATIF_URL
+from hope.settings import WHATIF_URL
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.whatif import whatif
 

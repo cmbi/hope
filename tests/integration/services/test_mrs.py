@@ -17,7 +17,7 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_mrs_blast():
-    from hope.default_settings import MRS_BLAST_URL
+    from hope.settings import MRS_BLAST_URL
 
     mrs_blast_service = MrsBlastService(MRS_BLAST_URL)
     sequence = "MVLEMLNPIHYNITSIVPEAMPAATMPVLLLTGLFLLVWNYEGTSSIPGPGYCMGIGP" +\
@@ -39,7 +39,7 @@ def test_mrs_blast_low_complexity_filter_false():
     Tests that lowComplexityFilter is set to False when BLASTing MRS.
     """
 
-    from hope.default_settings import MRS_BLAST_URL
+    from hope.settings import MRS_BLAST_URL
 
     sequence = "MAEPRQEFEVMEDHAGTYGLGDRKDQGGYTMHQDQEGDTDAGLKESPLQTPTEDGSEEPG"\
                "SETSDAKSTPTAEDVTAPLVDEGAPGKQAAAQPHTEIPEGTTAEEAGIGDTPSLEDEAAG"\
@@ -64,7 +64,7 @@ def test_mrs_blast_low_complexity_filter_false():
 
 @with_setup(setup, teardown)
 def test_mrs_search_get_entry():
-    from hope.default_settings import MRS_SEARCH_URL
+    from hope.settings import MRS_SEARCH_URL
 
     mrs_search_service = MrsSearchService(MRS_SEARCH_URL)
     result = mrs_search_service.call("GetEntry", "pdbfinder2", "1CRN")
@@ -74,7 +74,7 @@ def test_mrs_search_get_entry():
 
 @with_setup(setup, teardown)
 def test_mrs_search_get_entry_3eqm():
-    from hope.default_settings import MRS_SEARCH_URL
+    from hope.settings import MRS_SEARCH_URL
 
     mrs_search_service = MrsSearchService(MRS_SEARCH_URL)
     result = mrs_search_service.call("GetEntry", "pdbfinder2", "3EQM")

@@ -1,7 +1,7 @@
 from nose.tools import ok_
 from nose.plugins.attrib import attr
 
-from hope.default_settings import WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR
+from hope.settings import WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR
 from hope.domain.stability_checker import is_structure_unstable
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.whatif import whatif

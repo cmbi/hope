@@ -1,7 +1,7 @@
 from nose.tools import ok_, with_setup
 from nose.plugins.attrib import attr
 
-from hope.default_settings import KMAD_URL
+from hope.settings import KMAD_URL
 from hope.domain.features.providers.kmad import KmadFeatureProvider
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.kmad import kmad

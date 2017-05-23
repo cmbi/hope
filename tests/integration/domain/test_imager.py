@@ -2,8 +2,8 @@ import os
 
 from nose.tools import eq_, ok_, with_setup
 
-from hope.default_settings import (WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR,
-                                   EMBOSSNEEDLE_URL)
+from hope.settings import (WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR,
+                           EMBOSSNEEDLE_URL)
 from hope.domain import aligner
 from hope.domain import imager
 from hope.services.helpers.cache import cache_manager as cm

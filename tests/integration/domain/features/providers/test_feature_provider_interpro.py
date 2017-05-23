@@ -3,7 +3,7 @@ from nose.tools import ok_, with_setup
 from hope.services.helpers.cache import cache_manager as cm
 from hope.domain.features.providers.interpro import InterproFeatureProvider
 
-from hope.default_settings import INTERPRO_URL, GO_URL
+from hope.settings import INTERPRO_URL, GO_URL
 from hope.services.interpro import interpro
 from hope.services.ebi import go
 

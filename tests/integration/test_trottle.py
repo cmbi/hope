@@ -1,6 +1,6 @@
 from hope.trottle import trottle_calls
 from hope.factory import create_app, create_celery_app
-from hope.default_settings import MONGODB_URI
+from hope.settings import MONGODB_URI
 from nose.tools import eq_, with_setup
 from hope.storage import storage
 from hope.services.helpers.cache import cache_manager as cm
