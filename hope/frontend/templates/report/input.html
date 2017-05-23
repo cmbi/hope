@@ -60,6 +60,9 @@
             </a>
           </div>
         </div>
+        <div class="panel-footer">
+          <span id="wildtype_description" class="description"></span>
+        </div>
       </div>
     </div>
     <div class="panel panel-default">
@@ -82,6 +85,9 @@
             <button id="submit_btn" type="submit"
                     class="btn btn-primary disabled">Submit</button>
           </div>
+        </div>
+        <div class="panel-footer">
+          <span id="mutant_description" class="description"></span>
         </div>
       </div>
     </div>
@@ -116,9 +122,21 @@
       return '&nbsp;';
   }
 
+  var amino_acids = {
+    "A": "Alanine", "R": "Arginine", "N": "Asparagine",
+    "D": "Aspartic Acid", "C": "Cysteine", "E": "Glutamic Acid",
+    "Q": "Glutamine", "G": "Glycine", "H": "Histidine",
+    "I": "Isoleucine", "L": "Leucine", "K": "Lysine",
+    "M": "Methionine", "O": "Pyrrolysine", "F": "Phenylalanine",
+    "P": "Proline", "S": "Serine", "T": "Threonine",
+    "U": "Selenocysteine", "W": "Tryptophan", "Y": "Tyrosine",
+    "V": "Valine"
+  };
+
   function update_wildtype_div() {
     // First clear the existing contents
     $('#wildtype_div').empty();
+    $('#wildtype_description').empty();
 
     // Then create links for each residue
     var seq = $('#sequence').val().replace(/\s+/g, '');
@@ -153,8 +171,10 @@
           $('#wildtype_next_btn').removeClass('disabled');
 
           // Position is set to a value from a 0-based index.
-          var position = $(this).attr('id').substring(1);
+          var position = $(this).attr('id').substring(1),
+              aa = $(this).attr('id').substring(0, 1);
           $('input#position').val(position);
+          $('#wildtype_description').text("You selected the " + amino_acids[aa] + " at position " + position);
         });
       }
     }
@@ -171,25 +191,14 @@
     // Create a button for each amino acid except the one selected as the
     // wild type.
     var wildtype = $('#wildtype_div > a.selected').text();
-    var amino_acids = [
-      ["A", "Alanine"], ["R", "Arginine"], ["N", "Asparagine"],
-      ["D", "Aspartic Acid"], ["C", "Cysteine"], ["E", "Glutamic Acid"],
-      ["Q", "Glutamine"], ["G", "Glycine"], ["H", "Histidine"],
-      ["I", "Isoleucine"], ["L", "Leucine"], ["K", "Lysine"],
-      ["M", "Methionine"], ["O", "Pyrrolysine"], ["F", "Phenylalanine"],
-      ["P", "Proline"], ["S", "Serine"], ["T", "Threonine"],
-      ["U", "Selenocysteine"], ["W", "Tryptophan"], ["Y", "Tyrosine"],
-      ["V", "Valine"]
-    ];
-    for (var i = 0; i < amino_acids.length; i++) {
-      var aa = amino_acids[i][0];
-      var aa_name = amino_acids[i][1];
+    for (var aa in amino_acids) {
+      var aa_name = amino_acids[aa];
       if (aa == wildtype) {
         continue;
       }
 
       var aa_html = '<div class="col-sm-4 col-md-4 col-lg-4">' +
-                    '  <a class="amino_acid" id="' + i + '" href="#">' +
+                    '  <a class="amino_acid" id="' + aa + '" href="#">' +
                     '    <div class="thumbnail">' +
                     '      <span class="aa_letter">' + aa + '</span>' +
                     '      <span class="aa_name">' + aa_name + '</span>' +
@@ -198,9 +207,14 @@
                     '</div>';
       $('#mutation_div').append(aa_html);
 
+      $('#mutant_description').text($('#wildtype_description').text());
+
       // Add a click handler to mark it as selected (and unmark the currently
       // selected), and set the value in the form's hidden field.
-      $('#' + i).click(function() {
+      $('#' + aa).click(function() {
+        var aa = $(this).attr('id');
+        $('#mutant_description').text($('#wildtype_description').text() +
+                                      ", this residue will be mutated into a " + amino_acids[aa]);
         $('#mutation_div > div > a.selected').removeClass('selected');
         $(this).addClass('selected');
         $('#submit_btn').removeClass('disabled');
