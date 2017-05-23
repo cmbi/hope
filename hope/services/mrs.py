@@ -5,6 +5,11 @@ from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
+from hope.settings import (MRS_BLAST_JOB_TIMEOUT,
+                           MRS_BLAST_SOAP_TIMEOUT,
+                           MRS_BLAST_POLL_INTERVAL,
+                           MRS_SEARCH_SOAP_TIMEOUT)
+
 
 __all__ = ['mrs_blast', 'mrs_search']
 
@@ -24,7 +29,7 @@ class MrsBlastService(object):
         self._url = url
 
     @cm.cache('redis')
-    def blast(self, sequence, databank, timeout=7200, soap_timeout=90, poll=10):
+    def blast(self, sequence, databank, timeout=MRS_BLAST_JOB_TIMEOUT, soap_timeout=MRS_BLAST_SOAP_TIMEOUT, poll=MRS_BLAST_POLL_INTERVAL):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
 
@@ -90,7 +95,7 @@ class MrsSearchService(object):
             raise ServiceError("MrsSearchService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
-            soap_timeout = 90
+            soap_timeout = MRS_SEARCH_SOAP_TIMEOUT
 
         try:
             return soap.run(self._url, soap_timeout, method, *args)

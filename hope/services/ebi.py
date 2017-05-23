@@ -7,6 +7,13 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 from hope.trottle import trottle_calls
 
+from hope.settings import (EMBOSS_NEEDLE_JOB_TIMEOUT,
+                           EMBOSS_NEEDLE_HTTP_TIMEOUT,
+                           EMBOSS_NEEDLE_POLL_INTERVAL,
+                           EMBOSS_WATER_JOB_TIMEOUT,
+                           EMBOSS_WATER_HTTP_TIMEOUT,
+                           EMBOSS_WATER_POLL_INTERVAL,
+                           GO_HTTP_TIMEOUT)
 
 __all__ = ['go', 'clustal_omega']
 
@@ -31,7 +38,9 @@ class EmbossNeedleService(object):
         self._url = url
 
     @cm.cache('redis')
-    def run(self, sequence_a, sequence_b, timeout=600, http_timeout=90, poll=10):
+    def run(self, sequence_a, sequence_b, timeout=EMBOSS_NEEDLE_JOB_TIMEOUT,
+                                          http_timeout=EMBOSS_NEEDLE_HTTP_TIMEOUT,
+                                          poll=EMBOSS_NEEDLE_POLL_INTERVAL):
         _log.info("Calling EmbossNeedle service")
 
         if self._url is None:
@@ -124,7 +133,9 @@ class EmbossWaterService(object):
         self._url = url
 
     @cm.cache('redis')
-    def run(self, sequence_a, sequence_b, timeout=600, http_timeout=90, poll=10):
+    def run(self, sequence_a, sequence_b, timeout=EMBOSS_WATER_JOB_TIMEOUT,
+                                          http_timeout=EMBOSS_WATER_HTTP_TIMEOUT,
+                                          poll=EMBOSS_WATER_POLL_INTERVAL):
         if self._url is None:
             raise ServiceError("EmbossWaterService hasn't been configured")
 
@@ -211,7 +222,7 @@ class GoService(object):
         self._url = url
 
     @cm.cache('redis')
-    def run(self, location, http_timeout=90):
+    def run(self, location, http_timeout=GO_HTTP_TIMEOUT):
         _log.info("Getting go service location '{}'".format(location))
 
         url = '/'.join([self.url, location])

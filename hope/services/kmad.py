@@ -7,6 +7,8 @@ import requests
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
+from hope.settings import (KMAD_JOB_TIMEOUT, KMAD_HTTP_TIMEOUT,
+                           KMAD_POLL_INTERVAL)
 
 __all__ = ['kmad']
 
@@ -27,7 +29,9 @@ class KmadService(object):
         self._url = url
 
     @cm.cache('redis')
-    def create(self, output_type, data, timeout=7200, http_timeout=90, poll=10):
+    def create(self, output_type, data, timeout=KMAD_JOB_TIMEOUT,
+                                        http_timeout=KMAD_HTTP_TIMEOUT,
+                                        poll=KMAD_POLL_INTERVAL):
         if self._url is None:
             raise ServiceError("KmadService hasn't been configured")
 
