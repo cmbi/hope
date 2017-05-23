@@ -38,7 +38,6 @@ class ReportGenerator(object):
         section_factories.append(ModificationsSectionFactory(job))
         section_factories.append(AminoAcidPropertiesSectionFactory(job))
         section_factories.append(ImagesSectionFactory(job))
-        section_factories.append(MoviesSectionFactory(job))
         section_factories.append(CitationSectionFactory(job))
 
         # Create report

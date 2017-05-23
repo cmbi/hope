@@ -33,6 +33,14 @@ class TestRenderer(BaseRenderer):
         elements = super(self.__class__, self).render_list(table_cell_element)
         return {'type': 'table_cell', 'elements': elements}
 
+    def render_carousel(self, carousel_element):
+        slides = super(self.__class__, self).render_carousel(carousel_element)
+        return {'type': 'carousel', 'slides': slides}
+
+    def render_carousel_slide(self, slide_element):
+        elements =  super(self.__class__, self).render_carousel_slide(slide_element)
+        return {'type': 'carouse_slide', 'elements': elements}
+
     def render_list(self, list_element):
         elements = super(self.__class__, self).render_list(list_element)
         return {'type': 'list', 'elements': elements}
