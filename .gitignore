@@ -58,3 +58,6 @@ hope/frontend/static/libs
 
 # venv
 venv/
+
+# test cache
+.cache

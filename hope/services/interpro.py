@@ -6,6 +6,10 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 from hope.trottle import trottle_calls
 
+from hope.settings import (INTERPRO_JOB_TIMEOUT,
+                           INTERPRO_HTTP_TIMEOUT,
+                           INTERPRO_POLL_INTERVAL)
+
 _log = logging.getLogger(__name__)
 
 
@@ -22,7 +26,9 @@ class InterproService(object):
         self._url = url
 
     @cm.cache('redis')
-    def run(self, sequence, timeout=7200, http_timeout=90, poll=10):
+    def run(self, sequence, timeout=INTERPRO_JOB_TIMEOUT,
+                            http_timeout=INTERPRO_HTTP_TIMEOUT,
+                            poll=INTERPRO_POLL_INTERVAL):
         if self._url is None:
             raise ServiceError("InterproService hasn't been configured")
 
