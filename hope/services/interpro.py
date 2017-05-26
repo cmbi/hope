@@ -1,6 +1,7 @@
 import logging
 import requests
 from time import sleep, time  # from style required to aid mocking
+import xml.etree.ElementTree as ET
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
@@ -40,6 +41,11 @@ class InterproService(object):
         while True:
             status = self._status(job_id, http_timeout)
             if status == 'FAILURE':
+                # Check for a serverside error description:
+                url = '/'.join([self.url, 'result', job_id, 'xml'])
+                r = requests.get(url, timeout=http_timeout)
+                self._check_error(r.text)
+
                 raise ServiceError("Interpro job '{}' failed".format(job_id))
             elif status == 'NOT_FOUND':
                 raise ServiceError("Job with id '{}' not found".format(job_id))
@@ -64,6 +70,8 @@ class InterproService(object):
                    'pathways': False,
                    'sequence': sequence}
         r = requests.post(url, data=payload, timeout=http_timeout)
+        if r.status_code != 200:
+            self._check_error(r.text)
         r.raise_for_status()
         return r.text
 
@@ -72,6 +80,8 @@ class InterproService(object):
 
         url = '/'.join([self.url, 'result', job_id, 'xml'])
         r = requests.get(url, timeout=http_timeout)
+        if r.status_code != 200:
+            self._check_error(r.text)
         r.raise_for_status()
         return r.text
 
@@ -80,8 +90,16 @@ class InterproService(object):
 
         url = '/'.join([self.url, 'status', job_id])
         r = requests.get(url, timeout=http_timeout)
+        if r.status_code != 200:
+            self._check_error(r.text)
         r.raise_for_status()
         return r.text
+
+    def _check_error(self, response_text):
+        x = ET.fromstring(response_text)
+        if x.tag == 'error':
+            desc = x.find('./description')
+            raise ServiceError(desc)
 
 
 interpro = InterproService()
