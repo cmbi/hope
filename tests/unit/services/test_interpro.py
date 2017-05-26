@@ -78,7 +78,7 @@ def test_create_service_error(mock_requests_get, mock_requests_post):
 
     mock_r_result = Mock(spec=requests.Response)
     mock_r_result.status_code = 200
-    mock_r_result.text = 'this is an error'
+    mock_r_result.text = '<error><description>this is an error</description></error>'
 
     def get_response_mock(k, *args, **kwargs):
         r_map = {
