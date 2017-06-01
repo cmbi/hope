@@ -18,7 +18,7 @@ class ImagesSectionFactory(object):
             section.add(carousel)
         else:
             p = Paragraph()
-            p.add(String("Due to a lack of structural information, HOPE cannot generate pictures"))
+            p.add(String("Due to a lack of structural information, HOPE cannot generate pictures."))
             section.add(p)
 
         if images:
