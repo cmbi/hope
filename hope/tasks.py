@@ -431,10 +431,17 @@ def get_hssp_features(structure_model_data, report_id):
         sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)
         features = HsspFeatureProvider.get_features(
-            'pdb_id', structure_model_data[0])
+            'pdb_id', 'hssp_stockholm', structure_model_data[0])
     elif structure_model_data[1] == 'yasara':
         sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
-        features = HsspFeatureProvider.get_features('sequence', sequence)
+        try:
+            features = HsspFeatureProvider.get_features('sequence',
+                                                        'hg_hssp',
+                                                        sequence)
+        except ServiceError:
+            features = HsspFeatureProvider.get_features('sequence',
+                                                        'hssp_stockholm',
+                                                        sequence)
     else:
         assert False, "Unexpected source '{}'".format(structure_model_data[1])
 

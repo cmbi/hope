@@ -20,13 +20,12 @@ class HsspFeatureProvider(object):
     RE_PR = re.compile(r'#=GF PR\s+(\d+)\s+(?:(\d+) [A-Z]|\s+)\s+\s+((\d+\s+){20})([\d]+).*')
 
     @staticmethod
-    def get_features(input_type, input_data):
+    def get_features(input_type, output_type, input_data):
         assert input_data is not None
 
         _log.info("Getting features for '{}' from XSSP".format(input_type))
 
-        hssp_data = xssp.create(input_type, 'hssp_stockholm', input_data)
-
+        hssp_data = xssp.create(input_type, output_type, input_data)
 
         features = HsspFeatureProvider._parse(hssp_data)
 
