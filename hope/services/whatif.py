@@ -2,7 +2,8 @@ import logging
 
 from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError
+from hope.services.types import (ServiceError,
+                                 RecoverableServiceError)
 
 from hope.settings import WHATIF_SOAP_TIMEOUT
 
@@ -34,7 +35,14 @@ class WhatifService(object):
         if 'soap_timeout' not in kwargs:
             soap_timeout = WHATIF_SOAP_TIMEOUT
 
-        response = soap.run(self.url, soap_timeout, method, *args)
+        try:
+            response = soap.run(self.url, soap_timeout, method, *args)
+        except Exception as e:
+            if 'WHAT IF is not ready, please resubmit' in str(e):
+                raise RecoverableServiceError(str(e))
+            else:
+                raise
+
         return response
 
 

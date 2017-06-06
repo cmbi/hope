@@ -213,7 +213,9 @@ def get_kmad_features(report_id, sequence, position, mutation):
     Gateway.insert_features(features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_structure_features(pdb_blast_hit, report_id, sequence, position):
     _log.info("Getting structure features")
 
@@ -336,7 +338,9 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
 
@@ -406,7 +410,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_features',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def get_hssp_features(structure_model_data, report_id):
     _log.info("Getting HSSP features")
 
@@ -458,7 +464,9 @@ def get_hssp_features(structure_model_data, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_media')
+@celery_app.task(queue='hope_media',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def create_stills(structure_model_data, report_id, position, mutant):
     _log.info("Creating stills")
 
@@ -501,7 +509,9 @@ def create_stills(structure_model_data, report_id, position, mutant):
                    {'$set': {'stills': image_files}})
 
 
-@celery_app.task(queue='hope_media')
+@celery_app.task(queue='hope_media',
+                 autoretry_for=(RecoverableServiceError),
+                 retry_kwargs={'max_retries': 5})
 def create_movies(structure_model_data, report_id, position, mutant):
     _log.info("Creating movies")
 
