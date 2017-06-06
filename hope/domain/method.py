@@ -27,6 +27,8 @@ def select_best_pdb(blast_hits, position):
             filter(_has_required_modeling_percentage, filtered_hits))
     filtered_hits = list(
             filter(_has_usable_backbone, filtered_hits))
+    filtered_hits = list(
+            filter(_has_allowed_method, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -138,13 +140,40 @@ def _has_usable_backbone(blast_hit):
     This is determined by checking there's a dssp entry for it.
     """
 
-    # Get data for each hit from pdbfinder2
+    # Get data for each hit from dssp
     try:
         dssp_entry = mrs_search.call(
             'GetEntry', 'dssp', blast_hit['id'])
         return len(dssp_entry) > 0
     except Exception as e:
         if "does not exist in databank dssp" in str(e):
+            return False
+        else:
+            raise
+
+
+def _has_allowed_method(blast_hit):
+    """
+    Some pdb entries should be rejected because of the way they were resolved.
+
+    This information can be found in the header of the pdb file.
+    """
+
+    # Get data for each hit from pdb
+    try:
+        pdb_entry = mrs_search.call(
+            'GetEntry', 'pdb', blast_hit['id'])
+
+        method = ''
+        for line in pdb_entry.split('\n'):
+            if line.startswith('EXPDTA'):
+                method = line[6:].strip()
+                break
+
+        return len(method) > 0 and \
+               method not in ['ELECTRON MICROSCOPY']
+    except Exception as e:
+        if "does not exist in databank pdb" in str(e):
             return False
         else:
             raise
