@@ -76,10 +76,15 @@ def test_create_service_error(mock_requests_get, mock_requests_post):
     mock_r_status.status_code = 200
     mock_r_status.text = 'FAILURE'
 
+    mock_r_result = Mock(spec=requests.Response)
+    mock_r_result.status_code = 200
+    mock_r_result.text = '<error><description>this is an error</description></error>'
+
     def get_response_mock(k, *args, **kwargs):
         r_map = {
             'http://interpro.com/api/run': mock_r_run,
             'http://interpro.com/api/status/12345': mock_r_status,
+            'http://interpro.com/api/result/12345/xml': mock_r_result,
         }
         return r_map.get(k)
 
