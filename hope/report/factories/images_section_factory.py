@@ -10,10 +10,16 @@ class ImagesSectionFactory(object):
     def make_section(self):
         section = Section("Images")
         carousel = Carousel()
-        section.add(carousel)
 
         images = self._job.get_images()
         movies = self._job.get_movies()
+
+        if images or movies:
+            section.add(carousel)
+        else:
+            p = Paragraph()
+            p.add(String("Due to a lack of structural information, HOPE cannot generate pictures."))
+            section.add(p)
 
         if images:
             if 'overview.png' in images:
