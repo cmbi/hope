@@ -7,8 +7,6 @@ from zeep.transports import Transport
 __all__ = ['run']
 
 
-# By default the suds logger outputs debug messages, which floods the console.
-logging.getLogger('suds').setLevel(logging.INFO)
 _log = logging.getLogger(__name__)
 
 
