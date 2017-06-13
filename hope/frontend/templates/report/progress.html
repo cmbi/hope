@@ -103,9 +103,9 @@
                 if (ts.status != "SUCCESS") {
                   report_available = false;
                 }
-                if (ts.status == "FAILURE") {
-                  job_failed = true;
-                }
+              }
+              if (ts.status == "FAILURE") {
+                job_failed = true;
               }
               if (ts.status != "SUCCESS") {
                 job_succeeded = false;
