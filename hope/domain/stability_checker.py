@@ -5,6 +5,7 @@ import tempfile
 
 from hope.services.yasara import yasara_script
 from hope.services.whatif import whatif
+from hope.services.types import ServiceError
 
 
 _log = logging.getLogger(__name__)
@@ -20,7 +21,16 @@ def is_structure_unstable(pdb_id):
     pdb_content = whatif.call('DownloadPDB', pdb_id)
     with open(tmp_file.name, 'w') as t:
         t.write(pdb_content)
-    response = yasara_script.run(script_filename, tmp_file.name, None)
+    try:
+        response = yasara_script.run(script_filename, tmp_file.name, None)
+    except ServiceError as e:
+        raise ServiceError(
+            "while running stability check on {}: {}"
+            .format(pdb_id, str(e)))
+    finally:
+        if os.path.exists(tmp_file.name):
+            os.remove(tmp_file.name)
+
     json_path = [x for x in response if x.endswith('.json')]
     if len(json_path) == 1:
         json_path = json_path[0]
@@ -42,8 +52,6 @@ def is_structure_unstable(pdb_id):
         for path in json_path:
             os.remove (path)
 
-    if os.path.exists(tmp_file.name):
-        os.remove(tmp_file.name)
     return result
 
 
