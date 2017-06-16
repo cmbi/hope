@@ -77,6 +77,11 @@
               <a href="{{ url_for('admin.errors', report_id=report._id.__str__()) }}">
                 <span class='glyphicon glyphicon-exclamation-sign'></>
               </a>
+              {% if report_showable(report.tasks) %}
+                <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
+                  <span class='glyphicon glyphicon-book'></>
+                </a>
+              {% endif %}
             {% endif %}
           </td>
         </tr>
