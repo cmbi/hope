@@ -94,7 +94,8 @@ def report(report_id):
         raw_report['mutant'],
         raw_report['structure'] if 'structure' in raw_report.keys() else None,
         raw_report['model'] if 'model' in raw_report.keys() else None,
-        raw_report['best_blast_su']
+        raw_report['best_blast_su'],
+        statuses
     )
 
     report_generator = ReportGenerator()
