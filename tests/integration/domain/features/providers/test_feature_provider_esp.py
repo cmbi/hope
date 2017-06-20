@@ -22,6 +22,5 @@ def teardown():
 def test_get_features():
     features = EspFeatureProvider.get_features('P01892')
 
-    print('{}'.format(features))
     ok_(len(features) > 0)
     eq_(features[0]['type_'], 'ESP_VARIANT')
