@@ -25,7 +25,7 @@ def is_structure_unstable(pdb_id):
         response = yasara_script.run(script_filename, tmp_file.name, None)
     except ServiceError as e:
         raise ServiceError(
-            "while running stability check on {}: {}"
+            "Error while running stability check on {}: {}"
             .format(pdb_id, str(e)))
     finally:
         if os.path.exists(tmp_file.name):

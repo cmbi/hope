@@ -57,7 +57,7 @@ def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
         files = yasara_script.run(script_filename, tmp_file.name, args)
         return files
     except ServiceError as e:
-        raise ServiceError("while generating images {},".format(str(e)) +
+        raise ServiceError("Error while generating images {},".format(str(e)) +
                            "res_id={}{}, mutant={}, chain={},"
                            .format(res_num, ins_code, mutant, chain) +
                            "pdb_content={}".format(pdb_content))
