@@ -31,6 +31,7 @@ from hope.services.whatif import whatif
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
 from hope.services.types import ServiceError, RecoverableServiceError
+from hope.services.helpers.cache import cache_manager as cm
 
 _log = logging.getLogger(__name__)
 
@@ -259,7 +260,14 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
             model_content = f.read()
         ac_code = whatif.call("UploadPDB", model_content)
         source = 'yasara'
-        Gateway.insert_sequence(ac_code, source, report_id)
+        try:
+            Gateway.insert_sequence(ac_code, source, report_id)
+        except ServiceError as e:
+            if 'Could not link file' in str(e):
+                cm.delete('redis', whatif.call, "UploadPDB", model_content)
+                return None, None
+            else:
+                raise
     assert ac_code is not None
 
     features = WhatifFeatureProvider.get_features(ac_code)

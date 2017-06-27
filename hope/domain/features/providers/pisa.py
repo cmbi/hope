@@ -6,6 +6,7 @@ from hope.domain.factory import make_point_feature
 from hope.services.mrs import mrs_search
 from hope.services.pisa import pisa
 from hope.services.whatif import whatif
+from hope.services.helpers.cache import cache_manager as cm
 
 
 _log = logging.getLogger(__name__)
@@ -52,7 +53,15 @@ class PisaFeatureProvider(object):
         # accessibility and symetry features.
         whatif_ac_code = whatif.call('UploadPDB', annotated_pdb)
         acc_sym_fts_pdb = whatif.call('ShowAccessAndSymmetry', ac_code)
-        acc_sym_fts_pisa = whatif.call('ShowAccessAndSymmetry', whatif_ac_code)
+
+        try:
+            acc_sym_fts_pisa = whatif.call('ShowAccessAndSymmetry', whatif_ac_code)
+        except ServiceError as e:
+            if 'Could not link file' in str(e):
+                cm.delete('redis', whatif.call, 'UploadPDB', annotated_pdb)
+                return []
+            else:
+                raise
 
         _log.debug("Found {} pdb features in whatif".format(
             len(acc_sym_fts_pdb)))

@@ -1,6 +1,7 @@
 import logging
 
 from dogpile.cache import make_region
+from dogpile.cache.util import function_key_generator
 
 
 __all__ = ['cache_manager']
@@ -23,6 +24,19 @@ class CacheManager(object):
     def reset(self):
         self.regions = {}
 
+    def delete(self, name, f, *args, **kwargs):
+        if self.regions == {}:
+            raise ValueError("CacheManager hasn't been configured")
+
+        if name not in self.regions:
+            raise ValueError("'{}' is not a valid cache".format(name))
+
+        region = self.regions[name]
+        assert region is not None
+
+        key = function_key_generator(None, f)(*args, **kwargs)
+        region.delete(key)
+
     def cache(self, name):
         def wrapped(f):
             def new_f(*args, **kwargs):
@@ -38,7 +52,11 @@ class CacheManager(object):
                 region_decorator = region.cache_on_arguments()
 
                 return region_decorator(f)(*args, **kwargs)
+
+            # Must make sure that new_f gets the same import path as f
+            # for function_key_generator to work.
             new_f.__name__ = f.__name__
+            new_f.__module__ = f.__module__
             return new_f
         return wrapped
 

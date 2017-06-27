@@ -41,7 +41,7 @@ class WhatifService(object):
             if 'WHAT IF is not ready, please resubmit' in str(e):
                 raise RecoverableServiceError(str(e))
             else:
-                raise
+                raise ServiceError(str(e))
 
         return response
 
