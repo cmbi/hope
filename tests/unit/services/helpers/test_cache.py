@@ -1,6 +1,6 @@
 from time import time, sleep
 
-from nose.tools import ok_, with_setup
+from nose.tools import eq_, ok_, with_setup
 
 
 from hope.services.helpers.cache import cache_manager as cm
@@ -18,18 +18,21 @@ def teardown():
 @with_setup(setup, teardown)
 def test_delete():
 
-    arg = 1
-
-    cm.cache('redis')
-    def get_time(x):
+    @cm.cache('redis')
+    def get_time():
         return time()
 
-    t = get_time(arg)
+    t1 = get_time()
+    print(t1)
 
-    sleep(1)
+    t2 = get_time()
+    print(t2)
 
-    ok_(get_time(arg) == t)
+    eq_(t2, t1)
 
-    cm.delete('redis', get_time, arg)
+    cm.delete('redis', get_time)
 
-    ok_(get_time(arg) > t)
+    t3 = get_time()
+    print(t3)
+
+    ok_(t3 > t1)

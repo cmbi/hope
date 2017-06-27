@@ -52,7 +52,11 @@ class CacheManager(object):
                 region_decorator = region.cache_on_arguments()
 
                 return region_decorator(f)(*args, **kwargs)
+
+            # Must make sure that new_f gets the same import path as f
+            # for function_key_generator to work.
             new_f.__name__ = f.__name__
+            new_f.__module__ = f.__module__
             return new_f
         return wrapped
 
