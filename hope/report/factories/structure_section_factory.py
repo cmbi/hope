@@ -249,6 +249,14 @@ class StructureSectionFactory(object):
                     # of a helix?
                     h_pos = (pos - helices[-1].pos_beg) + 1
                     if h_pos >= 1 and h_pos <= 3:
+                        proline_mutations = self._job.find_features(
+                                pos, 'PROLINE_MUTATION')
+                        if proline_mutations:
+                            if proline_mutations[0].metadata['value'] > 0.5:
+                                section.add(Text('structure',
+                                                 'helix_proline_stabilise'))
+
+                    else:  # Proline in the middle or end of a helix.
                         if helices[-1].source == 'whatif':
                             section.add(Text('structure', 'helix_whatif'))
                         elif helices[-1].source == 'uniprot':
@@ -257,13 +265,6 @@ class StructureSectionFactory(object):
                             section.add(Text('structure', 'helix_reprof'))
                         section.add(Image('images/proline_in_helix.jpg'))
                         section.add(Text('structure', 'helix_proline_mut'))
-                    else:
-                        proline_mutations = self._job.find_features(
-                                pos, 'PROLINE_MUTATION')
-                        if proline_mutations:
-                            if proline_mutations[0].metadata['value'] > 0.5:
-                                section.add(Text('structure',
-                                                 'helix_proline_stabilise'))
                 else:
                     # Mutated into another residue other than a proline
                     if wld.letter in 'AMELK' and mut.letter not in 'AMELK':
