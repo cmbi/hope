@@ -56,3 +56,23 @@ def test_process_repeats():
     eq_(output['title'], 'Structure')
     eq_(len(output['elements']), 1)
     ok_('this repeat is named Test Name' in output['elements'][0]['text'])
+
+
+def test_helix_proline_mutation():
+    job = Job('GLFTAINLGLKKEPNVARVGSVAIKLCNLLKIAPPAV' +
+              'CQSIVHLFEDDMVEVWRRSVLSPSEACGLLLGSTCGH' +
+              'WDIFSSWNIS', 44, 'P')
+    user_sequence = job.get_sequence('user')
+    f = RangeFeature('HELIX', 'whatif', 16, 61)
+    user_sequence.add_feature(f)
+
+    section = Section("Structure")
+    factory = StructureSectionFactory(job)
+    section = factory._process_proline_effect(section)
+    output = section.render(TestRenderer())
+
+    eq_(output['type'], 'section')
+    eq_(output['title'], 'Structure')
+    eq_(len(output['elements']), 3)
+    ok_('proline disrupts' in output['elements'][2]['text'].lower())
+    ok_('helix' in output['elements'][2]['text'].lower())
