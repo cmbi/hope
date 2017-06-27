@@ -10,7 +10,7 @@ from hope.services.types import ServiceError
 
 def setup():
     cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
+        'redis': {'redis.backend': 'dogpile.cache.memory'}
     })
 
 
@@ -445,6 +445,93 @@ def test_get_structure_features_templates_failed_model(mock_modeler, mock_storag
             }
         }
     )
+
+
+@patch('hope.services.whatif.whatif.call')
+@patch('hope.tasks.modeler')
+@patch('hope.tasks.storage')
+@with_setup(setup, teardown)
+def test_get_structure_features_unlinked_file(mock_storage,
+                                              mock_modeler,
+                                              mock_whatif_call):
+    mock_modeler.from_sequence.return_value = {
+        'file_path': '/var/local/hope/hommod/12345.pdb',
+        'metadata': {
+            'alignment': {
+                '1ejg_A': 'TTCCPSIVARSNFNVCRLPGTPEALCATYTGCIIIPGATCPGDYAN',
+                 'target': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
+            },
+            'targets': {
+                'A': 'c6a0deb5-0c4f-6961-9d19-3f0fde0517c2'
+            },
+            'template': '1ejg_A'
+        }
+    }
+    mock_storage.update.return_value = None
+
+    test_blast_hit = {
+        "hit_type": "TEMPLATE",
+        "sequenceId": "A",
+        "hsps": [
+            {
+                "queryStart": 1, "bitScore": 394,
+                "positive": 194, "subjectStart": 1,
+                "subjectLength": 194, "score": 1011,
+                "gaps": 0, "expect": 9.158872112842061e-110,
+                "midline": "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRF" +
+                           "LSRAPVAPTEEALRAHLEGLLGEPGRVNWAILFGKEV" +
+                           "AGRISVIAPEPEHAKLELGTMLFKPFWGSPANKEAKY" +
+                           "LLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAVR" +
+                           "EGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEA" +
+                           "RLYGASGNP",
+                "queryAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLRHY" +
+                                  "DPEVYRFLSRAPVAPTEEALRAHLEGLLGE" +
+                                  "PGRVNWAILFGKEVAGRISVIAPEPEHAKL" +
+                                  "ELGTMLFKPFWGSPANKEAKYLLLRHAFEV" +
+                                  "LRAERVQFKVDLRNERSQRALEALGAVREG" +
+                                  "VLRKNRRLPDGAFRDDVVYSVLKEEWPGVK" +
+                                  "ARLEARLYGASGNP",
+                "identity": 194,
+                "subjectAlignment": "MWAFPERFEGRHVRLEPLALAHLPAFLR" +
+                                    "HYDPEVYRFLSRAPVAPTEEALRAHLEG" +
+                                    "LLGEPGRVNWAILFGKEVAGRISVIAPE" +
+                                    "PEHAKLELGTMLFKPFWGSPANKEAKYL" +
+                                    "LLRHAFEVLRAERVQFKVDLRNERSQRA" +
+                                    "LEALGAVREGVLRKNRRLPDGAFRDDVV" +
+                                    "YSVLKEEWPGVKARLEARLYGASGNP"
+                }
+            ],
+        "id": "2Z0Z",
+        "title": "gnl|pdb|2Z0Z|A crystal structure of putative" +
+                 " acetyltransferase (TRANSFERASE 07-MAY-07 2Z0Z );" +
+                 " putative uncharacterized protein ttha1799;" +
+                 " EC: 2.3.1.128"
+    }
+    test_sequence = "MWAFPERFEGRHVRLEPLALAHLPAFLRHYDPEVYRFLSRAPVAPTEEA" + \
+                    "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
+                    "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
+                    "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
+
+    global uploads
+    uploads = 0
+    def fake_call(method, *args, **kwargs):
+        if method == 'UploadPDB':
+            global uploads
+            uploads += 1
+            return 'test-model-id'
+        else:
+            raise ServiceError('Could not link file')
+    mock_whatif_call.side_effect = fake_call
+    mock_whatif_call.__name__ = 'whatif_call'
+    mock_whatif_call.__module__ == 'test.unit.test_tasks'
+
+    with patch('hope.tasks.open', mock_open(read_data='model-content')):
+        get_structure_features(test_blast_hit, 'test-report-id',
+                               test_sequence, 39)
+        get_structure_features(test_blast_hit, 'test-report-id',
+                               test_sequence, 39)
+
+    eq_(uploads, 2)
 
 
 @patch('hope.tasks.WhatifFeatureProvider')
