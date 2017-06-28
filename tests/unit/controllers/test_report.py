@@ -56,3 +56,9 @@ def test_report_showable():
         {'name': 'get_esp_features', 'status': 'SUCCESS'},
         {'name': 'create_stills', 'status': 'STARTED'}
     ]), True)
+
+    eq_(report_showable([
+        {'name': 'blast_pdb', 'status': 'SUCCESS'},
+        {'name': 'get_esp_features', 'status': 'SUCCESS'},
+        {'name': 'create_stills', 'status': 'FAILURE'}
+    ]), True)

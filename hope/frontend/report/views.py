@@ -76,16 +76,11 @@ def report(report_id):
         _log.info("Report not found: {}".format(report_id))
         raise ReportGoneError()
 
-    # If the report failed, redirect to the progress page.
-    statuses = get_status(raw_report)
-    status_values = [ts['status'] for ts in statuses]
-    if any([s == "FAILURE" for s in status_values]):
-        _log.info("Report failed, redirecting to progress page.")
-        return redirect(url_for('report.progress', report_id=report_id))
 
-    # If the report is still running, redirect to the progress page.
+    # If the report is failed or still running, redirect to the progress page.
+    statuses = get_status(raw_report)
     if not report_showable(statuses):
-        _log.info("Report still running, redirecting to progress page.")
+        _log.info("Report still running or failed, redirecting to progress page.")
         return redirect(url_for('report.progress', report_id=report_id))
 
     sequence = storage.find_one('sequences', {'report_id': ObjectId(report_id),
@@ -99,7 +94,8 @@ def report(report_id):
         raw_report['mutant'],
         raw_report['structure'] if 'structure' in raw_report.keys() else None,
         raw_report['model'] if 'model' in raw_report.keys() else None,
-        raw_report['best_blast_su']
+        raw_report['best_blast_su'],
+        statuses
     )
 
     report_generator = ReportGenerator()

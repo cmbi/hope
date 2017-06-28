@@ -157,7 +157,7 @@ class Job(object):
 class JobFactory(object):
     @staticmethod
     def make_job(report, sequence, position, mutant, structure, model,
-                 blast_su):
+                 blast_su, statuses):
         # Create job
         job = Job(sequence, position, mutant)
 
@@ -178,7 +178,20 @@ class JobFactory(object):
             bh = BlastHit('swissprot', blast_su['id'])
             job.set_blast_hit('swissprot', bh)
 
-        job.set_images(report.get_stills())
-        job.set_movies(report.get_movies())
+        failed_stills = False
+        failed_movies = False
+        for status in statuses:
+            if status['name'].lower() == 'create_stills' and \
+                    status['status'] == 'FAILURE':
+                failed_stills = True
+            if status['name'].lower() == 'create_movies' and \
+                    status['status'] == 'FAILURE':
+                failed_movies = True
+
+        if not failed_stills:
+            job.set_images(report.get_stills())
+
+        if not failed_movies:
+            job.set_movies(report.get_movies())
 
         return job

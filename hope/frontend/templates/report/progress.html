@@ -23,9 +23,29 @@
   <!--</a>-->
   <a class="btn btn-primary btn-sm pull-right"
      href="{{ url_for('report.report', report_id=report_id) }}">
-    <span class="glyphicon glyphicon-globe"></span>
+    <span class="glyphicon glyphicon-book"></span>
     View Report
   </a>
+</div>
+
+
+<div id="image_fail" class="hidden">
+  <div class="alert alert-warning" role="alert">
+    HOPE has created your report; however, some images could not be generated.
+    You can still view your report without these images.
+    The system administrator has been notified of the problem.
+  </div>
+  <div>
+    <a class="btn btn-primary btn-sm pull-right"
+       href="{{ url_for('report.report', report_id=report_id) }}">
+      <span class="glyphicon glyphicon-book"></span>
+      View Report
+    </a>
+    <a class="btn btn-primary btn-sm pull-right"
+       href="{{ url_for('report.retry', report_id=report_id) }}">
+      <i class="fa fa-refresh"> Retry</i>
+    </a>
+  </div>
 </div>
 
 
@@ -65,7 +85,7 @@
         });
       }
 
-      function _is_lazy_status(name) {
+      function _is_image_job(name) {
         if (name == "create_stills" || name == "create_movies")
           return true;
 
@@ -82,8 +102,9 @@
           function(data) {
             // Update the table
             rows = '';
-            job_succeeded = true;
+            all_succeeded = true;
             job_failed = false;
+            image_failed = false;
             report_available = true;
             statuses = data['statuses'];
             for (var i = 0; i < statuses.length; i++) {
@@ -98,36 +119,45 @@
               rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
                       ts.status + "</span></td></tr>";
-              if (!_is_lazy_status(ts.name))
-              {
+              if (_is_image_job(ts.name)) {
+                if (ts.status == "FAILURE") {
+                  image_failed = true;
+                }
+              }
+              else {  // not an image job
                 if (ts.status != "SUCCESS") {
                   report_available = false;
                 }
-                if (ts.status == "FAILURE") {
-                  job_failed = true;
-                }
+              }
+              if (ts.status == "FAILURE") {
+                job_failed = true;
               }
               if (ts.status != "SUCCESS") {
-                job_succeeded = false;
+                all_succeeded = false;
               }
             }
             $("table#status > tbody").empty();
             $("table#status > tbody:last").append(rows);
 
-            // If the job succeeded, show the report page link and stop
-            // polling.
-            if (job_succeeded) {
-              clearInterval(intervalId);
-              $('#report_success').removeClass('hidden');
-            }
-
             if (report_available) {
-              $('#report_success').removeClass('hidden');
+              // If the report is viewable, but not yet all images are done.
+              if (image_failed) {
+                $('#image_fail').removeClass('hidden');
+              }
+              else {
+                $('#report_success').removeClass('hidden');
+              }
             }
-
-            if (job_failed) {
+            else if (job_failed) {
+              // If a job failed, show the retry button.
               clearInterval(intervalId);
               $('#report_fail').removeClass('hidden');
+            }
+            else if (all_succeeded) {
+              // If the job succeeded, show the report page link and stop
+              // polling.
+              clearInterval(intervalId);
+              $('#report_success').removeClass('hidden');
             }
           }
         )

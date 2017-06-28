@@ -19,8 +19,9 @@ def test_job_factory_make_job_no_structure_nor_model(mock_storage):
     structure = None
     model = None
     blast_su = { 'id': '12345' }
+    statuses = {}
     job = JobFactory.make_job(mock_report, seq, pos, mutant, structure, model,
-                              blast_su)
+                              blast_su, statuses)
 
     eq_(job.get_structure(), None)
     eq_(job.get_model(), None)
