@@ -31,6 +31,11 @@ textarea[readonly] {
   cursor: text !important;
 }
 
+span.description {
+  font-size: 12pt;
+  color: black;
+}
+
 a.amino_acid {
   text-decoration: none;
 }
