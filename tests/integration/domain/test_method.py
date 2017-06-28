@@ -1,7 +1,7 @@
 from nose.tools import eq_, ok_, with_setup
 
 from hope.domain.method import (select_best_pdb, select_best_swissprot,
-                                _pick_best_pdb_hit)
+                                _pick_best_pdb_hit, _has_allowed_method)
 from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_blast, mrs_search
@@ -73,3 +73,9 @@ def test_compare_pdb():
 
     # Should pick the latest entry
     eq_(best ['id'].upper(), '1MYM')
+
+
+@with_setup(setup, teardown)
+def test_has_allowed_method():
+    fake_blast_hit = {'id': '5vai'}
+    ok_(not _has_allowed_method(fake_blast_hit))
