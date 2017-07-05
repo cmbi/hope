@@ -95,7 +95,7 @@ def setup_logging_handler(*args, **kwargs):
 @celery_app.task(queue='hope_blast')
 def blast_pdb(report_id, sequence, position):
     """
-    Blast the PDB with the given sequence and choose the the best PDB from the
+    Blast the pdbfinder2 with the given sequence and choose the the best hit from the
     results.
 
     :param sequence: The protein sequence to blast;
@@ -104,7 +104,7 @@ def blast_pdb(report_id, sequence, position):
     """
     _log.info("Blasting PDB")
     try:
-        results = mrs_blast.blast(sequence, "pdb")
+        results = mrs_blast.blast(sequence, "pdbfinder2")
     except Exception as e:
         if "does not exist in databank pdbfinder2" in str(e):
             _log.warn(str(e))
@@ -115,7 +115,7 @@ def blast_pdb(report_id, sequence, position):
     if 'hits' not in results:
         return None
 
-    _log.info("Found {} hits in PDB".format(len(results['hits'])))
+    _log.info("Found {} hits in pdbfinder2".format(len(results['hits'])))
 
     best_pdb = select_best_pdb(results['hits'], position)
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
