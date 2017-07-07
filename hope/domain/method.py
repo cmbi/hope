@@ -29,6 +29,8 @@ def select_best_pdb(blast_hits, position):
             filter(_has_usable_backbone, filtered_hits))
     filtered_hits = list(
             filter(_has_allowed_method, filtered_hits))
+    filtered_hits = list(
+            filter(_has_sufficient_length, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -115,6 +117,38 @@ def _is_position_inside_alignment(position, blast_hit):
         _log.debug("Position is not inside alignment for '{}'".format(
             blast_hit['id']))
         return False
+
+
+def _has_sufficient_length(blast_hit):
+    """
+    Check whether blast_hit has the required length in order to have a hssp entry.
+
+    Hssp accepts 25 AA or longer
+    """
+
+    # Get data for each hit from pdb
+    try:
+        pdbf_entry = mrs_search.call(
+            'GetEntry', 'PDBFINDER', blast_hit['id'])
+
+        sequence = ''
+        for line in pdbf_entry.split('\n'):
+            if ':' in line:
+                i = line.find(':')
+                key = line[:i].strip()
+                value = line[i + 1:].strip()
+
+                if key == 'Sequence':
+                    sequence = value
+                    break
+
+        return len(sequence) >= 25
+
+    except Exception as e:
+        if "does not exist in databank PDBFINDER" in str(e):
+            return False
+        else:
+            raise
 
 
 def _has_required_modeling_percentage(blast_hit):

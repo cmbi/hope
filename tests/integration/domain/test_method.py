@@ -1,7 +1,8 @@
 from nose.tools import eq_, ok_, with_setup
 
 from hope.domain.method import (select_best_pdb, select_best_swissprot,
-                                _pick_best_pdb_hit, _has_allowed_method)
+                                _pick_best_pdb_hit, _has_allowed_method,
+                                _has_sufficient_length)
 from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_blast, mrs_search
@@ -18,6 +19,14 @@ def setup():
 def teardown():
     cm.reset()
 
+
+@with_setup(setup, teardown)
+def test_has_sufficient_length():
+    fake_blast_hit = {'id': '110S'}
+    eq_(_has_sufficient_length(fake_blast_hit), False)
+
+    fake_blast_hit = {'id': '1crn'}
+    eq_(_has_sufficient_length(fake_blast_hit), True)
 
 @with_setup(setup, teardown)
 def test_select_best_pdb_1crn():
