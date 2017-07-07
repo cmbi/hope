@@ -90,6 +90,12 @@
   </table>
 
   <div class="panel-footer">
+    <ul id="job-statistics" class="pagination">
+      {% for status in ['PENDING', 'STARTED', 'SUCCESS', 'FAILURE'] %}
+        <li><span>{{ status }} : {{ reports|count_reports_with_status(status) }}
+                  ({{ 100.0 * reports|count_reports_with_status(status) / reports|length }}%)</span></li>
+      {% endfor %}
+    </ul>
     {{ pagination.links }}
   </div>
 </div>

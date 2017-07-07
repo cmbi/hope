@@ -131,8 +131,10 @@ def create_app(settings=None):
     storage.connect()
 
     # Register jinja2 filters
-    from hope.frontend.filters import beautify_docstring
+    from hope.frontend.filters import (beautify_docstring,
+                                       count_reports_with_status)
     app.jinja_env.filters['beautify_docstring'] = beautify_docstring
+    app.jinja_env.filters['count_reports_with_status'] = count_reports_with_status
     app.jinja_env.globals['HOPE_VERSION'] = hope.version
 
     # Backported from jinja 2.8.
