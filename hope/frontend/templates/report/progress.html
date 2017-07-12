@@ -110,11 +110,6 @@
             for (var i = 0; i < statuses.length; i++) {
               var ts = statuses[i];
 
-              var status_text = ts.status;
-              if (status_text = 'REVOKED') {
-                status_text = 'CANCELLED';
-              }
-
               status_class = _get_status_class(ts.status)
               rows += "<tr><td>" + _to_title_case(ts.name) + "</td>" +
                       "<td><span class='label " + status_class + "' id='status'>" +
@@ -129,7 +124,7 @@
                   report_available = false;
                 }
               }
-              if (ts.status == "FAILURE") {
+              if (ts.status == "FAILURE" || ts.status == "REVOKED") {
                 job_failed = true;
               }
               if (ts.status != "SUCCESS") {
