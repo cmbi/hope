@@ -496,6 +496,12 @@ def create_stills(structure_model_data, report_id, position, mutant):
     # user position can be found in the pdb/model sequence. The pdb file is
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    expected_stills = ['overview.png', 'grey.png', 'zoom.png',
+                       'zoom2.png', 'zoom3.png']
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'stills': expected_stills}})
+
     user_sequence = report['sequence']
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
@@ -541,6 +547,11 @@ def create_movies(structure_model_data, report_id, position, mutant):
     # user position can be found in the pdb/model sequence. The pdb file is
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    expected_movies = ['turning.gif', 'morphing.gif']
+    storage.update('reports', {'_id': report_id},
+                              {'$set': {'movies': expected_movies}})
+
     user_sequence = report['sequence']
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
