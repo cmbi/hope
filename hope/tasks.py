@@ -67,11 +67,13 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
             report_id = task_arg
 
     report_filter = ReportFilter(report_id)
-    from hope.factory import sh
+    from hope.factory import sh, file_handler
     sh.addFilter(report_filter)
+    file_handler.addFilter(report_filter)
     formatter = logging.Formatter(
         '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
     sh.setFormatter(formatter)
+    file_handler.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.

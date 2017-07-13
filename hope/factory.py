@@ -11,6 +11,8 @@ from hope.controllers.report import report_showable
 
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
+file_handler = RotatingFileHandler(os.environ["LOG_FILENAME"], maxBytes=10485760)
+
 
 def create_app(settings=None):
     _log.info("Creating app")
@@ -81,8 +83,6 @@ def create_app(settings=None):
 
             # Log to file in production as well.  Log filename is loaded from
             # the environment, not from the settings file. maxBytes = 10MB.
-            filename = os.environ["LOG_FILENAME"]
-            file_handler = RotatingFileHandler(filename, maxBytes=10485760)
             file_handler.setLevel(logging.INFO)
             file_handler.setFormatter(formatter)
             hope_logger.addHandler(file_handler)
