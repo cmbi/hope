@@ -62,7 +62,7 @@ class EmbossNeedleService(object):
             else:
                 now = time()
                 if now - start_time > timeout:
-                    raise TimeoutError("EmbossWaterService took too long")
+                    raise TimeoutError("EmbossNeedleService took too long")
                 sleep(poll)
 
         result = self._result(job_id, http_timeout)
