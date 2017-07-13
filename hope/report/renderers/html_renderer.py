@@ -63,7 +63,7 @@ class HtmlRenderer(BaseRenderer):
         return '{}'.format(string_element.text)
 
     def render_text(self, text_element):
-        return '{}'.format(text_element.text)
+        return '<p>{}</p>'.format(text_element.text)
 
     def render_image(self, image_element):
         # Import the app to get the flask context for url_for. Must be done
