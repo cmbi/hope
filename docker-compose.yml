@@ -24,11 +24,14 @@ services:
     command: gunicorn -k gevent -b 0.0.0.0:5000 hope.application:app
     ports:
       - "5000:5000"
+    volumes:
+      - /var/log/hope:/var/log/hope
     volumes_from:
       - data
     environment:
       - ADMIN_USERNAME=${HOPE_USERNAME}
       - ADMIN_PWHASH=${HOPE_PWHASH}
+      - LOG_FILENAME=/var/log/hope/hope_web.log
     extends:
       file: base.yml
       service: prd
@@ -41,8 +44,12 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery beat
+    volumes:
+      - /var/log/hope:/var/log/hope
     volumes_from:
-        - data
+      - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_beat.log
     extends:
       file: base.yml
       service: prd
@@ -55,8 +62,12 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
+    volumes:
+      - /var/log/hope:/var/log/hope
     volumes_from:
         - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_blast.log
     extends:
       file: base.yml
       service: prd
@@ -69,8 +80,12 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    volumes:
+      - /var/log/hope:/var/log/hope
     volumes_from:
         - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_features.log
     extends:
       file: base.yml
       service: prd
@@ -83,8 +98,12 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
+    volumes:
+      - /var/log/hope:/var/log/hope
     volumes_from:
         - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_media.log
     extends:
       file: base.yml
       service: prd

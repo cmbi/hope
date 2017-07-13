@@ -1,5 +1,5 @@
 import logging
-from logging.handlers import SMTPHandler
+from logging.handlers import RotatingFileHandler, SMTPHandler
 
 from celery import Celery
 from flask import Flask
@@ -11,6 +11,8 @@ from hope.controllers.report import report_showable
 
 _log = logging.getLogger(__name__)
 sh = logging.StreamHandler()
+file_handler = RotatingFileHandler(os.environ["LOG_FILENAME"], maxBytes=10485760)
+
 
 def create_app(settings=None):
     _log.info("Creating app")
@@ -79,6 +81,11 @@ def create_app(settings=None):
         else:
             hope_logger.setLevel(logging.INFO)
 
+            # Log to file in production as well.  Log filename is loaded from
+            # the environment, not from the settings file. maxBytes = 10MB.
+            file_handler.setLevel(logging.INFO)
+            file_handler.setFormatter(formatter)
+            hope_logger.addHandler(file_handler)
 
     # Use ProxyFix to correct URL's when redirecting.
     from hope.middleware import ReverseProxied
