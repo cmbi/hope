@@ -35,12 +35,3 @@ def beautify_docstring(docstring):
         result = '{}\n<p>{}</p>'.format(result, rv)
 
     return Markup(result)
-
-
-def count_reports_with_status(reports, status):
-    count = 0
-    for report in reports:
-        if report['status'] == status:
-            count += 1
-
-    return count

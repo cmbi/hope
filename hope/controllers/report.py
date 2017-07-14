@@ -74,6 +74,31 @@ def get_status(report):
     return statuses
 
 
+def get_overal_status(statuses):
+    status_values = [ts['status'] for ts in statuses]
+
+    # The order of the if statements below is important
+    if all([s == "SUCCESS" for s in status_values]):
+        return "SUCCESS"
+    else:
+        if any([s == "FAILURE" for s in status_values]):
+            return "FAILURE"
+        elif any([s == "STARTED" for s in status_values]):
+            return "STARTED"
+        elif all([s == "PENDING" for s in status_values]):
+            return "PENDING"
+        elif any([s == "SUCCESS" for s in status_values]):
+            return "STARTED"
+        elif any([s == "REVOKED" for s in status_values]):
+            # XXX: Sometimes a job fails an the status of the enclosed
+            #      tasks are either PENDING or REVOKED; no tasks is set to
+            #      FAILURE. That's a bug and this is a workaround so the
+            #      admin page works.
+            return "FAILURE"
+        else:
+            raise ValueError("Unexpected report status")
+
+
 def report_showable(statuses):
     for st in statuses:
         if st['name'] in ['create_stills', 'create_movies']:

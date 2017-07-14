@@ -91,11 +91,11 @@
 
   <div class="panel-footer">
     <ul id="job-statistics" class="pagination">
-      {% for status in ['PENDING', 'STARTED', 'SUCCESS', 'FAILURE'] %}
-        <li><span>{{ status }} : {{ reports|count_reports_with_status(status) }}
-                  {% if reports|length > 0 %}
-                  ({{ 100.0 * reports|count_reports_with_status(status) / reports|length }}%)
-                  {% endif %}</span></li>
+      {% for status in count_by_status %}
+        <li><span>{{ status }} : {{ count_by_status[status] }}
+                {% if total > 0 %}
+                  ({{ (100.0 * count_by_status[status] / total)|round(1) }}%)
+                {% endif %}</span></li>
       {% endfor %}
     </ul>
     {{ pagination.links }}
