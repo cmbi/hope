@@ -67,11 +67,13 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
             report_id = task_arg
 
     report_filter = ReportFilter(report_id)
-    from hope.factory import sh
+    from hope.factory import sh, file_handler
     sh.addFilter(report_filter)
+    file_handler.addFilter(report_filter)
     formatter = logging.Formatter(
         '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
     sh.setFormatter(formatter)
+    file_handler.setFormatter(formatter)
 
     # XXX: Put the task id in the database so the status can be retrieved later
     # This is a workaround for a bug in celery. See report.py.
@@ -496,6 +498,12 @@ def create_stills(structure_model_data, report_id, position, mutant):
     # user position can be found in the pdb/model sequence. The pdb file is
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    expected_stills = ['overview.png', 'grey.png', 'zoom.png',
+                       'zoom2.png', 'zoom3.png']
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'stills': expected_stills}})
+
     user_sequence = report['sequence']
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
@@ -541,6 +549,11 @@ def create_movies(structure_model_data, report_id, position, mutant):
     # user position can be found in the pdb/model sequence. The pdb file is
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    expected_movies = ['turning.gif', 'morphing.gif']
+    storage.update('reports', {'_id': report_id},
+                              {'$set': {'movies': expected_movies}})
+
     user_sequence = report['sequence']
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
