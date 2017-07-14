@@ -7,7 +7,7 @@ from flask import (abort, Blueprint, flash, redirect, render_template, request,
 from flask_paginate import Pagination
 
 from hope.storage import storage
-from hope.controllers.report import get_status
+from hope.controllers.report import get_status, get_overal_status
 from hope.services.whatif import whatif
 from hope.services.yasara import yasara_script
 from hope.cleanup import cleanup_report_files
@@ -48,7 +48,18 @@ def reports():
             qs = _parse_report_filter(q)
         except Exception as e:
             flash(str(e), 'danger')
-    total = len(storage.find('reports', qs))
+
+    all_reports = storage.find('reports', qs)
+    count_by_status = {}
+    for report in all_reports:
+        statuses = get_status(report)
+        status = get_overal_status(statuses)
+
+        if status not in count_by_status:
+            count_by_status[status] = 0
+        count_by_status[status] += 1
+
+    total = len(all_reports)
     reports = storage.aggregate('reports',
             [{'$match': qs},
              {'$sort': {'created_on': -1}},
@@ -66,26 +77,7 @@ def reports():
                 if task['name'] == ts['name']:
                     task['status'] = ts['status']
 
-        # The order of the if statements below is important
-        if all([s == "SUCCESS" for s in status_values]):
-            report['status'] = "SUCCESS"
-        else:
-            if any([s == "FAILURE" for s in status_values]):
-                report['status'] = "FAILURE"
-            elif any([s == "STARTED" for s in status_values]):
-                report['status'] = "STARTED"
-            elif all([s == "PENDING" for s in status_values]):
-                report['status'] = "PENDING"
-            elif any([s == "SUCCESS" for s in status_values]):
-                report['status'] = "STARTED"
-            elif any([s == "REVOKED" for s in status_values]):
-                # XXX: Sometimes a job fails an the status of the enclosed
-                #      tasks are either PENDING or REVOKED; no tasks is set to
-                #      FAILURE. That's a bug and this is a workaround so the
-                #      admin page works.
-                report['status'] = "FAILURE"
-            else:
-                raise ValueError("Unexpected report status")
+        report['status'] = get_overal_status(statuses)
 
     if status_filter:
         reports = [r for r in reports if r['status'] == status_filter]
@@ -95,7 +87,8 @@ def reports():
                             record_name='reports', bs_version=3)
 
     return render_template('admin/reports.html', reports=reports,
-                           pagination=pagination, q=orig_q)
+                           pagination=pagination, q=orig_q,
+                           count_by_status=count_by_status, total=total)
 
 
 @bp.route("/delete/<report_id>/", methods=['GET'])
