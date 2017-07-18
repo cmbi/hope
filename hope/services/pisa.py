@@ -3,7 +3,6 @@ import requests
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError
-from hope.trottle import trottle_calls
 
 
 __all__ = ['pisa']
