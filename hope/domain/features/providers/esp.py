@@ -119,7 +119,7 @@ class EspFeatureProvider(object):
             results = mrs_search.call('FindBoolean', 'uniprot',
                                       {'operation': 'EQ',
                                        'index': 'dr',
-                                       'value': record.INFO['GS']},
+                                       'value': record.INFO['GS'][0]},
                                       0, 5)
             if len(results) == 0:
                 _log.debug(("Skipping '{}-{}': uniprot accession code not " +

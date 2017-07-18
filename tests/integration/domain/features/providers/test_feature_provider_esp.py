@@ -1,0 +1,26 @@
+from nose.tools import ok_, eq_, with_setup
+
+from hope.services.esp import esp
+from hope.services.helpers.cache import cache_manager as cm
+from hope.domain.features.providers.esp import EspFeatureProvider
+
+from hope.settings import ESP_OUTPUT_DIR, ESP_URL
+
+def setup():
+    cm.load_config({
+        'redis': {'redis.backend': 'dogpile.cache.null'}
+    })
+    esp.output_dir = ESP_OUTPUT_DIR
+    esp.url = ESP_URL
+
+
+def teardown():
+    cm.reset()
+
+
+@with_setup(setup, teardown)
+def test_get_features():
+    features = EspFeatureProvider.get_features('P01892')
+
+    ok_(len(features) > 0)
+    eq_(features[0]['type_'], 'ESP_VARIANT')
