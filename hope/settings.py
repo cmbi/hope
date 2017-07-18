@@ -16,6 +16,8 @@ CELERY_QUEUES = (
     Queue('hope_blast', default_exchange, routing_key='hope_blast'),
     Queue('hope_features', default_exchange, routing_key='hope_features'),
     Queue('hope_media', default_exchange, routing_key='hope_media'),
+    Queue('hope_interpro', default_exchange, routing_key='hope_interpro'),
+    Queue('hope_pisa', default_exchange, routing_key='hope_pisa'),
 )
 CELERY_RESULT_BACKEND = 'redis://hope_redis_1/0'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
