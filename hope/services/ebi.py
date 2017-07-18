@@ -5,7 +5,6 @@ from time import sleep, time  # from style required to aid mocking
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
-from hope.trottle import trottle_calls
 
 from hope.settings import (EMBOSS_NEEDLE_JOB_TIMEOUT,
                            EMBOSS_NEEDLE_HTTP_TIMEOUT,

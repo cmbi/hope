@@ -4,6 +4,8 @@
 # - celery-beat
 # - celery-blast
 # - celery-features
+# - celery-interpro
+# - celery-pisa
 # - celerey-media
 # - data (data volume container for shared data)
 
@@ -20,6 +22,8 @@ services:
       - celery-beat
       - celery-blast
       - celery-features
+      - celery-interpro
+      - celery-pisa
       - celery-media
     command: gunicorn -k gevent -b 0.0.0.0:5000 hope.application:app
     ports:
@@ -86,6 +90,42 @@ services:
         - data
     environment:
       - LOG_FILENAME=/var/log/hope/hope_celery_features.log
+    extends:
+      file: base.yml
+      service: prd
+  celery-interpro:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery worker -Ofair -Q hope_interpro -n hope_interpro.%n -c 30
+    volumes:
+      - /var/log/hope:/var/log/hope
+    volumes_from:
+        - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_interpro.log
+    extends:
+      file: base.yml
+      service: prd
+  celery-pisa:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+      - mongo
+    command: celery -A hope.application:celery worker -Ofair -Q hope_pisa -n hope_pisa.%n -c 50
+    volumes:
+      - /var/log/hope:/var/log/hope
+    volumes_from:
+        - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_pisa.log
     extends:
       file: base.yml
       service: prd
