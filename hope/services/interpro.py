@@ -5,7 +5,6 @@ import xml.etree.ElementTree as ET
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
-from hope.trottle import trottle_calls
 
 from hope.settings import (INTERPRO_JOB_TIMEOUT,
                            INTERPRO_HTTP_TIMEOUT,
