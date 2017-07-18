@@ -348,7 +348,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features',
+@celery_app.task(queue='hope_pisa',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
 def get_pisa_features(pdb_blast_hit, report_id):
@@ -377,7 +377,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_features')
+@celery_app.task(queue='hope_interpro')
 def get_interpro_features(report_id, sequence):
     _log.info("Getting interpro features")
 
