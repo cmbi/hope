@@ -25,7 +25,7 @@ class AminoAcid(object):
     def make_from_code(code):
         matches = [aa for aa in _AMINO_ACIDS if aa.code == code.upper()]
         if len(matches) == 0:
-            _log.warn("'{}' is not an amino acid".format(code))
+            _log.debug("'{}' is not an amino acid".format(code))
             return AminoAcid.OTHER
         assert len(matches) == 1
         return matches[0]

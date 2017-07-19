@@ -86,7 +86,7 @@ class Storage(object):
         if self.uri is None or self._db_name is None:
             raise Exception("Storage hasn't been configured")
 
-        _log.info("Connecting to '{}'".format(self.uri))
+        _log.debug("Connecting to '{}'".format(self.uri))
         self._client = MongoClient(self._uri)
         assert self._client is not None
         self._db = self._client[self._db_name]
@@ -105,7 +105,7 @@ class Storage(object):
         if len(documents) == 0:
             raise ValueError("Document list is empty. Nothing to insert.")
 
-        _log.info("Inserting {} documents into '{}'".format(len(documents),
+        _log.debug("Inserting {} documents into '{}'".format(len(documents),
                                                             collection))
         return self._db[collection].insert(documents)
 
@@ -113,21 +113,21 @@ class Storage(object):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.info("Updating document in '{}'".format(collection))
+        _log.debug("Updating document in '{}'".format(collection))
         return self._db[collection].update(selector, options)
 
     def remove(self, collection, spec_or_id=None):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.info("Removing documents from '{}'".format(collection))
+        _log.debug("Removing documents from '{}'".format(collection))
         return self._db[collection].remove(spec_or_id)
 
     def aggregate(self, collection, stages):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.info("Aggregating documents in '{}'".format(collection))
+        _log.debug("Aggregating documents in '{}'".format(collection))
         cursor = self._db[collection].aggregate(stages)
         return [d for d in cursor]
 
@@ -135,7 +135,7 @@ class Storage(object):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.info("Querying documents in '{}'".format(collection))
+        _log.debug("Querying documents in '{}'".format(collection))
         cursor = self._db[collection].find(selector)
         return [d for d in cursor]
 
@@ -143,7 +143,7 @@ class Storage(object):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.info("Querying single document in '{}'".format(collection))
+        _log.debug("Querying single document in '{}'".format(collection))
         return self._db[collection].find_one(selector)
 
 
