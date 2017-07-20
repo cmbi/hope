@@ -6,7 +6,8 @@ from flask import Blueprint, render_template, request
 from flask.json import jsonify
 from bson.objectid import ObjectId
 
-from hope.controllers.report import create_report, get_status
+from hope.controllers.report import (create_report, get_status,
+                                     get_overal_status)
 from hope.frontend.dashboard.forms import InputForm
 from hope.storage import storage
 
@@ -61,9 +62,31 @@ def status(report_id):
     return jsonify({'statuses': statuses})
 
 
+@bp.route('/statistics/', methods=['GET'])
+def statistics():
+    """
+    Get the statistics for the total number of jobs in HOPE.
+
+    :return: the number of PENDING, STARTED, SUCCESS, FAILURE and total number of jobs
+    """
+    reports = storage.find('reports', {})
+
+    statistics = {'total': len(reports)}
+
+    for report in reports:
+        statuses = get_status(report)
+        status = get_overal_status(statuses)
+
+        if status not in statistics:
+            statistics[status] = 0
+        statistics[status] += 1
+
+    return jsonify({'statistics': statistics})
+
+
 @bp.route('/', methods=['GET'])
 def api_doc():
-    fs = [create, status]
+    fs = [create, status, statistics]
     docs = {}
     for f in fs:
         src = inspect.getsourcelines(f)

@@ -49,17 +49,7 @@ def reports():
         except Exception as e:
             flash(str(e), 'danger')
 
-    all_reports = storage.find('reports', qs)
-    count_by_status = {}
-    for report in all_reports:
-        statuses = get_status(report)
-        status = get_overal_status(statuses)
-
-        if status not in count_by_status:
-            count_by_status[status] = 0
-        count_by_status[status] += 1
-
-    total = len(all_reports)
+    total = len(storage.find('reports', qs))
     reports = storage.aggregate('reports',
             [{'$match': qs},
              {'$sort': {'created_on': -1}},
@@ -88,7 +78,7 @@ def reports():
 
     return render_template('admin/reports.html', reports=reports,
                            pagination=pagination, q=orig_q,
-                           count_by_status=count_by_status, total=total)
+                           total=total)
 
 
 @bp.route("/delete/<report_id>/", methods=['GET'])
