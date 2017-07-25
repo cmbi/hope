@@ -88,3 +88,6 @@ def test_compare_pdb():
 def test_has_allowed_method():
     fake_blast_hit = {'id': '5vai'}
     ok_(not _has_allowed_method(fake_blast_hit))
+
+    fake_blast_hit = {'id': '1crn'}
+    ok_(_has_allowed_method(fake_blast_hit))
