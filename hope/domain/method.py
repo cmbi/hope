@@ -195,17 +195,22 @@ def _has_allowed_method(blast_hit):
 
     # Get data for each hit from pdb
     try:
-        pdb_entry = mrs_search.call(
-            'GetEntry', 'pdb', blast_hit['id'])
+        pdbfinder_entry = mrs_search.call(
+            'GetEntry', 'pdbfinder', blast_hit['id'])
 
         method = ''
-        for line in pdb_entry.split('\n'):
-            if line.startswith('EXPDTA'):
-                method = line[6:].strip()
-                break
+        for line in pdbfinder_entry.split('\n'):
+            if ':' in line:
+                i = line.find(':')
+                key = line[:i].strip()
+                value = line[i + 1:].strip()
+
+                if key == 'Exp-Method':
+                    method = value
+                    break
 
         return len(method) > 0 and \
-               method not in ['ELECTRON MICROSCOPY']
+               method not in ['OTHER']
     except Exception as e:
         if "does not exist in databank pdb" in str(e):
             return False
