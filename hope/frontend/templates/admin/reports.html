@@ -90,14 +90,10 @@
   </table>
 
   <div class="panel-footer">
-    <ul id="job-statistics" class="pagination">
-      {% for status in count_by_status %}
-        <li><span>{{ status }} : {{ count_by_status[status] }}
-                {% if total > 0 %}
-                  ({{ (100.0 * count_by_status[status] / total)|round(1) }}%)
-                {% endif %}</span></li>
-      {% endfor %}
-    </ul>
+    <div>
+      <ul id="job-statistics" class="pagination">
+      </ul>
+    </div>
     {{ pagination.links }}
   </div>
 </div>
@@ -112,6 +108,26 @@
         var dts = $(this).text().trim();
         $(this).text(moment(dts).calendar());
       });
+    });
+  </script>
+  <script>
+    // Place statistics on the page:
+    $.get("{{ url_for('api.statistics') }}", function(data) {
+      $("#job-statistics").empty();
+      for (var status_name in data.statistics) {
+        if (status_name == "total")
+          continue;
+
+        var tag = "<li><span>" + status_name + " : " +
+                  data.statistics[status_name];
+
+        if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
+          tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
+
+        tag += "</span></li>";
+
+        $("#job-statistics").append(tag);
+      }
     });
   </script>
 {% endblock %}
