@@ -196,7 +196,7 @@ def _has_allowed_method(blast_hit):
     # Get data for each hit from pdb
     try:
         pdbfinder_entry = mrs_search.call(
-            'GetEntry', 'pdbfinder', blast_hit['id'])
+            'GetEntry', 'PDBFINDER', blast_hit['id'])
 
         method = ''
         for line in pdbfinder_entry.split('\n'):
@@ -212,7 +212,7 @@ def _has_allowed_method(blast_hit):
         return len(method) > 0 and \
                method not in ['OTHER']
     except Exception as e:
-        if "does not exist in databank pdb" in str(e):
+        if "does not exist in databank PDBFINDER" in str(e):
             return False
         else:
             raise
