@@ -18,6 +18,7 @@ def parse_sequence_from_fasta(fasta):
 
 
 def get_current_pdb_ids():
+    print("Getting current pdb ids")
     r = requests.get('http://www.rcsb.org/pdb/rest/getCurrent')
     r.raise_for_status()
 
@@ -28,13 +29,16 @@ def get_current_pdb_ids():
 
 
 def pdb_id_to_sequence(pdb_id):
-    url = 'http://www.rcsb.org/pdb/files/fasta.txt?structureIdList={}'.format(pdb_id)
+    print("Converting pdb_id to sequence")
+    #url = 'http://www.rcsb.org/pdb/files/fasta.txt?structureIdList={}'.format(pdb_id)
+    url = 'https://www.rcsb.org/pdb/download/downloadFastaFiles.do?structureIdList={}&compressionType=uncompressed'.format(pdb_id)
     r = requests.get(url)
     r.raise_for_status()
     return parse_sequence_from_fasta(r.text)
 
 
 def gen_random_mutation(sequence):
+    print("Generating random mutation")
     position = random.randint(1, len(sequence))
     wildtype = sequence[position - 1]
     mutant = wildtype
@@ -87,9 +91,11 @@ if __name__ == "__main__":
             try:
                 sequence = pdb_id_to_sequence(pdb_id)
             except:
+                print("Error converting pdb_id to sequence. Skipping")
                 continue
 
             # Start a HOPE job
+            print(args.mutations)
             for i in range(args.mutations):
                 position, mutant = gen_random_mutation(sequence)
                 print("{} - {}{} : ".format(pdb_id, position, mutant), end='')
