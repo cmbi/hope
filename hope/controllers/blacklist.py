@@ -16,5 +16,6 @@ def blacklist_has_entry(path, entry_id):
 def blacklist_add_entry(path, entry_id):
     _log.debug("blacklisting %s to %s" % (entry_id, path))
 
-    with open(path, 'a') as f:
-        f.write('%s\n' % entry_id)
+    if not blacklist_has_entry(path, entry_id):
+        with open(path, 'a') as f:
+            f.write('%s\n' % entry_id)
