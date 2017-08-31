@@ -3,8 +3,12 @@ import math
 import re
 from functools import partial, reduce
 
+from flask import current_app as app
+
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
+from hope.controllers.blacklist import blacklist_has_entry
+
 
 
 __all__ = ['is_swissprot_good_enough',
@@ -31,6 +35,8 @@ def select_best_pdb(blast_hits, position):
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
             filter(_has_sufficient_length, filtered_hits))
+    filtered_hits = list(
+            filter(_not_in_blacklist, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -472,3 +478,7 @@ def calc_required_modeling_percentage(hit):
         return 480 * pow(aligned, -0.32 * (1 + pow(math.e, -aligned / 1000)))
     else:
         return 19.5
+
+
+def _not_in_blacklist(blast_hit):
+    return not blacklist_has_entry(app.config['PDBID_BLACKLIST_FILE'], blast_hit['id'])

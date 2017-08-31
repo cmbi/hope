@@ -9,6 +9,7 @@ from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.services.helpers.cache import cache_manager as cm
 from hope.storage import storage
+from hope.services.types import ServiceError
 
 
 def setup():
@@ -108,3 +109,42 @@ def test_blast_no_calpha_only():
 "TYHCKNSIAYMDQASGNVKKALKLMGSNEGEFKAEGNSKFTYTVLEDGCTKHTGEWSKTVFEYRTRKAVRLP" +
 "IVDIAPYDIGGPDQEFGVDVGPVCF", 1000)
     ok_(result is None or result['id'].lower() != '3hqv')
+
+
+@with_setup(setup, teardown)
+@patch('hope.tasks.blacklist_add_entry')
+@patch('hope.storage.storage.find_one')
+@patch('hope.storage.storage.update')
+@patch('bson.objectid.ObjectId.__init__')
+def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
+
+    def fake_init(self):
+        pass
+    mock_objectid.side_effect = fake_init
+
+    def fake_update(a1, a2, a3):
+        pass
+    mock_update.side_effect = fake_update
+
+    mock_find_one.return_value = {'sequence': "MEAARPSGSWNGALCRLLLLTLAILI" +
+"FASDACKNVTLHVPSKLDAEKLVGRVNLKECFTAANLIHSSDPDFQILEDGSVYTTNTILLSSEKRSFTILL" +
+"SNTEN" +
+"QEKKKIFVFLEHQTKVLKKRHTKEKVLRRAKRRWAPIPCSMLENSLGPFPLFLQQVQSDTAQNYTIYYSIRG" +
+"PGVDQEPRNLFYVERDTGNLYCTRPVDREQYESFEIIAFATTPDGYTPELPLPLIIKIEDENDNYPIFTEET" +
+"YTFTIFENCRVGTTVGQVCATDKDEPDTMHTRLKYSIIGQVPPSPTLFSMHPTTGVITTTSSQLDRELIDKY" +
+"QLKIKVQDMDGQYFGLQTTSTCIINIDDVNDHLPTFTRTSYVTSVEENTVDVEILRVTVEDKDLVNTANWRA" +
+"NYTILKGNENGNFKIVTDAKTNEGVLCVVKPLNYEEKQQMILQIGVVNEAPFSREASPRSAMSTATVTVNVE" +
+"DQDEGPECNPPIQTVRMKENAEVGTTSNGYKAYDPETRSSSGIRYKKLTDPTGWVTIDENTGSIKVFRSLDR" +
+"EAETIKNGIYNITVLASDQGGRTCTGTLGIILQDVNDNSPFIPKKTVIICKPTMSSAEIVAVDPDEPIHGPP" +
+"FDFSLESSTSEVQRMWRLKAINDTAARLSYQNDPPFGSYVVPITVRDRLGMSSVTSLDVTLCDCITENDCTH" +
+"RVDPRIGGGGVQLGKWAILAILLGIALLFCILFTLVCGASGTSKQPKVIPDDLAQQNLIVSNTEAPGDDKVY" +
+"SANGFTTQTVGASAQGVCGTVGSGIKNGGQETIEMVKGGHQTSESCRGAGHHHTLDSCRGGHTEVDNCRYTY" +
+"SEWHSFTQPRLGEKVYLCNQDENHKHAQDYVLTYNYEGRGSVAGSVGCCSERQEEDGLEFLDNLEPKFRTLA" +
+"EACMKR"}
+
+    try:
+        t.create_stills(('5ERP', 'A'), 'fake-id', 268, 'A')
+    except ServiceError:
+        pass
+
+    ok_(mock_add.called)
