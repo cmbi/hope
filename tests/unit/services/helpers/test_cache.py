@@ -16,23 +16,22 @@ def teardown():
 
 
 @with_setup(setup, teardown)
-def test_delete():
+def test_cache():
 
     @cm.cache('redis')
     def get_time():
         return time()
 
     t1 = get_time()
-    print(t1)
+
+    sleep(1)
 
     t2 = get_time()
-    print(t2)
 
     eq_(t2, t1)
 
     cm.delete('redis', get_time)
 
     t3 = get_time()
-    print(t3)
 
     ok_(t3 > t1)
