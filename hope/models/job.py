@@ -182,10 +182,10 @@ class JobFactory(object):
         failed_movies = False
         for status in statuses:
             if status['name'].lower() == 'create_stills' and \
-                    status['status'] == 'FAILURE':
+                    status['status'] in ['FAILURE', 'REVOKED']:
                 failed_stills = True
             if status['name'].lower() == 'create_movies' and \
-                    status['status'] == 'FAILURE':
+                    status['status'] in ['FAILURE', 'REVOKED']:
                 failed_movies = True
 
         if not failed_stills:

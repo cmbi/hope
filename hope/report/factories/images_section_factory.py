@@ -16,9 +16,13 @@ class ImagesSectionFactory(object):
 
         if images or movies:
             section.add(carousel)
-        else:
+        elif self._job.get_structure() is None:
             p = Paragraph()
             p.add(String("Due to a lack of structural information, HOPE cannot generate pictures."))
+            section.add(p)
+        else:
+            p = Paragraph()
+            p.add(String("Error generating pictures."))
             section.add(p)
 
         if images:
