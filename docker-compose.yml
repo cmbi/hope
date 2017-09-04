@@ -153,8 +153,12 @@ services:
       - /var/local/hope
   mongo:
     image: mongo
+    volumes:
+      - '/srv/hope/mongo:/data/db'
   redis:
     image: redis
+    volumes:
+      - '/srv/hope/redis:/data'
   rabbitmq:
     image: rabbitmq:3-management
     ports:
