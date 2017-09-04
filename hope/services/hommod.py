@@ -69,7 +69,8 @@ class ModelingService(object):
                     break
                 elif status in ['FAILURE', 'REVOKED']:
                     msg = json.loads(r.text)['message']
-                    _log.error("Model job failed:\n{}".format(msg))
+                    _log.error("Model job failed for sequence {}, position {} species {} and template {}:\n{}"
+                               .format(user_sequence, user_position, species_id, template_id, msg))
                     raise ServiceError(msg)
                 else:
                     time.sleep(10)
@@ -93,7 +94,7 @@ class ModelingService(object):
         r = requests.get(url, stream=True)
         r.raise_for_status()
         if r.status_code == 404:
-            _log.error("Model file not found")
+            _log.error("Model file not found for url {}".format(url))
             return
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=1024):
@@ -110,7 +111,7 @@ class ModelingService(object):
             _log.info("Parsing metadata")
             metadata = json.loads(r.text)
         except ValueError:
-            _log.error("Error parsing metadata")
+            _log.error("Error parsing metadata for job with id {}".format(job_id))
             return
         return metadata
 

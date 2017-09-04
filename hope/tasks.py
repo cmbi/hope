@@ -118,7 +118,8 @@ def blast_pdb(report_id, user_sequence, user_position):
         if "does not exist in databank pdbfinder2" in str(e):
             _log.warn(str(e))
             return None
-        _log.error(str(e))
+        _log.error("An exception occurred while pdb blasting for report {}:\n{}"
+                   .format(report_id, str(e)))
         raise
 
     if 'hits' not in results:

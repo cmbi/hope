@@ -41,7 +41,8 @@ def is_structure_unstable(pdb_id):
                 result = _is_unstable(yasara_result)
         except ValueError as e:
             # json.load raises a ValueError when no JSON object can be decoded
-            _log.error(str(e))
+            _log.error("an exception occurred while running the disorder script on pdb entry {}:\n{}"
+                       .format(pdb_id, str(e)))
         finally:
             if os.path.exists(json_path):
                 try:
