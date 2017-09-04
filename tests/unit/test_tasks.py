@@ -42,7 +42,7 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
         ],
     }
     mock_select_best_pdb.return_value = None
-    position = 10
+    position = 8
     result = blast_pdb('fake-id', 'fake-seq', position)
     eq_(result, None)
 
@@ -219,7 +219,7 @@ def test_blast_swissprot_uniprot_best_is_none(mock_select_best_uniprot,
     }
     mock_select_best_swissprot.return_value = None
     mock_select_best_uniprot.return_value = None
-    position = 10
+    position = 8
     result = blast_swissprot_uniprot('fake-id', 'fake-seq', position)
     eq_(result, None)
 
@@ -241,7 +241,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
     get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
     mock_whatif_sp.get_sequence.assert_called_with('2RHW', 'A')
-    mock_hssp_fp.get_features.assert_called_with('pdb_id', '2RHW')
+    mock_hssp_fp.get_features.assert_called_with('pdb_id', 'hssp_stockholm', '2RHW')
 
     mock_whatif_sp.reset_mock()
     mock_hssp_fp.reset_mock()
@@ -249,7 +249,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
     get_hssp_features(('fake-whatif-id', 'yasara'), 'fake-report-id')
 
     mock_whatif_sp.get_sequence.assert_called_with('fake-whatif-id')
-    mock_hssp_fp.get_features.assert_called_with('sequence', 'fake-sequence')
+    mock_hssp_fp.get_features.assert_called_with('sequence', 'hg_hssp', 'fake-sequence')
 
 
 @patch('hope.tasks.align_features')

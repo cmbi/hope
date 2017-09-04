@@ -9,28 +9,33 @@ _log = logging.getLogger(__name__)
 
 class KmadFeatureProvider(object):
     @staticmethod
-    def get_features(sequence, position, mutation):
+    def get_features(input_sequence, input_position, input_mutation):
+
+        if input_position < 1 or input_position > len(input_sequence):
+            raise ValueError("position {} is out of range 1-{}"
+                             .format(input_position, len(input_sequence)))
+
         _log.info("Getting features for sequence {} on position {}".format(
-            sequence, position))
-        assert all([sequence, position, mutation])
+            input_sequence, input_position))
+        assert all([input_sequence, input_position, input_mutation])
 
         features = []
         features.extend(KmadFeatureProvider._get_ptms(
-            sequence, position, mutation))
+            input_sequence, input_position, input_mutation))
         features.extend(KmadFeatureProvider._get_motifs(
-            sequence, position, mutation))
-        features.extend(KmadFeatureProvider._get_disorder_features(sequence))
+            input_sequence, input_position, input_mutation))
+        features.extend(KmadFeatureProvider._get_disorder_features(input_sequence))
 
         _log.info("Got {} features from KMAD".format(len(features)))
         return features
 
     @staticmethod
-    def _get_disorder_features(sequence):
-        _log.info("Getting disorder features for sequence {}".format(sequence))
-        assert sequence is not None
+    def _get_disorder_features(input_sequence):
+        _log.info("Getting disorder features for sequence {}".format(input_sequence))
+        assert input_sequence is not None
 
         features = []
-        prediction = KmadFeatureProvider._get_disorder_prediction(sequence)
+        prediction = KmadFeatureProvider._get_disorder_prediction(input_sequence)
         for i, res in enumerate(prediction):
             #  0 means the ith residue is structured
             if res != 0:
@@ -45,20 +50,20 @@ class KmadFeatureProvider(object):
         return features
 
     @staticmethod
-    def _get_disorder_prediction(sequence):
-        prediction = KmadFeatureProvider._get_d2p2_prediction(sequence)
+    def _get_disorder_prediction(input_sequence):
+        prediction = KmadFeatureProvider._get_d2p2_prediction(input_sequence)
         if prediction:
             _log.info("Got disorder prediction from D2P2")
             return prediction
         else:
             _log.info("Getting disorder prediction from other methods")
-            prediction = KmadFeatureProvider._get_consensus_prediction(sequence)
+            prediction = KmadFeatureProvider._get_consensus_prediction(input_sequence)
             return prediction
 
     @staticmethod
-    def _get_d2p2_prediction(sequence):
+    def _get_d2p2_prediction(input_sequence):
         data = {
-            'seq_data': sequence,
+            'seq_data': input_sequence,
             'prediction_methods': 'd2p2'
         }
         result = kmad.create('predict', data)
@@ -69,22 +74,22 @@ class KmadFeatureProvider(object):
             return None
 
     @staticmethod
-    def _get_consensus_prediction(sequence):
+    def _get_consensus_prediction(input_sequence):
         prediction_methods = ['iupred', 'psipred']
         data = {
-            'seq_data': sequence,
+            'seq_data': input_sequence,
             'prediction_methods': ' '.join(prediction_methods)
         }
         prediction = kmad.create('predict', data)['prediction']
         return prediction['consensus']
 
     @staticmethod
-    def _get_motifs(sequence, position, mutation):
+    def _get_motifs(input_sequence, input_position, input_mutation):
         _log.info("Getting motifs")
         data = {
-            'seq_data': sequence,
-            'position': position,
-            'mutant_aa': mutation
+            'seq_data': input_sequence,
+            'position': input_position,
+            'mutant_aa': input_mutation
         }
         residue = kmad.create('motifs', data)
 
@@ -104,12 +109,12 @@ class KmadFeatureProvider(object):
         return features
 
     @staticmethod
-    def _get_ptms(sequence, position, mutation):
+    def _get_ptms(input_sequence, input_position, input_mutation):
         _log.info("Getting PTMs")
         data = {
-            'seq_data': sequence,
-            'position': position,
-            'mutant_aa': mutation
+            'seq_data': input_sequence,
+            'position': input_position,
+            'mutant_aa': input_mutation
         }
         residues = kmad.create('ptms', data)['residues']
 

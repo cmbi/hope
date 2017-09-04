@@ -92,7 +92,7 @@ class HsspFeatureProvider(object):
 
     @staticmethod
     def _make_var_feature(num_aligned, match):
-        position = int(match.group(1))
+        hssp_position = int(match.group(1))
         nocc = float(match.group(9))
         score = float(match.group(10))
 
@@ -100,14 +100,14 @@ class HsspFeatureProvider(object):
         # counted in nocc but not in nalign.
         reliability = nocc / (num_aligned + 1)
 
-        feature = make_point_feature('VARIABILITY_HSSP', 'hssp', position)
+        feature = make_point_feature('VARIABILITY_HSSP', 'hssp', hssp_position)
         feature['note'] = str(reliability)
         feature['score'] = score
 
         return feature
 
     @staticmethod
-    def _make_profile_features(num_aligned, match, position):
+    def _make_profile_features(num_aligned, match, hssp_position):
         features = []
 
         # Retrieve the number of sequences used for the position
@@ -133,7 +133,7 @@ class HsspFeatureProvider(object):
             mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
 
             # Create a new feature
-            feature = make_point_feature('PROFILE_HSSP', 'hssp', position)
+            feature = make_point_feature('PROFILE_HSSP', 'hssp', hssp_position)
             feature['note'] = str(reliability)
             feature['score'] = score
             feature['mutant'] = mutant

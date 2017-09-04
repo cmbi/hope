@@ -7,8 +7,14 @@ _log = logging.getLogger(__name__)
 
 def blacklist_has_entry(path, entry_id):
     if os.path.isfile(path):
+        _log.debug("path \'%s\' exists" % path)
+
         with open(path, 'r') as f:
-            return entry_id in f.read().split()
+            ids = f.read().split()
+
+            _log.debug("path \'%s\' contains %i ids" % (path, len(ids)))
+
+            return entry_id in ids
 
     return False
 

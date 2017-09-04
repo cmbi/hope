@@ -34,7 +34,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_active_site(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -48,7 +48,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_transmembrane_domains(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -104,7 +104,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_intramembrane_domains(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -128,7 +128,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_domains(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -145,7 +145,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_motifs(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -157,7 +157,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_regions(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -169,7 +169,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_zinc_fingers(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -180,7 +180,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_signal_peptides(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -194,7 +194,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_transit_peptides(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -206,7 +206,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_repeats(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -219,7 +219,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_topological_domains(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -233,7 +233,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_proline_effect(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -299,7 +299,7 @@ class StructureSectionFactory(object):
         return section
 
     def _process_secondary_structure(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 

@@ -15,16 +15,16 @@ _log = logging.getLogger(__name__)
 
 
 class Job(object):
-    def __init__(self, sequence, position, mutant):
-        if position < 1 or position > len(sequence) + 1:
+    def __init__(self, user_sequence, user_position, mutant):
+        if user_position < 1 or user_position > len(user_sequence) + 1:
             raise ValueError("Position {} outside sequence range 1-{}".format(
-                position, len(sequence) + 1))
+                user_position, len(user_sequence) + 1))
 
         self._sequences = {}
-        self._sequences['user'] = Sequence(None, 'user', sequence)
-        self._position = position
+        self._sequences['user'] = Sequence(None, 'user', user_sequence)
+        self._user_position = user_position
         self._mutant = AminoAcid.make_from_letter(mutant)
-        self._wildtype = AminoAcid.make_from_letter(sequence[position - 1])
+        self._wildtype = AminoAcid.make_from_letter(user_sequence[user_position - 1])
         self._blast_hits = {'swissprot': None}
         self._stills = []
         self._movies = []
@@ -40,8 +40,8 @@ class Job(object):
         return self._mutant
 
     @property
-    def position(self):
-        return self._position
+    def user_position(self):
+        return self._user_position
 
     def set_structure(self, structure):
         self._structure = structure
@@ -55,18 +55,18 @@ class Job(object):
     def get_model(self):
         return self._model
 
-    def get_residue(self, position):
-        sequence = self._sequences['user'].residues
+    def get_residue(self, user_position):
+        user_sequence = self._sequences['user'].residues
 
-        if position < 1 or position > len(sequence):
+        if user_position < 1 or user_position > len(user_sequence):
             msg = "Position must be between 1 and {}; got {}"
-            raise ValueError(msg.format(len(sequence), position))
-        amino_acid = AminoAcid.make_from_letter(sequence[position - 1])
-        return Residue(amino_acid, position)
+            raise ValueError(msg.format(len(user_sequence), user_position))
+        amino_acid = AminoAcid.make_from_letter(user_sequence[user_position - 1])
+        return Residue(amino_acid, user_position)
 
-    def find_features(self, position, feature_type):
+    def find_features(self, user_position, feature_type):
         assert 'user' in list(self._sequences.keys())
-        return self._sequences['user'].find_features(position, feature_type)
+        return self._sequences['user'].find_features(user_position, feature_type)
 
     def set_blast_hit(self, databank, blast_hit):
         if databank not in list(self._blast_hits.keys()):
@@ -156,10 +156,15 @@ class Job(object):
 
 class JobFactory(object):
     @staticmethod
-    def make_job(report, sequence, position, mutant, structure, model,
+    def make_job(report, user_sequence, user_position, mutant, structure, model,
                  blast_su, statuses):
+
+        if user_position < 1 or user_position > len(user_sequence):
+            raise ValueError("Position {} out of sequence range 1-{}"
+                             .format(user_position, len(user_sequence)))
+
         # Create job
-        job = Job(sequence, position, mutant)
+        job = Job(user_sequence, user_position, mutant)
 
         # Add features
         user_sequence = report.get_sequence('user')

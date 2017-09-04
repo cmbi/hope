@@ -11,7 +11,7 @@ class ConservationSectionFactory(object):
     def make_section(self):
         section = Section('Conservation')
 
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -111,7 +111,7 @@ class ConservationSectionFactory(object):
         return None
 
     def _near_conserved_pos(self, min_conservation):
-        pos = self._job.position
+        pos = self._job.user_position
 
         hssp_profs_l = []
         if pos > 1:

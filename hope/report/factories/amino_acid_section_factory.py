@@ -11,7 +11,7 @@ class AminoAcidSectionFactory(object):
 
         wld = self._job.wildtype
         mut = self._job.mutant
-        pos = self._job.position
+        pos = self._job.user_position
 
         p1 = Paragraph()
         p1.add(Text('amino_acid', 'info', wld.name, mut.name, pos))

@@ -22,7 +22,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_metal_contacts(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
 
         metals = self._job.find_features(pos, 'METAL')
         metals.extend(self._job.find_features(pos, 'CA_BIND'))
@@ -95,7 +95,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_disulfide_bridges(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -132,7 +132,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_ligand_contacts(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -163,7 +163,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_dna_interactions(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -201,7 +201,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_nucleotide_interactions(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -225,7 +225,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_hydrogen_bonds(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -260,7 +260,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_bindings_sites(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -288,7 +288,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_cross_links(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
 
         crosslinks = self._job.find_features(pos, 'CROSSLINK')
         if crosslinks:
@@ -296,7 +296,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_salt_bridges(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -329,7 +329,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_lipid_contacts(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
 
         # XXX: Using first feature. See Issue #80
         lipids = self._job.find_features(pos, 'LIPID')
@@ -338,7 +338,7 @@ class ContactsSectionFactory(object):
         return section
 
     def _process_multimer_contacts(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 

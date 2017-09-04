@@ -11,28 +11,33 @@ from hope.domain.fasta import parse_sequence
 _log = logging.getLogger(__name__)
 
 
-def create_report(sequence, position, mutant):
+def create_report(user_sequence, user_position, mutant):
     # Validate mutant
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant")
 
-    if sequence.startswith('>'):
-        sequence = parse_sequence(sequence)
+    # Validate position
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} out of range 1-{}"
+                         .format(user_position, user_sequence))
+
+    if user_sequence.startswith('>'):
+        user_sequence = parse_sequence(user_sequence)
 
     # Remove whitespace from the sequence
-    sequence = re.sub(r'\s', '', sequence)
+    user_sequence = re.sub(r'\s', '', user_sequence)
 
     # Make sure it's uppercase
-    sequence = sequence.upper()
+    user_sequence = user_sequence.upper()
 
-    if sequence[position - 1] == mutant:
+    if user_sequence[user_position - 1] == mutant:
         raise ValueError("Wildtype and mutant must differ")
 
     # If an existing report exists that isn't older than 30 days, redirect
     # to its progress page; otherwise, start a new job.
     report = storage.find_one('reports', {
-        'sequence': sequence,
-        'position': position,
+        'sequence': user_sequence,
+        'position': user_position,
         'mutant': mutant,
         'created_on': {
             '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
@@ -47,7 +52,7 @@ def create_report(sequence, position, mutant):
             recreate_report(report)
         report_id = report['_id']
     else:
-        report_id = _create_report(sequence, position, mutant)
+        report_id = _create_report(user_sequence, user_position, mutant)
     return report_id
 
 
@@ -157,18 +162,18 @@ def recreate_report(report):
     storage.update('reports', {'_id': report_id},
                    {'$set': {'created_on': datetime.datetime.utcnow()}})
 
-    sequence = report['sequence']
-    position = report['position']
+    user_sequence = report['sequence']
+    user_position = report['position']
     mutation = report['mutant']
 
     _log.info(("Recreating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
-                  sequence[:20] + "...", mutation,
-                  sequence[position-1:position], position))
+                  user_sequence[:20] + "...", mutation,
+                  user_sequence[user_position - 1: user_position], user_position))
 
     _log.info("Report id is '{}'".format(report_id))
 
-    workflow = _get_workflow(report_id, sequence, position, mutation)
+    workflow = _get_workflow(report_id, user_sequence, user_position, mutation)
     result = workflow.delay()
 
     # Update the workflow id in the report
@@ -180,22 +185,22 @@ def recreate_report(report):
     return report_id
 
 
-def _create_report(sequence, position, mutation):
+def _create_report(user_sequence_str, user_position, mutation):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
-                  sequence[:20] + "...", mutation,
-                  sequence[position-1:position], position))
+                  user_sequence_str[:20] + "...", mutation,
+                  user_sequence_str[user_position - 1: user_position], user_position))
 
     # Add the user sequence to the database and create a new report instance.
-    report_id = storage.insert('reports', make_report(sequence, position,
+    report_id = storage.insert('reports', make_report(user_sequence_str, user_position,
                                                       mutation))
-    user_sequence = make_sequence(None, sequence, 'user')
+    user_sequence = make_sequence(None, user_sequence_str, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)
 
     _log.info("Report id is '{}'".format(report_id))
 
-    workflow = _get_workflow(report_id, sequence, position, mutation)
+    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation)
     result = workflow.delay()
 
     # Add the workflow id to the report
@@ -207,7 +212,7 @@ def _create_report(sequence, position, mutation):
     return report_id
 
 
-def _get_workflow(report_id, sequence, position, mutation):
+def _get_workflow(report_id, user_sequence, user_position, mutation):
     # Create the workflow to run tasks asyncronously.
     #
     # XXX: celery canvas is broken. The status of the workflow is always
@@ -222,29 +227,29 @@ def _get_workflow(report_id, sequence, position, mutation):
     from hope import tasks
     workflow = group(
         chord(
-            tasks.blast_pdb.s(report_id, sequence, position),
+            tasks.blast_pdb.s(report_id, user_sequence, user_position),
             group(
                 chord(
-                    tasks.get_structure_features.s(report_id, sequence,
-                                                   position),
+                    tasks.get_structure_features.s(report_id, user_sequence,
+                                                   user_position),
                     group(
                         tasks.get_hssp_features.s(report_id),
-                        tasks.create_stills.s(report_id, position, mutation),
-                        tasks.create_movies.s(report_id, position, mutation)
+                        tasks.create_stills.s(report_id, user_position, mutation),
+                        tasks.create_movies.s(report_id, user_position, mutation)
                     )
                 ),
                 tasks.get_pisa_features.s(report_id)
             )
         ),
         chord(
-            tasks.blast_swissprot_uniprot.s(report_id, sequence, position),
+            tasks.blast_swissprot_uniprot.s(report_id, user_sequence, user_position),
             group(
                 tasks.get_esp_features.s(report_id),
                 tasks.get_uniprot_features.s(report_id),
                 tasks.get_reprof_features.s(report_id)
             )
         ),
-        tasks.get_interpro_features.s(report_id, sequence),
-        tasks.get_kmad_features.s(report_id, sequence, position, mutation)
+        tasks.get_interpro_features.s(report_id, user_sequence),
+        tasks.get_kmad_features.s(report_id, user_sequence, user_position, mutation)
     )
     return workflow

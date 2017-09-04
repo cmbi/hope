@@ -98,18 +98,22 @@ def setup_logging_handler(*args, **kwargs):
 
 
 @celery_app.task(queue='hope_blast')
-def blast_pdb(report_id, sequence, position):
+def blast_pdb(report_id, user_sequence, user_position):
     """
     Blast the pdbfinder2 with the given sequence and choose the the best hit from the
     results.
 
-    :param sequence: The protein sequence to blast;
-    :param position: The position within sequence of the mutation;
+    :param user_sequence: The protein sequence to blast;
+    :param user_position: The position within sequence of the mutation;
     :return: A single blast hit that has been chosen as the best.
     """
+
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     _log.info("Blasting PDB")
     try:
-        results = mrs_blast.blast(sequence, "pdbfinder2")
+        results = mrs_blast.blast(user_sequence, "pdbfinder2")
     except Exception as e:
         if "does not exist in databank pdbfinder2" in str(e):
             _log.warn(str(e))
@@ -122,7 +126,7 @@ def blast_pdb(report_id, sequence, position):
 
     _log.info("Found {} hits in pdbfinder2".format(len(results['hits'])))
 
-    best_pdb = select_best_pdb(results['hits'], position)
+    best_pdb = select_best_pdb(results['hits'], user_position)
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
     if best_pdb is None:
         storage.update('reports', { '_id': report_id }, {
@@ -165,15 +169,19 @@ def blast_pdb(report_id, sequence, position):
 @celery_app.task(queue='hope_blast',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
-def blast_swissprot_uniprot(report_id, sequence, position):
+def blast_swissprot_uniprot(report_id, user_sequence, user_position):
+
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     _log.info("Blasting swissprot")
-    results = mrs_blast.blast(sequence, "sprot")
+    results = mrs_blast.blast(user_sequence, "sprot")
 
     if 'hits' not in results:
         return None
 
     _log.info("Found {} hits in swissprot".format(len(results)))
-    best_sprot = select_best_swissprot(results['hits'], position)
+    best_sprot = select_best_swissprot(results['hits'], user_position)
     _log.info("Best sprot is '{}'".format(best_sprot['id']
                                           if best_sprot else None))
 
@@ -183,9 +191,9 @@ def blast_swissprot_uniprot(report_id, sequence, position):
         best = best_sprot
     else:
         _log.info("Blasting uniprot")
-        results = mrs_blast.blast(sequence, "uniprot")
+        results = mrs_blast.blast(user_sequence, "uniprot")
         _log.info("Found {} hits in uniprot".format(len(results)))
-        best_uniprot = select_best_uniprot(results['hits'], position)
+        best_uniprot = select_best_uniprot(results['hits'], user_position)
         _log.info("Best uniprot is '{}'".format(best_uniprot['id']
                                                 if best_uniprot else None))
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
@@ -205,10 +213,14 @@ def blast_swissprot_uniprot(report_id, sequence, position):
 
 
 @celery_app.task(queue='hope_features')
-def get_kmad_features(report_id, sequence, position, mutation):
+def get_kmad_features(report_id, user_sequence, user_position, mutation):
+
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     _log.info("Getting KMAD features")
     # XXX: 232 (temporarily skip kmad features because it's failing a lot)
-    #features = KmadFeatureProvider.get_features(sequence, position, mutation)
+    #features = KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
     features = []
 
     _log.info("Obtained {} features from KMAD".format(len(features)))
@@ -222,7 +234,11 @@ def get_kmad_features(report_id, sequence, position, mutation):
 @celery_app.task(queue='hope_features',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
-def get_structure_features(pdb_blast_hit, report_id, sequence, position):
+def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_position):
+
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     _log.info("Getting structure features")
 
     # workaround celery bug
@@ -242,7 +258,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
         # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
         try:
-            model = modeler.from_sequence(sequence, position, template_id)
+            model = modeler.from_sequence(user_sequence, user_position, template_id)
         except ServiceError as e:
             storage.update('reports', { '_id': report_id }, {
                 '$set': { 'model.error': str(e) }
@@ -288,7 +304,7 @@ def get_structure_features(pdb_blast_hit, report_id, sequence, position):
 
     # Add features to database for source sequence
     Gateway.insert_features(features, source, report_id)
-    aligned_features = align_features(sequence, source_sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
     return ac_code, source
 
@@ -313,13 +329,13 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
         return
 
     # Get sequences
-    sequence = UserSequenceProvider.get_sequence(report_id)
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
     source_sequence = UniprotSequenceProvider.get_sequence(
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
-    aligned_features = align_features(sequence, source_sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
@@ -337,21 +353,21 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
-    features = ReprofFeatureProvider.get_features(sequence)
+    features = ReprofFeatureProvider.get_features(source_sequence)
     _log.info("Found {} features in reprof".format(len(features)))
     if len(features) == 0:
         return
 
     # Get sequences
-    sequence = UserSequenceProvider.get_sequence(report_id)
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
     source_sequence = UniprotSequenceProvider.get_sequence(
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
-    aligned_features = align_features(sequence, source_sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
@@ -375,20 +391,20 @@ def get_pisa_features(pdb_blast_hit, report_id):
         return
 
     # Get sequences
-    sequence = UserSequenceProvider.get_sequence(report_id)
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
     source_sequence = WhatifSequenceProvider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'pdb', report_id)
-    aligned_features = align_features(sequence, source_sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task(queue='hope_interpro')
-def get_interpro_features(report_id, sequence):
+def get_interpro_features(report_id, user_sequence):
     _log.info("Getting interpro features")
 
-    features = InterproFeatureProvider.get_features(sequence)
+    features = InterproFeatureProvider.get_features(user_sequence)
     _log.info("Found {} features in interpro".format(len(features)))
     if len(features) == 0:
         return
@@ -417,13 +433,13 @@ def get_esp_features(uniprot_blast_hit, report_id):
         return
 
     # Get sequences
-    sequence = UserSequenceProvider.get_sequence(report_id)
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
     source_sequence = UniprotSequenceProvider.get_sequence(
         uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
-    aligned_features = align_features(sequence, source_sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
@@ -451,20 +467,20 @@ def get_hssp_features(structure_model_data, report_id):
         assert structure is not None
         chain = structure['chain']
 
-        sequence = WhatifSequenceProvider.get_sequence(
+        source_sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)
         features = HsspFeatureProvider.get_features(
             'pdb_id', 'hssp_stockholm', structure_model_data[0])
     elif structure_model_data[1] == 'yasara':
-        sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+        source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         try:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
-                                                        sequence)
+                                                        source_sequence)
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
-                                                        sequence)
+                                                        source_sequence)
     else:
         assert False, "Unexpected source '{}'".format(structure_model_data[1])
 
@@ -477,14 +493,15 @@ def get_hssp_features(structure_model_data, report_id):
 
     # Add features to database for source sequence
     Gateway.insert_features(features, structure_model_data[1], report_id)
-    aligned_features = align_features(user_sequence, sequence, features)
+    aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
 @celery_app.task(queue='hope_media',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
-def create_stills(structure_model_data, report_id, position, mutant):
+def create_stills(structure_model_data, report_id, user_position, mutant):
+
     _log.info("Creating stills")
 
     assert len(mutant) == 1
@@ -512,9 +529,12 @@ def create_stills(structure_model_data, report_id, position, mutant):
                    {'$set': {'stills': expected_stills}})
 
     user_sequence = report['sequence']
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
-                                            position)
+                                            user_position)
 
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
@@ -541,7 +561,7 @@ def create_stills(structure_model_data, report_id, position, mutant):
 @celery_app.task(queue='hope_media',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
-def create_movies(structure_model_data, report_id, position, mutant):
+def create_movies(structure_model_data, report_id, user_position, mutant):
     _log.info("Creating movies")
 
     assert len(mutant) == 1
@@ -568,9 +588,12 @@ def create_movies(structure_model_data, report_id, position, mutant):
                               {'$set': {'movies': expected_movies}})
 
     user_sequence = report['sequence']
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
+
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
-                                            position)
+                                            user_position)
 
     if aligned_position is None:
         _log.info("Position not found in model/structure." +

@@ -8,10 +8,15 @@ __all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
 _log = logging.getLogger(__name__)
 
 
-def make_report(sequence, position, mutant):
+def make_report(user_sequence, user_position, mutant):
+
+    if user_position < 1 or user_position > len(user_sequence):
+        raise ValueError("position {} is out of range 1-{}"
+                         .format(user_position, len(user_sequence)))
+
     report = {
-        'sequence': sequence,
-        'position': position,
+        'sequence': user_sequence,
+        'position': user_position,
         'mutant': mutant,
         'structure': None,
         'model': None,
@@ -44,14 +49,14 @@ def make_sequence(accession_code, residues, source):
     }
 
 
-def make_point_feature(type_, source, position):
+def make_point_feature(type_, source, source_position):
     feature = _make_feature(type_, source)
     if feature is None:
         return None
-    assert position > 0
-    feature['position'] = position
+    assert source_position > 0
+    feature['position'] = source_position
 
-    _log.debug("Making point feature for '{}' at {}".format(type_, position))
+    _log.debug("Making point feature for '{}' at {}".format(type_, source_position))
 
     return feature
 

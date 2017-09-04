@@ -8,7 +8,7 @@ class ModificationsSectionFactory(object):
         section = Section("Modifications")
 
         mut = self._job.mutant
-        pos = self._job.position
+        pos = self._job.user_position
 
         ptms = self._job.find_features(pos, 'PTM')
         annotated_ptms = [f for f in ptms
