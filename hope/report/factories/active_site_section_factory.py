@@ -7,7 +7,7 @@ class ActiveSiteSectionFactory(object):
     def make_section(self):
         section = Section('Active Site')
 
-        pos = self._job.position
+        pos = self._job.user_position
 
         act_sites = self._job.find_features(pos, 'ACT_SITE')
         if act_sites:

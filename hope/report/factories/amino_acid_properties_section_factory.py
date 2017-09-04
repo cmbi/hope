@@ -18,7 +18,7 @@ class AminoAcidPropertiesSectionFactory(object):
         return section
 
     def _process_solvent_access(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 
@@ -114,7 +114,7 @@ class AminoAcidPropertiesSectionFactory(object):
         return section
 
     def _process_torsion_angles(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         wld = self._job.wildtype
         mut = self._job.mutant
 

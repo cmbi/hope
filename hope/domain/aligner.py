@@ -114,9 +114,9 @@ def align_features(user_sequence, source_sequence, source_features):
             # the alignment is above the threshold, updating the position based
             # on the alignment.
             _log.debug("Processing point feature: {}".format(feature['type_']))
-            pos = feature['position']
-            if pos in lt and lt[pos].above_threshold:
-                offset = lt[pos].user_sequence_pos - pos
+            feature_position = feature['position']
+            if feature_position in lt and lt[feature_position].above_threshold:
+                offset = lt[feature_position].user_sequence_pos - feature_position
                 new_feature = copy.copy(feature)
                 if '_id' in new_feature:
                     del new_feature['_id']
@@ -214,22 +214,22 @@ def align_features(user_sequence, source_sequence, source_features):
     return aligned_features
 
 
-def get_aligned_position(sequence1, sequence2, position):
+def get_aligned_position(user_sequence, source_sequence, user_position):
     _log.info("Getting aligned position")
-    _log.debug("Sequence1: " + sequence1)
-    _log.debug("Sequence2: " + sequence2)
-    _log.debug("Position: " + str(position))
+    _log.debug("User Sequence: " + user_sequence)
+    _log.debug("Source Sequence: " + source_sequence)
+    _log.debug("User Position: " + str(user_position))
 
-    alignment = emboss_needle.run(sequence1, sequence2)
+    alignment = emboss_needle.run(user_sequence, source_sequence)
     assert len(alignment['sequencea']) == len(alignment['sequenceb'])
-    _log.debug("Sequence1 Alignment: {}".format(alignment['sequencea']))
-    _log.debug("Sequence2 Alignment: {}".format(alignment['sequenceb']))
+    _log.debug("User Sequence Alignment: {}".format(alignment['sequencea']))
+    _log.debug("Source Sequence Alignment: {}".format(alignment['sequenceb']))
 
     # Create alignment lookup table
     lt = _create_alignment_lookup(alignment['sequencea'],
                                   alignment['sequenceb'])
     for k, v in list(lt.items()):
-        if v.user_sequence_pos == position:
+        if v.user_sequence_pos == user_position:
             return k
     return None
 
@@ -302,4 +302,4 @@ def blosum62(res1, res2):
         return -5
 
     # Lookup in blosum matrix
-    return _BLOSUM62[res1+res2]
+    return _BLOSUM62[res1 + res2]

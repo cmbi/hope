@@ -38,15 +38,19 @@ class ModelingService(object):
         if self._output_dir and not os.path.exists(self._output_dir):
             os.makedirs(self._output_dir, exist_ok=True)
 
-    def run(self, sequence, position, species_id, template_id=None):
+    def run(self, user_sequence, user_position, species_id, template_id=None):
         _log.info("Calling hommod")
-        _log.debug("Sequence: {}, Position: {}".format(sequence, position))
+        _log.debug("Sequence: {}, Position: {}".format(user_sequence, user_position))
         _log.debug("Species Id: {}, Template Id: {}".format(
             species_id, template_id))
 
+        if user_position < 1 or user_position > len(user_sequence):
+            raise ValueError("position {} out of sequence range 1-{}"
+                             .format(user_position, len(user_sequence)))
+
         payload = {
-            'sequence': sequence,
-            'position': position,
+            'sequence': user_sequence,
+            'position': user_position,
             'species_id': species_id,
             'template_id': template_id
         }

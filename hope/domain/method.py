@@ -20,13 +20,13 @@ __all__ = ['is_swissprot_good_enough',
 _log = logging.getLogger(__name__)
 
 
-def select_best_pdb(blast_hits, position):
-    _log.info("Selecting the best PDB for position {}".format(position))
+def select_best_pdb(blast_hits, query_position):
+    _log.info("Selecting the best PDB for position {}".format(query_position))
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
     filtered_hits = list(
-            filter(partial(_is_position_inside_alignment, position), blast_hits))
+            filter(partial(_is_position_inside_alignment, query_position), blast_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
     filtered_hits = list(
@@ -56,12 +56,12 @@ def select_best_pdb(blast_hits, position):
     return best
 
 
-def select_best_swissprot(blast_hits, position):
+def select_best_swissprot(blast_hits, query_position):
     _log.info("Selecting the best swissprot")
 
     # Filter hits that are outside the alignment
     filtered_hits = list(
-        filter(partial(_is_position_inside_alignment, position), blast_hits))
+        filter(partial(_is_position_inside_alignment, query_position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -71,12 +71,12 @@ def select_best_swissprot(blast_hits, position):
     return best
 
 
-def select_best_uniprot(blast_hits, position):
+def select_best_uniprot(blast_hits, query_position):
     _log.info("Selecting the best uniprot")
 
     # Filter hits that are outside the alignment
     filtered_hits = list(
-        filter(partial(_is_position_inside_alignment, position), blast_hits))
+        filter(partial(_is_position_inside_alignment, query_position), blast_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -102,12 +102,12 @@ def is_swissprot_good_enough(swissprot_hit):
     return False
 
 
-def _is_position_inside_alignment(position, blast_hit):
+def _is_position_inside_alignment(query_position, blast_hit):
     """
-    Checks whether the position is outside of the alignment for the given blast
+    Checks whether the position is inside of the alignment for the given blast
     hit.
 
-    :param position: The position to check.
+    :param query_position: The position to check.
     :param blast_hit: The blast hit alignment to check against.
     :return: True if the position is outside of the alignment, False otherwise.
     """
@@ -115,7 +115,7 @@ def _is_position_inside_alignment(position, blast_hit):
     alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment']) - 1
     alignment_query_end = alignment_query_start + alignment_query_length
 
-    if position >= alignment_query_start and position <= alignment_query_end:
+    if query_position >= alignment_query_start and query_position <= alignment_query_end:
         _log.debug("Position is inside alignment for '{}'".format(
             blast_hit['id']))
         return True

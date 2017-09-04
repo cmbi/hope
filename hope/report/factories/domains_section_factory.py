@@ -14,7 +14,7 @@ class DomainsSectionFactory(object):
         return section
 
     def _process_interpro(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
 
         url_base = 'http://www.ebi.ac.uk/interpro/entry/{}'
         url_go_term = 'http://www.ebi.ac.uk/QuickGO/GTerm?id={}'
@@ -84,7 +84,7 @@ class DomainsSectionFactory(object):
         can directly disturb binding.
         """
 
-        pos = self._job.position
+        pos = self._job.user_position
 
         res_function = self._get_residue_function(pos)
         touched_domains = self._get_touched_domains(pos)

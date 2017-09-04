@@ -8,7 +8,7 @@ class MotifsSectionFactory(object):
     def make_section(self):
         section = el.Section("Motifs")
 
-        pos = self._job.position
+        pos = self._job.user_position
 
         slims = self._job.find_features(pos, 'SLIM')
         annotated_slims = [f for f in slims

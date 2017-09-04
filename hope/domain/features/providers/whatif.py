@@ -86,9 +86,9 @@ class WhatifFeatureProvider(object):
             residue = cysteine_metal['cysteine'][0]
             if WhatifFeatureProvider._include_residue(residue):
                 metal = cysteine_metal['cysteine'][1]
-                position = residue['number']
+                whatif_position = residue['number']
                 feature = make_point_feature('CYSTEINE_METAL_CONTACT',
-                                             'whatif', position)
+                                             'whatif', whatif_position)
                 feature['note'] = metal['type']
                 features.append(feature)
 
@@ -340,13 +340,13 @@ class WhatifFeatureProvider(object):
         features = []
         for residue_val in residue_vals:
             residue = residue_val['residue']
-            position = residue['number']
+            whatif_position = residue['number']
             if WhatifFeatureProvider._include_residue(residue) and \
                residue_val['status'] is True:
                 # T when all atoms in this residue are OK, F when one or more
                 # are not OK - GV.
                 feature = make_point_feature('SOLVENT_ACCESS', 'whatif',
-                                             position)
+                                             whatif_position)
                 feature['score'] = residue_val['access_tot']
                 features.append(feature)
 
@@ -366,19 +366,19 @@ class WhatifFeatureProvider(object):
         for residue_val in residue_vals:
             residue = residue_val['residue']
             if WhatifFeatureProvider._include_residue(residue):
-                position = residue['number']
+                whatif_position = residue['number']
 
-                feature = make_point_feature('PHI', 'whatif', position)
+                feature = make_point_feature('PHI', 'whatif', whatif_position)
                 if feature is not None:
                     feature['score'] = residue_val['angles']['phi']
                     features.append(feature)
 
-                feature = make_point_feature('PSI', 'whatif', position)
+                feature = make_point_feature('PSI', 'whatif', whatif_position)
                 if feature is not None:
                     feature['score'] = residue_val['angles']['psi']
                     features.append(feature)
 
-                feature = make_point_feature('OMEGA', 'whatif', position)
+                feature = make_point_feature('OMEGA', 'whatif', whatif_position)
                 if feature is not None:
                     feature['score'] = residue_val['angles']['omega']
                     features.append(feature)

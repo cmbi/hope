@@ -171,10 +171,10 @@
           $('#wildtype_next_btn').removeClass('disabled');
 
           // Position is set to a value from a 0-based index.
-          var position = $(this).attr('id').substring(1),
+          var input_position = $(this).attr('id').substring(1),
               aa = $(this).attr('id').substring(0, 1);
-          $('input#position').val(position);
-          $('#wildtype_description').text("You selected the " + amino_acids[aa] + " at position " + position);
+          $('input#position').val(input_position);
+          $('#wildtype_description').text("You selected the " + amino_acids[aa] + " at position " + input_position);
         });
       }
     }

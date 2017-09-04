@@ -83,7 +83,7 @@ class PisaFeatureProvider(object):
                    pdb_ft_res['pdb_number'] != pisa_ft_res['pdb_number']:
                     continue
 
-                position = int(pdb_ft_res['number'])
+                pdb_position = int(pdb_ft_res['number'])
 
                 # A single AccessAndSymmetryInfo has 15 values. See
                 # http://wiws.cmbi.ru.nl/help" (entry:WSVJOP).
@@ -93,30 +93,30 @@ class PisaFeatureProvider(object):
                 # Structure only, contacts with neighbouring residues, chains
                 # only
                 feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
-                                             position)
+                                             pdb_position)
                 feature['score'] = pdb_values[10]
                 features.append(feature)
 
                 # Structure with symmetry, number of extra contacts after
                 # symmetry operation
                 feature = make_point_feature('PDB_SYMM_RESIDUECONTACTS', 'pisa',
-                                             position)
+                                             pdb_position)
                 feature['score'] = pdb_values[12]
                 features.append(feature)
 
                 # Total number of biological contacts
                 feature = make_point_feature('PDB_ASIS_RESIDUECONTACTS', 'pisa',
-                                             position)
+                                             pdb_position)
                 feature['score'] = pisa_values[10]
                 features.append(feature)
 
                 feature = make_point_feature('PDB_ACCESS_CHAINONLY', 'pisa',
-                                             position)
+                                             pdb_position)
                 feature['score'] = pdb_values[1]
                 features.append(feature)
 
                 feature = make_point_feature('PISA_ACCESS_ASSEMBLY', 'pisa',
-                                             position)
+                                             pdb_position)
                 feature['score'] = pisa_values[3]
                 features.append(feature)
 

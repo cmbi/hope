@@ -17,7 +17,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_sequence_vars(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         mut = self._job.mutant
 
         variants = self._job.find_features(pos, 'SEQUENCE_VARIANT')
@@ -55,7 +55,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_expasys(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         mut = self._job.mutant
 
         expasys = self._job.find_features(pos, 'EXPASY_VARIANT')
@@ -98,7 +98,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_splices(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         mut = self._job.mutant
 
         splices = self._job.find_features(pos, 'EXPASY_VARIANT')
@@ -110,7 +110,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_mutagens(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         mut = self._job.mutant
 
         mutagens = self._job.find_features(pos, 'MUTAGEN')
@@ -129,7 +129,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_conflicts(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
         mut = self._job.mutant
 
         conflicts = self._job.find_features(pos, 'SEQUENCE_CONFLICT')
@@ -165,7 +165,7 @@ class VariantsSectionFactory(object):
         return section
 
     def _process_unsure_residues(self, section):
-        pos = self._job.position
+        pos = self._job.user_position
 
         # XXX: Using first feature. See Issue #80
         u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')
