@@ -34,7 +34,7 @@ def support():
         email = form.email.data
         body = form.body.data
         msg = Message("Support Request", sender=email,
-                      recipients=["Jon.Black@radboudumc.nl",
+                      recipients=["Coos.Baakman@radboudumc.nl",
                                   "Hanka.Venselaar@radboudumc.nl"])
         msg.body = body
         mail.send(msg)

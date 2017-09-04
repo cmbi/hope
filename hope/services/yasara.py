@@ -75,9 +75,9 @@ class ScriptService(object):
 
         os.makedirs(unzip_path, exist_ok=True)
 
-        return self._unzip_result(r, unzip_path)
+        return self._unzip_result(r, unzip_path, script_file, data_file, script_args)
 
-    def _unzip_result(self, response, output_path):
+    def _unzip_result(self, response, output_path, script_file, data_file, script_args):
         # Unzip response zip file to a unique folder in the system's tmp folder.
         _log.info("Unzipping response")
         zip_data = BytesIO()
@@ -115,7 +115,8 @@ class ScriptService(object):
             if error_filepath in extracted_files:
                 with open(error_filepath, "r") as f:
                     content = f.read()
-                _log.error("Error running yasara: {}".format(content))
+                _log.error("Error running yasara with script {}, data {} and arguments {}:\n{}"
+                           .format(script_file, data_file, script_args, content))
                 raise ServiceError(content)
         return extracted_files
 
