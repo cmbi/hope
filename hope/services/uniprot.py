@@ -32,7 +32,7 @@ class UniprotService(object):
                                                                     unique_id))
         url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
         r = requests.get(url, stream=True)
-        if r.status_code == 503:
+        if r.status_code in [500, 503]:
             raise RecoverableServiceError(r.reason)
         else:
             r.raise_for_status()
