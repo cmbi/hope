@@ -470,8 +470,13 @@ def get_hssp_features(structure_model_data, report_id):
 
         source_sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)
-        features = HsspFeatureProvider.get_features(
-            'pdb_id', 'hssp_stockholm', structure_model_data[0])
+        try:
+            features = HsspFeatureProvider.get_features(
+                'pdb_id', 'hssp_stockholm', structure_model_data[0])
+        except ServiceError:
+            features = HsspFeatureProvider.get_features('sequence',
+                                                        'hssp_stockholm',
+                                                        source_sequence)
     elif structure_model_data[1] == 'yasara':
         source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         try:
