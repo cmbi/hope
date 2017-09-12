@@ -7,6 +7,7 @@ from hope.services.pdb import get_pdb_contents
 from hope.services.pisa import pisa
 from hope.services.whatif import whatif
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.types import ServiceError
 
 
 _log = logging.getLogger(__name__)
