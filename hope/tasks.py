@@ -9,7 +9,8 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot,
-                                calc_required_modeling_percentage)
+                                calc_required_modeling_percentage,
+                                mrs_uniprot_id_to_ac)
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -203,8 +204,10 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     if best is None:
         return None
 
+    best['ac'] = mrs_uniprot_id_to_ac(best['id'])
+
     # Add sequence to database
-    Gateway.insert_sequence(best['id'], 'uniprot', report_id)
+    Gateway.insert_sequence(best['ac'], 'uniprot', report_id)
 
     # Add best pdb hit to database
     storage.update('reports', {'_id': report_id},
@@ -324,15 +327,21 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
+    if 'ac' in uniprot_blast_hit:
+        features = UniprotFeatureProvider.get_features(uniprot_blast_hit['ac'])
+        source_sequence = UniprotSequenceProvider.get_sequence(
+            uniprot_blast_hit['ac'])
+    else:
+        features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
+        source_sequence = UniprotSequenceProvider.get_sequence(
+            uniprot_blast_hit['id'])
+
     _log.info("Found {} features in uniprot".format(len(features)))
     if len(features) == 0:
         return
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
@@ -354,7 +363,10 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+    if 'ac' in uniprot_blast_hit:
+        source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['ac'])
+    else:
+        source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
     features = ReprofFeatureProvider.get_features(source_sequence)
     _log.info("Found {} features in reprof".format(len(features)))
@@ -363,8 +375,6 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
@@ -428,15 +438,21 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
+    if 'ac' in uniprot_blast_hit:
+        source_sequence = UniprotSequenceProvider.get_sequence(
+            uniprot_blast_hit['ac'])
+        features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
+    else:
+        source_sequence = UniprotSequenceProvider.get_sequence(
+            uniprot_blast_hit['id'])
+        features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
+
     _log.info("Found {} features in esp".format(len(features)))
     if len(features) == 0:
         return
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
