@@ -485,5 +485,15 @@ def calc_required_modeling_percentage(hit):
         return 19.5
 
 
+def mrs_uniprot_id_to_ac(db, id_):
+    entry = mrs_search.call(
+            'GetEntry', db, id_)
+
+    # Technically, there can be more than one uniprot ac, but one will do.
+    for line in entry.split('\n'):
+        if line.startswith('AC'):
+            return line.split()[1].split(';')[0]
+
+
 def _not_in_blacklist(blast_hit):
     return not blacklist_has_entry(app.config['PDBID_BLACKLIST_FILE'], blast_hit['id'])
