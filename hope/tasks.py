@@ -191,6 +191,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # service call.
     if is_swissprot_good_enough(best_sprot):
         best = best_sprot
+        best['id'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(user_sequence, "uniprot")
@@ -199,15 +200,14 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         _log.info("Best uniprot is '{}'".format(best_uniprot['id']
                                                 if best_uniprot else None))
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
+        best['id'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     if best is None:
         return None
 
-    best['ac'] = mrs_uniprot_id_to_ac(best['id'])
-
     # Add sequence to database
-    Gateway.insert_sequence(best['ac'], 'uniprot', report_id)
+    Gateway.insert_sequence(best['id'], 'uniprot', report_id)
 
     # Add best pdb hit to database
     storage.update('reports', {'_id': report_id},
@@ -327,14 +327,9 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    if 'ac' in uniprot_blast_hit:
-        features = UniprotFeatureProvider.get_features(uniprot_blast_hit['ac'])
-        source_sequence = UniprotSequenceProvider.get_sequence(
-            uniprot_blast_hit['ac'])
-    else:
-        features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
-        source_sequence = UniprotSequenceProvider.get_sequence(
-            uniprot_blast_hit['id'])
+    features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
 
     _log.info("Found {} features in uniprot".format(len(features)))
     if len(features) == 0:
@@ -363,10 +358,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    if 'ac' in uniprot_blast_hit:
-        source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['ac'])
-    else:
-        source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
     features = ReprofFeatureProvider.get_features(source_sequence)
     _log.info("Found {} features in reprof".format(len(features)))
@@ -438,14 +430,9 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    if 'ac' in uniprot_blast_hit:
-        source_sequence = UniprotSequenceProvider.get_sequence(
-            uniprot_blast_hit['ac'])
-        features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
-    else:
-        source_sequence = UniprotSequenceProvider.get_sequence(
-            uniprot_blast_hit['id'])
-        features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
+    features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
 
     _log.info("Found {} features in esp".format(len(features)))
     if len(features) == 0:

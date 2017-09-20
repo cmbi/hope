@@ -485,9 +485,9 @@ def calc_required_modeling_percentage(hit):
         return 19.5
 
 
-def mrs_uniprot_id_to_ac(sprot_id):
+def mrs_uniprot_id_to_ac(db, id_):
     entry = mrs_search.call(
-            'GetEntry', 'uniprot', sprot_id)
+            'GetEntry', db, id_)
 
     # Technically, there can be more than one uniprot ac, but one will do.
     for line in entry.split('\n'):
