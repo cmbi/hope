@@ -492,7 +492,7 @@ def mrs_uniprot_id_to_ac(db, id_):
     # Technically, there can be more than one uniprot ac, but one will do.
     for line in entry.split('\n'):
         if line.startswith('AC'):
-            return line.split()[1].strip(';')
+            return line.split()[1].split(';')[0]
 
 
 def _not_in_blacklist(blast_hit):
