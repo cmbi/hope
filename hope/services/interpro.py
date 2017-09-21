@@ -68,6 +68,9 @@ class InterproService(object):
                    'goterms': True,
                    'pathways': False,
                    'sequence': sequence}
+
+        _log.debug("calling POST on '{}' with data={}".format(url, payload))
+
         r = requests.post(url, data=payload, timeout=http_timeout)
         if r.status_code != 200:
             self._check_error(r.text)
@@ -98,7 +101,7 @@ class InterproService(object):
         x = ET.fromstring(response_text)
         if x.tag == 'error':
             desc = x.find('./description')
-            raise ServiceError(desc)
+            raise ServiceError(desc.text)
 
 
 interpro = InterproService()
