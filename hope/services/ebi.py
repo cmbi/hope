@@ -2,6 +2,7 @@ import logging
 import re
 import requests
 from time import sleep, time  # from style required to aid mocking
+import xml.etree.ElementTree as ET
 
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
@@ -80,7 +81,9 @@ class EmbossNeedleService(object):
             'bsequence': sequence_b,
         }
         r = requests.post(url, data=payload, timeout=http_timeout)
-        r.raise_for_status()
+        if r.status_code != 200:
+            self._check_error(r.text)
+
         return r.text
 
     def _result(self, job_id, http_timeout):
@@ -113,6 +116,12 @@ class EmbossNeedleService(object):
         r = requests.get(url, timeout=http_timeout)
         r.raise_for_status()
         return r.text
+
+    def _check_error(self, response_text):
+        x = ET.fromstring(response_text)
+        if x.tag == 'error':
+            desc = x.find('./description')
+            raise ServiceError(desc.text)
 
 
 class EmbossWaterService(object):
@@ -173,7 +182,9 @@ class EmbossWaterService(object):
             'bsequence': sequence_b,
         }
         r = requests.post(url, data=payload, timeout=http_timeout)
-        r.raise_for_status()
+        if r.status_code != 200:
+            self._check_error(r.text)
+
         return r.text
 
     def _result(self, job_id, http_timeout):
@@ -206,6 +217,12 @@ class EmbossWaterService(object):
         r = requests.get(url, timeout=http_timeout)
         r.raise_for_status()
         return r.text
+
+    def _check_error(self, response_text):
+        x = ET.fromstring(response_text)
+        if x.tag == 'error':
+            desc = x.find('./description')
+            raise ServiceError(desc.text)
 
 
 class GoService(object):
