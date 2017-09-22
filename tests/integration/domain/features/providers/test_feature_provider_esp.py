@@ -7,7 +7,7 @@ from nose.tools import ok_, eq_, with_setup
 from hope.services.mrs import mrs_search
 from hope.services.esp import esp
 from hope.services.helpers.cache import cache_manager as cm
-from hope.domain.features.providers.esp import EspFeatureProvider
+from hope.domain.features.providers.esp import _EspWorkerThread
 
 from hope.settings import ESP_OUTPUT_DIR, ESP_URL, MRS_SEARCH_URL
 
@@ -28,12 +28,17 @@ def setup():
 
 def teardown():
     cm.reset()
-    shutil.rmtree(TMP_OUTPUT_DIR)
+
+    if os.path.isdir(TMP_OUTPUT_DIR):
+        shutil.rmtree(TMP_OUTPUT_DIR)
 
 
 @with_setup(setup, teardown)
-def test_get_features():
-    features = EspFeatureProvider.get_features('P01892')
+def test_process_esp_file():
+    esp_filenames = esp.download()
 
-    ok_(len(features) > 0)
-    eq_(features[0]['type_'], 'ESP_VARIANT')
+    # Nosetests hangs with threading, so don't!
+    thread = _EspWorkerThread(esp_filenames[0])
+    thread.run()
+
+    ok_(len(thread.output.strip()) > 0)
