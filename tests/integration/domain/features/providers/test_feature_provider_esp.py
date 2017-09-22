@@ -18,6 +18,9 @@ def setup():
         'redis': {'redis.backend': 'dogpile.cache.null'}
     })
 
+    if not os.path.isdir(TMP_OUTPUT_DIR):
+        os.mkdir(TMP_OUTPUT_DIR)
+
     esp.output_dir = TMP_OUTPUT_DIR
     esp.url = ESP_URL
     mrs_search.url = MRS_SEARCH_URL
