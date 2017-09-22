@@ -2,6 +2,7 @@ import logging
 import os
 import re
 import time
+from threading import Thread
 
 import vcf
 
@@ -12,6 +13,20 @@ from hope.services.mrs import mrs_search
 
 _log = logging.getLogger(__name__)
 
+
+class _EspWorkerThread(Thread):
+    def __init__(self, filename):
+        Thread.__init__(self)
+
+        self.filename = filename
+        self.output = ''
+
+    def run(self):
+        self.output = EspFeatureProvider._process_esp_file(self.filename)
+
+    def join(self):
+        Thread.join(self)
+        return self.output
 
 class EspFeatureProvider(object):
     @staticmethod
@@ -64,9 +79,13 @@ class EspFeatureProvider(object):
             if ntime - mtime < 31536000:  # one year
                 return output_filename
 
-        # Process the raw ESP files and write the results to the output file
-        output = '\n'.join(
-            [EspFeatureProvider._process_esp_file(f) for f in filenames])
+        # Process the raw ESP files
+        workers = [_EspWorkerThread(f) for f in filenames]
+        for worker in workers:
+            worker.start()
+
+        # Write the results to the output file
+        output = '\n'.join([worker.join() for worker in workers])
         with open(output_filename, 'w') as of:
             of.write(output)
         return output_filename
