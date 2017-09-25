@@ -193,6 +193,8 @@ def _has_usable_backbone(blast_hit):
     except Exception as e:
         if "does not exist in databank dssp" in str(e):
             return False
+        elif "Premature end of data in tag entry" in str(e):
+            return True
         else:
             raise
 
