@@ -83,6 +83,9 @@
                 </a>
               {% endif %}
             {% endif %}
+            <a onclick="retry_report('{{ report._id.__str__() }}')" href="javascript:void(0)">
+              <span class='glyphicon glyphicon-repeat'></>
+            </a>
           </td>
         </tr>
       {% endfor %}
@@ -109,8 +112,6 @@
         $(this).text(moment(dts).calendar());
       });
     });
-  </script>
-  <script>
     // Place statistics on the page:
     $.get("{{ url_for('api.statistics') }}", function(data) {
       $("#job-statistics").empty();
@@ -129,5 +130,13 @@
         $("#job-statistics").append(tag);
       }
     });
+
+    function retry_report(report_id)
+    {
+      $.get("{{ url_for('report.retry', report_id='xxxx') }}".replace("xxxx", report_id),
+            function(data) {
+              location.reload();
+            });
+    }
   </script>
 {% endblock %}
