@@ -114,7 +114,7 @@ def blast_pdb(report_id, user_sequence, user_position):
 
     # Was a structure already submitted with the sequence?
     report = storage.find_one('reports', {'_id': report_id})
-    if report['structure']['ac_code'] is not None:
+    if report['structure'] is not None and report['structure']['ac_code'] is not None:
         return {'id': report['structure']['ac_code'],
                 'hit_type': 'STRUCTURE',
                 'sequenceId': report['structure']['chain']
@@ -186,7 +186,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
 
     # Was a uniprot id submitted with the sequence?
     report = storage.find_one('reports', {'_id': report_id})
-    if report['best_blast_su']['id'] is not None:
+    if report['best_blast_su'] is not None and report['best_blast_su']['id'] is not None:
         return report['best_blast_su']
 
     _log.info("Blasting swissprot")
