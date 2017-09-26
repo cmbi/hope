@@ -35,14 +35,21 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
 
     # If an existing report exists that isn't older than 30 days, redirect
     # to its progress page; otherwise, start a new job.
-    report = storage.find_one('reports', {
+    report_query = {
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
         'created_on': {
             '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
         }
-    })
+    }
+    if uniprot_ac is not None:
+        report_query['best_blast_su'] = {'id': uniprot_ac}
+
+    if pdb_ac is not None:
+        report_query['structure'] = {'ac_code': pdb_ac}
+
+    report = storage.find_one('reports', report_query)
     if report is not None:
         _log.info("Found existing report: {}".format(report['_id']))
 
@@ -200,7 +207,7 @@ def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_a
 
     _log.info("Report id is '{}'".format(report_id))
 
-    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac)
+    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation)
     result = workflow.delay()
 
     # Add the workflow id to the report
@@ -212,7 +219,7 @@ def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_a
     return report_id
 
 
-def _get_workflow(report_id, user_sequence, user_position, mutation, pdb_ac, uniprot_ac):
+def _get_workflow(report_id, user_sequence, user_position, mutation):
     # Create the workflow to run tasks asyncronously.
     #
     # XXX: celery canvas is broken. The status of the workflow is always

@@ -20,7 +20,7 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
         'mutant': mutant,
         'structure': {'ac_code': pdb_ac, 'chain': '*'},
         'model': None,
-        'best_blast_su': uniprot_ac,
+        'best_blast_su': {'id': uniprot_ac},
         'stills': [],
         'movies': [],
         'tasks': [
