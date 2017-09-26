@@ -48,7 +48,11 @@ def input():
 
 @bp.route("/progress/<report_id>/", methods=['GET'])
 def progress(report_id):
-    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    try:
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    except InvalidId:
+        raise InvalidReportIdError()
+
     if report is None:
         _log.info("Report not found: {}".format(report_id))
         raise ReportGoneError()
@@ -57,7 +61,11 @@ def progress(report_id):
 
 @bp.route("/retry/<report_id>/", methods=['GET'])
 def retry(report_id):
-    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    try:
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    except InvalidId:
+        raise InvalidReportIdError()
+
     if report is None:
         _log.info("Report not found: {}".format(report_id))
         raise ReportGoneError()

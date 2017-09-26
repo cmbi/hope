@@ -9,7 +9,8 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot,
-                                calc_required_modeling_percentage)
+                                calc_required_modeling_percentage,
+                                mrs_uniprot_id_to_ac)
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -203,6 +204,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # service call.
     if is_swissprot_good_enough(best_sprot):
         best = best_sprot
+        best['id'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(user_sequence, "uniprot")
@@ -211,6 +213,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         _log.info("Best uniprot is '{}'".format(best_uniprot['id']
                                                 if best_uniprot else None))
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
+        best['id'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     if best is None:
@@ -338,14 +341,15 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
         return
 
     features = UniprotFeatureProvider.get_features(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
+
     _log.info("Found {} features in uniprot".format(len(features)))
     if len(features) == 0:
         return
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
@@ -376,8 +380,6 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
@@ -441,15 +443,16 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
+    source_sequence = UniprotSequenceProvider.get_sequence(
+        uniprot_blast_hit['id'])
     features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
+
     _log.info("Found {} features in esp".format(len(features)))
     if len(features) == 0:
         return
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
 
     # Add features to database for source sequence
     Gateway.insert_features(features, 'uniprot', report_id)
@@ -483,8 +486,13 @@ def get_hssp_features(structure_model_data, report_id):
 
         source_sequence = WhatifSequenceProvider.get_sequence(
             structure_model_data[0], chain)
-        features = HsspFeatureProvider.get_features(
-            'pdb_id', 'hssp_stockholm', structure_model_data[0])
+        try:
+            features = HsspFeatureProvider.get_features(
+                'pdb_id', 'hssp_stockholm', structure_model_data[0])
+        except ServiceError:
+            features = HsspFeatureProvider.get_features('sequence',
+                                                        'hssp_stockholm',
+                                                        source_sequence)
     elif structure_model_data[1] == 'yasara':
         source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         try:

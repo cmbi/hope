@@ -35,8 +35,13 @@ def select_best_pdb(blast_hits, query_position):
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
             filter(_has_sufficient_length, filtered_hits))
-    filtered_hits = list(
+
+    # Use a blacklisted structure if it's the only structure available:
+    remaining_hits = list(
             filter(_not_in_blacklist, filtered_hits))
+    if len(remaining_hits) > 0:
+        filtered_hits = remaining_hits
+
     if len(filtered_hits) == 0:
         return None
 
@@ -188,6 +193,8 @@ def _has_usable_backbone(blast_hit):
     except Exception as e:
         if "does not exist in databank dssp" in str(e):
             return False
+        elif "Premature end of data in tag entry" in str(e):
+            return True
         else:
             raise
 
@@ -478,6 +485,16 @@ def calc_required_modeling_percentage(hit):
         return 480 * pow(aligned, -0.32 * (1 + pow(math.e, -aligned / 1000)))
     else:
         return 19.5
+
+
+def mrs_uniprot_id_to_ac(db, id_):
+    entry = mrs_search.call(
+            'GetEntry', db, id_)
+
+    # Technically, there can be more than one uniprot ac, but one will do.
+    for line in entry.split('\n'):
+        if line.startswith('AC'):
+            return line.split()[1].split(';')[0]
 
 
 def _not_in_blacklist(blast_hit):
