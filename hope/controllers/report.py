@@ -11,7 +11,7 @@ from hope.domain.fasta import parse_sequence
 _log = logging.getLogger(__name__)
 
 
-def create_report(user_sequence, user_position, mutant):
+def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
     # Validate mutant
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant")
@@ -52,7 +52,7 @@ def create_report(user_sequence, user_position, mutant):
             recreate_report(report)
         report_id = report['_id']
     else:
-        report_id = _create_report(user_sequence, user_position, mutant)
+        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac)
     return report_id
 
 
@@ -185,7 +185,7 @@ def recreate_report(report):
     return report_id
 
 
-def _create_report(user_sequence_str, user_position, mutation):
+def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
                   user_sequence_str[:20] + "...", mutation,
@@ -193,14 +193,14 @@ def _create_report(user_sequence_str, user_position, mutation):
 
     # Add the user sequence to the database and create a new report instance.
     report_id = storage.insert('reports', make_report(user_sequence_str, user_position,
-                                                      mutation))
+                                                      mutation, pdb_ac, uniprot_ac))
     user_sequence = make_sequence(None, user_sequence_str, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)
 
     _log.info("Report id is '{}'".format(report_id))
 
-    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation)
+    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac)
     result = workflow.delay()
 
     # Add the workflow id to the report
@@ -212,7 +212,7 @@ def _create_report(user_sequence_str, user_position, mutation):
     return report_id
 
 
-def _get_workflow(report_id, user_sequence, user_position, mutation):
+def _get_workflow(report_id, user_sequence, user_position, mutation, pdb_ac, uniprot_ac):
     # Create the workflow to run tasks asyncronously.
     #
     # XXX: celery canvas is broken. The status of the workflow is always

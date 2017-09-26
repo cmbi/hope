@@ -8,7 +8,7 @@ __all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
 _log = logging.getLogger(__name__)
 
 
-def make_report(user_sequence, user_position, mutant):
+def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
 
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} is out of range 1-{}"
@@ -18,9 +18,9 @@ def make_report(user_sequence, user_position, mutant):
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
-        'structure': None,
+        'structure': {'ac_code': pdb_ac, 'chain': '*'},
         'model': None,
-        'best_blast_su': None,
+        'best_blast_su': uniprot_ac,
         'stills': [],
         'movies': [],
         'tasks': [
