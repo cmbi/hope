@@ -153,8 +153,6 @@ def recreate_report(report):
                       {"name": "create_movies", "id": None}],
             'stills': [],
             'movies': [],
-            'best_blast_su': None,
-            'structure': None,
             'model': None}})
 
     # Remove existing sequences (excluding the user sequence) and features for

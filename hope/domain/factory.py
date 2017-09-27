@@ -14,13 +14,21 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
         raise ValueError("position {} is out of range 1-{}"
                          .format(user_position, len(user_sequence)))
 
+    structure = None
+    if pdb_ac is not None:
+        structure = {'ac_code': pdb_ac, 'chain': None}
+
+    best_blast_su = None
+    if uniprot_ac is not None:
+        best_blast_su = {'id': uniprot_ac}
+
     report = {
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
-        'structure': {'ac_code': pdb_ac, 'chain': '*'},
+        'structure': structure,
         'model': None,
-        'best_blast_su': {'id': uniprot_ac},
+        'best_blast_su': best_blast_su,
         'stills': [],
         'movies': [],
         'tasks': [

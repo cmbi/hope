@@ -115,6 +115,7 @@ def blast_pdb(report_id, user_sequence, user_position):
     # Was a structure already submitted with the sequence?
     report = storage.find_one('reports', {'_id': report_id})
     if report['structure'] is not None and report['structure']['ac_code'] is not None:
+        Gateway.insert_sequence(report['structure']['ac_code'], 'pdb', report_id)
         return {'id': report['structure']['ac_code'],
                 'hit_type': 'STRUCTURE',
                 'sequenceId': report['structure']['chain']
@@ -187,6 +188,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # Was a uniprot id submitted with the sequence?
     report = storage.find_one('reports', {'_id': report_id})
     if report['best_blast_su'] is not None and report['best_blast_su']['id'] is not None:
+        Gateway.insert_sequence(report['best_blast_su']['id'], 'uniprot', report_id)
         return report['best_blast_su']
 
     _log.info("Blasting swissprot")
