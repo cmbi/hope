@@ -9,7 +9,8 @@ class InputForm(FlaskForm):
     sequence = TextAreaField('Sequence')
     position = IntegerField(widget=HiddenInput())
     mutation = HiddenField()
-
+    pdb_ac = HiddenField(filters=[lambda x: x or None])
+    uniprot_ac = HiddenField(filters=[lambda x: x or None])
 
 class SupportForm(FlaskForm):
     email = EmailField('Email',

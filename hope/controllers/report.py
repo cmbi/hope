@@ -11,7 +11,7 @@ from hope.domain.fasta import parse_sequence
 _log = logging.getLogger(__name__)
 
 
-def create_report(user_sequence, user_position, mutant):
+def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
     # Validate mutant
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant")
@@ -35,14 +35,21 @@ def create_report(user_sequence, user_position, mutant):
 
     # If an existing report exists that isn't older than 30 days, redirect
     # to its progress page; otherwise, start a new job.
-    report = storage.find_one('reports', {
+    report_query = {
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
         'created_on': {
             '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
         }
-    })
+    }
+    if uniprot_ac is not None:
+        report_query['best_blast_su'] = {'id': uniprot_ac}
+
+    if pdb_ac is not None:
+        report_query['structure'] = {'ac_code': pdb_ac}
+
+    report = storage.find_one('reports', report_query)
     if report is not None:
         _log.info("Found existing report: {}".format(report['_id']))
 
@@ -52,7 +59,7 @@ def create_report(user_sequence, user_position, mutant):
             recreate_report(report)
         report_id = report['_id']
     else:
-        report_id = _create_report(user_sequence, user_position, mutant)
+        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac)
     return report_id
 
 
@@ -146,8 +153,6 @@ def recreate_report(report):
                       {"name": "create_movies", "id": None}],
             'stills': [],
             'movies': [],
-            'best_blast_su': None,
-            'structure': None,
             'model': None}})
 
     # Remove existing sequences (excluding the user sequence) and features for
@@ -185,7 +190,7 @@ def recreate_report(report):
     return report_id
 
 
-def _create_report(user_sequence_str, user_position, mutation):
+def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
                   user_sequence_str[:20] + "...", mutation,
@@ -193,7 +198,7 @@ def _create_report(user_sequence_str, user_position, mutation):
 
     # Add the user sequence to the database and create a new report instance.
     report_id = storage.insert('reports', make_report(user_sequence_str, user_position,
-                                                      mutation))
+                                                      mutation, pdb_ac, uniprot_ac))
     user_sequence = make_sequence(None, user_sequence_str, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)

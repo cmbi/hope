@@ -18,6 +18,9 @@
       role="form" enctype="multipart/form-data">
   {{ form.hidden_tag() }}
 
+  <input type="hidden" name="uniprot_ac" value="" id="uniprot_ac"></input>
+  <input type="hidden" name="pdb_ac" value="" id="pdb_ac"></input>
+
   <div class="panel-group" id="accordion">
     <div class="panel panel-default">
       <div class="panel-heading">
@@ -241,6 +244,7 @@
       var re_fasta = /^>.+\n([a-zA-Z\n]+)$/m;
       var sequence_found = false;
       if (accession_code.match(re_pdb_id)) {
+        $('#pdb_ac').val(accession_code);
         $.ajax({
           url: "{{ url_for('report.get_sequence') }}?pdb_id=" + accession_code,
           success: function(sequence) {
@@ -256,6 +260,7 @@
           async: false,
         })
       } else if (accession_code.match(re_uniprot_id)) {
+        $('#uniprot_ac').val(accession_code);
         $.ajax({
           url: "{{ url_for('report.get_sequence') }}?uniprot_id=" + accession_code,
           success: function(sequence) {

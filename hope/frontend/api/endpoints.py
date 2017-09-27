@@ -33,10 +33,13 @@ def create():
     form.sequence.data = request.form.get('sequence', None)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
+    form.uniprot_ac.data = request.form.get('uniprot_ac', None)
+    form.pdb_ac.data = request.form.get('pdb_ac', None)
     if form.validate_on_submit():
         try:
             report_id = create_report(form.sequence.data, form.position.data,
-                                      form.mutation.data)
+                                      form.mutation.data, form.pdb_ac.data,
+                                      form.uniprot_ac.data)
         except ValueError as e:
             return jsonify(str(e))
         return jsonify({'id': str(report_id)}), 200
