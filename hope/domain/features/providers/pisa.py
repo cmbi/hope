@@ -3,7 +3,6 @@ import xml.etree.ElementTree as ET
 from collections import namedtuple
 
 from hope.domain.factory import make_point_feature
-from hope.services.pdb import get_pdb_contents
 from hope.services.pisa import pisa
 from hope.services.whatif import whatif
 from hope.services.helpers.cache import cache_manager as cm
@@ -141,7 +140,7 @@ class PisaFeatureProvider(object):
             return None
 
         # Get the pdb structure from mrs
-        pdb_content = get_pdb_contents(ac_code)
+        pdb_content = whatif.call('DownloadPDB', ac_code)
 
         # Insert the transformations into the PDB
         modified_pdb_content = PisaFeatureProvider._insert_transformations(

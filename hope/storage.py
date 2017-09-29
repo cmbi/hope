@@ -13,11 +13,8 @@ class Gateway(object):
     @classmethod
     def insert_sequence(cls, accession_code, source, report_id):
         from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
-        from hope.domain.sequence.providers.mrs import MrsSequenceProvider
         from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
-        if source == 'mrs':
-            raw_sequence = MrsSequenceProvider.get_sequence(accession_code)
-        elif source == 'yasara' or source == 'pdb':
+        if source == 'yasara' or source == 'pdb':
             raw_sequence = WhatifSequenceProvider.get_sequence(accession_code)
         elif source == 'swissprot' or source == 'uniprot':
             raw_sequence = UniprotSequenceProvider.get_sequence(accession_code)
