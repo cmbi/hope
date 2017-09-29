@@ -17,7 +17,7 @@ Fog 0
 Hud Off
 
 #Load PDB
-LoadPDB (pdb),Download=Yes
+LoadPDB (pdb)
 CleanAll
 DelAtom Element H
 DelWaterAll
