@@ -11,7 +11,7 @@ from hope.domain.fasta import parse_sequence
 _log = logging.getLogger(__name__)
 
 
-def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
+def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address):
     # Validate mutant
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant")
@@ -59,7 +59,7 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
             recreate_report(report)
         report_id = report['_id']
     else:
-        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac)
+        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address)
     return report_id
 
 
@@ -190,7 +190,7 @@ def recreate_report(report):
     return report_id
 
 
-def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac):
+def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac, ip_address):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
                   user_sequence_str[:20] + "...", mutation,
@@ -198,7 +198,7 @@ def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_a
 
     # Add the user sequence to the database and create a new report instance.
     report_id = storage.insert('reports', make_report(user_sequence_str, user_position,
-                                                      mutation, pdb_ac, uniprot_ac))
+                                                      mutation, pdb_ac, uniprot_ac, ip_address))
     user_sequence = make_sequence(None, user_sequence_str, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)

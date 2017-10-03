@@ -15,6 +15,12 @@
         <th>ID</th>
         <td style="font-family: monospace;">{{ report['_id'] }}</td>
       </tr>
+      {% if 'client_ip' in report %}
+        <tr>
+          <th>Client IP</th>
+          <td style="font-family: monospace;">{{ report['client_ip'] }}</td>
+        </tr>
+      {% endif %}
       <tr>
         <th>Sequence</th>
         <td style="font-family: monospace;">

@@ -40,7 +40,10 @@ def input():
     if form.validate_on_submit():
         report_id = create_report(form.sequence.data, form.position.data,
                                   form.mutation.data, form.pdb_ac.data,
-                                  form.uniprot_ac.data)
+                                  form.uniprot_ac.data,
+                                  request.environ.get('HTTP_X_REAL_IP',
+                                                      request.environ.get('REMOTE_ADDR',
+                                                                          request.remote_addr)))
 
         return redirect(url_for('report.progress', report_id=report_id))
     return render_template("report/input.html", form=form)
