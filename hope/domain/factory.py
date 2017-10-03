@@ -8,7 +8,7 @@ __all__ = ['make_point_feature', 'make_range_feature', 'make_contact_feature',
 _log = logging.getLogger(__name__)
 
 
-def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
+def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address):
 
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} is out of range 1-{}"
@@ -23,6 +23,7 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac):
         best_blast_su = {'id': uniprot_ac}
 
     report = {
+        'client_ip': ip_address,
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
