@@ -35,6 +35,13 @@ services:
     extends:
       file: base.yml
       service: dev
+  celery-models:
+    volumes:
+      - ".:/usr/src/app"
+    command: watchmedo auto-restart -d /usr/src/app -p "*.py" -D -R -- celery -A hope.application:celery worker -Ofair -Q hope_models -n hope_models.%n
+    extends:
+      file: base.yml
+      service: dev
   celery-interpro:
     volumes:
       - ".:/usr/src/app"
