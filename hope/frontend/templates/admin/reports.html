@@ -23,72 +23,7 @@
         <th class="col-sm-1"></th>
       </tr>
     </thead>
-    <tbody>
-      {% for report in reports %}
-        <tr>
-          <td style="font-family: monospace;">{{ report._id }}</td>
-          <td>
-            <time datetime="{{ report.created_on }}">
-              {{ report.created_on.isoformat() }}
-            </time>
-          </td>
-          <td style="font-family: monospace;">
-            {{ report.sequence[0:10] }}...
-          </td>
-          <td style="font-family: monospace;">
-            {{ report.sequence|length }}
-          </td>
-          <td>
-            {{ report.sequence[report.position-1] }}{{ report.position }}{{ report.mutant }}
-          </td>
-          <td>
-            {% if report.status == "SUCCESS" %}
-              {% set status_class = 'label-success' %}
-            {% elif report.status == "FAILURE" %}
-              {% set status_class = 'label-danger' %}
-            {% elif report.status == "STARTED" %}
-              {% set status_class = 'label-info' %}
-            {% elif report.status == "PENDING" %}
-              {% set status_class = 'label-default' %}
-            {% endif %}
-            <span class='label {{status_class}}'>{{ report.status }}</span>
-          </td>
-          <td>
-            <a href="{{ url_for('admin.info', report_id=report._id.__str__()) }}">
-              <span class='glyphicon glyphicon-info-sign'></>
-            </a>
-            {% if report.status == "SUCCESS" %}
-              <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
-                <span class='glyphicon glyphicon-book'></>
-              </a>
-            {% elif report.status == "STARTED" %}
-              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
-                <span class='glyphicon glyphicon-tasks'></>
-              </a>
-              {% if report_showable(report.tasks) %}
-                <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
-                  <span class='glyphicon glyphicon-book'></>
-                </a>
-              {% endif %}
-            {% elif report.status == "FAILURE" %}
-              <a href="{{ url_for('report.progress', report_id=report._id.__str__()) }}">
-                <span class='glyphicon glyphicon-tasks'></>
-              </a>
-              <a href="{{ url_for('admin.errors', report_id=report._id.__str__()) }}">
-                <span class='glyphicon glyphicon-exclamation-sign'></>
-              </a>
-              {% if report_showable(report.tasks) %}
-                <a href="{{ url_for('report.report', report_id=report._id.__str__()) }}">
-                  <span class='glyphicon glyphicon-book'></>
-                </a>
-              {% endif %}
-            {% endif %}
-            <a onclick="retry_report('{{ report._id.__str__() }}')" href="javascript:void(0)">
-              <span class='glyphicon glyphicon-repeat'></>
-            </a>
-          </td>
-        </tr>
-      {% endfor %}
+    <tbody id="status-body">
     </tbody>
   </table>
 
@@ -97,7 +32,8 @@
       <ul id="job-statistics" class="pagination">
       </ul>
     </div>
-    {{ pagination.links }}
+    <ul id="page-links" class="pagination">
+    </ul>
   </div>
 </div>
 {% endblock %}
@@ -111,7 +47,11 @@
         var dts = $(this).text().trim();
         $(this).text(moment(dts).calendar());
       });
+
+      update_page();
+      setInterval(update_page, 10000);
     });
+
     // Place statistics on the page:
     $.get("{{ url_for('api.statistics') }}", function(data) {
       $("#job-statistics").empty();
@@ -131,11 +71,127 @@
       }
     });
 
-    function retry_report(report_id)
+    function page_link(page_nr)
     {
-      $.get("{{ url_for('report.retry', report_id='xxxx') }}".replace("xxxx", report_id),
+      if (page_nr == {{ page }})
+        return "<li class=\"active\"><a>" + page_nr + "</a></li>";
+      else
+        return "<li><a href=\"{{ url_for('admin.reports', page='<page_nr>') }}\">".replace('<page_nr>', "" + page_nr) + page_nr + "</a></li>";
+    }
+
+    function prev_link()
+    {
+      {% if page > 1 %}
+        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1)) }}\">&lt;&lt;</a></li>";
+      {% else %}
+        return "<li class=\"previous disabled unavailable\"><a>&lt;&lt;</a></li>";
+      {% endif %}
+    }
+
+    function mid_link()
+    {
+      return "<li class=\"disabled\"><a>...</a></li>";
+    }
+
+    function next_link(page_count)
+    {
+      if ({{ page }} < page_count)
+        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page='<page_nr>') }}\">&gt;&gt;</a></li>".replace('<page_nr>', "" + page_count);
+      else
+        return "<li class=\"next disabled unavailable\"><a>&gt;&gt;</a></li>";
+    }
+
+    function report_links(report)
+    {
+      links = "";
+
+      links += "<a href=\"{{ url_for('admin.info', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-info-sign\"></></a>".replace('<report_id>', report._id);
+
+      if (report.status == "SUCCESS")
+        links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+      else if (report.status == "STARTED")
+      {
+        links += "<a href=\"{{ url_for('report.progress', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('<report_id>', report._id);
+        if (report_showable(report))
+          links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+      }
+      else if (report.status == "FAILURE")
+      {
+        links += "<a href=\"{{ url_for('report.progress', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('<report_id>', report._id);
+        links += "<a href=\"{{ url_for('admin.errors', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-exclamation-sign\"></></a>".replace('<report_id>', report._id);
+        if (report_showable(report))
+          links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+      }
+
+      links += "<a href=\"{{ url_for('report.retry', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-repeat\"></></a>".replace('<report_id>', report._id);
+
+      return links;
+    }
+
+    function report_row(report)
+    {
+      row = "<tr>";
+
+      row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
+
+      var date = new Date(report.created_on);
+      row += "<td><time datetime=\"" + date.toLocaleString() + "\">" + date.toISOString() + "</time></td>";
+
+      row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "</td>";
+      row += "<td style=\"font-family: monospace;\">" + report.sequence.length + "</td>";
+
+      row += "<td>" + report.sequence.charAt(report.position - 1) +  report.position + report.mutant + "</td>";
+
+      if (report.status == "SUCCESS")
+        row += "<td><span class='\"label label-success\">SUCCESS</span></td>";
+      else if (report.status == "FAILURE")
+        row += "<td><span class='\"label label-danger\">FAILURE</span></td>";
+      else if (report.status == "STARTED")
+        row += "<td><span class='\"label label-info\">STARTED</span></td>";
+      else if (report.status == "PENDING")
+        row += "<td><span class='\"label label-default\">PENDING</span></td>";
+
+      row += "<td>" + report_links(report) + "</td>";
+
+      row += "</tr>";
+
+      return row;
+    }
+
+    function update_page()
+    {
+      $.get("{{ url_for('api.count_reports', q=q) }}",
             function(data) {
-              location.reload();
+              var page_count = Math.ceil(data.report_count / {{ per_page }});
+
+              var page_links = $('#page-links');
+              page_links.empty();
+
+              page_links.append(prev_link());
+
+              var page;
+              for(page = 1; page <= 5; page++)
+                page_links.append(page_link(page));
+
+              if (page_count > 7)
+                page_links.append(mid_link());
+
+              for(page = page_count - 1; page <= page_count; page++)
+                page_links.append(page_link(page));
+
+              page_links.append(next_link(page_count));
+
+              $.get("{{ url_for('api.get_reports', offset=(page - 1) * per_page, limit=per_page) }}",
+                    function(data) {
+                      var status_body = $("#status-body");
+                      status_body.empty();
+
+                      var i;
+                      for (i = 0; i < data.reports.length; i++)
+                      {
+                        status_body.append(report_row(data.reports[i]));
+                      }
+                    });
             });
     }
   </script>
