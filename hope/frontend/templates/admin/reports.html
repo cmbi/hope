@@ -76,7 +76,7 @@
       if (page_nr == {{ page }})
         return "<li class=\"active\"><a>" + page_nr + "</a></li>";
       else
-        return "<li><a href=\"{{ url_for('admin.reports', page='<page_nr>') }}\">".replace('<page_nr>', "" + page_nr) + page_nr + "</a></li>";
+        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.') }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
     }
 
     function prev_link()
@@ -96,36 +96,93 @@
     function next_link(page_count)
     {
       if ({{ page }} < page_count)
-        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page='<page_nr>') }}\">&gt;&gt;</a></li>".replace('<page_nr>', "" + page_count);
+        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1)) }}\">&gt;&gt;</a></li>";
       else
         return "<li class=\"next disabled unavailable\"><a>&gt;&gt;</a></li>";
+    }
+
+    function report_showable(report)
+    {
+      var i;
+      for (i = 0; i < report.tasks.length; i++)
+      {
+        if (report.tasks[i].name == 'create_stills' || report.tasks[i].name == 'create_movies')
+          continue;
+
+        if (report.tasks[i].status != 'SUCCESS')
+          return false;
+      }
+      return true;
+    }
+
+    function retry_report(report_id)
+    {
+      $.get("{{ url_for('report.retry', report_id='.report_id.') }}".replace(".report_id.", report_id),
+          function(data) {
+            update_page();
+          }
+        );
     }
 
     function report_links(report)
     {
       links = "";
 
-      links += "<a href=\"{{ url_for('admin.info', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-info-sign\"></></a>".replace('<report_id>', report._id);
+      links += "<a href=\"{{ url_for('admin.info', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-info-sign\"></></a>".replace('.report_id.', report._id);
 
       if (report.status == "SUCCESS")
-        links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+        links += "<a href=\"{{ url_for('report.report', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('.report_id.', report._id);
       else if (report.status == "STARTED")
       {
-        links += "<a href=\"{{ url_for('report.progress', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('<report_id>', report._id);
+        links += "<a href=\"{{ url_for('report.progress', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('.report_id.', report._id);
         if (report_showable(report))
-          links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+          links += "<a href=\"{{ url_for('report.report', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('.report_id.', report._id);
       }
       else if (report.status == "FAILURE")
       {
-        links += "<a href=\"{{ url_for('report.progress', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('<report_id>', report._id);
-        links += "<a href=\"{{ url_for('admin.errors', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-exclamation-sign\"></></a>".replace('<report_id>', report._id);
+        links += "<a href=\"{{ url_for('report.progress', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-tasks\"></></a>".replace('.report_id.', report._id);
+        links += "<a href=\"{{ url_for('admin.errors', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-exclamation-sign\"></></a>".replace('.report_id.', report._id);
         if (report_showable(report))
-          links += "<a href=\"{{ url_for('report.report', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('<report_id>', report._id);
+          links += "<a href=\"{{ url_for('report.report', report_id='.report_id.') }}\"><span class=\"glyphicon glyphicon-book\"></></a>".replace('.report_id.', report._id);
       }
 
-      links += "<a href=\"{{ url_for('report.retry', report_id='<report_id>') }}\"><span class=\"glyphicon glyphicon-repeat\"></></a>".replace('<report_id>', report._id);
+      links += "<a onclick=\"retry_report('" + report._id + "')\" href=\"javascript:void(0)\"><span class=\"glyphicon glyphicon-repeat\"></></a>";
 
       return links;
+    }
+
+    function leading_zeros(number, length)
+    {
+      s = "" + number;
+      while (s.length < length)
+        s = "0" + s;
+      return s;
+    }
+
+    var weekDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    function date_display(date)
+    {
+      var now = new Date();
+      var diff = now.getTime() - date.getTime();
+      var daysAgo = Math.floor(diff / (1000 * 3600 * 24));
+
+      if (daysAgo == 0)
+      {
+        return "Today at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
+      }
+      else if (daysAgo == 1)
+      {
+        return "Yesterday at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
+      }
+      else if (daysAgo < 7)
+      {
+        return "Last " + weekDays[date.getDay()] + " at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
+      }
+      else
+      {
+        return "" + date.getMonth() + "/" + date.getDate() + "/" + date.getFullYear();
+      }
     }
 
     function report_row(report)
@@ -135,21 +192,23 @@
       row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
 
       var date = new Date(report.created_on);
-      row += "<td><time datetime=\"" + date.toLocaleString() + "\">" + date.toISOString() + "</time></td>";
+      row += "<td><time datetime=\"" + date.toString() + "\">" + date_display(date) + "</time></td>";
 
-      row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "</td>";
+      row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "...</td>";
       row += "<td style=\"font-family: monospace;\">" + report.sequence.length + "</td>";
 
       row += "<td>" + report.sequence.charAt(report.position - 1) +  report.position + report.mutant + "</td>";
 
       if (report.status == "SUCCESS")
-        row += "<td><span class='\"label label-success\">SUCCESS</span></td>";
+        row += "<td><span class=\"label label-success\">SUCCESS</span></td>";
       else if (report.status == "FAILURE")
-        row += "<td><span class='\"label label-danger\">FAILURE</span></td>";
+        row += "<td><span class=\"label label-danger\">FAILURE</span></td>";
       else if (report.status == "STARTED")
-        row += "<td><span class='\"label label-info\">STARTED</span></td>";
+        row += "<td><span class=\"label label-info\">STARTED</span></td>";
       else if (report.status == "PENDING")
-        row += "<td><span class='\"label label-default\">PENDING</span></td>";
+        row += "<td><span class=\"label label-default\">PENDING</span></td>";
+      else
+        row += "<td><span class=\"label label-default\">" + report.status + "</span></td>";
 
       row += "<td>" + report_links(report) + "</td>";
 
@@ -160,7 +219,7 @@
 
     function update_page()
     {
-      $.get("{{ url_for('api.count_reports', q=q) }}",
+      $.get("{{ url_for('api.count_reports', q=q) | safe }}",
             function(data) {
               var page_count = Math.ceil(data.report_count / {{ per_page }});
 
@@ -170,18 +229,20 @@
               page_links.append(prev_link());
 
               var page;
-              for(page = 1; page <= 5; page++)
+              for(page = 1; page <= 5 && page <= page_count; page++)
                 page_links.append(page_link(page));
 
               if (page_count > 7)
                 page_links.append(mid_link());
 
-              for(page = page_count - 1; page <= page_count; page++)
+              if (page < (page_count - 1))
+                page = page_count - 1;
+              for(; page <= page_count; page++)
                 page_links.append(page_link(page));
 
               page_links.append(next_link(page_count));
 
-              $.get("{{ url_for('api.get_reports', offset=(page - 1) * per_page, limit=per_page) }}",
+              $.get("{{ url_for('api.get_reports', offset=(page - 1) * per_page, limit=per_page, q=q) | safe }}",
                     function(data) {
                       var status_body = $("#status-body");
                       status_body.empty();
