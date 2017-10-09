@@ -52,25 +52,6 @@
       setInterval(update_page, 10000);
     });
 
-    // Place statistics on the page:
-    $.get("{{ url_for('api.statistics') }}", function(data) {
-      $("#job-statistics").empty();
-      for (var status_name in data.statistics) {
-        if (status_name == "total")
-          continue;
-
-        var tag = "<li><span>" + status_name + " : " +
-                  data.statistics[status_name];
-
-        if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
-          tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
-
-        tag += "</span></li>";
-
-        $("#job-statistics").append(tag);
-      }
-    });
-
     function page_link(page_nr)
     {
       if (page_nr == {{ page }})
@@ -254,6 +235,25 @@
                       }
                     });
             });
+
+      // Place statistics on the page:
+      $.get("{{ url_for('api.statistics') }}", function(data) {
+        $("#job-statistics").empty();
+        for (var status_name in data.statistics) {
+          if (status_name == "total")
+            continue;
+
+          var tag = "<li><span>" + status_name + " : " +
+                    data.statistics[status_name];
+
+          if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
+            tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
+
+          tag += "</span></li>";
+
+          $("#job-statistics").append(tag);
+        }
+      });
     }
   </script>
 {% endblock %}
