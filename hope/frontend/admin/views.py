@@ -28,57 +28,11 @@ def reports():
         page = 1
 
     per_page = 10
-    offset = per_page * (page - 1)
-    limit = per_page
 
     q = request.args.get('q', '')
 
-    # Filter reports based on status. This could be done in mongo using
-    # map/reduce but I'm lazy.
-    status_filter = None
-    orig_q = q
-    if 'status' in q:
-        m = re.search('(?<=status\:)(\w+)', q)
-        status_filter = m.group(1)
-        q = q.replace('status:{}'.format(status_filter), '')
-
-    qs = {}
-    if q != '':
-        try:
-            qs = _parse_report_filter(q)
-        except Exception as e:
-            flash(str(e), 'danger')
-
-    total = len(storage.find('reports', qs))
-    reports = storage.aggregate('reports',
-            [{'$match': qs},
-             {'$sort': {'created_on': -1}},
-             {'$skip': offset},
-             {'$limit': limit}])
-
-    # Lookup the status
-    for report in reports:
-        statuses = get_status(report)
-        status_values = [ts['status'] for ts in statuses]
-
-        # Place task status values in the report
-        for ts in statuses:
-            for task in report['tasks']:
-                if task['name'] == ts['name']:
-                    task['status'] = ts['status']
-
-        report['status'] = get_overal_status(statuses)
-
-    if status_filter:
-        reports = [r for r in reports if r['status'] == status_filter]
-        total = len(reports)
-
-    pagination = Pagination(page=page, total=total, per_page=per_page,
-                            record_name='reports', bs_version=3)
-
-    return render_template('admin/reports.html', reports=reports,
-                           pagination=pagination, q=orig_q,
-                           total=total)
+    return render_template('admin/reports.html', per_page=per_page,
+                           page=page, q=q)
 
 
 @bp.route("/delete/<report_id>/", methods=['GET'])

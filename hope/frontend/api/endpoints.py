@@ -65,6 +65,65 @@ def status(report_id):
     return jsonify({'statuses': statuses})
 
 
+@bp.route('/count_reports/', methods=['GET'])
+def count_reports():
+    q = request.args.get('q', '')
+
+    _log.debug('url=' + request.url)
+    _log.debug('query_string=' + str(request.query_string))
+    _log.debug("q={}".format(q))
+
+    qs = {}
+    if q != '':
+        qs = _parse_report_filter(q)
+
+    reports = storage.find('reports', qs);
+    return jsonify({'report_count': len(reports)})
+
+
+@bp.route('/get_reports/', methods=['GET'])
+def get_reports():
+    offset = int(request.args.get('offset', 0))
+    limit = int(request.args.get('limit', 10))
+    q = request.args.get('q', '')
+
+    _log.debug('url=' + request.url)
+    _log.debug('query_string=' + str(request.query_string))
+    _log.debug('args={}'.format(request.args.to_dict()))
+    _log.debug("q={}".format(q))
+    _log.debug("offset={}".format(offset))
+    _log.debug("limit={}".format(limit))
+
+    qs = {}
+    if q != '':
+        qs = _parse_report_filter(q)
+
+    reports = storage.aggregate('reports',
+            [{'$match': qs},
+             {'$sort': {'created_on': -1}},
+             {'$skip': offset},
+             {'$limit': limit}])
+
+    # Lookup the status
+    for report in reports:
+        statuses = get_status(report)
+        status_values = [ts['status'] for ts in statuses]
+
+        # Place task status values in the report
+        for ts in statuses:
+            for task in report['tasks']:
+                if task['name'] == ts['name']:
+                    task['status'] = ts['status']
+
+        report['status'] = get_overal_status(statuses)
+
+        # These must be converted to string for the json object:
+        report['_id'] = str(report['_id'])
+        report['created_on'] = report['created_on'].strftime('%Y-%m-%d %H:%M:%S.%f')
+
+    return  jsonify({'reports': reports})
+
+
 @bp.route('/statistics/', methods=['GET'])
 def statistics():
     """
@@ -104,3 +163,34 @@ def api_doc():
         docstring = inspect.getdoc(f)
         docs[url] = (method, docstring)
     return render_template('api/docs.html', docs=docs)
+
+
+def _parse_report_filter(q):
+    qs = []
+    if q != '':
+        filters = q.split(' ')
+        for f in filters:
+            if ':' in f:
+                exp = f.split(':')
+                context = exp[0]
+                stmt = exp[1]
+
+                if context == "sequence":
+                    qs.append({'sequence': stmt})
+                elif context == "position":
+                    stmt = int(stmt)
+                    qs.append({'$or': [
+                        {'position': stmt},
+                        {'beg': {'$lte': stmt}, 'end': {'$gte': stmt}},
+                        {'pos_from': stmt},
+                        {'pos_to': stmt}
+                    ]})
+                elif context == "mutant":
+                    qs.append({'mutant': stmt})
+                else:
+                    raise Exception("{} is not a valid filter".format(f))
+            else:
+                qs.append({'_id': ObjectId(f)})
+
+    qs = {'$and': qs}
+    return qs
