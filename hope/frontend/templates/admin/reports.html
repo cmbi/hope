@@ -52,24 +52,49 @@
       setInterval(update_page, 10000);
     });
 
-    // Place statistics on the page:
-    $.get("{{ url_for('api.statistics') }}", function(data) {
-      $("#job-statistics").empty();
-      for (var status_name in data.statistics) {
-        if (status_name == "total")
+    function page_link(page_nr)
+    {
+      if (page_nr == {{ page }})
+        return "<li class=\"active\"><a>" + page_nr + "</a></li>";
+      else
+        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.') }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
+    }
+
+    function prev_link()
+    {
+      {% if page > 1 %}
+        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1)) }}\">&lt;&lt;</a></li>";
+      {% else %}
+        return "<li class=\"previous disabled unavailable\"><a>&lt;&lt;</a></li>";
+      {% endif %}
+    }
+
+    function mid_link()
+    {
+      return "<li class=\"disabled\"><a>...</a></li>";
+    }
+
+    function next_link(page_count)
+    {
+      if ({{ page }} < page_count)
+        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1)) }}\">&gt;&gt;</a></li>";
+      else
+        return "<li class=\"next disabled unavailable\"><a>&gt;&gt;</a></li>";
+    }
+
+    function report_showable(report)
+    {
+      var i;
+      for (i = 0; i < report.tasks.length; i++)
+      {
+        if (report.tasks[i].name == 'create_stills' || report.tasks[i].name == 'create_movies')
           continue;
 
-        var tag = "<li><span>" + status_name + " : " +
-                  data.statistics[status_name];
-
-        if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
-          tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
-
-        tag += "</span></li>";
-
-        $("#job-statistics").append(tag);
+        if (report.tasks[i].status != 'SUCCESS')
+          return false;
       }
-    });
+      return true;
+    }
 
     function page_link(page_nr)
     {
@@ -254,6 +279,25 @@
                       }
                     });
             });
+
+      // Place statistics on the page:
+      $.get("{{ url_for('api.statistics') }}", function(data) {
+        $("#job-statistics").empty();
+        for (var status_name in data.statistics) {
+          if (status_name == "total")
+            continue;
+
+          var tag = "<li><span>" + status_name + " : " +
+                    data.statistics[status_name];
+
+          if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
+            tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
+
+          tag += "</span></li>";
+
+          $("#job-statistics").append(tag);
+        }
+      });
     }
   </script>
 {% endblock %}
