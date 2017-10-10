@@ -194,9 +194,12 @@
 
       if (daysAgo == 0)
       {
-        return "Today at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
+	if (now.getHours() > date.getHours())
+          return "Today at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
+	else
+	  return "Yesterday at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
       }
-      else if (daysAgo == 1)
+      else if (daysAgo == 1 && now.getHours() > date.getHours())
       {
         return "Yesterday at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
       }
