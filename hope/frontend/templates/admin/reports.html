@@ -43,15 +43,15 @@
   </script>
   <script>
     $(document).ready(function() {
-      $('time').each(function() {
-        var dts = $(this).text().trim();
-        $(this).text(moment(dts).calendar());
-      });
-
       $("body").css("cursor", "progress");
 
-      update_page();
-      setInterval(update_page, 10000);
+      update_reports();
+      setInterval(update_reports, 10000);
+
+      // Give stats page an offset, or the two updates get in each other's way:
+      setTimeout(function() {
+        setInterval(update_stats, 10000);
+        }, 2000);
     });
 
     function page_link(page_nr)
@@ -188,33 +188,6 @@
 
     var weekDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-    function date_display(date)
-    {
-      var now = new Date();
-      var diff = now.getTime() - date.getTime();
-      var daysAgo = Math.floor(diff / (1000 * 3600 * 24));
-
-      if (daysAgo == 0)
-      {
-	if (now.getHours() > date.getHours())
-          return "Today at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
-	else
-	  return "Yesterday at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
-      }
-      else if (daysAgo == 1 && now.getHours() > date.getHours())
-      {
-        return "Yesterday at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
-      }
-      else if (daysAgo < 7)
-      {
-        return "Last " + weekDays[date.getDay()] + " at " + leading_zeros(date.getHours(), 2) + ":" + leading_zeros(date.getMinutes(), 2);
-      }
-      else
-      {
-        return "" + date.getMonth() + "/" + date.getDate() + "/" + date.getFullYear();
-      }
-    }
-
     function report_row(report)
     {
       row = "<tr>";
@@ -222,7 +195,7 @@
       row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
 
       var date = new Date(report.created_on);
-      row += "<td><time datetime=\"" + date.toString() + "\">" + date_display(date) + "</time></td>";
+      row += "<td><time datetime=\"" + date.toString() + "\">" + moment(date.toISOString()).calendar() + "</time></td>";
 
       row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "...</td>";
       row += "<td style=\"font-family: monospace;\">" + report.sequence.length + "</td>";
@@ -299,7 +272,7 @@
       page_links.append(next_link(page_count));
     }
 
-    function update_page()
+    function update_reports()
     {
       $.get("{{ url_for('api.count_reports', q=q) | safe }}",
             function(data) {
@@ -317,18 +290,20 @@
                         status_body.append(report_row(data.reports[i]));
                       }
 
-		      $("body").css("cursor", "default");
+                      $("body").css("cursor", "default");
                     });
             });
 
-      // Place statistics on the page:
+    }
+    function update_stats()
+    {
       $.get("{{ url_for('api.statistics') }}", function(data) {
         $("#job-statistics").empty();
         for (var status_name in data.statistics) {
           if (status_name == "total")
             continue;
 
-          var url = "{{ url_for('admin.reports', q=(q|set_q_value('status', '.status_name.'))) | safe }}".replace('.status_name.', status_name);
+          var url = "{{ url_for('admin.reports', page=page, q=(q|set_q_value('status', '.status_name.'))) | safe }}".replace('.status_name.', status_name);
 
           var tag = "<li><a href=\"" + url + "\">" + status_name + " : " +
                     data.statistics[status_name];
