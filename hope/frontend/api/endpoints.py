@@ -69,15 +69,23 @@ def status(report_id):
 def count_reports():
     q = request.args.get('q', '')
 
-    _log.debug('url=' + request.url)
-    _log.debug('query_string=' + str(request.query_string))
-    _log.debug("q={}".format(q))
-
     qs = {}
     if q != '':
         qs = _parse_report_filter(q)
 
     reports = storage.find('reports', qs);
+
+    query_status = _parse_report_status(q)
+    if query_status is not None:
+        status_reports = []
+        for report in reports:
+            statuses = get_status(report)
+            report_status = get_overal_status(statuses)
+            if report_status == query_status:
+                status_reports.append(reports)
+
+        reports = status_reports
+
     return jsonify({'report_count': len(reports)})
 
 
@@ -87,27 +95,23 @@ def get_reports():
     limit = int(request.args.get('limit', 10))
     q = request.args.get('q', '')
 
-    _log.debug('url=' + request.url)
-    _log.debug('query_string=' + str(request.query_string))
-    _log.debug('args={}'.format(request.args.to_dict()))
-    _log.debug("q={}".format(q))
-    _log.debug("offset={}".format(offset))
-    _log.debug("limit={}".format(limit))
-
     qs = {}
     if q != '':
         qs = _parse_report_filter(q)
 
-    reports = storage.aggregate('reports',
-            [{'$match': qs},
-             {'$sort': {'created_on': -1}},
-             {'$skip': offset},
-             {'$limit': limit}])
+    query_status = _parse_report_status(q)
+    if query_status is not None:
+        reports = storage.find('reports', qs);
+    else:
+        reports = storage.aggregate('reports',
+                [{'$match': qs},
+                 {'$sort': {'created_on': -1}},
+                 {'$skip': offset},
+                 {'$limit': limit}])
 
     # Lookup the status
     for report in reports:
         statuses = get_status(report)
-        status_values = [ts['status'] for ts in statuses]
 
         # Place task status values in the report
         for ts in statuses:
@@ -120,6 +124,11 @@ def get_reports():
         # These must be converted to string for the json object:
         report['_id'] = str(report['_id'])
         report['created_on'] = report['created_on'].strftime('%Y-%m-%d %H:%M:%S.%f')
+
+    if 'status' in q:
+        status_reports = list(filter(lambda report: report['status'] == query_status, reports))
+
+        reports = status_reports[offset: offset + limit]
 
     return  jsonify({'reports': reports})
 
@@ -165,6 +174,20 @@ def api_doc():
     return render_template('api/docs.html', docs=docs)
 
 
+def _parse_report_status(q):
+    if q != '':
+        filters = q.split(' ')
+        for f in filters:
+            if ':' in f:
+                exp = f.split(':')
+                context = exp[0]
+                stmt = exp[1]
+
+                if context == 'status':
+                    return stmt.upper()
+
+    return None
+
 def _parse_report_filter(q):
     qs = []
     if q != '':
@@ -175,7 +198,9 @@ def _parse_report_filter(q):
                 context = exp[0]
                 stmt = exp[1]
 
-                if context == "sequence":
+                if context == "status":
+                    continue
+                elif context == "sequence":
                     qs.append({'sequence': stmt})
                 elif context == "position":
                     stmt = int(stmt)
@@ -192,5 +217,7 @@ def _parse_report_filter(q):
             else:
                 qs.append({'_id': ObjectId(f)})
 
-    qs = {'$and': qs}
-    return qs
+    if len(qs) > 0:
+        return {'$and': qs}
+    else:
+        return {}

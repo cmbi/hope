@@ -35,3 +35,17 @@ def beautify_docstring(docstring):
         result = '{}\n<p>{}</p>'.format(result, rv)
 
     return Markup(result)
+
+
+def set_q_value(q, key, value):
+    r = ''
+    for exp in q.split():
+        if ':' in exp:
+            k, v = exp.split(':')
+            if k == key:
+                continue
+        r += ' ' + exp
+
+    r += ' %s:%s' % (key, value)
+
+    return r.strip()
