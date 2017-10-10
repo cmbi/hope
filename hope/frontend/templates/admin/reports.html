@@ -324,13 +324,15 @@
           if (status_name == "total")
             continue;
 
-          var tag = "<li><span>" + status_name + " : " +
+          var url = "{{ url_for('admin.reports', q=(q|set_q_value('status', '.status_name.'))) | safe }}".replace('.status_name.', status_name);
+
+          var tag = "<li><a href=\"" + url + "\">" + status_name + " : " +
                     data.statistics[status_name];
 
           if (data.statistics["total"] !== undefined && data.statistics["total"] > 0)
             tag += " (" + ((100.0 * data.statistics[status_name]) / data.statistics["total"]).toFixed(1) + "%)";
 
-          tag += "</span></li>";
+          tag += "</a></li>";
 
           $("#job-statistics").append(tag);
         }
