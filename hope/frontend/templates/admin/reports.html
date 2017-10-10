@@ -45,8 +45,13 @@
     $(document).ready(function() {
       $("body").css("cursor", "progress");
 
-      update_page();
-      setInterval(update_page, 10000);
+      update_reports();
+      setInterval(update_reports, 10000);
+
+      // Give stats page an offset, or the two updates get in each other's way:
+      setTimeout(function() {
+        setInterval(update_stats, 10000);
+        }, 2000);
     });
 
     function page_link(page_nr)
@@ -190,7 +195,7 @@
       row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
 
       var date = new Date(report.created_on);
-      row += "<td><time datetime=\"" + date.toString() + "\">" + moment(date.toString()).calendar() + "</time></td>";
+      row += "<td><time datetime=\"" + date.toString() + "\">" + moment(date.toISOString()).calendar() + "</time></td>";
 
       row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "...</td>";
       row += "<td style=\"font-family: monospace;\">" + report.sequence.length + "</td>";
@@ -267,7 +272,7 @@
       page_links.append(next_link(page_count));
     }
 
-    function update_page()
+    function update_reports()
     {
       $.get("{{ url_for('api.count_reports', q=q) | safe }}",
             function(data) {
@@ -289,7 +294,9 @@
                     });
             });
 
-      // Place statistics on the page:
+    }
+    function update_stats()
+    {
       $.get("{{ url_for('api.statistics') }}", function(data) {
         $("#job-statistics").empty();
         for (var status_name in data.statistics) {
