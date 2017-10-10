@@ -48,6 +48,8 @@
         $(this).text(moment(dts).calendar());
       });
 
+      $("body").css("cursor", "progress");
+
       update_page();
       setInterval(update_page, 10000);
     });
@@ -57,13 +59,13 @@
       if (page_nr == {{ page }})
         return "<li class=\"active\"><a>" + page_nr + "</a></li>";
       else
-        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.') }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
+        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.', q=q) }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
     }
 
     function prev_link()
     {
       {% if page > 1 %}
-        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1)) }}\">&lt;&lt;</a></li>";
+        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1), q=q) }}\">&lt;&lt;</a></li>";
       {% else %}
         return "<li class=\"previous disabled unavailable\"><a>&lt;&lt;</a></li>";
       {% endif %}
@@ -77,7 +79,7 @@
     function next_link(page_count)
     {
       if ({{ page }} < page_count)
-        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1)) }}\">&gt;&gt;</a></li>";
+        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1), q=q) }}\">&gt;&gt;</a></li>";
       else
         return "<li class=\"next disabled unavailable\"><a>&gt;&gt;</a></li>";
     }
@@ -101,13 +103,13 @@
       if (page_nr == {{ page }})
         return "<li class=\"active\"><a>" + page_nr + "</a></li>";
       else
-        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.') }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
+        return "<li><a href=\"{{ url_for('admin.reports', page='.page_nr.', q=q) }}\">".replace('.page_nr.', "" + page_nr) + page_nr + "</a></li>";
     }
 
     function prev_link()
     {
       {% if page > 1 %}
-        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1)) }}\">&lt;&lt;</a></li>";
+        return "<li class=\"previous\"><a href=\"{{ url_for('admin.reports', page=(page - 1), q=q) }}\">&lt;&lt;</a></li>";
       {% else %}
         return "<li class=\"previous disabled unavailable\"><a>&lt;&lt;</a></li>";
       {% endif %}
@@ -121,7 +123,7 @@
     function next_link(page_count)
     {
       if ({{ page }} < page_count)
-        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1)) }}\">&gt;&gt;</a></li>";
+        return "<li class=\"next\"><a href=\"{{ url_for('admin.reports', page=(page + 1), q=q) }}\">&gt;&gt;</a></li>";
       else
         return "<li class=\"next disabled unavailable\"><a>&gt;&gt;</a></li>";
     }
@@ -314,6 +316,8 @@
                       {
                         status_body.append(report_row(data.reports[i]));
                       }
+
+		      $("body").css("cursor", "default");
                     });
             });
 
