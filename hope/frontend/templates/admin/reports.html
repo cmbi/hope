@@ -242,30 +242,64 @@
       return row;
     }
 
+    function update_page_links(page_count)
+    {
+      var page_links = $('#page-links');
+      page_links.empty();
+
+      page_links.append(prev_link());
+
+      var page;
+      if ({{ page }} < 4)
+      {
+        for(page = 1; page <= 5 && page <= page_count; page++)
+          page_links.append(page_link(page));
+
+        if (page_count > 7)
+          page_links.append(mid_link());
+
+        if (page < (page_count - 1))
+          page = page_count - 1;
+
+        for(; page <= page_count; page++)
+          page_links.append(page_link(page));
+      }
+      else if ((page_count - {{ page }}) < 4)
+      {
+        for (page = 1; page <= 2 && page < (page_count - 4); page ++)
+          page_links.append(page_link(page));
+
+        if (page_count > 7)
+          page_links.append(mid_link());
+
+        for (page = page_count - 4; page <= page_count; page++)
+          page_links.append(page_link(page));
+      }
+      else  // somewhere in the middle
+      {
+        page_links.append(page_link(1));
+
+        if ({{ page }} > 3)
+          page_links.append(mid_link());
+
+        for(page = {{ page - 2 }}; page <= {{ page + 2 }}; page ++)
+          page_links.append(page_link(page));
+
+        if ((page_count - {{ page }}) > 2)
+          page_links.append(mid_link());
+
+        page_links.append(page_link(page_count));
+      }
+
+      page_links.append(next_link(page_count));
+    }
+
     function update_page()
     {
       $.get("{{ url_for('api.count_reports', q=q) | safe }}",
             function(data) {
               var page_count = Math.ceil(data.report_count / {{ per_page }});
-
-              var page_links = $('#page-links');
-              page_links.empty();
-
-              page_links.append(prev_link());
-
-              var page;
-              for(page = 1; page <= 5 && page <= page_count; page++)
-                page_links.append(page_link(page));
-
-              if (page_count > 7)
-                page_links.append(mid_link());
-
-              if (page < (page_count - 1))
-                page = page_count - 1;
-              for(; page <= page_count; page++)
-                page_links.append(page_link(page));
-
-              page_links.append(next_link(page_count));
+              update_page_links(page_count);
 
               $.get("{{ url_for('api.get_reports', offset=(page - 1) * per_page, limit=per_page, q=q) | safe }}",
                     function(data) {
