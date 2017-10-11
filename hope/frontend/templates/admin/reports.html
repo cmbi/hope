@@ -46,12 +46,9 @@
       $("body").css("cursor", "progress");
 
       update_reports();
-      setInterval(update_reports, 10000);
 
       // Give stats page an offset, or the two updates get in each other's way:
-      setTimeout(function() {
-        setInterval(update_stats, 10000);
-        }, 2000);
+      setTimeout(update_stats, 2000);
     });
 
     function page_link(page_nr)
@@ -146,7 +143,7 @@
     {
       $.get("{{ url_for('report.retry', report_id='.report_id.') }}".replace(".report_id.", report_id),
           function(data) {
-            update_page();
+            update_reports();
           }
         );
     }
@@ -291,6 +288,9 @@
                       }
 
                       $("body").css("cursor", "default");
+
+                      // Schedule the next update:
+                      setTimeout(update_reports, 60000);
                     });
             });
 
@@ -315,6 +315,9 @@
 
           $("#job-statistics").append(tag);
         }
+
+        // Schedule the next update:
+        setTimeout(update_stats, 60000);
       });
     }
   </script>
