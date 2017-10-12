@@ -10,6 +10,8 @@ from hope.controllers.report import (create_report, get_status,
                                      get_overal_status)
 from hope.frontend.dashboard.forms import InputForm
 from hope.storage import storage
+from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
+from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 
 
 _log = logging.getLogger(__name__)
@@ -33,8 +35,17 @@ def create():
     form.sequence.data = request.form.get('sequence', None)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
-    form.uniprot_ac.data = request.form.get('uniprot_ac', None)
-    form.pdb_ac.data = request.form.get('pdb_ac', None)
+
+    # If accession codes are provided, use their sequences:
+    if 'uniprot_ac' in request.form:
+        form.uniprot_ac.data = request.form.get('uniprot_ac', None)
+        sequence = UniprotSequenceProvider.get_sequence(form.uniprot_ac.data)
+        form.sequence.data = ''.join([r for r in sequence if r != 'X'])
+    elif 'pdb_ac' in request.form:
+        form.pdb_ac.data = request.form.get('pdb_ac', None)
+        sequence = WhatifSequenceProvider.get_sequence(form.pdb_ac.data)
+        form.sequence.data = ''.join([r for r in sequence if r != 'X'])
+
     if form.validate_on_submit():
         try:
             report_id = create_report(form.sequence.data, form.position.data,
