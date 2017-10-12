@@ -38,6 +38,14 @@ class InvalidReportIdError(Exception):
 def input():
     form = InputForm()
     if form.validate_on_submit():
+        if form.uniprot_ac.data is not None:
+            sequence = UniprotSequenceProvider.get_sequence(form.uniprot_ac.data)
+            form.sequence.data = ''.join([r for r in sequence if r != 'X'])
+            form.pdb_ac.data = None
+        elif form.pdb_ac.data is not None:
+            sequence = WhatifSequenceProvider.get_sequence(form.pdb_ac.data)
+            form.sequence.data = ''.join([r for r in sequence if r != 'X'])
+
         report_id = create_report(form.sequence.data, form.position.data,
                                   form.mutation.data, form.pdb_ac.data,
                                   form.uniprot_ac.data,
