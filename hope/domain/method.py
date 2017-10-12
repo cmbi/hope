@@ -3,8 +3,6 @@ import math
 import re
 from functools import partial, reduce
 
-from flask import current_app as app
-
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
 from hope.controllers.blacklist import blacklist_has_entry
@@ -498,4 +496,5 @@ def mrs_uniprot_id_to_ac(db, id_):
 
 
 def _not_in_blacklist(blast_hit):
-    return not blacklist_has_entry(app.config['PDBID_BLACKLIST_FILE'], blast_hit['id'])
+    from hope import settings as settings
+    return not blacklist_has_entry(getattr(settings,'PDBID_BLACKLIST_FILE'), blast_hit['id'])
