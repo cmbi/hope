@@ -40,7 +40,7 @@ def teardown():
 def test_blast_pdb_entry_not_in_pdbfinder2(mock_mrs_blast):
     mock_mrs_blast.side_effect = Exception(
         "Entry 1abc does not exist in databank pdbfinder2")
-    result = t.blast_pdb("fake-id", "fake-seq", 10)
+    result = t.blast_pdb("fake-id", "fake-seq", 8)
     eq_(result, None)
 
 
@@ -49,7 +49,7 @@ def test_tasks_no_blast_hit():
     """
     Tests that tasks that use blast hits check correctly for None.
     """
-    result = t.get_structure_features([None], 'fake-id', 'fake-seq', 10)
+    result = t.get_structure_features([None], 'fake-id', 'fake-seq', 8)
     eq_(result, (None, None))
 
     result = t.get_uniprot_features([None], 'fake-id')
@@ -69,11 +69,11 @@ def test_tasks_no_blast_hit():
 
 @with_setup(setup, teardown)
 def test_remove_old_reports():
-    report1 = make_report("AMELK", 5, "G")
+    report1 = make_report("AMELK", 5, "G", None, None, None)
     report1['created_on'] = report1['created_on'] - datetime.timedelta(days=29)
-    report2 = make_report("AMELK", 5, "G")
+    report2 = make_report("AMELK", 5, "G", None, None, None)
     report2['created_on'] = report2['created_on'] - datetime.timedelta(days=30)
-    report3 = make_report("AMELK", 5, "G")
+    report3 = make_report("AMELK", 5, "G", None, None, None)
     report3['created_on'] = report3['created_on'] - datetime.timedelta(days=31)
 
     storage.insert('reports', [report1, report2, report3])

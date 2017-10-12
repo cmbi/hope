@@ -2,16 +2,34 @@ from unittest.mock import call, mock_open, patch
 
 from nose.tools import eq_, with_setup
 
-from hope.tasks import (blast_pdb, blast_swissprot_uniprot, get_hssp_features,
-                        get_structure_features)
+from hope.factory import create_app, create_celery_app
+
 from hope.services.helpers.cache import cache_manager as cm
 
 from hope.services.types import ServiceError
 
-def setup():
+from hope.services.whatif import whatif
+
+from hope.settings import WHATIF_URL
+
+
+def do_nothing(*args, **kwargs):
+    pass
+
+
+@patch('hope.storage.storage')
+def setup(mock_storage):
+
+    mock_storage.connect.side_effect = do_nothing
+
+    flask_app = create_app({'TESTING': True,
+                            'CELERY_ALWAYS_EAGER': True})
+    create_celery_app(flask_app)
+
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.memory'}
     })
+    whatif.url = WHATIF_URL
 
 
 def teardown():
@@ -41,8 +59,10 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
             }
         ],
     }
+    mock_storage.find_one.return_value = None
     mock_select_best_pdb.return_value = None
     position = 8
+    from hope.tasks import blast_pdb
     result = blast_pdb('fake-id', 'fake-seq', position)
     eq_(result, None)
 
@@ -81,8 +101,12 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
         }],
     }
 
+    mock_storage.find_one.return_value = None
+
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
+
+    from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
     mock_gateway.insert_sequence.assert_called_with(
@@ -127,9 +151,12 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
             'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
         }],
     }
+    mock_storage.find_one.return_value = None
 
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
+
+    from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
     mock_gateway.insert_sequence.assert_called_with(
@@ -173,9 +200,12 @@ def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
         }],
     }
     mock_select_best_pdb.return_value = None
+    mock_storage.find_one.return_value = None
 
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
+
+    from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
     mock_gateway.insert_sequence.assert_not_called()
@@ -192,8 +222,10 @@ def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_swissprot')
 @patch('hope.tasks.select_best_uniprot')
+@patch('hope.tasks.storage')
 @with_setup(setup, teardown)
-def test_blast_swissprot_uniprot_best_is_none(mock_select_best_uniprot,
+def test_blast_swissprot_uniprot_best_is_none(mock_storage,
+                                              mock_select_best_uniprot,
                                               mock_select_best_swissprot,
                                               mock_mrs_blast):
     """
@@ -217,9 +249,11 @@ def test_blast_swissprot_uniprot_best_is_none(mock_select_best_uniprot,
             }
         ],
     }
+    mock_storage.find_one.return_value = {'best_blast_su': None}
     mock_select_best_swissprot.return_value = None
     mock_select_best_uniprot.return_value = None
     position = 8
+    from hope.tasks import blast_swissprot_uniprot
     result = blast_swissprot_uniprot('fake-id', 'fake-seq', position)
     eq_(result, None)
 
@@ -238,6 +272,7 @@ def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
     mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
     mock_storage.find_one.return_value = {'structure': {'chain': 'A'}}
 
+    from hope.tasks import get_hssp_features
     get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
     mock_whatif_sp.get_sequence.assert_called_with('2RHW', 'A')
@@ -319,6 +354,8 @@ def test_get_structure_features(mock_whatif_fp, mock_whatif_sp, mock_user_sp,
                                                'DLRNERSQRALEALGAVREGVLRKNR' + \
                                                'RLPDGAFRDDVVYSVLKEEWPGVKAR' +\
                                                'LEARLYGASGNP'
+
+    from hope.tasks import get_structure_features
     get_structure_features(test_blast_hit, 'fake-report-id', test_sequence, 39)
 
     mock_gateway.insert_features.assert_has_calls([
@@ -372,7 +409,9 @@ def test_get_structure_features_template_no_model(mock_modeler, mock_storage):
                     "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
                     "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
     mock_modeler.from_sequence.return_value = None
+    mock_storage.find_one.return_value = None
 
+    from hope.tasks import get_structure_features
     result = get_structure_features(test_blast_hit, 'test-report-id',
                                     test_sequence, 39)
     eq_(result, (None, None))
@@ -433,7 +472,9 @@ def test_get_structure_features_templates_failed_model(mock_modeler, mock_storag
                     "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
     err_message = "this is a test"
     mock_modeler.from_sequence.side_effect = ServiceError(err_message)
+    mock_storage.find_one.return_value = None
 
+    from hope.tasks import get_structure_features
     result = get_structure_features(test_blast_hit, 'test-report-id',
                                     test_sequence, 39)
     eq_(result, (None, None))
@@ -467,6 +508,7 @@ def test_get_structure_features_unlinked_file(mock_storage,
             'template': '1ejg_A'
         }
     }
+
     mock_storage.update.return_value = None
 
     test_blast_hit = {
@@ -525,6 +567,7 @@ def test_get_structure_features_unlinked_file(mock_storage,
     mock_whatif_call.__name__ = 'whatif_call'
     mock_whatif_call.__module__ == 'test.unit.test_tasks'
 
+    from hope.tasks import get_structure_features
     with patch('hope.tasks.open', mock_open(read_data='model-content')):
         get_structure_features(test_blast_hit, 'test-report-id',
                                test_sequence, 39)
@@ -599,10 +642,12 @@ def test_get_structure_features_template_created_model(mock_modeler,
             'template': '1ejg_A'
         }
     }
+    mock_storage.find_one.return_value = None
 
     mock_whatif.call.return_value = '12345-678890-abcdef'
     mock_whatif_fp.get_features.return_value = []
 
+    from hope.tasks import get_structure_features
     with patch('hope.tasks.open', mock_open(read_data='model-content')):
         result = get_structure_features(test_blast_hit, 'test-report-id',
                                         test_sequence, 39)
