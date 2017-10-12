@@ -101,7 +101,9 @@ def get_reports():
 
     query_status = _parse_report_status(q)
     if query_status is not None:
-        reports = storage.find('reports', qs);
+        reports = storage.aggregate('reports',
+                [{'$match': qs},
+                 {'$sort': {'created_on': -1}}])
     else:
         reports = storage.aggregate('reports',
                 [{'$match': qs},
