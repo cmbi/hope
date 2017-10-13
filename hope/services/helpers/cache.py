@@ -4,6 +4,8 @@ from dogpile.cache import make_region
 from dogpile.cache.util import function_key_generator
 
 
+from hope.controllers.timeout import run_with_timeout, TimeoutError
+
 __all__ = ['cache_manager']
 
 
@@ -15,6 +17,7 @@ class CacheManager(object):
         self.regions = {}
         if config is not None:
             self.load_config(config)
+        self.response_timeout = None
 
     def load_config(self, config):
         for region, config in list(config.items()):
@@ -51,7 +54,14 @@ class CacheManager(object):
 
                 region_decorator = region.cache_on_arguments()
 
-                return region_decorator(f)(*args, **kwargs)
+                if self.response_timeout is not None:
+                    # Default to the original function if the timeout expires:
+                    try:
+                        return run_with_timeout(self.response_timeout, region_decorator(f), *args, **kwargs)
+                    except TimeoutError:
+                        return f(*args, **kwargs)
+                else:
+                    return region_decorator(f)(*args, **kwargs)
 
             # Must make sure that new_f gets the same import path as f
             # for function_key_generator to work.

@@ -9,6 +9,7 @@ def setup():
     cm.load_config({
         'redis': {'redis.backend': 'dogpile.cache.memory'}
     })
+    cm.timeout = 5
 
 
 def teardown():
