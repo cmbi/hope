@@ -1,5 +1,9 @@
+import logging
+
 from threading import Thread
 
+
+_log = logging.getLogger(__name__)
 
 class _TimeoutThread(Thread):
     def __init__(self, target, args, kwargs):
@@ -9,9 +13,14 @@ class _TimeoutThread(Thread):
         self._args = args
         self._kwargs = kwargs
         self.result = None
+        self.exception = None
 
     def run(self):
-        self.result = self._target(*self._args, **self._kwargs)
+        try:
+            self.result = self._target(*self._args, **self._kwargs)
+        except Exception as ex:
+            _log.error("exception in timeout thread: {}".format(ex))
+            self.exception = ex
 
 class TimeoutError(Exception):
     pass
@@ -24,5 +33,8 @@ def run_with_timeout(timeout, f, *args, **kwargs):
     t.join(timeout)
     if t.is_alive():
         raise TimeoutError("{} timed out".format(f.__name__))
-    
-    return t.result
+
+    if t.exception is None:
+        return t.result
+    else:
+        raise t.exception
