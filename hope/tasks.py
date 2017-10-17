@@ -256,16 +256,7 @@ def get_kmad_features(report_id, user_sequence, user_position, mutation):
     Gateway.insert_features(features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_models')
-def get_model(user_sequence, user_position, template_id):
-
-    if user_position < 1 or user_position > len(user_sequence):
-        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
-
-    return modeler.from_sequence(user_sequence, user_position, template_id)
-
-
-@celery_app.task(queue='hope_features',
+@celery_app.task(queue='hope_models',
                  autoretry_for=(RecoverableServiceError),
                  retry_kwargs={'max_retries': 5})
 def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_position):
@@ -292,10 +283,8 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
 
-        result = get_model.delay(user_sequence, user_position, template_id)
-
         try:
-            model = result.get()
+            model = modeler.from_sequence(user_sequence, user_position, template_id)
         except ServiceError as e:
             storage.update('reports', { '_id': report_id }, {
                 '$set': { 'model.error': str(e) }
