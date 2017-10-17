@@ -63,6 +63,28 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_a
     return report_id
 
 
+def get_user_submitted_uniprot_ac(report_id):
+    report = storage.find_one('reports', {'_id': report_id})
+    if report is not None and 'best_blast_su' in report and \
+            'user_submitted' in report['best_blast_su'] and \
+            report['best_blast_su']['user_submitted']:
+
+        return report['best_blast_su']['id']
+
+    return None
+
+
+def get_user_submitted_structure(report_id):
+    report = storage.find_one('reports', {'_id': report_id})
+    if report is not None and 'structure' in report and \
+            'user_submitted' in report['structure'] and \
+            report['structure']['user_submitted']:
+
+        return report['structure']['ac_code']
+
+    return None
+
+
 def get_status(report):
     _log.debug("Getting status for report {}".format(report['_id']))
     tasks = report['tasks']

@@ -57,7 +57,7 @@ class CacheManager(object):
                 if self.response_timeout is not None:
                     # Default to the original function if the timeout expires:
                     try:
-                        return run_with_timeout(self.response_timeout, region_decorator(f), *args, **kwargs)
+                        return run_with_timeout(self.response_timeout, region_decorator(f), args, kwargs)
                     except TimeoutError:
                         return f(*args, **kwargs)
                 else:
