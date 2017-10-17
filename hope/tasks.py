@@ -36,6 +36,8 @@ from hope.services.helpers.cache import cache_manager as cm
 
 from hope.controllers.blacklist import blacklist_add_entry
 from hope.controllers.structure import reports_problem_structure
+from hope.controllers.report import (get_user_submitted_uniprot_ac,
+                                     get_user_submitted_structure)
 
 _log = logging.getLogger(__name__)
 
@@ -113,13 +115,14 @@ def blast_pdb(report_id, user_sequence, user_position):
         raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     # Was a structure already submitted with the sequence?
-    report = storage.find_one('reports', {'_id': report_id})
-    if report is not None and report['structure'] is not None and \
-            report['structure']['ac_code'] is not None:
-        Gateway.insert_sequence(report['structure']['ac_code'], 'pdb', report_id)
-        return {'id': report['structure']['ac_code'],
+    structure = get_user_submitted_structure(report_id)
+    if structure is not None:
+        _log.debug("using user-submitted structure {} instead of blasting".format(structure['ac_code']))
+
+        Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id)
+        return {'id': structure['ac_code'],
                 'hit_type': 'STRUCTURE',
-                'sequenceId': report['structure']['chain']
+                'sequenceId': structure['chain']
         }
 
     _log.info("Blasting PDB")
@@ -187,11 +190,12 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     # Was a uniprot id submitted with the sequence?
-    report = storage.find_one('reports', {'_id': report_id})
-    if report is not None and report['best_blast_su'] is not None and \
-            report['best_blast_su']['id'] is not None:
-        Gateway.insert_sequence(report['best_blast_su']['id'], 'uniprot', report_id)
-        return report['best_blast_su']
+    uniprot_ac = get_user_submitted_uniprot_ac(report_id)
+    if uniprot_ac is not None:
+        _log.debug("using user-submitted uniprot entry {} instead of blasting".format(uniprot_ac))
+
+        Gateway.insert_sequence(uniprot_ac, 'uniprot', report_id)
+        return {'id': uniprot_ac}
 
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(user_sequence, "sprot")
@@ -264,8 +268,6 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    _log.info("Getting structure features")
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(pdb_blast_hit, list):
@@ -273,6 +275,9 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
 
     if pdb_blast_hit is None:
         return None, None
+
+    _log.info("Getting structure features with {} blast hit {}".format(pdb_blast_hit['hit_type'], pdb_blast_hit['id']))
+
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
     # If the pdb hit is a template, first build the model based on the template,
@@ -332,6 +337,8 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     Gateway.insert_features(features, source, report_id)
     aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
+
+    _log.debug("returning structure data {}, {}".format(ac_code, source))
     return ac_code, source
 
 
@@ -545,6 +552,8 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if structure_model_data == (None, None):
         return
 
+    _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
+
     pdb_content = pdb_downloader.download(structure_model_data[0])
 
     # The yasara macro script requires the chain, residue number and insertion
@@ -605,6 +614,8 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
 
     if structure_model_data == (None, None):
         return
+
+    _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
 
     pdb_content = pdb_downloader.download(structure_model_data[0])
 
