@@ -1,4 +1,6 @@
 import logging
+import requests
+import re
 
 from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
@@ -36,7 +38,7 @@ class WhatifService(object):
             soap_timeout = WHATIF_SOAP_TIMEOUT
 
         try:
-            response = soap.run(self.url, soap_timeout, method, *args)
+            response = soap.run('{}/wsdl'.format(self.url), soap_timeout, method, *args)
         except Exception as e:
             if 'WHAT IF is not ready, please resubmit' in str(e):
                 raise RecoverableServiceError(str(e))
@@ -47,3 +49,26 @@ class WhatifService(object):
 
 
 whatif = WhatifService()
+
+
+class PdbDownloadService(object):
+    def __init__(self, url=None):
+        self.url = url
+        self._rtag = r'\s*\<\/?\w+.*?\/?\>\s*'
+
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, url):
+        self._url = url
+
+    def _remove_tags(self, content):
+        return re.sub(self._rtag, '', content)
+
+    def download(self, ac):
+        r = requests.get('{}/rest/DownloadPDB/id/{}/'.format(self.url, ac))
+        return self._remove_tags(r.text)
+
+pdb_downloader = PdbDownloadService()
