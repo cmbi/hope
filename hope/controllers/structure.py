@@ -4,6 +4,8 @@ _log = logging.getLogger(__name__)
 
 
 def reports_problem_structure(exception):
+    """Structures that throw these exceptions must be avoided in the future"""
+
     msg = str(exception).replace('\n', ' ')
 
     # Yasara output:
