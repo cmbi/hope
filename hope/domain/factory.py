@@ -16,11 +16,11 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_add
 
     structure = None
     if pdb_ac is not None:
-        structure = {'ac_code': pdb_ac, 'chain': None}
+        structure = {'ac_code': pdb_ac, 'chain': None, 'user_submitted': True}
 
     best_blast_su = None
     if uniprot_ac is not None:
-        best_blast_su = {'id': uniprot_ac}
+        best_blast_su = {'id': uniprot_ac, 'user_submitted': True}
 
     report = {
         'client_ip': ip_address,
