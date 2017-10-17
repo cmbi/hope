@@ -8,7 +8,7 @@ from flask_paginate import Pagination
 
 from hope.storage import storage
 from hope.controllers.report import get_status, get_overal_status
-from hope.services.whatif import whatif
+from hope.services.whatif import pdb_downloader
 from hope.services.yasara import yasara_script
 from hope.cleanup import cleanup_report_files
 
@@ -123,7 +123,7 @@ def download_structure(report_id):
             abort(404)
         ac_code = report['structure']['ac_code']
     _log.debug("Downloading PDB for accession code '{}'".format(ac_code))
-    pdb_data = whatif.call('DownloadPDB', ac_code)
+    pdb_data = pdb_downloader.download(ac_code)
 
     return Response(pdb_data, mimetype='chemical/x-pdb')
 

@@ -4,7 +4,7 @@ from collections import namedtuple
 
 from hope.domain.factory import make_point_feature
 from hope.services.pisa import pisa
-from hope.services.whatif import whatif
+from hope.services.whatif import whatif, pdb_downloader
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError
 
@@ -139,8 +139,8 @@ class PisaFeatureProvider(object):
             _log.debug("No PISA data for '{}'".format(ac_code))
             return None
 
-        # Get the pdb structure from mrs
-        pdb_content = whatif.call('DownloadPDB', ac_code)
+        # Get the pdb structure from whatif
+        pdb_content = pdb_downloader.download(ac_code)
 
         # Insert the transformations into the PDB
         modified_pdb_content = PisaFeatureProvider._insert_transformations(

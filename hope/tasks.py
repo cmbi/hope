@@ -28,7 +28,7 @@ from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.log import ReportFilter
 from hope.models import AminoAcid
 from hope.services.mrs import mrs_blast
-from hope.services.whatif import whatif
+from hope.services.whatif import whatif, pdb_downloader
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
 from hope.services.types import ServiceError, RecoverableServiceError
@@ -292,7 +292,6 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
 
             if reports_problem_structure(e):
                 blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
-                raise RecoverableServiceError(str(e))
 
             return None, None
 
@@ -546,7 +545,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if structure_model_data == (None, None):
         return
 
-    pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
+    pdb_content = pdb_downloader.download(structure_model_data[0])
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -584,7 +583,6 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         if reports_problem_structure(e):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
-            e = RecoverableServiceError(str(e))
 
         raise e
 
@@ -608,7 +606,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if structure_model_data == (None, None):
         return
 
-    pdb_content = whatif.call('DownloadPDB', structure_model_data[0])
+    pdb_content = pdb_downloader.download(structure_model_data[0])
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -647,7 +645,6 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         if reports_problem_structure(e):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
-            e = RecoverableServiceError(str(e))
         raise e
 
     storage.update('reports', {'_id': report_id},

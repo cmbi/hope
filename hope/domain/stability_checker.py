@@ -4,7 +4,7 @@ import os
 import tempfile
 
 from hope.services.yasara import yasara_script
-from hope.services.whatif import whatif
+from hope.services.whatif import pdb_downloader
 from hope.services.types import ServiceError
 
 
@@ -18,7 +18,7 @@ def is_structure_unstable(pdb_id):
     _log.debug("PDB id: {}".format(pdb_id))
     tmp_file = tempfile.NamedTemporaryFile(
         prefix='tmp_pdb_', suffix='.pdb', delete=False)
-    pdb_content = whatif.call('DownloadPDB', pdb_id)
+    pdb_content = pdb_downloader.download(pdb_id)
     with open(tmp_file.name, 'w') as t:
         t.write(pdb_content)
     try:
