@@ -1,6 +1,5 @@
 import logging
-
-from threading import Thread
+import signal
 
 from hope.services.types import TimeoutError
 
@@ -8,35 +7,16 @@ from hope.services.types import TimeoutError
 _log = logging.getLogger(__name__)
 
 
-class _TimeoutThread(Thread):
-    def __init__(self, t, args, kwargs):
-        Thread.__init__(self)
-
-        self._target = t
-        self._args = args
-        self._kwargs = kwargs
-        self.result = None
-        self.exception = None
-
-    def run(self):
-        try:
-            self.result = self._target(*self._args, **self._kwargs)
-        except Exception as ex:
-            _log.error("exception in timeout thread: {}".format(ex))
-            self.exception = ex
+def timeout_handler(signum, frame):
+    raise TimeoutError("timed out")
 
 
-def run_with_timeout(timeout, f, args, kwargs):
-    t = _TimeoutThread(f, args, kwargs)
-    t.start()
+def run_with_timeout(timeout_duration, f, args, kwargs):
 
-    _log.debug('waiting for {} to complete'.format(f.__name__))
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(timeout_duration)
 
-    t.join(timeout)
-    if t.is_alive():
-        raise TimeoutError("{} timed out".format(f.__name__))
-
-    if t.exception is None:
-        return t.result
-    else:
-        raise t.exception
+    try:
+        return f(*args, *kwargs)
+    finally:
+        signal.alarm(0)
