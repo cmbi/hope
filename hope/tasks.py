@@ -36,6 +36,7 @@ from hope.services.helpers.cache import cache_manager as cm
 
 from hope.controllers.blacklist import blacklist_add_entry
 from hope.controllers.structure import reports_problem_structure
+from hope.controllers.report import recreate_report
 
 _log = logging.getLogger(__name__)
 
@@ -292,6 +293,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
 
             if reports_problem_structure(e):
                 blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
+                recreate_report(storage.find_one({'reports', {'_id', report_id}}))
 
             return None, None
 
@@ -583,6 +585,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         if reports_problem_structure(e):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
+            recreate_report(storage.find_one({'reports', {'_id', report_id}}))
 
         raise e
 
@@ -645,6 +648,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         if reports_problem_structure(e):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
+            recreate_report(storage.find_one({'reports', {'_id', report_id}}))
         raise e
 
     storage.update('reports', {'_id': report_id},
