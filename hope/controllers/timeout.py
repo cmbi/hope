@@ -2,8 +2,11 @@ import logging
 
 from threading import Thread
 
+from hope.services.types import TimeoutError
+
 
 _log = logging.getLogger(__name__)
+
 
 class _TimeoutThread(Thread):
     def __init__(self, target, args, kwargs):
@@ -21,9 +24,6 @@ class _TimeoutThread(Thread):
         except Exception as ex:
             _log.error("exception in timeout thread: {}".format(ex))
             self.exception = ex
-
-class TimeoutError(Exception):
-    pass
 
 
 def run_with_timeout(timeout, f, *args, **kwargs):
