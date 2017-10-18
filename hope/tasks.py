@@ -34,7 +34,7 @@ from hope.cleanup import cleanup_report_files
 from hope.services.types import ServiceError, RecoverableServiceError
 from hope.services.helpers.cache import cache_manager as cm
 
-from hope.controllers.blacklist import blacklist_add_entry
+from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
 from hope.controllers.structure import reports_problem_structure
 from hope.controllers.report import (recreate_report,
                                      get_user_submitted_uniprot_ac,
@@ -296,9 +296,11 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
                 '$set': { 'model.error': str(e) }
             })
 
-            if reports_problem_structure(e):
+            if reports_problem_structure(e) and \
+                    not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code):
                 blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
-                recreate_report(storage.find_one({'reports', {'_id', report_id}}))
+                report = storage.find_one({'reports', {'_id', ObjectId(report_id)}})
+                recreate_report(report)
 
             return None, None
 
@@ -592,9 +594,12 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
         image_files = imager.create_stills(pdb_content, aligned_position,
                                            mutant_code)
     except ServiceError as e:
-        if reports_problem_structure(e):
+        if reports_problem_structure(e) and \
+                not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0]):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
-            recreate_report(storage.find_one({'reports', {'_id', report_id}}))
+
+            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
+            recreate_report(report)
 
         raise e
 
@@ -657,9 +662,12 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
         image_files = imager.create_movies(pdb_content, aligned_position,
                                            mutant_code)
     except ServiceError as e:
-        if reports_problem_structure(e):
+        if reports_problem_structure(e) and \
+                not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0]):
             blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
-            recreate_report(storage.find_one({'reports', {'_id', report_id}}))
+
+            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
+            recreate_report(report)
         raise e
 
     storage.update('reports', {'_id': report_id},
