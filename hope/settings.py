@@ -42,7 +42,6 @@ CACHE_CONFIG = {
         'redis.arguments.distributed_lock': True
     }
 }
-CACHE_RESPONSE_TIMEOUT = 60*60  # 1 hour
 
 # Database
 MONGODB_URI = 'mongodb://hope_mongo_1'
