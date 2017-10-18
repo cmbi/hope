@@ -110,7 +110,6 @@ def create_app(settings=None):
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
     cm.load_config(app.config['CACHE_CONFIG'])
-    cm.response_timeout = app.config['CACHE_RESPONSE_TIMEOUT']
     emboss_needle.url = app.config['EMBOSSNEEDLE_URL']
     emboss_water.url = app.config['EMBOSSWATER_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
