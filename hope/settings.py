@@ -31,17 +31,12 @@ CELERYBEAT_SCHEDULE = {
     },
 }
 
-# Cache (dogpile)
-CACHE_CONFIG = {
-    'redis': {
-        'redis.backend': 'dogpile.cache.redis',
-        'redis.arguments.host': 'hope_redis_1',
-        'redis.arguments.port': 6379,
-        'redis.arguments.db': 1,
-        'redis.arguments.redis_expiration_time': 60*60*24*30,  # 30 days
-        'redis.arguments.distributed_lock': True
-    }
-}
+# Cache
+CACHE_REDIS_HOST = 'hope_redis_1'
+CACHE_REDIS_PORT = 6379
+CACHE_REDIS_DB = 1
+CACHE_EXPIRATION_TIME = 60*60*24*30  # 30 days
+CACHE_LOCK_TIMEOUT = 60*60  # 1 hour
 
 # Database
 MONGODB_URI = 'mongodb://hope_mongo_1'

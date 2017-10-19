@@ -1,7 +1,12 @@
 import logging
+import datetime
 
-from dogpile.cache import make_region
+import redis
+import pickle
+
 from dogpile.cache.util import function_key_generator
+
+from hope.services.types import ServiceError
 
 
 __all__ = ['cache_manager']
@@ -11,50 +16,97 @@ _log = logging.getLogger(__name__)
 
 
 class CacheManager(object):
-    def __init__(self, config=None):
-        self.regions = {}
-        if config is not None:
-            self.load_config(config)
+    def __init__(self, redis_hostname=None, redis_port=None,
+                 redis_db=None, expiration_time=None, lock_timeout=None):
+        self.redis_hostname = redis_hostname
+        self.redis_port = redis_port
+        self.redis_db = redis_db
+        self.expiration_time = expiration_time
+        self.lock_timeout = lock_timeout
 
-    def load_config(self, config):
-        for region, config in list(config.items()):
-            self.regions[region] = make_region().configure_from_config(
-                config, '{}.'.format(region))
+    def _get_redis(self):
+        if self.redis_hostname is None:
+            raise ServiceError("redis hostname is not set")
 
-    def reset(self):
-        self.regions = {}
+        if self.redis_port is None:
+            raise ServiceError("redis port is not set")
 
-    def delete(self, name, f, *args, **kwargs):
-        if self.regions == {}:
-            raise ValueError("CacheManager hasn't been configured")
+        if self.redis_db is None:
+            raise ServiceError("redis db is not set")
 
-        if name not in self.regions:
-            raise ValueError("'{}' is not a valid cache".format(name))
+        return redis.StrictRedis(host=self.redis_hostname, port=self.redis_port, db=self.redis_db)
 
-        region = self.regions[name]
-        assert region is not None
-
+    def _get_key(self, f, args, kwargs):
         key = function_key_generator(None, f)(*args, **kwargs)
-        region.delete(key)
+        return key
 
-    def cache(self, name):
+    def _get_lock_name(self, f, args, kwargs):
+        return 'lock_%s' % self._get_key(f, args, kwargs)
+
+    def _get_time_key(self, f, args, kwargs):
+        return 'time_%s' % self._get_key(f, args, kwargs)
+
+    def _get_value(self, r, f, args, kwargs):
+        key = self._get_key(f, args, kwargs)
+
+        time_str = r.get(self._get_time_key(f, args, kwargs))
+        if time_str is None:
+            return None
+
+        time = datetime.datetime.strptime(time_str.decode('ascii'), "%Y-%m-%dT%H:%M:%S")
+        now = datetime.datetime.now()
+        delta = now - time
+        _log.debug("delta for value is ({}) {}, thus {} seconds".format(type(delta), delta, delta.seconds))
+        if delta.seconds > self.expiration_time:
+            _log.debug("value has expired for {}.{}".format(f.__module__, f.__name__))
+            return None
+
+        return pickle.loads(r.get(key))
+
+    def _set_value(self, r, f, args, kwargs, value):
+        key = self._get_key(f, args, kwargs)
+
+        now = datetime.datetime.now()
+        r.set(self._get_time_key(f, args, kwargs), now.strftime("%Y-%m-%dT%H:%M:%S"))
+
+        r.set(key, pickle.dumps(value))
+
+    def delete(self, f, *args, **kwargs):
+        r = self._get_redis()
+        key = self._get_key(f, args, kwargs)
+
+        r.delete(key)
+
+    def cache(self):
         def wrapped(f):
             def new_f(*args, **kwargs):
-                if self.regions == {}:
-                    raise ValueError("CacheManager hasn't been configured")
 
-                if name not in self.regions:
-                    raise ValueError("'{}' is not a valid cache".format(name))
+                _log.debug("calling new_f")
 
-                region = self.regions[name]
-                assert region is not None
+                r = self._get_redis()
+                lock = redis.lock.Lock(r, self._get_lock_name(f, args, kwargs),
+                                       blocking_timeout=self.lock_timeout)
 
-                region_decorator = region.cache_on_arguments()
+                if lock.acquire():
+                    _log.debug('lock success for {}.{}'.format(f.__module__, f.__name__))
+                    try:
+                        value = self._get_value(r, f, args, kwargs)
+                        if value is not None:
 
-                return region_decorator(f)(*args, **kwargs)
+                            _log.debug('returning old value for {}.{}'.format(f.__module__, f.__name__))
+                            return value
+                        else:
+                            _log.debug('setting new value for {}.{}'.format(f.__module__, f.__name__))
 
-            # Must make sure that new_f gets the same import path as f
-            # for function_key_generator to work.
+                            value = f(*args, **kwargs)
+                            self._set_value(r, f, args, kwargs, value)
+                            return value
+                    finally:
+                        lock.release()
+                else:
+                    _log.debug('lock failed for {}.{}'.format(f.__module__, f.__name__))
+                    return f(*args, **kwargs)
+
             new_f.__name__ = f.__name__
             new_f.__module__ = f.__module__
             return new_f

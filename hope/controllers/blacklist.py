@@ -1,4 +1,5 @@
 import os
+import fcntl
 
 import logging
 
@@ -19,4 +20,6 @@ def blacklist_add_entry(path, entry_id):
 
     if not blacklist_has_entry(path, entry_id):
         with open(path, 'a') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
             f.write('%s\n' % entry_id)
+            fcntl.flock(g, fcntl.LOCK_UN)

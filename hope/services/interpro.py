@@ -25,7 +25,7 @@ class InterproService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def run(self, sequence, timeout=INTERPRO_JOB_TIMEOUT,
                             http_timeout=INTERPRO_HTTP_TIMEOUT,
                             poll=INTERPRO_POLL_INTERVAL):

@@ -58,7 +58,7 @@ class PisaFeatureProvider(object):
             acc_sym_fts_pisa = whatif.call('ShowAccessAndSymmetry', whatif_ac_code)
         except ServiceError as e:
             if 'Could not link file' in str(e):
-                cm.delete('redis', whatif.call, 'UploadPDB', annotated_pdb)
+                cm.delete(whatif.call, 'UploadPDB', annotated_pdb)
                 return []
             else:
                 raise
