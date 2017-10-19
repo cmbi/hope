@@ -4,6 +4,8 @@ import datetime
 import redis
 import pickle
 
+from dogpile.cache.util import function_key_generator
+
 from hope.services.types import ServiceError
 
 
@@ -35,14 +37,7 @@ class CacheManager(object):
         return redis.StrictRedis(host=self.redis_hostname, port=self.redis_port, db=self.redis_db)
 
     def _get_key(self, f, args, kwargs):
-        key = '%s.%s(' % (f.__module__, f.__name__)
-        for arg in args:
-            key += '\'%s\',' % str(arg)
-        key += '){'
-        for kw in kwargs:
-            key += '%s=\'%s\',' % (str(kw), str(kwargs[kw]))
-        key += '}'
-
+        key = function_key_generator(None, f)(*args, **kwargs)
         return key
 
     def _get_lock_name(self, f, args, kwargs):
