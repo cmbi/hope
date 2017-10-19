@@ -61,13 +61,16 @@ class CacheManager(object):
             _log.debug("value has expired for {}.{}".format(f.__module__, f.__name__))
             return None
 
-        return pickle.loads(r.get(key))
+        value = r.get(key)
+        if value is None:
+            return None
+        return pickle.loads(value)
 
     def _set_value(self, r, f, args, kwargs, value):
         key = self._get_key(f, args, kwargs)
 
         now = datetime.datetime.now()
-        r.set(self._get_time_key(f, args, kwargs), now.strftime("%Y-%m-%dT%H:%M:%S"))
+        r.set(self._get_time_key(f, args, kwargs), now.strftime("%Y-%m-%dT%H:%M:%S").encode('ascii'))
 
         r.set(key, pickle.dumps(value))
 
