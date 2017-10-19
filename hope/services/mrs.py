@@ -28,7 +28,7 @@ class MrsBlastService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def blast(self, sequence, databank, timeout=MRS_BLAST_JOB_TIMEOUT, soap_timeout=MRS_BLAST_SOAP_TIMEOUT, poll=MRS_BLAST_POLL_INTERVAL):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
@@ -87,7 +87,7 @@ class MrsSearchService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def call(self, method, *args, **kwargs):
         _log.info("Calling mrs search method '{}'".format(method))
 

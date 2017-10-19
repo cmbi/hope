@@ -28,7 +28,7 @@ class KmadService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def create(self, output_type, data, timeout=KMAD_JOB_TIMEOUT,
                                         http_timeout=KMAD_HTTP_TIMEOUT,
                                         poll=KMAD_POLL_INTERVAL):

@@ -109,7 +109,11 @@ def create_app(settings=None):
     from hope.services.xssp import xssp
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
-    cm.load_config(app.config['CACHE_CONFIG'])
+    cm.redis_hostname = app.config['CACHE_REDIS_HOST']
+    cm.redis_port = app.config['CACHE_REDIS_PORT']
+    cm.redis_db = app.config['CACHE_REDIS_DB']
+    cm.expiration_time = app.config['CACHE_EXPIRATION_TIME']
+    cm.lock_timeout = app.config['CACHE_LOCK_TIMEOUT']
     emboss_needle.url = app.config['EMBOSSNEEDLE_URL']
     emboss_water.url = app.config['EMBOSSWATER_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']

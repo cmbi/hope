@@ -29,7 +29,7 @@ class XsspService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def create(self, input_type, output_type, data, timeout=XSSP_JOB_TIMEOUT,
                http_timeout=XSSP_HTTP_TIMEOUT, poll=XSSP_POLL_INTERVAL):
         if self._url is None:

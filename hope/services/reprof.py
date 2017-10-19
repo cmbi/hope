@@ -24,7 +24,7 @@ class ReprofService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def get(self, sequence, id_):
         if self._url is None:
             raise ServiceError("ReprofService hasn't been configured")

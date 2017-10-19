@@ -324,7 +324,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             Gateway.insert_sequence(ac_code, source, report_id)
         except ServiceError as e:
             if 'Could not link file' in str(e):
-                cm.delete('redis', whatif.call, "UploadPDB", model_content)
+                cm.delete(whatif.call, "UploadPDB", model_content)
                 return None, None
             else:
                 raise

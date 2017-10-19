@@ -37,7 +37,7 @@ class EmbossNeedleService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def run(self, sequence_a, sequence_b, timeout=EMBOSS_NEEDLE_JOB_TIMEOUT,
                                           http_timeout=EMBOSS_NEEDLE_HTTP_TIMEOUT,
                                           poll=EMBOSS_NEEDLE_POLL_INTERVAL):
@@ -140,7 +140,7 @@ class EmbossWaterService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def run(self, sequence_a, sequence_b, timeout=EMBOSS_WATER_JOB_TIMEOUT,
                                           http_timeout=EMBOSS_WATER_HTTP_TIMEOUT,
                                           poll=EMBOSS_WATER_POLL_INTERVAL):
@@ -237,7 +237,7 @@ class GoService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def run(self, location, http_timeout=GO_HTTP_TIMEOUT):
         _log.info("Getting go service location '{}'".format(location))
 

@@ -27,7 +27,7 @@ class WhatifService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def call(self, method, *args, **kwargs):
         _log.info("Calling whatif method '{}'".format(method))
 

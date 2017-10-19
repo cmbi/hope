@@ -22,7 +22,7 @@ class PisaService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache('redis')
+    @cm.cache()
     def get_interfaces(self, pdb_codes):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
@@ -35,7 +35,7 @@ class PisaService(object):
         r.raise_for_status()
         return r.text
 
-    @cm.cache('redis')
+    @cm.cache()
     def get_assemblies_xml(self, pdb_codes):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
@@ -48,7 +48,7 @@ class PisaService(object):
         r.raise_for_status()
         return r.text
 
-    @cm.cache('redis')
+    @cm.cache()
     def get_assembly_pdb(self, pdb_code, set_num, assembly_num):
         if self._url is None:
             raise ServiceError("PisaService hasn't been configured")
