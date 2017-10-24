@@ -108,7 +108,14 @@ class CacheManager(object):
                         lock.release()
                 else:
                     _log.debug('lock failed for {}.{}'.format(f.__module__, f.__name__))
-                    return f(*args, **kwargs)
+
+                    value = self._get_value(r, f, args, kwargs)
+                    if value is not None:
+                        _log.debug('returning old value for {}.{}'.format(f.__module__, f.__name__))
+                        return value
+                    else:
+                        _log.debug('computing value for {}.{}'.format(f.__module__, f.__name__))
+                        return f(*args, **kwargs)
 
             new_f.__name__ = f.__name__
             new_f.__module__ = f.__module__
