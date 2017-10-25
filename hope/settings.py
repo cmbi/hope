@@ -29,6 +29,10 @@ CELERYBEAT_SCHEDULE = {
         'task': 'hope.tasks.remove_old_reports',
         'schedule': crontab(hour=0, minute=0),
     },
+    'restart_stale_reports': {
+        'task': 'hope.tasks.restart_stale_reports',
+        'schedule': crontab(hour=0, minute=0),
+    },
 }
 
 # Cache

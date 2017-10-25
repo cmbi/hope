@@ -1,5 +1,6 @@
 import datetime
 import logging
+import traceback
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
@@ -40,6 +41,8 @@ from hope.controllers.report import (recreate_report,
                                      get_user_submitted_uniprot_ac,
                                      get_user_submitted_structure)
 
+from hope.controllers.inspect import inspect
+
 _log = logging.getLogger(__name__)
 
 
@@ -48,7 +51,12 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     """
     Cancel all running tasks when a task in the workflow fails.
     """
-    _log.info("Task {} failed: {}".format(task_id, exception))
+
+    warning = "Task {} failed: {} {}".format(task_id, type(exception), exception)
+    if 'traceback' in kwargs:
+        warning += '\n' + ''.join(traceback.format_tb(kwargs['traceback']))
+
+    _log.warn(warning)
 
     report = storage.find_one('reports', {'tasks.id': task_id})
     if report is not None:
@@ -685,7 +693,7 @@ def remove_old_reports():
     })
 
     for report in reports:
-        cleanup_report_files (report)
+        cleanup_report_files(report)
 
         sequences = storage.find('sequences', {'report_id': report['_id']})
         for sequence in sequences:
@@ -699,3 +707,45 @@ def remove_old_reports():
     })
 
     _log.info("Removed {} old reports".format(len(reports)))
+
+
+@celery_app.task
+def restart_stale_reports():
+    from hope.application import celery as celery_app
+
+    reports = storage.find('reports', {
+        'created_on': {
+            '$lt': datetime.datetime.utcnow() - datetime.timedelta(days=2)
+        }
+    })
+
+    _log.info("Checking the status of {} reports".format(len(reports)))
+
+    active = inspect('active')
+
+    # Check for jobs that have status STARTED, but no process.
+    for report in reports:
+        for task in report['tasks']:
+
+            if 'id' not in task or task['id'] is None:
+                continue
+
+            result = celery_app.AsyncResult(task['id'])
+
+            if result.status != 'STARTED':
+                continue
+
+            running_job = None
+            for q in active:
+                for job in active[q]:
+
+                    if job['id'] == task['id']:
+                        running_job = job
+                        break
+
+            if running_job is None:
+
+                _log.debug("recreating report {}, because of stale {}".format(report['_id'], task['name']))
+
+                recreate_report(report)
+                break
