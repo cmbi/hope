@@ -183,16 +183,15 @@
       return s;
     }
 
-    var weekDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
     function report_row(report)
     {
       row = "<tr>";
 
       row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
 
-      var date = new Date(report.created_on);
-      row += "<td><time datetime=\"" + date.toString() + "\">" + moment(date.toISOString()).calendar() + "</time></td>";
+      console.log("date: " + report.created_on);
+      var m = moment.utc(report.created_on)
+      row += "<td><time datetime=\"" + m.toString() + "\">" + m.local().calendar() + "</time></td>";
 
       row += "<td style=\"font-family: monospace;\">" + report.sequence.substring(0,10) + "...</td>";
       row += "<td style=\"font-family: monospace;\">" + report.sequence.length + "</td>";
