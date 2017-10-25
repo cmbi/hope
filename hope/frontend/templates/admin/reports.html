@@ -189,7 +189,6 @@
 
       row += "<td style=\"font-family: monospace;\">" + report._id + "</td>";
 
-      console.log("date: " + report.created_on);
       var m = moment.utc(report.created_on)
       row += "<td><time datetime=\"" + m.toString() + "\">" + m.local().calendar() + "</time></td>";
 
