@@ -1,5 +1,5 @@
 import os
-import fcntl
+from filelock import FileLock
 
 import logging
 
@@ -19,7 +19,6 @@ def blacklist_add_entry(path, entry_id):
     _log.debug("blacklisting %s to %s" % (entry_id, path))
 
     if not blacklist_has_entry(path, entry_id):
-        with open(path, 'a') as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            f.write('%s\n' % entry_id)
-            fcntl.flock(g, fcntl.LOCK_UN)
+        with FileLock(path + '-lock'):
+            with open(path, 'a') as f:
+                f.write('%s\n' % entry_id)

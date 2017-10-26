@@ -24,6 +24,14 @@ class CacheManager(object):
         self.expiration_time = expiration_time
         self.lock_timeout = lock_timeout
 
+        self._enabled = True
+
+    def disable(self):
+        self._enabled = False
+
+    def enable(self):
+        self._enabled = True
+
     def _get_redis(self):
         if self.redis_hostname is None:
             raise ServiceError("redis hostname is not set")
@@ -83,6 +91,9 @@ class CacheManager(object):
     def cache(self):
         def wrapped(f):
             def new_f(*args, **kwargs):
+
+                if not self._enabled:
+                    return f(*args, **kwargs)
 
                 _log.debug("calling new_f")
 
