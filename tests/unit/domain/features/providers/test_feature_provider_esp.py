@@ -9,13 +9,11 @@ from hope.services.helpers.cache import cache_manager as cm
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @patch('hope.domain.features.providers.esp.EspFeatureProvider._parse_esp_files')

@@ -7,7 +7,6 @@ from hope import tasks as t
 from hope.settings import MONGODB_URI
 from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
-from hope.services.helpers.cache import cache_manager as cm
 from hope.storage import storage
 from hope.services.types import ServiceError
 
@@ -23,16 +22,16 @@ def setup():
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
     storage.connect()
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+
+    cm.disable()
 
 
 def teardown():
-    cm.reset()
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
+
+    cm.enable()
 
 
 @patch('hope.tasks.mrs_blast.blast')
@@ -66,6 +65,13 @@ def test_tasks_no_blast_hit():
     t.create_stills((None, None), 'fake-id', 10, 'P')
     t.create_movies((None, None), 'fake-id', 10, 'P')
 
+
+@with_setup(setup, teardown)
+def test_restart_stale_reports():
+    report = make_report("AMELK", 5, "G", None, None, None)
+    report['created_on'] = datetime.datetime.now() - datetime.timedelta(days=10)
+
+    t.restart_stale_reports()
 
 @with_setup(setup, teardown)
 def test_remove_old_reports():

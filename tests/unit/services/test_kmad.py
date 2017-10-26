@@ -11,13 +11,11 @@ from hope.services.kmad import KmadService
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @patch('requests.post')

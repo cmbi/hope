@@ -9,15 +9,13 @@ from hope.services.mrs import mrs_blast, mrs_search
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
     mrs_blast.url = MRS_BLAST_URL
     mrs_search.url = MRS_SEARCH_URL
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @with_setup(setup, teardown)

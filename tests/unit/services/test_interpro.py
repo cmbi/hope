@@ -9,13 +9,11 @@ from hope.services.interpro import InterproService
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @patch('requests.post')

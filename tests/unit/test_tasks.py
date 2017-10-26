@@ -26,22 +26,21 @@ def setup(mock_storage):
                             'CELERY_ALWAYS_EAGER': True})
     create_celery_app(flask_app)
 
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.memory'}
-    })
+    cm.disable()
+
     whatif.url = WHATIF_URL
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
-@patch('hope.tasks.storage')
+@patch('hope.storage.storage.find_one')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
 def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
-                                mock_storage):
+                                mock_find_one):
     mock_mrs_blast.blast.return_value = {
         'hits': [
             {
@@ -59,7 +58,7 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
             }
         ],
     }
-    mock_storage.find_one.return_value = None
+    mock_find_one.return_value = None
     mock_select_best_pdb.return_value = None
     position = 8
     from hope.tasks import blast_pdb
@@ -67,14 +66,15 @@ def test_blast_pdb_best_is_none(mock_select_best_pdb, mock_mrs_blast,
     eq_(result, None)
 
 
-@patch('hope.tasks.storage')
+@patch('hope.tasks.storage.update')
+@patch('hope.storage.storage.find_one')
 @patch('hope.tasks.Gateway')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
 def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
                                         mock_mrs_blast, mock_gateway,
-                                        mock_storage):
+                                        mock_find_one, mock_update):
     mock_mrs_blast.blast.return_value = {
         'hits': [{
             'id': '1CRN',
@@ -101,7 +101,7 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
         }],
     }
 
-    mock_storage.find_one.return_value = None
+    mock_find_one.return_value = None
 
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
@@ -111,21 +111,22 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
 
     mock_gateway.insert_sequence.assert_called_with(
         '1CRN', 'pdb', 'test-report-id')
-    mock_storage.update.assert_called_with(
+    mock_update.assert_called_with(
         'reports',
         { '_id': 'test-report-id' },
         { '$set': { 'structure': { 'ac_code': '1CRN', 'chain': 'A' } } }
     )
 
 
-@patch('hope.tasks.storage')
+@patch('hope.tasks.storage.update')
+@patch('hope.storage.storage.find_one')
 @patch('hope.tasks.Gateway')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
 def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
                                        mock_mrs_blast, mock_gateway,
-                                       mock_storage):
+                                       mock_find_one, mock_update):
     mock_mrs_blast.blast.return_value = {
         'hits': [{
             'id': '1CRN',
@@ -151,7 +152,7 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
             'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
         }],
     }
-    mock_storage.find_one.return_value = None
+    mock_find_one.return_value = None
 
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
@@ -161,7 +162,7 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
 
     mock_gateway.insert_sequence.assert_called_with(
         '1CRN', 'pdb', 'test-report-id')
-    mock_storage.update.assert_called_with(
+    mock_update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
             '$set': {
                 'structure': None,
@@ -178,14 +179,15 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
         }
     )
 
-@patch('hope.tasks.storage')
+@patch('hope.tasks.storage.update')
+@patch('hope.storage.storage.find_one')
 @patch('hope.tasks.Gateway')
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_pdb')
 @with_setup(setup, teardown)
 def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
                                               mock_mrs_blast, mock_gateway,
-                                              mock_storage):
+                                              mock_find_one, mock_update):
     mock_mrs_blast.blast.return_value = {
         'hits': [{
             'id': '1CRN',
@@ -200,7 +202,7 @@ def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
         }],
     }
     mock_select_best_pdb.return_value = None
-    mock_storage.find_one.return_value = None
+    mock_find_one.return_value = None
 
     test_sequence = 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'
     test_position = 10
@@ -209,7 +211,7 @@ def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
     blast_pdb('test-report-id', test_sequence, test_position)
 
     mock_gateway.insert_sequence.assert_not_called()
-    mock_storage.update.assert_called_with(
+    mock_update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
             '$set': {
                 'structure': None,
@@ -222,9 +224,9 @@ def test_blast_pdb_hope_no_model_nor_template(mock_select_best_pdb,
 @patch('hope.tasks.mrs_blast')
 @patch('hope.tasks.select_best_swissprot')
 @patch('hope.tasks.select_best_uniprot')
-@patch('hope.tasks.storage')
+@patch('hope.storage.storage.find_one')
 @with_setup(setup, teardown)
-def test_blast_swissprot_uniprot_best_is_none(mock_storage,
+def test_blast_swissprot_uniprot_best_is_none(mock_find_one,
                                               mock_select_best_uniprot,
                                               mock_select_best_swissprot,
                                               mock_mrs_blast):
@@ -249,7 +251,7 @@ def test_blast_swissprot_uniprot_best_is_none(mock_storage,
             }
         ],
     }
-    mock_storage.find_one.return_value = {'best_blast_su': None}
+    mock_find_one.return_value = {'best_blast_su': None}
     mock_select_best_swissprot.return_value = None
     mock_select_best_uniprot.return_value = None
     position = 8
