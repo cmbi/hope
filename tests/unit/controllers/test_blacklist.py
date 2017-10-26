@@ -6,15 +6,18 @@ from unittest.mock import patch
 from hope.controllers.blacklist import blacklist_has_entry, blacklist_add_entry
 
 
+@patch('hope.controllers.blacklist.FileLock')
 @patch('hope.controllers.blacklist.open')
 @patch('os.path.isfile')
-def test_blacklist(mock_isfile, mock_open):
+def test_blacklist(mock_isfile, mock_open, mock_filelock):
 
     path = 'test'
 
     class Unclosable(object):
         def __init__(self):
             self.string = ''
+            self.enters = 0
+            self.exits = 0
 
         def read(self):
             return self.string
@@ -23,15 +26,17 @@ def test_blacklist(mock_isfile, mock_open):
             self.string += content
 
         def __enter__(self, *args, **kwargs):
+            self.enters += 1
             return self
 
-        def __exit__(*args, **kwargs):
-            pass
+        def __exit__(self, *args, **kwargs):
+            self.exits += 1
 
-    unclosable = Unclosable()
+    lock = Unclosable()
+    mock_filelock.return_value = lock
 
     mock_isfile.return_value = True
-    mock_open.return_value = unclosable
+    mock_open.return_value = Unclosable()
 
     eq_(blacklist_has_entry(path, '1'), False)
 
@@ -39,3 +44,5 @@ def test_blacklist(mock_isfile, mock_open):
 
     eq_(blacklist_has_entry(path, '1'), True)
 
+    eq_(lock.enters, 1)
+    eq_(lock.exits, 1)
