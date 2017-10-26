@@ -26,14 +26,13 @@ def setup(mock_storage):
                             'CELERY_ALWAYS_EAGER': True})
     create_celery_app(flask_app)
 
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.memory'}
-    })
+    cm.disable()
+
     whatif.url = WHATIF_URL
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @patch('hope.tasks.storage')

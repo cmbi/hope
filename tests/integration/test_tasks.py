@@ -23,11 +23,15 @@ def setup():
     storage.uri = MONGODB_URI
     storage.connect()
 
+    cm.disable()
+
 
 def teardown():
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
+
+    cm.enable()
 
 
 @patch('hope.tasks.mrs_blast.blast')
@@ -64,6 +68,9 @@ def test_tasks_no_blast_hit():
 
 @with_setup(setup, teardown)
 def test_restart_stale_reports():
+    report = make_report("AMELK", 5, "G", None, None, None)
+    report['created_on'] = datetime.datetime.now() - datetime.timedelta(days=10)
+
     t.restart_stale_reports()
 
 @with_setup(setup, teardown)

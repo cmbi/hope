@@ -7,14 +7,13 @@ from hope.services.helpers.cache import cache_manager as cm
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
     whatif.url = "http://does.not.exist/wsdl"
 
+
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @patch("hope.services.helpers.soap.run")

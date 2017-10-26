@@ -14,9 +14,7 @@ from hope.settings import ESP_OUTPUT_DIR, ESP_URL, MRS_SEARCH_URL
 TMP_OUTPUT_DIR = tempfile.mkdtemp()
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
     if not os.path.isdir(TMP_OUTPUT_DIR):
         os.mkdir(TMP_OUTPUT_DIR)
@@ -27,7 +25,7 @@ def setup():
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
     if os.path.isdir(TMP_OUTPUT_DIR):
         shutil.rmtree(TMP_OUTPUT_DIR)

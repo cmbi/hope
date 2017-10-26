@@ -6,14 +6,12 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.whatif import whatif
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
     whatif.url = WHATIF_URL
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @with_setup(setup, teardown)

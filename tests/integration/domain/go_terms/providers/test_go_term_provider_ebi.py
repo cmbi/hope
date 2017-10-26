@@ -6,14 +6,12 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.ebi import go
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
     go.url = GO_URL
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @with_setup(setup, teardown)

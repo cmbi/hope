@@ -5,13 +5,11 @@ from hope.services.ebi import EmbossWaterService, EmbossNeedleService
 
 
 def setup():
-    cm.load_config({
-        'redis': {'redis.backend': 'dogpile.cache.null'}
-    })
+    cm.disable()
 
 
 def teardown():
-    cm.reset()
+    cm.enable()
 
 
 @with_setup(setup, teardown)
