@@ -724,6 +724,7 @@ def restart_stale_reports():
     active = inspect('active')
 
     # Check for jobs that have status STARTED, but no process.
+    # (this operation is not atomic however)
     for report in reports:
         for task in report['tasks']:
 
@@ -738,7 +739,6 @@ def restart_stale_reports():
             running_job = None
             for q in active:
                 for job in active[q]:
-
                     if job['id'] == task['id']:
                         running_job = job
                         break
