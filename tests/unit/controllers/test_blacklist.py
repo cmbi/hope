@@ -9,9 +9,14 @@ from hope.controllers.blacklist import blacklist_has_entry, blacklist_add_entry
 @patch('hope.controllers.blacklist.FileLock')
 @patch('hope.controllers.blacklist.open')
 @patch('os.path.isfile')
-def test_blacklist(mock_isfile, mock_open, mock_filelock):
+@patch('os.remove')
+def test_blacklist(mock_remove, mock_isfile,
+                   mock_open, mock_filelock):
 
     path = 'test'
+
+    def do_nothing(*args, **kwargs):
+        pass
 
     class Unclosable(object):
         def __init__(self):
@@ -36,6 +41,7 @@ def test_blacklist(mock_isfile, mock_open, mock_filelock):
     mock_filelock.return_value = lock
 
     mock_isfile.return_value = True
+    mock_remove.side_effect = do_nothing
     mock_open.return_value = Unclosable()
 
     eq_(blacklist_has_entry(path, '1'), False)

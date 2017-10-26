@@ -19,6 +19,12 @@ def blacklist_add_entry(path, entry_id):
     _log.debug("blacklisting %s to %s" % (entry_id, path))
 
     if not blacklist_has_entry(path, entry_id):
-        with FileLock(path + '-lock'):
-            with open(path, 'a') as f:
-                f.write('%s\n' % entry_id)
+
+        lock_path = path + '-lock'
+        try:
+            with FileLock(lock_path):
+                with open(path, 'a') as f:
+                    f.write('%s\n' % entry_id)
+        finally:
+            if os.path.isfile(lock_path):
+                os.remove(lock_path)
