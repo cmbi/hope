@@ -6,6 +6,7 @@ import time
 import requests
 
 from hope.services.types import ServiceError
+from hope.settings import HOMMOD_HTTP_TIMEOUT, HOMMOD_POLL_INTERVAL
 
 
 __all__ = ['ModelingService']
@@ -38,7 +39,8 @@ class ModelingService(object):
         if self._output_dir and not os.path.exists(self._output_dir):
             os.makedirs(self._output_dir, exist_ok=True)
 
-    def run(self, user_sequence, user_position, species_id, template_id=None):
+    def run(self, user_sequence, user_position, species_id, template_id=None,
+	    http_timeout=HOMMOD_HTTP_TIMEOUT, poll=HOMMOD_POLL_INTERVAL):
         _log.info("Calling hommod")
         _log.debug("Sequence: {}, Position: {}".format(user_sequence, user_position))
         _log.debug("Species Id: {}, Template Id: {}".format(
@@ -54,13 +56,13 @@ class ModelingService(object):
             'species_id': species_id,
             'template_id': template_id
         }
-        r = requests.post('{}/submit/'.format(self._url), data=payload)
+        r = requests.post('{}/submit/'.format(self._url), data=payload, timeout=http_timeout)
         r.raise_for_status()
         job_id = r.json()['jobid']
 
         _log.info("Checking status")
         while True:
-            r = requests.get('{}/status/{}/'.format(self._url, job_id))
+            r = requests.get('{}/status/{}/'.format(self._url, job_id), timeout=http_timeout)
             if r.status_code == 200:
                 status = json.loads(r.text)['status']
                 _log.debug("Status for '{}': {}".format(job_id, status))
@@ -73,7 +75,7 @@ class ModelingService(object):
                                .format(user_sequence, user_position, species_id, template_id, msg))
                     raise ServiceError(msg)
                 else:
-                    time.sleep(10)
+                    time.sleep(poll)
 
         # Even though it was successful, check that it was able to create a
         # model.
@@ -91,7 +93,7 @@ class ModelingService(object):
     def _download_file(self, url):
         _log.info("Downloading model file")
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
-        r = requests.get(url, stream=True)
+        r = requests.get(url, stream=True, timeout=http_timeout)
         r.raise_for_status()
         if r.status_code == 404:
             _log.error("Model file not found for url {}".format(url))
@@ -105,7 +107,7 @@ class ModelingService(object):
 
     def _get_metadata(self, job_id):
         _log.info("Getting model metadata")
-        r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id))
+        r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id), timeout=http_timeout)
         r.raise_for_status()
         try:
             _log.info("Parsing metadata")
@@ -117,7 +119,7 @@ class ModelingService(object):
 
     def _model_created(self, job_id):
         _log.info("Checking if model was created")
-        r = requests.get('{}/result/{}/'.format(self._url, job_id))
+        r = requests.get('{}/result/{}/'.format(self._url, job_id), timeout=http_timeout)
         r.raise_for_status()
         return json.loads(r.text)['model_created']
 
