@@ -273,8 +273,8 @@ class WhatifFeatureProvider(object):
                 # enough to be logged, but can be ignored.
                 continue
             else:
-                _log.warn("Unrecognised secondary structure type '{}'".format(
-                    group_rv[0]))
+                _log.warn("Unrecognised secondary structure type '{}' returned for {}"
+                          .format(group_rv[0], ac_code))
                 continue
             features.append(feature)
 
