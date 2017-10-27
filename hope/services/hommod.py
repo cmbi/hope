@@ -79,18 +79,18 @@ class ModelingService(object):
 
         # Even though it was successful, check that it was able to create a
         # model.
-        if not self._model_created(job_id):
+        if not self._model_created(job_id, http_timeout):
             _log.info("Model couldn't be created")
             return None
 
         file_path = self._download_file('{}/get_model_file/{}.pdb'.format(
-            self._url, job_id))
+            self._url, job_id), http_timeout)
         if not file_path:
             return None
-        metadata = self._get_metadata(job_id)
+        metadata = self._get_metadata(job_id, http_timeout)
         return {'file_path': file_path, 'metadata': metadata}
 
-    def _download_file(self, url):
+    def _download_file(self, url, http_timeout):
         _log.info("Downloading model file")
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
         r = requests.get(url, stream=True, timeout=http_timeout)
@@ -105,7 +105,7 @@ class ModelingService(object):
                     f.flush()
         return local_filename
 
-    def _get_metadata(self, job_id):
+    def _get_metadata(self, job_id, http_timeout):
         _log.info("Getting model metadata")
         r = requests.get('{}/get_metadata/{}/'.format(self._url, job_id), timeout=http_timeout)
         r.raise_for_status()
@@ -117,7 +117,7 @@ class ModelingService(object):
             return
         return metadata
 
-    def _model_created(self, job_id):
+    def _model_created(self, job_id, http_timeout):
         _log.info("Checking if model was created")
         r = requests.get('{}/result/{}/'.format(self._url, job_id), timeout=http_timeout)
         r.raise_for_status()
