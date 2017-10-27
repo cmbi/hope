@@ -239,13 +239,13 @@
       }
       else if ((page_count - {{ page }}) < 4)
       {
-        for (page = 1; page <= 2 && page < (page_count - 4); page ++)
+        for (page = 1; page <= 2 && page < Math.max(2, page_count - 4); page ++)
           page_links.append(page_link(page));
 
         if (page_count > 7)
           page_links.append(mid_link());
 
-        for (page = page_count - 4; page <= page_count; page++)
+        for (page = Math.max(2, page_count - 4); page <= page_count; page++)
           page_links.append(page_link(page));
       }
       else  // somewhere in the middle
@@ -301,7 +301,7 @@
           if (status_name == "total")
             continue;
 
-          var url = "{{ url_for('admin.reports', page=page, q=(q|set_q_value('status', '.status_name.'))) | safe }}".replace('.status_name.', status_name);
+          var url = "{{ url_for('admin.reports', q=(q|set_q_value('status', '.status_name.'))) | safe }}".replace('.status_name.', status_name);
 
           var tag = "<li><a href=\"" + url + "\">" + status_name + " : " +
                     data.statistics[status_name];
