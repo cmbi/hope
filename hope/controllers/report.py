@@ -202,6 +202,8 @@ def recreate_report(report):
 
     _log.info("Report id is '{}'".format(report_id))
 
+    _revoke_tasks(report)
+
     workflow = _get_workflow(report_id, user_sequence, user_position, mutation)
     result = workflow.delay()
 
@@ -239,6 +241,16 @@ def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_a
     _log.info("Workflow celery id is '{}'".format(result.id))
 
     return report_id
+
+
+def _revoke_tasks(report):
+    from hope.application import celery
+
+    if 'tasks' in report:
+        for task in report['tasks']:
+            if 'id' in task and task['id'] is not None:
+                async_result = celery.AsyncResult(task['id'])
+                async_result.revoke(terminate=True, signal='KILL')
 
 
 def _get_workflow(report_id, user_sequence, user_position, mutation):
