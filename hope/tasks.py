@@ -231,9 +231,9 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
                                                 if best_uniprot else None))
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
         if best is not None:
-            if best['id'] == best_sprot['id']:
+            if best_sprot is not None and best['id'] == best_sprot['id']:
                 best['id'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
-            elif best['id'] == best_uniprot['id']:
+            elif best_uniprot is not None and best['id'] == best_uniprot['id']:
                 best['id'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
