@@ -7,7 +7,8 @@ import requests
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import ServiceError, TimeoutError
 
-from hope.settings import XSSP_HTTP_TIMEOUT, XSSP_POLL_INTERVAL
+from hope.settings import (XSSP_JOB_TIMEOUT, XSSP_HTTP_TIMEOUT,
+                           XSSP_POLL_INTERVAL)
 
 
 __all__ = ['xssp']
@@ -29,13 +30,15 @@ class XsspService(object):
         self._url = url
 
     @cm.cache()
-    def create(self, input_type, output_type, data,
+    def create(self, input_type, output_type, data, timeout=XSSP_JOB_TIMEOUT,
                http_timeout=XSSP_HTTP_TIMEOUT, poll=XSSP_POLL_INTERVAL):
         if self._url is None:
             raise ServiceError("XsspService hasn't been configured")
 
         job_id = self._create(input_type, output_type, data, http_timeout)
         _log.info("Job id: {}".format(job_id))
+
+        start_time = time.time()
 
         while True:
             (status, error_msg) = self._status(input_type, output_type, job_id,
@@ -45,6 +48,10 @@ class XsspService(object):
             elif status == 'SUCCESS':
                 break
             else:
+                now = time.time()
+                if (now - start_time) > timeout:
+                    raise TimeoutError("Xssp took too long")
+
                 time.sleep(poll)
 
         result = self._result(input_type, output_type, job_id, http_timeout)
