@@ -1,4 +1,4 @@
-from nose.tools import with_setup
+from nose.tools import with_setup, ok_
 
 
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
@@ -21,9 +21,10 @@ def setup():
     cm.redis_db = CACHE_REDIS_DB
     cm.expiration_time = CACHE_EXPIRATION_TIME
     cm.lock_timeout = CACHE_LOCK_TIMEOUT
+    cm.disable()
 
 def shutdown():
-    pass
+    cm.enable()
 
 
 @with_setup(setup, shutdown)
@@ -31,4 +32,6 @@ def test_titin():
     ac = 'Q8WZ42'
 
     seq = UniprotSequenceProvider.get_sequence(ac)
-    r = reprof.get(seq, ac)
+    r = reprof.get(seq, 'an_id')
+
+    ok_(len(r) > 0)
