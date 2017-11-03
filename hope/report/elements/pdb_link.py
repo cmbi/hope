@@ -2,7 +2,7 @@ from hope.report.elements import Link
 
 
 class PdbLink(Link):
-    url_base = "http://pdb.rcsb.org/pdb/explore/explore.do?structureId="
+    url_base = "http://www.rcsb.org/pdb/explore/explore.do?structureId="
 
     def __init__(self, pdb_id):
         url = PdbLink.url_base + pdb_id
