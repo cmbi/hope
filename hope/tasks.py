@@ -512,22 +512,24 @@ def get_hssp_features(structure_model_data, report_id):
         assert structure is not None
         chain = structure['chain']
 
-        source_sequence = WhatifSequenceProvider.get_sequence(
-            structure_model_data[0], chain)
         try:
+            source_sequence = WhatifSequenceProvider.get_sequence(
+                structure_model_data[0], chain)
             features = HsspFeatureProvider.get_features(
                 'pdb_id', 'hssp_stockholm', structure_model_data[0])
         except ServiceError:
+            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
     elif structure_model_data[1] == 'yasara':
-        source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
         try:
+            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
                                                         source_sequence)
         except ServiceError:
+            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
@@ -535,7 +537,7 @@ def get_hssp_features(structure_model_data, report_id):
         assert False, "Unexpected source '{}'".format(structure_model_data[1])
 
     _log.info("Found {} features in hssp".format(len(features)))
-    if len(features) == 0:
+    if len(features) == 0 or len(source_sequence) == 0:
         return
 
     # Get sequences

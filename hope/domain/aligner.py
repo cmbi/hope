@@ -98,6 +98,9 @@ def align_features(user_sequence, source_sequence, source_features):
     _log.debug("Src Seq: {}".format(source_sequence))
     _log.debug("Usr Seq: {}".format(user_sequence))
 
+    assert len(user_sequence) > 0
+    assert len(source_sequence) > 0
+
     alignment = emboss_needle.run(user_sequence, source_sequence)
 
     assert len(alignment['sequenceb']) == len(alignment['sequencea'])
