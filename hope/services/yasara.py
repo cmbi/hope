@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import requests
 
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RecoverableServiceError
 
 
 __all__ = ['ScriptService']
@@ -115,9 +115,14 @@ class ScriptService(object):
             if error_filepath in extracted_files:
                 with open(error_filepath, "r") as f:
                     content = f.read()
-                _log.error("Error running yasara with script {}, data {} and arguments {}:\n{}"
-                           .format(script_file, data_file, script_args, content))
-                raise ServiceError(content)
+                    _log.error("Error running yasara with script {}, data {} and arguments {}:\n{}"
+                               .format(script_file, data_file, script_args, content))
+
+                    # Filter for random yasara errors:
+                    if 'permissions' in content.lower():
+                        raise RecoverableServiceError(content)
+                    else:
+                        raise ServiceError(content)
         return extracted_files
 
 
