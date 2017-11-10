@@ -5,7 +5,7 @@ import time
 
 import requests
 
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RecoverableServiceError
 from hope.settings import HOMMOD_HTTP_TIMEOUT, HOMMOD_POLL_INTERVAL
 
 
@@ -73,7 +73,12 @@ class ModelingService(object):
                     msg = json.loads(r.text)['message']
                     _log.error("Model job failed for sequence {}, position {} species {} and template {}:\n{}"
                                .format(user_sequence, user_position, species_id, template_id, msg))
-                    raise ServiceError(msg)
+
+                    # Filter for random yasara errors:
+                    if 'permissions' in msg.lower():
+                        raise RecoverableServiceError(msg)
+                    else:
+                        raise ServiceError(msg)
                 else:
                     time.sleep(poll)
 
