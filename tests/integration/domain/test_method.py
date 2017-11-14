@@ -84,8 +84,11 @@ def test_compare_pdb():
 
 @with_setup(setup, teardown)
 def test_has_allowed_method():
-    fake_blast_hit = {'id': '5vai'}
-    ok_(not _has_allowed_method(fake_blast_hit))
-
-    fake_blast_hit = {'id': '1crn'}
-    ok_(_has_allowed_method(fake_blast_hit))
+    # X-ray
+    eq_(_has_allowed_method({'id': '1CRN'}), True)
+    # Electron Microscopy
+    eq_(_has_allowed_method({'id': '6AYF'}), True)
+    # NMR
+    eq_(_has_allowed_method({'id': '1J8K'}), False)
+    # Nonexistent
+    eq_(_has_allowed_method({'id': '0XXX'}), False)
