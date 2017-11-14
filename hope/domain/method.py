@@ -3,6 +3,7 @@ import math
 import re
 from functools import partial, reduce
 
+from hope.services.rcsb import get_pdb_header
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
 from hope.controllers.blacklist import blacklist_has_entry
@@ -215,26 +216,25 @@ def _has_allowed_method(blast_hit):
     try:
         _log.debug("lookup pdbfinder for {}".format(blast_hit['id']))
 
-        pdbfinder_entry = mrs_search.call(
-            'GetEntry', 'PDBFINDER', blast_hit['id'])
+        pdb_entry = get_pdb_header(blast_hit['id'])
 
         method = ''
-        for line in pdbfinder_entry.split('\n'):
-            if ':' in line:
-                i = line.find(':')
-                key = line[:i].strip()
-                value = line[i + 1:].strip()
+        resolution = None
+        for line in pdb_entry.split('\n'):
+            if line.startswith('EXPDTA '):
+                method = line[7:].strip()
 
-                if key == 'Exp-Method':
-                    method = value
-                    break
+            elif line.startswith('REMARK ') and ' RESOLUTION. ' in line:
+                if not line.strip().endswith('NOT APPLICABLE.'):
+                    resolution = float(line.split()[3])
 
-        _log.debug("{} has method {}".format(blast_hit['id'], method))
+        _log.debug("{} has method {} and resolution {}"
+                   .format(blast_hit['id'], method, resolution))
 
-        return len(method) > 0 and \
-               method not in ['OTHER']
+        return method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
+               resolution is not None and resolution < 4.0
     except Exception as e:
-        if "does not exist in databank PDBFINDER" in str(e):
+        if "Not Found for url" in str(e):
             return False
         else:
             raise
