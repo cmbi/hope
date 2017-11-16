@@ -35,10 +35,15 @@
                       placeholder="Enter a protein sequence (single letter code) or a Uniprot-accession code (for example P01542)"
                       rows="10"></textarea>
           </div>
-          <div class="btn-group pull-right">
-            <a id="seq_next_btn" href="#" class="btn btn-primary disabled">
-              Next
-            </a>
+          <div class="row">
+            <div class="pull-left col-md-9">
+              <span id="seq_warning"></span>
+            </div>
+            <div class="btn-group pull-right">
+              <a id="seq_next_btn" href="#" class="btn btn-primary disabled">
+                Next
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -307,9 +312,22 @@
         return;
       }
 
-      $('#acc_sequence').collapse('hide');
-      $('#acc_wildtype').collapse('show');
-      update_wildtype_div();
+      if ($('#sequence').val().length > 3000 && $('#seq_next_btn').text() != "Proceed Anyway")
+      {
+        $('#seq_warning').html(
+          "Your sequence of interest is very long. Due to limited computer capacity, HOPE might not be able to handle your request." +
+          "You might want to consider submitting a partial sequence. For example, identify your domain of interest " +
+          "<a href=\"http://smart.embl-heidelberg.de/\" target=\"_blank\">here</a>" + 
+          " and use the sequence of the domain for a new HOPE request."
+        )
+        $('#seq_next_btn').text("Proceed Anyway");
+      }
+      else
+      {
+        $('#acc_sequence').collapse('hide');
+        $('#acc_wildtype').collapse('show');
+        update_wildtype_div();
+      }
     });
 
     $('#wildtype_prev_btn').click(function() {
