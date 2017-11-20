@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+  <div id="error_box" class="alert alert-danger alert-dismissible hidden"
+       role="alert">
+  </div>
+
+  <div class="panel-group" id="accordion">
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          Input Sequence
+        </h4>
+      </div>
+      <div id="acc_sequence" class="panel-collapse collapse in">
+        <div class="panel-body">
+          <div class="form-group">
+            <textarea id="sequence" class="form-control" name="sequence"
+                      placeholder="Enter a protein sequence (single letter code)"
+                      rows="10">{{ default_sequence }}</textarea>
+          </div>
+          <div class="btn-group pull-right">
+            <button id="submit_btn" onclick="onSubmit()"
+                    class="btn btn-primary">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          Select a Domain
+        </h4>
+      </div>
+      <div id="acc_domain" class="panel-collapse collapse">
+        <div class="panel-body">
+          <div id="not_found" class="label-group pull-left">
+            <span>No domains found for this sequence.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block js %}
+<script type="text/javascript">
+
+function showError(msg)
+{
+  if (msg.length > 0)
+  {
+    $("#error_box").html("<strong>Error!</strong> " + msg);
+    $("#error_box").removeClass("hidden");
+  }
+  else
+  {
+    $("#error_box").addClass("hidden");
+  }
+}
+
+function showResults(domains)
+{
+  $('#acc_sequence').collapse('hide');
+  $('#acc_domain').collapse('show');
+
+  if (domains.length > 0)
+  {
+  }
+  else
+    $("#not_found").show();
+}
+
+function onSubmit()
+{
+  var submitted_sequence = $("#sequence").val().replace(/\s/g, '').toUpperCase();
+  if (submitted_sequence.match(/^[ACDEFGHIKLMNOPQRSTUVWY]+$/))
+  {
+    showError("");
+
+    $.ajax({
+      type:"POST",
+      url: "{{ url_for('domains.get_domains') }}",
+      data: '{"sequence": "' + submitted_sequence + '"}',
+      success: function(response)
+      {
+        showResults(response.domains);
+      },
+      error: function(response)
+      {
+        console.log(response.responseText);
+      },
+      contentType: "application/json",
+      dataType: 'json'
+    });
+  }
+  else
+    showError("Invalid Sequence");
+}
+
+</script>
+{% endblock %}
