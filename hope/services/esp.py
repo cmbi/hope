@@ -6,7 +6,7 @@ import tarfile
 import time
 from io import BytesIO
 
-from hope.services.types import ServiceError, RecoverableServiceError
+from hope.services.types import ServiceError
 
 __all__ = ['esp']
 

@@ -164,12 +164,10 @@ def create_app(settings=None):
     from hope.frontend.api.endpoints import bp as api_bp
     from hope.frontend.dashboard.views import bp as dashboard_bp
     from hope.frontend.report.views import bp as report_bp
-    from hope.frontend.domains.views import bp as domains_bp
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(report_bp)
-    app.register_blueprint(domains_bp)
 
     return app
 
