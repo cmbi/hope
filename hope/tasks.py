@@ -1,14 +1,12 @@
 import datetime
 import logging
 import traceback
-import requests
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
 from celery.signals import setup_logging, task_failure, task_prerun
 
 from hope.domain.method import (is_swissprot_good_enough,
-                                _pick_best_sprot_uniprot_hit,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
                                 select_best_swissprot_uniprot,
