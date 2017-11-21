@@ -192,6 +192,8 @@
     });
   }
 
+  var MAX_INPUT_SEQUENCE_LENGTH = 3000;
+
   function update_mutation_div() {
     // First clear the existing contents
     $('#mutation_div').empty();
@@ -312,17 +314,31 @@
         return;
       }
 
-      if ($('#sequence').val().length > 3000 && $('#seq_next_btn').text() != "Proceed Anyway")
+      if ($('#seq_next_btn').text() == "Retry")
+      {
+        $('#seq_next_btn').text("Next");
+        $('#seq_warning').html("");
+        if ($('#sequence').val().length > MAX_INPUT_SEQUENCE_LENGTH)
+          $('#sequence').val("");
+        else
+        {
+          $('#acc_sequence').collapse('hide');
+          $('#acc_wildtype').collapse('show');
+          update_wildtype_div();
+        }
+      }
+      else if ($('#sequence').val().length > MAX_INPUT_SEQUENCE_LENGTH)
       {
         $('#seq_warning').html(
-          "Your sequence of interest is very long. Due to limited computer capacity, HOPE might not be able to handle your request." +
+          "Your sequence of interest is very long. Due to limited computer capacity, HOPE cannot handle your request." +
           "You might want to consider submitting a partial sequence. For example, identify your domain of interest " +
           "<a href=\"http://smart.embl-heidelberg.de/\" target=\"_blank\">here</a>" + 
-          " and use the sequence of the domain for a new HOPE request."
+          " and use the sequence of the domain for a new HOPE request." +
+          "Alternatively, you could submit the 1000 amino-acid long part of the sequence, that surrounds your mutation."
         )
-        $('#seq_next_btn').text("Proceed Anyway");
+        $('#seq_next_btn').text("Retry");
       }
-      else
+      else  // button text is "Next"
       {
         $('#acc_sequence').collapse('hide');
         $('#acc_wildtype').collapse('show');
