@@ -3,8 +3,6 @@ import logging
 
 from flask import Blueprint, request, render_template, abort
 
-from hope.controllers.domain import find_domains
-
 
 _log = logging.getLogger(__name__)
 
@@ -20,8 +18,8 @@ def input():
         return render_template("domains/input.html", default_sequence='')
 
 
-@bp.route("/get_domains/", methods=['POST'])
-def get_domains():
+@bp.route("/get_domains_submit/", methods=['POST'])
+def get_domains_submit():
     try:
         user_sequence = request.get_json()['sequence']
     except Exception as e:
@@ -29,6 +27,23 @@ def get_domains():
 
         abort(400, description=str(e))
 
-    domains = find_domains(user_sequence)
+    from hope.tasks import find_domains
+    result = find_domains.delay(user_sequence)
 
-    return json.dumps({'domains': domains})
+    return json.dumps({'job_id': result.task_id})
+
+
+@bp.route("/get_domains_status/<job_id>/")
+def get_domains_status(job_id):
+    from hope.application import celery
+    result = celery.AsyncResult(job_id)
+
+    return json.dumps({'status': result.status})
+
+
+@bp.route("/get_domains_results/<job_id>/")
+def get_domains_results(job_id):
+    from hope.application import celery
+    result = celery.AsyncResult(job_id)
+
+    return json.dumps({'domains': result.get()})

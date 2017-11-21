@@ -106,6 +106,14 @@ div#wildtype_div a.selected {
     padding-bottom: 30px;
 }
 
+.domain_res {
+    background: #DAC5FF;
+}
+
+.select_domain {
+    padding-bottom: 30px;
+}
+
 /* Sticky footer styles
 -------------------------------------------------- */
 html {
