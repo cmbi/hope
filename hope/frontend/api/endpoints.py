@@ -36,6 +36,9 @@ def create():
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
 
+    if len(form.sequence.data) > 3000:
+        return jsonify({'error': 'Input sequence too long'}), 400
+
     # If accession codes are provided, use their sequences:
     if 'uniprot_ac' in request.form:
         form.uniprot_ac.data = request.form.get('uniprot_ac', None)
