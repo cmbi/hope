@@ -226,8 +226,8 @@ def _has_allowed_method(blast_hit):
 
             elif line.startswith('REMARK ') and ' RESOLUTION. ' in line:
                 if not line.strip().endswith('NOT APPLICABLE.'):
-                    rs = line.split()[3]
                     try:
+                        rs = line.split()[3]
                         resolution = float(rs)
                     except Exception as e:
                         _log.warn("Cannot convert resolution from {}: {}".format(line, str(e)))
