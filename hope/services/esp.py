@@ -6,7 +6,7 @@ import tarfile
 import time
 from io import BytesIO
 
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RecoverableServiceError
 
 __all__ = ['esp']
 
@@ -64,7 +64,14 @@ class EspService(object):
 
         # The esp url is unique per release. If this results in a 404, check
         # if a new release has been made and the old one removed.
-        r = requests.get(self._url, stream=True)
+        try:
+            r = requests.get(self._url, stream=True)
+        except requests.exceptions.ConnectionError as e:
+            if 'Max retries exceeded' in str(e):
+                raise RecoverableServiceError(str(e))
+            else:
+                raise
+
         if r.status_code == 404:
             _log.error("ESP files not found. This might mean that a new " +
                        "release has been made and the old release removed. "
