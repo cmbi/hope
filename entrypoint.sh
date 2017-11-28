@@ -1,6 +1,4 @@
 #!/bin/sh
 
 
-service postfix start
-
-exec "$@"
+service postfix start && exec "$@"
