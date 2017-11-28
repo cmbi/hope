@@ -53,7 +53,10 @@ def create():
         try:
             report_id = create_report(form.sequence.data, form.position.data,
                                       form.mutation.data, form.pdb_ac.data,
-                                      form.uniprot_ac.data)
+                                      form.uniprot_ac.data,
+                                      request.environ.get('HTTP_X_REAL_IP',
+                                                          request.environ.get('REMOTE_ADDR',
+                                                                              request.remote_addr)))
         except ValueError as e:
             return jsonify(str(e))
         return jsonify({'id': str(report_id)}), 200

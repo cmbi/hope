@@ -17,6 +17,7 @@ services:
       context: .
       dockerfile: Dockerfile-web
     depends_on:
+      - exim
       - mongo
       - redis
       - celery-beat
@@ -180,3 +181,12 @@ services:
     image: rabbitmq:3-management
     ports:
       - "15672:15672"
+  exim:
+    image: elsdoerfer/exim-sender
+    ports:
+      - "25:25"
+    volumes:
+      - "/tmp/exim:/var/spool/exim4"
+    environment:
+      - PRIMARY_HOST=cmbi.umcn.nl
+      - ALLOWED_HOSTS="194.168.59.1/16"

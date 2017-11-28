@@ -1,8 +1,14 @@
 FROM python:3.5
 
+# Set noninteractive mode for apt-get
+ENV DEBIAN_FRONTEND noninteractive
+
 # dependencies
-RUN apt-get install -y curl
+RUN apt-get update && apt-get install -y curl postfix
 RUN curl https://raw.githubusercontent.com/creationix/nvm/v0.32.0/install.sh | bash
+
+# configure postfix
+COPY postfix.cf /etc/postfix/main.cf
 
 # hope
 RUN mkdir -p /usr/src/app
@@ -19,3 +25,7 @@ COPY . /usr/src/app
 
 # settings
 EXPOSE 5000
+
+COPY entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+ENTRYPOINT ["./entrypoint.sh"]
