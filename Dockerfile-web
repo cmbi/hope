@@ -4,10 +4,6 @@ FROM python:3.5
 RUN apt-get install -y curl
 RUN curl https://raw.githubusercontent.com/creationix/nvm/v0.32.0/install.sh | bash
 
-# add hostnames
-ADD etc-hosts /etc/hosts
-RUN chown root:root /etc/hosts
-
 # install postfix
 RUN echo "postfix postfix/main_mailer_type string Internet site" > preseed
 RUN echo "postfix postfix/mailname string mail.example.com" >> preseed
