@@ -28,6 +28,7 @@ services:
     command: gunicorn -k gevent -b 0.0.0.0:5000 hope.application:app
     ports:
       - "5000:5000"
+      - "4444:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
