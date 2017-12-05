@@ -72,6 +72,9 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
             async_result = celery.AsyncResult(task['id'])
             async_result.revoke(terminate=True)
 
+    if type(exception) in [ServiceError, RecoverableServiceError, TimeoutError]:
+        storage.update('reports', {'tasks.id': task_id},
+                       {'$set': {'tasks.$.error': "service_error"}})
 
 @task_prerun.connect
 def task_prerun_handler(task_id, task, *args, **kwargs):

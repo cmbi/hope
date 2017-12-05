@@ -8,6 +8,7 @@ from hope.settings import MONGODB_URI
 from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
+from hope.controllers.report import create_report
 from hope.services.types import ServiceError
 
 
@@ -23,15 +24,26 @@ def setup():
     storage.uri = MONGODB_URI
     storage.connect()
 
-    cm.disable()
-
 
 def teardown():
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
 
-    cm.enable()
+
+@patch('traceback.format_tb')
+@with_setup(setup, teardown)
+def test_failure_handler(mock_tb):
+
+    mock_tb.return_value = []
+
+    task_id = 'this_is_a_test'
+    storage.insert('reports', {'tasks': [{'id': task_id}], 'workflow_id': None})
+
+    t.task_failure_handler(task_id, ServiceError('test'), traceback=None)
+
+    report = storage.find_one('reports', {'tasks.id': task_id})
+    eq_(report['tasks'][0]['error'], "service_error")
 
 
 @patch('hope.tasks.mrs_blast.blast')
