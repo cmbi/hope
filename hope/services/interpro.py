@@ -4,7 +4,7 @@ from time import sleep, time  # from style required to aid mocking
 import xml.etree.ElementTree as ET
 
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError, TimeoutError
+from hope.services.types import ServiceError, TimeoutError, RecoverableServiceError
 
 from hope.settings import (INTERPRO_JOB_TIMEOUT,
                            INTERPRO_HTTP_TIMEOUT,
@@ -98,6 +98,9 @@ class InterproService(object):
         return r.text
 
     def _check_error(self, response_text):
+        if len(response_text) <= 0:
+            raise RecoverableServiceError("empty response")
+
         x = ET.fromstring(response_text)
         if x.tag == 'error':
             desc = x.find('./description')

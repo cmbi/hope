@@ -50,9 +50,7 @@
 
 
 <div id="report_fail" class="hidden">
-  <div class="alert alert-danger" role="alert">
-    HOPE failed to create your report. The system administrator has been
-    notified.
+  <div id="error_message" class="alert alert-danger" role="alert">
   </div>
   <a class="btn btn-primary btn-sm pull-right"
      href="{{ url_for('report.retry', report_id=report_id) }}">
@@ -147,6 +145,11 @@
               // If a job failed, show the retry button.
               clearInterval(intervalId);
               $('#report_fail').removeClass('hidden');
+              $.get("{{ url_for('api.error', report_id=report_id) }}",
+                function(data) {
+                  $('#error_message').text(data.error);
+                }
+              );
             }
             else if (all_succeeded) {
               // If the job succeeded, show the report page link and stop

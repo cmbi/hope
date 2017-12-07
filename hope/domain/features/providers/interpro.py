@@ -6,7 +6,7 @@ from collections import defaultdict
 from hope.domain.factory import make_range_feature
 from hope.domain.go_terms.providers.ebi import GoTermProvider
 from hope.services.interpro import interpro
-
+from hope.services.types import RecoverableServiceError
 
 _log = logging.getLogger(__name__)
 
@@ -20,6 +20,8 @@ class InterproFeatureProvider(object):
             'p': 'http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5'
         }
         interpro_xml = interpro.run(sequence)
+        if len(interpro_xml) <= 0:
+            raise RecoverableServiceError("empty response")
 
         root = ET.fromstring(interpro_xml)
 
