@@ -82,6 +82,33 @@ def status(report_id):
     return jsonify({'statuses': statuses})
 
 
+@bp.route('/error/<report_id>/', methods=['GET'])
+def error(report_id):
+    """
+    Get the error message for a previous job submission
+    """
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    if report is None:
+        _log.info("Report not found: {}".format(report_id))
+        return jsonify({'error': 'Report not found'}), 404
+
+    status_values = get_status(report)
+    if not any([s['status'] == "FAILURE" for s in status_values]):
+        return jsonify({'error': 'This report has no failure status'})
+
+    for task in report['tasks']:
+        if 'error' in task:
+            if task['error'] == 'internal_error':
+                return jsonify({'error': ('HOPE failed to create your report due to an unforseen server error. ' +
+                                          'The system administrator has been notified. Please come back to try again later.')})
+            elif task['error'] == 'service_error':
+                return jsonify({'error': ('HOPE failed to create your report due to an external server error. ' +
+                                          'We will contact these severs and try to solve the problem soon. Please come back to try again soon.')})
+
+    return jsonify({'error': 'HOPE failed to create your report. The system administrator has been notified'})
+
+
 @bp.route('/count_reports/', methods=['GET'])
 def count_reports():
     q = request.args.get('q', '')

@@ -32,7 +32,7 @@ from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif, pdb_downloader
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
-from hope.services.types import ServiceError, RecoverableServiceError
+from hope.services.types import ServiceError, RecoverableServiceError, TimeoutError
 from hope.services.helpers.cache import cache_manager as cm
 
 from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
@@ -75,6 +75,9 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     if type(exception) in [ServiceError, RecoverableServiceError, TimeoutError]:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "service_error"}})
+    else:
+        storage.update('reports', {'tasks.id': task_id},
+                       {'$set': {'tasks.$.error': "internal_error"}})
 
 @task_prerun.connect
 def task_prerun_handler(task_id, task, *args, **kwargs):
