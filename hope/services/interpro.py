@@ -42,7 +42,10 @@ class InterproService(object):
             if status == 'FAILURE':
                 # Check for a serverside error description:
                 url = '/'.join([self.url, 'result', job_id, 'xml'])
-                r = requests.get(url, timeout=http_timeout)
+                try:
+                    r = requests.get(url, timeout=http_timeout)
+                except requests.exceptions.ConnectTimeout:
+                    raise RecoverableServiceError("timeout connecting with interpro")
                 self._check_error(r.text)
 
                 raise ServiceError("Interpro job '{}' failed".format(job_id))
@@ -71,7 +74,10 @@ class InterproService(object):
 
         _log.debug("calling POST on '{}' with data={}".format(url, payload))
 
-        r = requests.post(url, data=payload, timeout=http_timeout)
+        try:
+            r = requests.post(url, data=payload, timeout=http_timeout)
+        except requests.exceptions.ConnectTimeout:
+            raise RecoverableServiceError("timeout connecting with interpro")
         if r.status_code != 200:
             self._check_error(r.text)
         r.raise_for_status()
@@ -81,7 +87,10 @@ class InterproService(object):
         _log.info("Getting the result for id '{}'".format(job_id))
 
         url = '/'.join([self.url, 'result', job_id, 'xml'])
-        r = requests.get(url, timeout=http_timeout)
+        try:
+            r = requests.get(url, timeout=http_timeout)
+        except requests.exceptions.ConnectTimeout:
+            raise RecoverableServiceError("timeout connecting with interpro")
         if r.status_code != 200:
             self._check_error(r.text)
         r.raise_for_status()
@@ -91,7 +100,10 @@ class InterproService(object):
         _log.debug("Getting the status for id '{}'".format(job_id))
 
         url = '/'.join([self.url, 'status', job_id])
-        r = requests.get(url, timeout=http_timeout)
+        try:
+            r = requests.get(url, timeout=http_timeout)
+        except requests.exceptions.ConnectTimeout:
+            raise RecoverableServiceError("timeout connecting with interpro")
         if r.status_code != 200:
             self._check_error(r.text)
         r.raise_for_status()
@@ -101,7 +113,10 @@ class InterproService(object):
         if len(response_text) <= 0:
             raise RecoverableServiceError("empty response")
 
-        x = ET.fromstring(response_text)
+        try:
+            x = ET.fromstring(response_text)
+        except ET.ParseError:
+            raise RecoverableServiceError("received unparsable response from server: \"{}\"".format(response_text))
         if x.tag == 'error':
             desc = x.find('./description')
             raise ServiceError(desc.text)

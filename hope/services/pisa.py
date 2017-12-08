@@ -32,7 +32,11 @@ class PisaService(object):
 
         url = '{}/interfaces.pisa?{}'.format(self._url, ','.join(pdb_codes))
         r = requests.get(url, stream=True)
+        if r.status_code == 500:
+            raise ServiceError("internal server error from pisa")
+
         r.raise_for_status()
+            
         return r.text
 
     @cm.cache()
