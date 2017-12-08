@@ -5,7 +5,7 @@ from time import sleep, time  # from style required to aid mocking
 import xml.etree.ElementTree as ET
 
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError, TimeoutError
+from hope.services.types import ServiceError, TimeoutError, RecoverableServiceError
 
 from hope.settings import (EMBOSS_NEEDLE_JOB_TIMEOUT,
                            EMBOSS_NEEDLE_HTTP_TIMEOUT,
@@ -118,7 +118,11 @@ class EmbossNeedleService(object):
         return r.text
 
     def _check_error(self, response_text):
-        x = ET.fromstring(response_text)
+        try:
+            x = ET.fromstring(response_text)
+        except ET.ParseError:
+            raise RecoverableServiceError("Server returned unparsable content: \"{}\"".format(response_text))
+
         if x.tag == 'error':
             desc = x.find('./description')
             raise ServiceError(desc.text)
