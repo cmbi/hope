@@ -15,6 +15,9 @@ def reports_problem_structure(exception):
     elif 'Backbone atoms are missing' in msg:
         _log.debug("exception reports missing backbone")
         return True
+    elif ' could not be assigned a GAFF atom type' in msg:
+        _log.debug("exception reports exotic atom")
+        return True
 
     _log.debug("exception reports nothing")
     return False
