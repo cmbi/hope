@@ -1,6 +1,7 @@
 import datetime
 import logging
 import traceback
+from requests.exceptions import HTTPError
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
@@ -72,7 +73,8 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
             async_result = celery.AsyncResult(task['id'])
             async_result.revoke(terminate=True)
 
-    if type(exception) in [ServiceError, RecoverableServiceError, TimeoutError]:
+    if type(exception) in [ServiceError, RecoverableServiceError,
+                           TimeoutError, HTTPError]:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "service_error"}})
     else:
