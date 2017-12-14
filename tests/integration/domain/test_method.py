@@ -1,4 +1,5 @@
 from nose.tools import eq_, ok_, with_setup
+from mock import patch
 
 from hope.domain.method import (select_best_pdb, select_best_swissprot,
                                 _pick_best_pdb_hit, _has_allowed_method,
@@ -92,3 +93,22 @@ def test_has_allowed_method():
     eq_(_has_allowed_method({'id': '1J8K'}), False)
     # Nonexistent
     eq_(_has_allowed_method({'id': '0XXX'}), False)
+
+
+@with_setup(setup, teardown)
+@patch("hope.controllers.blacklist.blacklist_has_entry")
+def test_skip_blacklisted(mock_blacklist_has_entry):
+    blacklisted = '3nte'
+
+    def fake_blacklist_has_entry(pdbid):
+        return pdbid.upper() == blacklisted.upper()
+
+    mock_blacklist_has_entry.side_effect = fake_blacklist_has_entry
+
+    blast_result = mrs_blast.blast("PIVQNIQGQMVHQAISPRTLNAWVKVVEEKAFSPEVIP" +
+"MFSALSEGATPQDLNTMLNTVGGHQAAMQMLKETINEEAAEWDRVHPVHAGPIAPGQMREPRGSDIAGTTSTL" +
+"QEQIGWMTNNPPIPVGEIYKRWIILGLNKIVRMYSPTSILDIRQGPKEPFRDYVDRFYKTLRAEQASQEVKNW" +
+"MTETLLVQNANPDCKTILKALGPAATLEEMMTAC", "pdbfinder")
+
+    best = select_best_pdb(blast_result['hits'], 30)
+    ok_(best['id'].upper() != blacklisted.upper())
