@@ -60,9 +60,16 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     _log.warn(warning)
 
     report = storage.find_one('reports', {'tasks.id': task_id})
-    if report is not None:
+
+    task_name = None
+    for task in report['tasks']:
+        if task['id'] == task_id:
+            task_name = task['name']
+            break
+
+    if report is not None and task_name not in ["create_stills", "create_movies"]:
         workflow_id = report['workflow_id']
-        _log.info("Revoking workflow {}".format(workflow_id))
+        _log.info("Revoking workflow {}, because of {}".format(workflow_id, task_name))
 
         # XXX: Workaround because celery doesn't support revoking tasks by
         # revoking the workflow.
