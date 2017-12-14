@@ -136,6 +136,10 @@ def test_blast_no_calpha_only():
 @patch('bson.objectid.ObjectId.__init__')
 def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
 
+    report_id = 'fake-id'
+    position = 268
+    mutant = 'A'
+
     def fake_init(self):
         pass
     mock_objectid.side_effect = fake_init
@@ -158,10 +162,43 @@ def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
 "RVDPRIGGGGVQLGKWAILAILLGIALLFCILFTLVCGASGTSKQPKVIPDDLAQQNLIVSNTEAPGDDKVY" +
 "SANGFTTQTVGASAQGVCGTVGSGIKNGGQETIEMVKGGHQTSESCRGAGHHHTLDSCRGGHTEVDNCRYTY" +
 "SEWHSFTQPRLGEKVYLCNQDENHKHAQDYVLTYNYEGRGSVAGSVGCCSERQEEDGLEFLDNLEPKFRTLA" +
-"EACMKR"}
+"EACMKR", '_id': report_id, 'position': position, 'mutant': mutant}
 
     try:
-        t.create_stills(('5ERP', 'A'), 'fake-id', 268, 'A')
+        t.create_stills(('5ERP', 'A'), report_id, position, mutant)
+    except ServiceError:
+        pass
+
+    ok_(mock_add.called)
+
+
+@with_setup(setup, teardown)
+@patch('hope.tasks.blacklist_add_entry')
+@patch('hope.storage.storage.find_one')
+@patch('hope.storage.storage.update')
+@patch('bson.objectid.ObjectId.__init__')
+def test_blacklisting_2(mock_objectid, mock_update, mock_find_one, mock_add):
+
+    report_id = 'fake-id'
+    position = 30
+    mutant = 'R'
+
+    def fake_init(self):
+        pass
+    mock_objectid.side_effect = fake_init
+
+    def fake_update(a1, a2, a3):
+        pass
+    mock_update.side_effect = fake_update
+
+    mock_find_one.return_value = {'sequence': "PIVQNIQGQMVHQAISPRTLNAWVKV" +
+"VEEKAFSPEVIPMFSALSEGATPQDLNTMLNTVGGHQAAMQMLKETINEEAAEWDRVHPVHAGPIAPGQMRE" +
+"PRGSDIAGTTSTLQEQIGWMTNNPPIPVGEIYKRWIILGLNKIVRMYSPTSILDIRQGPKEPFRDYVDRFYK" +
+"TLRAEQASQEVKNWMTETLLVQNANPDCKTILKALGPAATLEEMMTAC",
+    '_id': report_id, 'position': position, 'mutant': mutant}
+
+    try:
+        t.create_movies(('3NTE', 'A'), report_id, position, mutant)
     except ServiceError:
         pass
 
