@@ -49,14 +49,17 @@ def create():
         sequence = WhatifSequenceProvider.get_sequence(form.pdb_ac.data)
         form.sequence.data = ''.join([r for r in sequence if r != 'X'])
 
+
+    client_ip = request.remote_addr
+    if 'X-Forwarded-For' in request.headers:
+        client_ip = request.headers['X-Forwarded-For'].split(',')[0].strip()
+
     if form.validate_on_submit():
         try:
             report_id = create_report(form.sequence.data, form.position.data,
                                       form.mutation.data, form.pdb_ac.data,
                                       form.uniprot_ac.data,
-                                      request.environ.get('HTTP_X_REAL_IP',
-                                                          request.environ.get('REMOTE_ADDR',
-                                                                              request.remote_addr)))
+                                      client_ip)
         except ValueError as e:
             return jsonify(str(e))
         return jsonify({'id': str(report_id)}), 200
