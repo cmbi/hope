@@ -24,6 +24,9 @@ def reports_problem_structure(exception):
     elif 'is so exotic, that nobody has derived suitable Van der Waals parameters yet' in msg:
         _log.debug("exception reports exotic atom")
         return True
+    elif 'contains so many residues, that the PDB numbering scheme is exhausted' in msg:
+        _log.debug("exception reports model is too big")
+        return True
 
     _log.debug("exception reports nothing")
     return False
