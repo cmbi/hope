@@ -21,6 +21,9 @@ def reports_problem_structure(exception):
     elif 'occurs more than once after cleaning' in msg:
         _log.debug("exception reports broken chain")
         return True
+    elif 'is so exotic, that nobody has derived suitable Van der Waals parameters yet' in msg:
+        _log.debug("exception reports exotic atom")
+        return True
 
     _log.debug("exception reports nothing")
     return False
