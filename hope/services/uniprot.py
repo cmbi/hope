@@ -37,7 +37,8 @@ class UniprotService(object):
         else:
             r.raise_for_status()
 
-        assert 'application/xml' in r.headers['content-type']
+        if 'application/xml' not in r.headers['content-type']:
+            raise RecoverableServiceError("uniprot did not return xml content")
 
         return r.text
 
