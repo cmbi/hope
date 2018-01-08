@@ -584,6 +584,8 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
 
     pdb_content = pdb_downloader.download(structure_model_data[0])
+    if len(pdb_content) <= 0:
+        raise ValueError("empty content downloaded for {}".format(structure_model_data[0]))
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -602,6 +604,9 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
+    if len(stmo_sequence) <= 0:
+        raise ValueError("empty sequence for {}".format(structure_model_data[0]))
+
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             user_position)
 
@@ -651,6 +656,8 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
 
     pdb_content = pdb_downloader.download(structure_model_data[0])
+    if len(pdb_content) <= 0:
+        raise ValueError("empty content downloaded for {}".format(structure_model_data[0]))
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -668,6 +675,9 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
+    if len(stmo_sequence) <= 0:
+        raise ValueError("empty sequence for {}".format(structure_model_data[0]))
+
     aligned_position = get_aligned_position(user_sequence, stmo_sequence,
                                             user_position)
 

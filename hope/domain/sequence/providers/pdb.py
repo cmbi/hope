@@ -20,6 +20,8 @@ class PdbSequenceProvider(object):
         """
         _log.info("Getting sequence from PDB file")
         atom_records = parse_atom_records(pdb_data)
+        if len(atom_records) <= 0:
+            raise ValueError("no atom records found")
 
         sequence = ""
         res_num = None

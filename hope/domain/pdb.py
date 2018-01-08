@@ -1,4 +1,8 @@
 import re
+import logging
+
+
+_log = logging.getLogger(__name__)
 
 
 def get_pdb_residue_start_position(pdb_content):
@@ -29,4 +33,5 @@ def parse_atom_records(pdb_data):
                 'res_name': res_name,
                 'insertion_code': insertion_code,
                 })
+            
     return atom_records

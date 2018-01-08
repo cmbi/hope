@@ -69,6 +69,13 @@ class PdbDownloadService(object):
 
     def download(self, ac):
         r = requests.get('{}/rest/DownloadPDB/id/{}/'.format(self.url, ac))
-        return self._remove_tags(r.text)
+        text = self._remove_tags(r.text)
+
+        if text.startswith('Could not load file '):
+            raise ServiceError(text)
+
+        r.raise_for_status()
+
+        return text
 
 pdb_downloader = PdbDownloadService()
