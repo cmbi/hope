@@ -341,7 +341,9 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         # upload model to whatif
         with open(model['file_path'], 'r') as f:
             model_content = f.read()
+        cm.disable()
         ac_code = whatif.call("UploadPDB", model_content)
+        cm.enable()
         source = 'yasara'
         try:
             Gateway.insert_sequence(ac_code, source, report_id)
