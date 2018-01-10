@@ -322,7 +322,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             if reports_problem_structure(e) and \
                     not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code):
                 blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
-                report = storage.find_one({'reports', {'_id': report_id}})
+                report = storage.find_one('reports', {'_id': report_id})
                 recreate_report(report)
 
             return None, None
