@@ -26,20 +26,16 @@ def create():
 
     All parameters should be sent as form data.
 
-    :param sequence: The protein sequence.
+    :param sequence: The optional protein sequence, otherwise send an accession code.
+    :param uniprot_ac: The optional uniprot accession code.
+    :param pdb_ac: The optional pdb accession code.
     :param position: The position of the mutation in the sequence.
     :param mutant: The mutant amino acid letter.
     :return: The id of the report.
     """
     form = InputForm(csrf_enabled=False)
-    form.sequence.data = request.form.get('sequence', None)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
-
-    if len(form.sequence.data) > 3000:
-        return jsonify({'error': 'Input sequence too long'}), 400
-    elif not form.sequence.data.isalpha():
-        return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
     # If accession codes are provided, use their sequences:
     if 'uniprot_ac' in request.form:
@@ -50,6 +46,15 @@ def create():
         form.pdb_ac.data = request.form.get('pdb_ac', None)
         sequence = WhatifSequenceProvider.get_sequence(form.pdb_ac.data)
         form.sequence.data = ''.join([r for r in sequence if r != 'X'])
+    elif 'sequence' in request.form:
+        form.sequence.data = request.form.get('sequence', None)
+
+        if len(form.sequence.data) > 3000:
+            return jsonify({'error': 'Input sequence too long'}), 400
+        elif not form.sequence.data.isalpha():
+            return jsonify({'error': 'Input sequence contains invalid characters'}), 400
+    else:
+        return jsonify({'error': 'Missing input sequence'}), 400
 
 
     client_ip = request.remote_addr
