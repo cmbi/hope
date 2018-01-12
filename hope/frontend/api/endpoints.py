@@ -48,13 +48,13 @@ def create():
         form.sequence.data = ''.join([r for r in sequence if r != 'X'])
     elif 'sequence' in request.form:
         form.sequence.data = request.form.get('sequence', None)
-
-        if len(form.sequence.data) > 3000:
-            return jsonify({'error': 'Input sequence too long'}), 400
-        elif not form.sequence.data.isalpha():
-            return jsonify({'error': 'Input sequence contains invalid characters'}), 400
     else:
         return jsonify({'error': 'Missing input sequence'}), 400
+
+    if len(form.sequence.data) > 3000:
+        return jsonify({'error': 'Input sequence too long'}), 400
+    elif not form.sequence.data.isalpha():
+        return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
 
     client_ip = request.remote_addr
