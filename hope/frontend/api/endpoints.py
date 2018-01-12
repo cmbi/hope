@@ -38,6 +38,8 @@ def create():
 
     if len(form.sequence.data) > 3000:
         return jsonify({'error': 'Input sequence too long'}), 400
+    elif not form.sequence.data.isalpha():
+        return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
     # If accession codes are provided, use their sequences:
     if 'uniprot_ac' in request.form:
