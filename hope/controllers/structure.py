@@ -27,6 +27,9 @@ def reports_problem_structure(exception):
     elif 'contains so many residues, that the PDB numbering scheme is exhausted' in msg:
         _log.debug("exception reports model is too big")
         return True
+    elif 'The central atom of an improper dihedral must always have 3 bonds in the force fields' in  msg:
+        _log.debug("exception reports improper dehedral bonding")
+        return True
 
     _log.debug("exception reports nothing")
     return False
