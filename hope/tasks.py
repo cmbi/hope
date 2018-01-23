@@ -319,12 +319,21 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
                 '$set': { 'model.error': str(e) }
             })
 
+            _log.debug("got error from modeler: " + str(e))
+
             if reports_problem_structure(e) and \
                     not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code):
+
+                _log.debug("{} is not yet in blacklist".format(ac_code))
+
                 blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
                 report = storage.find_one('reports', {'_id': report_id})
                 recreate_report(report)
 
+                # Raise the error, since we're redoing this report.
+                raise e
+
+            # Continue without a model.
             return None, None
 
         if model is None:
