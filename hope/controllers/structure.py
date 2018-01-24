@@ -30,6 +30,9 @@ def reports_problem_structure(exception):
     elif 'The central atom of an improper dihedral must always have 3 bonds in the force fields' in  msg:
         _log.debug("exception reports improper dehedral bonding")
         return True
+    elif 'No protein chains found' in msg:
+        _log.debug("exception reports no protein chains or C-alpha only")
+        return True
 
     _log.debug("exception reports nothing")
     return False
