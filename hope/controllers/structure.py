@@ -33,6 +33,9 @@ def reports_problem_structure(exception):
     elif 'No protein chains found' in msg:
         _log.debug("exception reports no protein chains or C-alpha only")
         return True
+    elif 'The template sequence in the alignment does not match the template object' in msg:
+        _log.debug("exception reports strange residues")
+        return True
 
     _log.debug("exception reports nothing")
     return False
