@@ -3,6 +3,7 @@ import math
 import re
 from functools import partial, reduce
 
+from hope.services.uniprot import uniprot
 from hope.services.rcsb import get_pdb_header
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
@@ -68,6 +69,8 @@ def select_best_swissprot(blast_hits, query_position):
     # Filter hits that are outside the alignment
     filtered_hits = list(
         filter(partial(_is_position_inside_alignment, query_position), blast_hits))
+    filtered_hits = list(
+        filter(_is_existing_uniprot_entry, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -83,6 +86,8 @@ def select_best_uniprot(blast_hits, query_position):
     # Filter hits that are outside the alignment
     filtered_hits = list(
         filter(partial(_is_position_inside_alignment, query_position), blast_hits))
+    filtered_hits = list(
+        filter(_is_existing_uniprot_entry, filtered_hits))
     if len(filtered_hits) == 0:
         return None
 
@@ -517,3 +522,7 @@ def _not_in_blacklist(blast_hit):
         return False
 
     return True
+
+
+def _is_existing_uniprot_entry(blast_hit):
+    return not uniprot.is_obsolete(blast_hit['id'])
