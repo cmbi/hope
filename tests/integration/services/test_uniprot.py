@@ -30,3 +30,9 @@ def test_humsavar_get_entry():
     eq_(entry['type_of_variant'], 'Disease')
     eq_(entry['db_snp'], 'rs2307440')
     eq_(entry['disease_name'], 'Progressive external ophthalmoplegia with mitochondrial DNA deletions, autosomal recessive, 1 (PEOB1) [MIM:258450]')
+
+
+@with_setup(setup, teardown)
+def test_is_obsolete():
+    eq_(True, uniprot.is_obsolete('A0A1A5S9D3'))
+    eq_(False, uniprot.is_obsolete('P54098'))

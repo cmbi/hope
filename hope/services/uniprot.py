@@ -43,6 +43,20 @@ class UniprotService(object):
         return r.text
 
 
+    def is_obsolete(self, unique_id):
+        if self._url is None:
+            raise ServiceError("UniprotService hasn't been configured")
+
+        url = '/'.join([self._url, 'uniprot', unique_id])
+        r = requests.get(url, stream=True)
+        if r.status_code in [500, 503]:
+            raise RecoverableServiceError(r.reason)
+        else:
+            r.raise_for_status()
+
+        return "This entry is obsolete" in r.text
+
+
 class HumsavarService(object):
     """
     Wrapper around humsavar.txt for looking up humsavar entries by feature id.
