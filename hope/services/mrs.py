@@ -3,7 +3,7 @@ import time
 
 from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError, TimeoutError
+from hope.services.types import ServiceError, RecoverableServiceError, TimeoutError
 
 from hope.settings import (MRS_BLAST_JOB_TIMEOUT,
                            MRS_BLAST_SOAP_TIMEOUT,
@@ -46,6 +46,8 @@ class MrsBlastService(object):
             if status == 'error':
                 error = self._get_blast_error(job_id, soap_timeout)
                 raise ServiceError(error)
+            elif status == 'unknown':
+                raise RecoverableServiceError("status is unknown")
             elif status == 'finished':
                 break
             else:
