@@ -82,9 +82,11 @@ class HtmlRenderer(BaseRenderer):
         return """<div class=\"hope-lazy-image\">
                     <img class=\"generated\" src=\"{}\">
                     <img class=\"placeholder\" src=\"{}\">
+                    <a class=\"over-image\" href=\"{}\" download>Download</a>
                   </div>""".format(img,
                     url_for('static',
-                            filename='images/lazy_image_placeholder.gif')
+                            filename='images/lazy_image_placeholder.gif'),
+                    img
                   )
 
     def render_link(self, link_element):
