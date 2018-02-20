@@ -6,6 +6,7 @@ from flask import Blueprint, render_template, request
 from flask.json import jsonify
 from bson.objectid import ObjectId
 
+from hope.models import AminoAcid
 from hope.controllers.report import (create_report, get_status,
                                      get_overal_status)
 from hope.frontend.dashboard.forms import InputForm
@@ -36,6 +37,12 @@ def create():
     form = InputForm(csrf_enabled=False)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)
+
+    # Check that the mutant is valid:
+    try:
+        AminoAcid.make_from_letter(form.mutation.data)
+    except Exception as ex:
+        return jsonify(str(ex)), 400
 
     # If accession codes are provided, use their sequences:
     if 'uniprot_ac' in request.form:
