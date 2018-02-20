@@ -140,6 +140,12 @@ table p {
     margin: 0 auto;
 }
 
+.over-image {
+    position: absolute;
+    top:0;
+    left:0;
+}
+
 .hope-lazy-image img {
     position:absolute;
     left:0;
