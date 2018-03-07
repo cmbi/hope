@@ -7,6 +7,7 @@ import requests
 
 from hope.services.types import ServiceError, RecoverableServiceError
 from hope.settings import HOMMOD_HTTP_TIMEOUT, HOMMOD_POLL_INTERVAL
+from hope.controllers.yasara import is_random_yasara_error
 
 
 __all__ = ['ModelingService']
@@ -40,7 +41,7 @@ class ModelingService(object):
             os.makedirs(self._output_dir, exist_ok=True)
 
     def run(self, user_sequence, user_position, species_id, template_id=None,
-	    http_timeout=HOMMOD_HTTP_TIMEOUT, poll=HOMMOD_POLL_INTERVAL):
+            http_timeout=HOMMOD_HTTP_TIMEOUT, poll=HOMMOD_POLL_INTERVAL):
         _log.info("Calling hommod")
         _log.debug("Sequence: {}, Position: {}".format(user_sequence, user_position))
         _log.debug("Species Id: {}, Template Id: {}".format(
@@ -75,7 +76,7 @@ class ModelingService(object):
                                .format(user_sequence, user_position, species_id, template_id, msg))
 
                     # Filter for random yasara errors:
-                    if 'permissions' in msg.lower():
+                    if is_random_yasara_error(msg):
                         raise RecoverableServiceError(msg)
                     else:
                         raise ServiceError(msg)
