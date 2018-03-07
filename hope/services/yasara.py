@@ -9,7 +9,7 @@ from zipfile import ZipFile
 import requests
 
 from hope.services.types import ServiceError, RecoverableServiceError
-
+from hope.controllers.yasara import is_random_yasara_error
 
 __all__ = ['ScriptService']
 
@@ -119,7 +119,7 @@ class ScriptService(object):
                                .format(script_file, data_file, script_args, content))
 
                     # Filter for random yasara errors:
-                    if 'permissions' in content.lower():
+                    if is_random_yasara_error(content):
                         raise RecoverableServiceError(content)
                     else:
                         raise ServiceError(content)
