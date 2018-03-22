@@ -624,7 +624,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
-        return
+        raise ValueError("Position not found in model/structure")
 
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
@@ -695,7 +695,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
-        return
+        raise ValueError("Position not found in model/structure")
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
