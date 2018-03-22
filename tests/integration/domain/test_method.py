@@ -2,6 +2,7 @@ from nose.tools import eq_, ok_, with_setup
 from mock import patch
 
 from hope.domain.method import (select_best_pdb, select_best_swissprot,
+                                _is_position_inside_alignment,
                                 _pick_best_pdb_hit, _has_allowed_method,
                                 _has_sufficient_length)
 from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL
@@ -33,6 +34,24 @@ def test_select_best_pdb_1crn():
         "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", "pdb")
     best = select_best_pdb(blast_result['hits'], 10)
     ok_('hit_type' in best)
+
+
+@with_setup(setup, teardown)
+def test_select_no_template():
+    blast_results = mrs_blast.blast(
+        "MLKSLTVKFNKVNPMEGRMEKKLCPNLSSLSQPTIAQGDNQSEKEPLRSRTPITFEKSHSKEDNSTGE" +
+        "NSLRDFTPNPDPECRAELTRTMAEMEKTRTGKERPVSFKTKVLETSIINEYTDAHLHNLVERMRERTA" +
+        "LYKKTLTEEENFPEVEASSQTAMSTNISPKQENNSKLKEHQDTFSFKPQRVPVKEHLRRMILPRSIDS" +
+        "YTDRVYLLWLLLVTIAYNWNCWLLPVRLVFPCQTPDNKNYWIITDIVCDIIYLCDILLIQPRLQFVRG" +
+        "GEIIVDSNELKRNYRSSTKFRMDVASLLPFEVLYIFFGVNPIFRANRILKYTSFFEFNHHLESIMDKA" +
+        "YVYRVIRTTGYLLFLLHINACVYYWASDYEGIGSTKWVYNGEGNKYLRCFYWAVRTLITIGGLPEPQT" +
+        "SFEIVFQFLNFFSGVFVFSSLIGQMRDVIGAATANQNYFQACMDHIIAYMNKYSIPQSVQYRVRTWLE" +
+        "YTWNSQRILDESNLLENLPTAMQLSIALDINFSIIDKVELFKGCDTQMIYDLLLRLKSTIYLPGDFVC" +
+        "KKGEIGKEMYIIKHGEVQVLGGPDGAQVLVTLKAGSVFGEISLLAKGGGNRRTADVVAHGFANLLTLD" +
+        "KKTLQEILLHYPTSKKLLMKKAKILLSQKGKTTQAIPARPGPAFLFPPKEETPRMLKVLLGNTGKVDL" +
+        "GRLLKGKRKTTTQK", "pdbfinder")
+    best = select_best_pdb(blast_results['hits'], 231)
+    eq_(best, None)
 
 
 @with_setup(setup, teardown)
@@ -112,3 +131,18 @@ def test_skip_blacklisted(mock_blacklist_has_entry):
 
     best = select_best_pdb(blast_result['hits'], 30)
     ok_(best['id'].upper() != blacklisted.upper())
+
+
+@with_setup(setup, teardown)
+def test_skip_unaligned():
+    blast_result = mrs_blast.blast("MDNVLPVDSDLSPNISTNTSEPNQFVQPAWQIVLWAAA" +
+"YTVIVVTSVVGNVVVMWIILAHKRMRTVTNYFLVNLAFAEASMAAFNTVVNFTYAVHNEWYYGLFYCKFHNFF" +
+"PIAAVFASIYSMTAVAFDRYMAIIHPLQPRLSATATKVVICVIWVLALLLAFPQGYYSTTETMPSRVVCMIEW" +
+"PEHPNKIYEKVYHICVTVLIYFLPLLVIGYAYTVVGITLWASEIPGDSSDRYHEQVSAKRKVVKMMIVVVCTF" +
+"AICWLPFHIFFLLPYINPDLYLKKFIQQVYLAIMWLAMSSTMYNPIIYCCLNDRFRLGFKHAFRCCPFISAGD" +
+"YEGLEMKSTRYLQTQGSVYKVSRLETTISTVVGAHEEEPEDGPKATPSSLDLTSNCSSRSDSKTMTESFSFSS" +
+"NVLS", "pdbfinder")
+
+    hit_5uiw = list(filter(lambda hit: hit['id'].lower() == '5uiw',
+                           blast_result['hits']))[0]
+    ok_(not _is_position_inside_alignment(353, hit_5uiw))
