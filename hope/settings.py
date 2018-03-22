@@ -35,6 +35,9 @@ CELERYBEAT_SCHEDULE = {
     },
 }
 
+# E-mail
+NOTIFICATION_SENDER = "noreply@hope.cmbi.ru.nl"
+
 # Cache
 CACHE_REDIS_HOST = 'hope_redis_1'
 CACHE_REDIS_PORT = 6379
@@ -65,6 +68,7 @@ YASARA_URL = 'http://chelonium.cmbi.umcn.nl:7000/api'
 HOMMOD_URL = 'http://chelonium.cmbi.umcn.nl:7001/api'
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
+HOPE_URL = 'http://www.cmbi.ru.nl/hope'
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'

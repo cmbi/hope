@@ -12,6 +12,14 @@
   </table>
 </div>
 
+<div id="add_notify">
+  <form id="email_form" onsubmit="submit_notification_email(); return false">
+    <label>Want to get notified about your report? Leave your e-mail address here:</label>
+    <input id="email_address" type="text"></input>
+    <input type="submit" value="Submit"></input>
+  </form>
+</div>
+
 <div id="report_success" class="hidden">
   <div class="alert alert-success" role="alert">
     HOPE has successfully created your report.
@@ -61,6 +69,25 @@
 
 {% block js %}
 <script type="text/javascript">
+  function submit_notification_email()
+  {
+    var email = $('#email_address').val();
+    $.post("{{ url_for('report.notify', report_id=report_id) }}", { "email_address": email },
+      function()
+      {
+        $("#email_form .label").remove();
+        $("#email_form").append("<label class=\"label label-success\">OK</label>");
+
+        $('#email_address').val("");
+      }
+    ).fail(function()
+     {
+        $("#email_form .label").remove();
+        $("#email_form").append("<label class=\"label label-danger\">ERROR</label>");
+     }
+    );
+  }
+
   $(document).ready(function() {
       function _get_status_class(status) {
         if (status == 'PENDING') {
@@ -140,6 +167,7 @@
               else {
                 $('#report_success').removeClass('hidden');
               }
+              $('#add_notify').addClass('hidden');
             }
             else if (job_failed) {
               // If a job failed, show the retry button.
@@ -150,12 +178,14 @@
                   $('#error_message').text(data.error);
                 }
               );
+              $('#add_notify').addClass('hidden');
             }
             else if (all_succeeded) {
               // If the job succeeded, show the report page link and stop
               // polling.
               clearInterval(intervalId);
               $('#report_success').removeClass('hidden');
+              $('#add_notify').addClass('hidden');
             }
           }
         )

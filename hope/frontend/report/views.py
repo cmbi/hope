@@ -156,6 +156,31 @@ def yasara_file(filename):
                                filename)
 
 
+@bp.route('/notify/<report_id>/', methods=['POST'])
+def notify(report_id):
+
+    email_address = request.form.get('email_address')
+
+    _log.debug("email address submitted: {}".format(email_address))
+
+    if email_address is None or '@' not in email_address:
+        abort(400)
+
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+
+    if 'notification_emails' in report:
+        notification_emails = report['notification_emails']
+    else:
+        notification_emails = []
+
+    if email_address not in notification_emails:
+        notification_emails.append(email_address)
+
+    storage.update('reports', {'_id': ObjectId(report_id)},
+                   {'$set': {'notification_emails': notification_emails}})
+
+    return ''
+
 @bp.errorhandler(ReportGoneError)
 def report_gone(error):
     return render_template('report/gone.html', msg=error), 410
