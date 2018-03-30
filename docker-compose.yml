@@ -49,6 +49,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery beat
+    ports:
+      - "4445:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -67,6 +69,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_blast -n hope_blast.%n
+    ports:
+      - "4446:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -85,6 +89,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    ports:
+      - "4447:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -102,6 +108,8 @@ services:
       - rabbitmq
       - redis
     command: celery -A hope.application:celery worker -Ofair -Q hope_models -n hope_models.%n
+    ports:
+      - "4448:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -120,6 +128,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_interpro -n hope_interpro.%n -c 30
+    ports:
+      - "4449:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -138,6 +148,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_pisa -n hope_pisa.%n -c 50
+    ports:
+      - "4441:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -156,6 +168,8 @@ services:
       - redis
       - mongo
     command: celery -A hope.application:celery worker -Ofair -Q hope_media -n hope_media.%n
+    ports:
+      - "4442:25"
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:

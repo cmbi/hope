@@ -7,7 +7,6 @@ from bson.objectid import ObjectId
 from celery import current_app as celery_app
 from celery.signals import (setup_logging, task_failure, task_prerun,
                             task_postrun)
-from flask_mail import Message
 
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
@@ -46,7 +45,7 @@ from hope.controllers.report import (recreate_report,
                                      get_user_submitted_structure)
 
 from hope.controllers.inspect import inspect
-from hope import mail
+from hope.mail import send_mail
 
 _log = logging.getLogger(__name__)
 
@@ -120,25 +119,25 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
 def task_postrun_handler(task_id, task, *args, **kwargs):
     report = storage.find_one('reports', {'tasks.id': task_id})
 
-    if 'notification_emails' in report:
+    if report is not None and 'notification_emails' in report:
 
         status = get_overal_status(get_status(report))
 
         if status == "SUCCESS":
-            report_url = '/'.join(celery_app.conf['HOPE_URL'], 'report', report['_id'], '')
+            report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
 
-            msg = Message("Report Success", sender=celery_app.conf['NOTIFICATION_SENDER'],
-                          recipients=report['notification_emails'])
-            msg.body = ("Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
-                        .format(report_url))
+            send_mail("Report Success",
+                      celery_app.conf['NOTIFICATION_SENDER'],
+                      report['notification_emails'],
+                      "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
+                      .format(report_url))
 
-            mail.send(msg)
         elif status in ["FAILURE", "REVOKED"]:
-            msg = Message("Report Failure", sender=celery_app.conf['NOTIFICATION_SENDER'],
-                          recipients=report['notification_emails'])
-            msg.body = ("Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
-                        .format(report['_id']))
-            mail.send(msg)
+            send_mail("Report Failure",
+                      celery_app.conf['NOTIFICATION_SENDER'],
+                      report['notification_emails'],
+                      "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
+                      .format(report['_id']))
 
 
 @setup_logging.connect
