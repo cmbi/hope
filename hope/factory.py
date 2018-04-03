@@ -91,10 +91,6 @@ def create_app(settings=None):
     from hope.middleware import ReverseProxied
     app.wsgi_app = ReverseProxied(app.wsgi_app)
 
-    # Initialise extensions
-    from hope import mail
-    mail.init_app(app)
-
     # Initialise services
     from hope.services.esp import esp
     from hope.services.ebi import emboss_needle, emboss_water, go
@@ -109,6 +105,7 @@ def create_app(settings=None):
     from hope.services.xssp import xssp
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
+    from hope.services.mail import mail
     cm.redis_hostname = app.config['CACHE_REDIS_HOST']
     cm.redis_port = app.config['CACHE_REDIS_PORT']
     cm.redis_db = app.config['CACHE_REDIS_DB']
@@ -135,6 +132,7 @@ def create_app(settings=None):
     xssp.url = app.config['XSSP_URL']
     yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     yasara_script.url = app.config['YASARA_URL']
+    mail.smtp_hostname = app.config['SMTP_HOSTNAME']
 
     # Database
     from hope.storage import storage

@@ -2,18 +2,6 @@ FROM python:3.5
 
 ENV C_FORCE_ROOT true
 
-# install postfix
-RUN echo "postfix postfix/main_mailer_type string Internet site" > preseed
-RUN echo "postfix postfix/mailname string mail.example.com" >> preseed
-RUN debconf-set-selections preseed
-RUN apt-get update
-ENV DEBIAN_FRONTEND noninteractive
-RUN apt-get install -y postfix rsyslog
-COPY postfix.cf /etc/postfix/main.cf
-
-# add a spool directory
-RUN mkdir /var/spool/mail/someone
-
 # hope
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app
@@ -21,7 +9,3 @@ WORKDIR /usr/src/app
 COPY requirements.txt /usr/src/app/
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . /usr/src/app
-
-COPY entrypoint.sh ./entrypoint.sh
-RUN chmod +x ./entrypoint.sh
-ENTRYPOINT ["./entrypoint.sh"]

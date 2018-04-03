@@ -36,6 +36,7 @@ CELERYBEAT_SCHEDULE = {
 }
 
 # E-mail
+SMTP_HOSTNAME = "smtp.umcn.nl"
 NOTIFICATION_SENDER = "noreply@hope.cmbi.ru.nl"
 
 # Cache
