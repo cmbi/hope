@@ -2,10 +2,8 @@ import logging
 
 from flask import Blueprint, current_app, render_template
 
-from flask_mail import Message
-
-from hope import mail
 from hope.frontend.dashboard.forms import SupportForm
+from hope.services.mail import mail
 
 _log = logging.getLogger(__name__)
 
@@ -33,11 +31,11 @@ def support():
     if form.validate_on_submit():
         email = form.email.data
         body = form.body.data
-        msg = Message("Support Request", sender=email,
-                      recipients=["Coos.Baakman@radboudumc.nl",
-                                  "Hanka.Venselaar@radboudumc.nl"])
-        msg.body = body
-        mail.send(msg)
+        mail.send("Support Request", email,
+                  ["Coos.Baakman@radboudumc.nl",
+                   "Hanka.Venselaar@radboudumc.nl"],
+                   body)
+
         return render_template('dashboard/support_sent.html')
 
     return render_template('dashboard/support.html', form=form)

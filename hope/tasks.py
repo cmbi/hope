@@ -45,7 +45,7 @@ from hope.controllers.report import (recreate_report,
                                      get_user_submitted_structure)
 
 from hope.controllers.inspect import inspect
-from hope.mail import send_mail
+from hope.services.mail import mail
 
 _log = logging.getLogger(__name__)
 
@@ -126,14 +126,14 @@ def task_postrun_handler(task_id, task, *args, **kwargs):
         if status == "SUCCESS":
             report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
 
-            send_mail("Report Success",
+            mail.send("Report Success",
                       celery_app.conf['NOTIFICATION_SENDER'],
                       report['notification_emails'],
                       "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
                       .format(report_url))
 
         elif status in ["FAILURE", "REVOKED"]:
-            send_mail("Report Failure",
+            mail.send("Report Failure",
                       celery_app.conf['NOTIFICATION_SENDER'],
                       report['notification_emails'],
                       "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
