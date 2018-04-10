@@ -122,28 +122,36 @@ def _is_position_inside_alignment(query_position, blast_hit):
     :param blast_hit: The blast hit alignment to check against.
     :return: True if the position is outside of the alignment, False otherwise.
     """
-    alignment_query_start = blast_hit['hsps'][0]['queryStart']
-    alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment'].replace('-','')) - 1
-    alignment_query_end = alignment_query_start + alignment_query_length
 
-    alignment_subject_start = blast_hit['hsps'][0]['subjectStart']
-    alignment_subject_length = len(blast_hit['hsps'][0]['subjectAlignment'].replace('-','')) - 1
-    alignment_subject_end = alignment_subject_start + alignment_subject_length
-
-    _log.debug("testing whether postion {} is inside alignment\n{} {} {}\n{} {} {}"
-               .format(query_position, alignment_query_start,
-                       blast_hit['hsps'][0]['queryAlignment'], alignment_query_end,
-                       alignment_subject_start, blast_hit['hsps'][0]['subjectAlignment'],
-                       alignment_subject_end))
-
-    if query_position >= alignment_query_start and query_position <= alignment_query_end:
-        _log.debug("Position is inside alignment for '{}'".format(
-            blast_hit['id']))
-        return True
+    if 'sequenceId' in blast_hit:
+        _log.debug("{} alignments for {}.{}".format(len(blast_hit['hsps']), blast_hit['id'], blast_hit['sequenceId']))
     else:
-        _log.debug("Position is not inside alignment for '{}'".format(
-            blast_hit['id']))
-        return False
+        _log.debug("{} alignments for {}".format(len(blast_hit['hsps']), blast_hit['id']))
+
+    for hsp in blast_hit['hsps']:
+        alignment_query_start = hsp['queryStart']
+        alignment_query_length = len(hsp['queryAlignment'].replace('-','')) - 1
+        alignment_query_end = alignment_query_start + alignment_query_length
+
+        alignment_subject_start = hsp['subjectStart']
+        alignment_subject_length = len(hsp['subjectAlignment'].replace('-','')) - 1
+        alignment_subject_end = alignment_subject_start + alignment_subject_length
+
+        _log.debug("testing whether postion {} is inside alignment\n{} {} {}\n{} {} {}"
+                   .format(query_position, alignment_query_start,
+                           hsp['queryAlignment'], alignment_query_end,
+                           alignment_subject_start, hsp['subjectAlignment'],
+                           alignment_subject_end))
+
+        if query_position >= alignment_query_start and query_position <= alignment_query_end:
+            _log.debug("Position is inside alignment for '{}'".format(
+                blast_hit['id']))
+            return True
+        else:
+            _log.debug("Position is not inside alignment for '{}'".format(
+                blast_hit['id']))
+
+    return False
 
 
 def _has_sufficient_length(blast_hit):
