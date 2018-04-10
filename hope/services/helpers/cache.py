@@ -105,7 +105,7 @@ class CacheManager(object):
                     _log.debug('lock success for {}.{}'.format(f.__module__, f.__name__))
                     try:
                         value = self._get_value(r, f, args, kwargs)
-                        if value is not None:
+                        if value is not None and value != [] and value != {}:
 
                             _log.debug('returning old value for {}.{}'.format(f.__module__, f.__name__))
                             return value
@@ -121,7 +121,7 @@ class CacheManager(object):
                     _log.debug('lock failed for {}.{}'.format(f.__module__, f.__name__))
 
                     value = self._get_value(r, f, args, kwargs)
-                    if value is not None:
+                    if value is not None and value != [] and value != {}:
                         _log.debug('returning old value for {}.{}'.format(f.__module__, f.__name__))
                         return value
                     else:
