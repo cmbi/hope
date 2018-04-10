@@ -28,7 +28,6 @@ class MrsBlastService(object):
     def url(self, url):
         self._url = url
 
-    @cm.cache()
     def blast(self, sequence, databank, timeout=MRS_BLAST_JOB_TIMEOUT, soap_timeout=MRS_BLAST_SOAP_TIMEOUT, poll=MRS_BLAST_POLL_INTERVAL):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
