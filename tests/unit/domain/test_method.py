@@ -16,12 +16,13 @@ def test_is_position_inside_alignment():
         'sequenceId': 'A',
         'hsps': [{
             'queryStart': 1,
-            'bitScore': 105.0,
+            'queryEnd': 46,
+            'subjectStart': 1,
+            'subjectEnd': 46,
             'queryAlignment':
                 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
-            'identity': 46,
-            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
-        ],
+            'subjectAlignment': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+        }],
     }
 
     eq_(_is_position_inside_alignment(0, hit), False)
@@ -30,6 +31,27 @@ def test_is_position_inside_alignment():
     eq_(_is_position_inside_alignment(46, hit), True)
     eq_(_is_position_inside_alignment(47, hit), False)
 
+
+    hit = {
+        'id': '1UX6',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 985,
+            'queryAlignment': "ELVQTVNCDPGLAVGYDEFNAVDFSGTFFINTERDDDYAGFVFGYQSSSRFYVVMWKQVT" +
+                              "QSYWDTNPTRAQGYSGLSVKVVNSTTGPGEHLRNALWHTGNTPGQVRTLWHDPRHIGWKD" +
+                              "FTAYRWRLSHRPKTGFIRVVMYEGKKIMADSGPIYDKTYAGGRLGLFVFSQEMVFFSDLK" +
+                              "YECRDP",
+            'queryEnd': 1165,
+            'subjectStart': 1,
+            'subjectAlignment': "ELVQTVNSDPGLAVGYDEFNAVDFSGTFFINTERDDDYAGFVFGYQSSSRFYVVMWKQVT" +
+                                "QSYWDTNPTRAQGYSGLSVKVVKSTTGPGEHLRNALWHTGNTPGQVRTLWHDPRHIGWKD" +
+                                "FTAYRWRLSHRPKTGFIRVVMYEGKKIMADSGPIYDKTYAGGRLGLFVFSQEMVFFSDLK" +
+                                "YECRDP",
+            'subjectEnd': 181
+        }]
+    }
+
+    eq_(_is_position_inside_alignment(816, hit), False)
 
 def test_has_required_modeling_percentage():
     # Only fields required in test are included in the hits below.
