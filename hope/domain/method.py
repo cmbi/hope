@@ -144,12 +144,14 @@ def _is_position_inside_alignment(query_position, blast_hit):
                            alignment_subject_end))
 
         if query_position >= alignment_query_start and query_position <= alignment_query_end:
-            _log.debug("Position is inside alignment for '{}'".format(
-                blast_hit['id']))
-            return True
-        else:
-            _log.debug("Position is not inside alignment for '{}'".format(
-                blast_hit['id']))
+
+            # Check that there's no gap:
+            n = alignment_query_start - 1
+            for i in range(len(hsp['queryAlignment'])):
+                if hsp['queryAlignment'][i].isalpha():
+                    n += 1
+                    if n == query_position:
+                        return hsp['subjectAlignment'][i].isalpha()
 
     return False
 
