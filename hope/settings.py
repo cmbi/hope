@@ -74,9 +74,6 @@ HOPE_URL = 'http://www.cmbi.ru.nl/hope'
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
 
-# Blacklisted pdb ids list
-PDBID_BLACKLIST_FILE = '/var/local/hope/blacklisted_pdbids'
-
 # Service Paths
 YASARA_OUTPUT_DIR = '/var/local/hope/yasara'
 HOMMOD_OUTPUT_DIR = '/var/local/hope/hommod'

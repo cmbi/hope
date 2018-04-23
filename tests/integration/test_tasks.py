@@ -1,4 +1,5 @@
 import datetime
+import logging
 from unittest.mock import patch
 
 from nose.tools import ok_, eq_, with_setup
@@ -8,11 +9,14 @@ from hope.settings import MONGODB_URI
 from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
+from hope.domain import imager
 from hope.controllers.report import create_report
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RestartWorkflowError
 from hope.services.mrs import mrs_blast
 from hope.services.helpers.cache import cache_manager as cm
 from hope import settings
+
+_log = logging.getLogger(__name__)
 
 
 def setup():
@@ -22,7 +26,8 @@ def setup():
                             'DSSP_REDO_ROOT': '/dssp_redo/',
                             'HSSP_ROOT': '/hssp/',
                             'HSSP_STO_ROOT': '/hssp3/'})
-    create_celery_app(flask_app)
+    global celery_app
+    celery_app = create_celery_app(flask_app)
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
     storage.connect()
@@ -33,6 +38,7 @@ def teardown():
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
+    storage.remove('blacklisted', {})
 
 
 @patch('traceback.format_tb')
@@ -187,7 +193,9 @@ def test_blast_no_calpha_only():
 @patch('hope.storage.storage.find_one')
 @patch('hope.storage.storage.update')
 @patch('bson.objectid.ObjectId.__init__')
-def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
+@patch('hope.domain.imager.create_stills')
+def test_blacklisting(mock_create_stills,
+                      mock_objectid, mock_update, mock_find_one, mock_add):
 
     report_id = 'fake-id'
     position = 268
@@ -201,7 +209,12 @@ def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
         pass
     mock_update.side_effect = fake_update
 
-    mock_find_one.return_value = {'sequence': "MEAARPSGSWNGALCRLLLLTLAILI" +
+    mock_create_stills.side_effect = \
+        ServiceError("has more bonds than this chemical element can form")
+
+    def fake_find_one(collection, selection):
+        if collection == 'reports':
+            return {'sequence': "MEAARPSGSWNGALCRLLLLTLAILI" +
 "FASDACKNVTLHVPSKLDAEKLVGRVNLKECFTAANLIHSSDPDFQILEDGSVYTTNTILLSSEKRSFTILL" +
 "SNTEN" +
 "QEKKKIFVFLEHQTKVLKKRHTKEKVLRRAKRRWAPIPCSMLENSLGPFPLFLQQVQSDTAQNYTIYYSIRG" +
@@ -216,43 +229,13 @@ def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
 "SANGFTTQTVGASAQGVCGTVGSGIKNGGQETIEMVKGGHQTSESCRGAGHHHTLDSCRGGHTEVDNCRYTY" +
 "SEWHSFTQPRLGEKVYLCNQDENHKHAQDYVLTYNYEGRGSVAGSVGCCSERQEEDGLEFLDNLEPKFRTLA" +
 "EACMKR", '_id': report_id, 'position': position, 'mutant': mutant}
+        else:
+            return None
+    mock_find_one.side_effect = fake_find_one
 
     try:
         t.create_stills(('5ERP', 'A'), report_id, position, mutant)
-    except ServiceError:
-        pass
-
-    ok_(mock_add.called)
-
-
-@with_setup(setup, teardown)
-@patch('hope.tasks.blacklist_add_entry')
-@patch('hope.storage.storage.find_one')
-@patch('hope.storage.storage.update')
-@patch('bson.objectid.ObjectId.__init__')
-def test_blacklisting_2(mock_objectid, mock_update, mock_find_one, mock_add):
-
-    report_id = 'fake-id'
-    position = 30
-    mutant = 'R'
-
-    def fake_init(self):
-        pass
-    mock_objectid.side_effect = fake_init
-
-    def fake_update(a1, a2, a3):
-        pass
-    mock_update.side_effect = fake_update
-
-    mock_find_one.return_value = {'sequence': "PIVQNIQGQMVHQAISPRTLNAWVKV" +
-"VEEKAFSPEVIPMFSALSEGATPQDLNTMLNTVGGHQAAMQMLKETINEEAAEWDRVHPVHAGPIAPGQMRE" +
-"PRGSDIAGTTSTLQEQIGWMTNNPPIPVGEIYKRWIILGLNKIVRMYSPTSILDIRQGPKEPFRDYVDRFYK" +
-"TLRAEQASQEVKNWMTETLLVQNANPDCKTILKALGPAATLEEMMTAC",
-    '_id': report_id, 'position': position, 'mutant': mutant}
-
-    try:
-        t.create_movies(('3NTE', 'A'), report_id, position, mutant)
-    except ServiceError:
+    except RestartWorkflowError:
         pass
 
     ok_(mock_add.called)
@@ -276,3 +259,32 @@ def test_blast_swissprot_uniprot():
 
     ok_(result is not None)
 
+
+@with_setup(setup, teardown)
+@patch('hope.domain.imager.create_stills')
+@patch('hope.controllers.report.recreate_report')
+def test_recreate_on_error_structure(mock_recreate_report,
+                                     mock_create_stills):
+
+    counter = 0
+    def fail_once(*args, **kwargs):
+        try:
+            _log.debug("calling fail once with {} {}".format(args, kwargs))
+
+            if counter <= 0:
+                raise ServiceError("has more bonds than this chemical element can form")
+
+            return imager.create_stills(*args, **kwargs)
+        finally:
+            counter += 1
+
+    mock_create_stills.side_effect = fail_once
+
+    report_id = create_report("TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
+                              10, 'W', None, None, None)
+    report = storage.find_one('reports', {'_id': report_id})
+    result = celery_app.AsyncResult(report['workflow_id'])
+    result.get()
+
+    ok_(counter > 0)
+    ok_(mock_recreate_report.called)
