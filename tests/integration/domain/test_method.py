@@ -71,7 +71,7 @@ def test_select_best_pdb_1crn():
 
 
 @with_setup(setup, teardown)
-def test_select_best_pdb_p22681_904():
+def test_select_no_structure():
     blast_result = mrs_blast.blast(
         "MAGNVKKSSGAGGGSGSGGSGSGGLIGLMKDAFQPHHHHHHHLSPHPPGTVDKKMVEKCWKLMDKVVR" +
         "LCQNPKLALKNSPPYILDLLPDTYQHLRTILSRYEGKMETLGENEYFRVFMENLMKKTKQTISLFKEG" +
@@ -88,8 +88,7 @@ def test_select_best_pdb_p22681_904():
         "SQVPERPPKPFPRRINSERKAGSCQQGSGPAASAATASPQLSSEIENLMSQGYSYQDIQKALVIAQNN" +
         "IEMAKNILREFVSISSPAHVAT", "pdb")
     best = select_best_pdb(blast_result['hits'], 904)
-    ok_('hit_type' in best)
-    eq_(best['id'], '2JUJ')
+    eq_(best, None)
 
 
 @with_setup(setup, teardown)
