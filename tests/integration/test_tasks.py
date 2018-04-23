@@ -1,6 +1,7 @@
 import datetime
 import logging
 from unittest.mock import patch
+import bson
 
 from nose.tools import ok_, eq_, with_setup
 
@@ -9,7 +10,6 @@ from hope.settings import MONGODB_URI
 from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
-from hope.domain import imager
 from hope.controllers.report import create_report
 from hope.services.types import ServiceError, RestartWorkflowError
 from hope.services.mrs import mrs_blast
@@ -26,8 +26,7 @@ def setup():
                             'DSSP_REDO_ROOT': '/dssp_redo/',
                             'HSSP_ROOT': '/hssp/',
                             'HSSP_STO_ROOT': '/hssp3/'})
-    global celery_app
-    celery_app = create_celery_app(flask_app)
+    create_celery_app(flask_app)
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
     storage.connect()
@@ -263,28 +262,38 @@ def test_blast_swissprot_uniprot():
 @with_setup(setup, teardown)
 @patch('hope.domain.imager.create_stills')
 @patch('hope.controllers.report.recreate_report')
-def test_recreate_on_error_structure(mock_recreate_report,
+@patch('hope.storage.storage.find_one')
+def test_recreate_on_error_structure(mock_find_one,
+                                     mock_recreate_report,
                                      mock_create_stills):
 
-    counter = 0
-    def fail_once(*args, **kwargs):
-        try:
-            _log.debug("calling fail once with {} {}".format(args, kwargs))
+    report_id = bson.objectid.ObjectId(b'this-is-fake')
+    task_id = 'fake-task-id'
+    position = 10
+    mutant = 'W'
+    report = {'_id': report_id,
+              'tasks': [{'id': task_id, 'name': 'create_stills'}],
+              'sequence': "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
+              'position': position,
+              'mutant': mutant}
 
-            if counter <= 0:
-                raise ServiceError("has more bonds than this chemical element can form")
+    mock_create_stills.side_effect = ServiceError("has more bonds than this chemical element can form")
 
-            return imager.create_stills(*args, **kwargs)
-        finally:
-            counter += 1
+    def fake_find_one(collection, selection):
+        if collection == 'reports':
+            return report
+        else:
+            return None
+    mock_find_one.side_effect = fake_find_one
 
-    mock_create_stills.side_effect = fail_once
+    def do_nothing(*args, **kwargs):
+        pass
+    mock_recreate_report.side_effect = do_nothing
 
-    report_id = create_report("TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
-                              10, 'W', None, None, None)
-    report = storage.find_one('reports', {'_id': report_id})
-    result = celery_app.AsyncResult(report['workflow_id'])
-    result.get()
+    try:
+        t.create_stills(('1crn', 'pdb'), report_id, position, mutant)
+    except RestartWorkflowError as e:
+        t.task_failure_handler('fake-task-id', e)
 
-    ok_(counter > 0)
-    ok_(mock_recreate_report.called)
+
+    ok_(mock_recreate_report.called_once_with(report))

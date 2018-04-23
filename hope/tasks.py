@@ -73,13 +73,13 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
             task_name = task['name']
             break
 
+    if report is not None and isinstance(exception, RestartWorkflowError):
+        recreate_report(report)
+        return
+
     if report is not None and task_name not in ["create_stills", "create_movies"]:
         workflow_id = report['workflow_id']
         _log.info("Revoking workflow {}, because of {}".format(workflow_id, task_name))
-
-        if isinstance(exception, RestartWorkflowError):
-            recreate_report(report)
-            return
 
         # XXX: Workaround because celery doesn't support revoking tasks by
         # revoking the workflow.
