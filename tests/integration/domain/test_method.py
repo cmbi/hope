@@ -5,19 +5,27 @@ from hope.domain.method import (select_best_pdb, select_best_swissprot,
                                 _is_position_inside_alignment,
                                 _pick_best_pdb_hit, _has_allowed_method,
                                 _has_sufficient_length)
-from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL
+from hope.settings import MRS_BLAST_URL, MRS_SEARCH_URL, MONGODB_URI
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.mrs import mrs_blast, mrs_search
+from hope.storage import storage
 
 
 def setup():
     cm.disable()
     mrs_blast.url = MRS_BLAST_URL
     mrs_search.url = MRS_SEARCH_URL
+    storage.db_name = 'test'
+    storage.uri = MONGODB_URI
+    storage.connect()
 
 
 def teardown():
     cm.enable()
+    storage.remove('reports', {})
+    storage.remove('sequences', {})
+    storage.remove('features', {})
+    storage.remove('blacklisted', {})
 
 
 @with_setup(setup, teardown)
@@ -60,24 +68,6 @@ def test_select_best_pdb_1crn():
         "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", "pdb")
     best = select_best_pdb(blast_result['hits'], 10)
     ok_('hit_type' in best)
-
-
-@with_setup(setup, teardown)
-def test_select_no_template():
-    blast_results = mrs_blast.blast(
-        "MLKSLTVKFNKVNPMEGRMEKKLCPNLSSLSQPTIAQGDNQSEKEPLRSRTPITFEKSHSKEDNSTGE" +
-        "NSLRDFTPNPDPECRAELTRTMAEMEKTRTGKERPVSFKTKVLETSIINEYTDAHLHNLVERMRERTA" +
-        "LYKKTLTEEENFPEVEASSQTAMSTNISPKQENNSKLKEHQDTFSFKPQRVPVKEHLRRMILPRSIDS" +
-        "YTDRVYLLWLLLVTIAYNWNCWLLPVRLVFPCQTPDNKNYWIITDIVCDIIYLCDILLIQPRLQFVRG" +
-        "GEIIVDSNELKRNYRSSTKFRMDVASLLPFEVLYIFFGVNPIFRANRILKYTSFFEFNHHLESIMDKA" +
-        "YVYRVIRTTGYLLFLLHINACVYYWASDYEGIGSTKWVYNGEGNKYLRCFYWAVRTLITIGGLPEPQT" +
-        "SFEIVFQFLNFFSGVFVFSSLIGQMRDVIGAATANQNYFQACMDHIIAYMNKYSIPQSVQYRVRTWLE" +
-        "YTWNSQRILDESNLLENLPTAMQLSIALDINFSIIDKVELFKGCDTQMIYDLLLRLKSTIYLPGDFVC" +
-        "KKGEIGKEMYIIKHGEVQVLGGPDGAQVLVTLKAGSVFGEISLLAKGGGNRRTADVVAHGFANLLTLD" +
-        "KKTLQEILLHYPTSKKLLMKKAKILLSQKGKTTQAIPARPGPAFLFPPKEETPRMLKVLLGNTGKVDL" +
-        "GRLLKGKRKTTTQK", "pdbfinder")
-    best = select_best_pdb(blast_results['hits'], 231)
-    eq_(best, None)
 
 
 @with_setup(setup, teardown)
