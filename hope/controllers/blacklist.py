@@ -17,4 +17,4 @@ def blacklist_add_entry(entry_id):
     _log.debug("blacklisting {}".format(entry_id))
 
     entry = {'pdbid': entry_id}
-    storage.update('blacklisted', entry, {'$set': entry}, upsert = True)
+    storage.update('blacklisted', entry, {'$set': entry}, upsert=True)

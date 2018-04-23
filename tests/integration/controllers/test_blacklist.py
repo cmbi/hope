@@ -26,3 +26,7 @@ def test_blacklist():
     blacklist_add_entry('1')
 
     eq_(blacklist_has_entry('1'), True)
+
+    blacklist_add_entry('1')
+
+    eq_(blacklist_has_entry('1'), True)
