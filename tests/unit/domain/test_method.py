@@ -299,3 +299,20 @@ def test_skip_blacklisted(mock_blacklist_has_entry):
 
     ok_(not _not_in_blacklist(hits[0]))
     ok_(_not_in_blacklist(hits[1]))
+
+
+def test_skip_unaligned():
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '2gf9',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 10,
+            'queryAlignment': "KILIIGESGVGKSSLLLRFTDDTFDPELAATIGVDFKVKTISVDGNKAKLAIWVTLHQQTANFFLKSQIGNSPILKWAMWQYDTAGQERFRTLTPSYYRGAQGVILVYDVTRRDTFVKLDNWLNELETYCTRNDIVNMLVGNKIDKEN-REVDRNEGLKFARKHSMLFIEASAKTCDGVQCAFEELVEKIIQ",
+            'subjectStart': 11,
+            'subjectAlignment': "KLLLIGNSSVGKTSFLFRYADDSFTPAFVSTVGIDFKVKT-------------VYRHDKRIK--L-------QI-----W--DTAGQERYRTITTAYYRGAMGFLLMYDIANQESFAAVQDWATQIKTYSWDNAQV-ILVGNKCDLEDERVVPAEDGRRLADDLGFEFFEASAKENINVKQVFERLVDVICE"
+        }]
+    }]
+
+    ok_(not _is_position_inside_alignment(70, hits[0]))
