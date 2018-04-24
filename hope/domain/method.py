@@ -2,6 +2,7 @@ import logging
 import math
 import re
 from functools import partial, reduce
+from copy import copy
 
 from hope.services.uniprot import uniprot
 from hope.services.rcsb import get_pdb_header
@@ -22,6 +23,9 @@ _log = logging.getLogger(__name__)
 
 def select_best_pdb(blast_hits, query_position):
     _log.info("Selecting the best PDB for position {}".format(query_position))
+
+    # Give each hsp a separate blast hit for convenience:
+    blast_hits = _split_by_hsp(blast_hits)
 
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
@@ -123,35 +127,31 @@ def _is_position_inside_alignment(query_position, blast_hit):
     :return: True if the position is outside of the alignment, False otherwise.
     """
 
-    if 'sequenceId' in blast_hit:
-        _log.debug("{} alignments for {}.{}".format(len(blast_hit['hsps']), blast_hit['id'], blast_hit['sequenceId']))
-    else:
-        _log.debug("{} alignments for {}".format(len(blast_hit['hsps']), blast_hit['id']))
+    hsp = blast_hit['hsps'][0]
 
-    for hsp in blast_hit['hsps']:
-        alignment_query_start = hsp['queryStart']
-        alignment_query_length = len(hsp['queryAlignment'].replace('-','')) - 1
-        alignment_query_end = alignment_query_start + alignment_query_length
+    alignment_query_start = hsp['queryStart']
+    alignment_query_length = len(hsp['queryAlignment'].replace('-','')) - 1
+    alignment_query_end = alignment_query_start + alignment_query_length
 
-        alignment_subject_start = hsp['subjectStart']
-        alignment_subject_length = len(hsp['subjectAlignment'].replace('-','')) - 1
-        alignment_subject_end = alignment_subject_start + alignment_subject_length
+    alignment_subject_start = hsp['subjectStart']
+    alignment_subject_length = len(hsp['subjectAlignment'].replace('-','')) - 1
+    alignment_subject_end = alignment_subject_start + alignment_subject_length
 
-        _log.debug("testing whether postion {} is inside alignment\n{} {} {}\n{} {} {}"
-                   .format(query_position, alignment_query_start,
-                           hsp['queryAlignment'], alignment_query_end,
-                           alignment_subject_start, hsp['subjectAlignment'],
-                           alignment_subject_end))
+    _log.debug("testing whether postion {} is inside alignment\n{} {} {}\n{} {} {}"
+               .format(query_position, alignment_query_start,
+                       hsp['queryAlignment'], alignment_query_end,
+                       alignment_subject_start, hsp['subjectAlignment'],
+                       alignment_subject_end))
 
-        if query_position >= alignment_query_start and query_position <= alignment_query_end:
+    if query_position >= alignment_query_start and query_position <= alignment_query_end:
 
-            # Check that there's no gap:
-            n = alignment_query_start - 1
-            for i in range(len(hsp['queryAlignment'])):
-                if hsp['queryAlignment'][i].isalpha():
-                    n += 1
-                    if n == query_position:
-                        return hsp['subjectAlignment'][i].isalpha()
+        # Check that there's no gap:
+        n = alignment_query_start - 1
+        for i in range(len(hsp['queryAlignment'])):
+            if hsp['queryAlignment'][i].isalpha():
+                n += 1
+                if n == query_position:
+                    return hsp['subjectAlignment'][i].isalpha()
 
     return False
 
@@ -533,6 +533,21 @@ def mrs_uniprot_id_to_ac(db, id_):
     for line in entry.split('\n'):
         if line.startswith('AC'):
             return line.split()[1].split(';')[0]
+
+
+def _split_by_hsp(blast_hits):
+    """
+    Makes a separate blast hit for each hsp
+    """
+
+    result_list = []
+    for blast_hit in blast_hits:
+        for hsp in blast_hit['hsps']:
+            new_hit = copy(blast_hit)
+            new_hit['hsps'] = [hsp]
+            result_list.append(new_hit)
+
+    return result_list
 
 
 def _not_in_blacklist(blast_hit):
