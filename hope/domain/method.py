@@ -536,8 +536,7 @@ def mrs_uniprot_id_to_ac(db, id_):
 
 
 def _not_in_blacklist(blast_hit):
-    from hope import settings as settings
-    if blacklist_has_entry(getattr(settings,'PDBID_BLACKLIST_FILE'), blast_hit['id']):
+    if blacklist_has_entry(blast_hit['id']):
         _log.debug('{} is blacklisted, filtering out'.format(blast_hit['id']))
         return False
 

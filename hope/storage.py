@@ -106,12 +106,12 @@ class Storage(object):
                                                             collection))
         return self._db[collection].insert(documents)
 
-    def update(self, collection, selector, options):
+    def update(self, collection, selector, options, **kwargs):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Updating document in '{}'".format(collection))
-        return self._db[collection].update(selector, options)
+        return self._db[collection].update(selector, options, **kwargs)
 
     def remove(self, collection, spec_or_id=None):
         if self._db is None:

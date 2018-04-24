@@ -87,6 +87,17 @@ def get_user_submitted_structure(report_id):
     return None
 
 
+def forget_structure_unless_user_submitted(report_id):
+    report = storage.find_one('reports', {'_id': report_id})
+    if report is not None and 'structure' in report and \
+            report['structure'] is not None and \
+            ('user_submitted' not in report['structure'] or
+             not report['structure']['user_submitted']):
+
+        storage.update('reports', {'_id': report_id},
+                       {'$set': {'structure': None}})
+
+
 def get_status(report):
     _log.debug("Getting status for report {}".format(report['_id']))
     tasks = report['tasks']

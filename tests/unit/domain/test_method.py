@@ -5,7 +5,8 @@ from nose.tools import eq_, ok_, raises
 from hope.domain.method import (_is_position_inside_alignment,
                                 _has_required_modeling_percentage,
                                 _set_hit_type,
-                                _pick_best_pdb_hit)
+                                _pick_best_pdb_hit,
+                                _not_in_blacklist)
 from hope.services.types import ServiceError
 
 
@@ -256,3 +257,45 @@ def test_pick_best_pdb_hit_mrs_both_in_pdbfinder2(mock_mrs_search):
 
     hit = _pick_best_pdb_hit(hits[0], hits[1])
     eq_(hit, hits[1])
+
+
+@patch('hope.domain.method.blacklist_has_entry')
+def test_skip_blacklisted(mock_blacklist_has_entry):
+
+    # Only fields required in test are included in the hits below.
+    hits = [{
+        'id': '1CRN',
+        'hit_type': 'STRUCTURE',
+        'sequenceId': 'A',
+        'hsps': [{
+            'queryStart': 1,
+            'subjectStart': 1,
+            'bitScore': 105.0,
+            'queryAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'identity': 46,
+            'midline': 'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN',
+            'subjectAlignment':
+                'TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN'}
+        ],
+    }, {
+        'id': '3SZS',
+        'hit_type': 'TEMPLATE',
+        'sequenceId': 'G',
+        'hsps': [{
+            'queryStart': 1,
+            'subjectStart': 2,
+            'bitScore': 38.0,
+            'queryAlignment': 'TCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDY',
+            'identity': 14,
+            'midline': '+CC + +AR+ +N CR  G  +  C     CI +   TCP  +',
+            'subjectAlignment': 'SCCRNTLARNCYNACRFTGGSQPTCGILCDCIHVTTTTCPSSHPS'
+        }],
+    }]
+
+    def is_1crn(pdbid):
+        return pdbid.lower() == '1crn'
+    mock_blacklist_has_entry.side_effect = is_1crn
+
+    ok_(not _not_in_blacklist(hits[0]))
+    ok_(_not_in_blacklist(hits[1]))

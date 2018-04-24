@@ -1,30 +1,20 @@
 import os
-from filelock import FileLock
-
 import logging
+
+from hope.storage import storage
 
 _log = logging.getLogger(__name__)
 
 
-def blacklist_has_entry(path, entry_id):
-    if os.path.isfile(path):
-        with open(path, 'r') as f:
-            ids = f.read().lower().split()
-            return entry_id.lower() in ids
+def blacklist_has_entry(entry_id):
+    _log.debug("checking blacklist for {}".format(entry_id))
 
-    return False
+    entry = storage.find_one('blacklisted', {'pdbid': entry_id.lower()})
+    return entry is not None
 
 
-def blacklist_add_entry(path, entry_id):
-    _log.debug("blacklisting %s to %s" % (entry_id, path))
+def blacklist_add_entry(entry_id):
+    _log.debug("blacklisting {}".format(entry_id))
 
-    if not blacklist_has_entry(path, entry_id):
-
-        lock_path = path + '-lock'
-        try:
-            with FileLock(lock_path):
-                with open(path, 'a') as f:
-                    f.write('%s\n' % entry_id)
-        finally:
-            if os.path.isfile(lock_path):
-                os.remove(lock_path)
+    entry = {'pdbid': entry_id.lower()}
+    storage.update('blacklisted', entry, {'$set': entry}, upsert=True)

@@ -34,7 +34,8 @@ from hope.services.mrs import mrs_blast
 from hope.services.whatif import whatif, pdb_downloader
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
-from hope.services.types import ServiceError, RecoverableServiceError, TimeoutError
+from hope.services.types import (ServiceError, RecoverableServiceError, TimeoutError,
+                                 RestartWorkflowError)
 from hope.services.helpers.cache import cache_manager as cm
 
 from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
@@ -42,7 +43,8 @@ from hope.controllers.structure import reports_problem_structure
 from hope.controllers.report import (recreate_report,
                                      get_status, get_overal_status,
                                      get_user_submitted_uniprot_ac,
-                                     get_user_submitted_structure)
+                                     get_user_submitted_structure,
+                                     forget_structure_unless_user_submitted)
 
 from hope.controllers.inspect import inspect
 from hope.services.mail import mail
@@ -53,7 +55,8 @@ _log = logging.getLogger(__name__)
 @task_failure.connect
 def task_failure_handler(task_id, exception, *args, **kwargs):
     """
-    Cancel all running tasks when a task in the workflow fails.
+    Cancel all running tasks when a task in the workflow fails,
+    or restart the entire workflow.
     """
 
     warning = "Task {} failed: {} {}".format(task_id, type(exception), exception)
@@ -69,6 +72,10 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
         if task['id'] == task_id:
             task_name = task['name']
             break
+
+    if report is not None and isinstance(exception, RestartWorkflowError):
+        recreate_report(report)
+        return
 
     if report is not None and task_name not in ["create_stills", "create_movies"]:
         workflow_id = report['workflow_id']
@@ -166,6 +173,8 @@ def blast_pdb(report_id, user_sequence, user_position):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
+    _log.debug("blast pdb for {} {}".format(user_sequence, user_position))
+
     # Was a structure already submitted with the sequence?
     structure = get_user_submitted_structure(report_id)
     if structure is not None:
@@ -229,6 +238,8 @@ def blast_pdb(report_id, user_sequence, user_position):
                 }
             }
         })
+
+    _log.debug("chosen best pdb {}".format(best_pdb))
 
     return best_pdb
 
@@ -328,7 +339,8 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     if pdb_blast_hit is None:
         return None, None
 
-    _log.info("Getting structure features with {} blast hit {}".format(pdb_blast_hit['hit_type'], pdb_blast_hit['id']))
+    _log.info("Getting structure features with {} blast hit {}"
+              .format(pdb_blast_hit['hit_type'], pdb_blast_hit['id']))
 
     assert pdb_blast_hit['hit_type'] in ['STRUCTURE', 'TEMPLATE']
 
@@ -350,16 +362,14 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             _log.debug("got error from modeler: " + str(e))
 
             if reports_problem_structure(e) and \
-                    not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code):
+                    not blacklist_has_entry(ac_code):
 
                 _log.debug("{} is not yet in blacklist".format(ac_code))
 
-                blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], ac_code)
-                report = storage.find_one('reports', {'_id': report_id})
-                recreate_report(report)
+                blacklist_add_entry(ac_code)
 
-                # Raise the error, since we're redoing this report.
-                raise e
+                forget_structure_unless_user_submitted(report_id)
+                raise RestartWorkflowError(str(e))
 
             # Continue without a model.
             return None, None
@@ -566,24 +576,29 @@ def get_hssp_features(structure_model_data, report_id):
         assert structure is not None
         chain = structure['chain']
 
+        source_sequence = WhatifSequenceProvider.get_sequence(
+            structure_model_data[0], chain)
+        if len(source_sequence) <= 0:
+            raise ValueError("Empty sequence returned by whatif for {}-{}"
+                             .format(structure_model_data[0], chain))
         try:
-            source_sequence = WhatifSequenceProvider.get_sequence(
-                structure_model_data[0], chain)
             features = HsspFeatureProvider.get_features(
                 'pdb_id', 'hssp_stockholm', structure_model_data[0])
         except ServiceError:
-            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
     elif structure_model_data[1] == 'yasara':
+
+        source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
+        if len(source_sequence) <= 0:
+            raise ValueError("Empty sequence returned by whatif for {}"
+                             .format(structure_model_data[0]))
         try:
-            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
                                                         source_sequence)
         except ServiceError:
-            source_sequence = UserSequenceProvider.get_sequence(report_id)
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
@@ -664,11 +679,12 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
                                            mutant_code)
     except ServiceError as e:
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0]):
-            blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
+                not blacklist_has_entry(structure_model_data[0]):
+            blacklist_add_entry(structure_model_data[0])
 
             _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
-            recreate_report(report)
+            forget_structure_unless_user_submitted(report_id)
+            raise RestartWorkflowError(str(e))
 
         raise e
 
@@ -737,11 +753,12 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
                                            mutant_code)
     except ServiceError as e:
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0]):
-            blacklist_add_entry(celery_app.conf['PDBID_BLACKLIST_FILE'], structure_model_data[0])
+                not blacklist_has_entry(structure_model_data[0]):
+            blacklist_add_entry(structure_model_data[0])
 
             _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
-            recreate_report(report)
+            forget_structure_unless_user_submitted(report_id)
+            raise RestartWorkflowError(str(e))
         raise e
 
     storage.update('reports', {'_id': report_id},

@@ -1,5 +1,7 @@
 import datetime
+import logging
 from unittest.mock import patch
+import bson
 
 from nose.tools import ok_, eq_, with_setup
 
@@ -9,10 +11,12 @@ from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
 from hope.controllers.report import create_report
-from hope.services.types import ServiceError
+from hope.services.types import ServiceError, RestartWorkflowError
 from hope.services.mrs import mrs_blast
 from hope.services.helpers.cache import cache_manager as cm
 from hope import settings
+
+_log = logging.getLogger(__name__)
 
 
 def setup():
@@ -33,6 +37,7 @@ def teardown():
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
+    storage.remove('blacklisted', {})
 
 
 @patch('traceback.format_tb')
@@ -187,7 +192,9 @@ def test_blast_no_calpha_only():
 @patch('hope.storage.storage.find_one')
 @patch('hope.storage.storage.update')
 @patch('bson.objectid.ObjectId.__init__')
-def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
+@patch('hope.domain.imager.create_stills')
+def test_blacklisting(mock_create_stills,
+                      mock_objectid, mock_update, mock_find_one, mock_add):
 
     report_id = 'fake-id'
     position = 268
@@ -201,7 +208,12 @@ def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
         pass
     mock_update.side_effect = fake_update
 
-    mock_find_one.return_value = {'sequence': "MEAARPSGSWNGALCRLLLLTLAILI" +
+    mock_create_stills.side_effect = \
+        ServiceError("has more bonds than this chemical element can form")
+
+    def fake_find_one(collection, selection):
+        if collection == 'reports':
+            return {'sequence': "MEAARPSGSWNGALCRLLLLTLAILI" +
 "FASDACKNVTLHVPSKLDAEKLVGRVNLKECFTAANLIHSSDPDFQILEDGSVYTTNTILLSSEKRSFTILL" +
 "SNTEN" +
 "QEKKKIFVFLEHQTKVLKKRHTKEKVLRRAKRRWAPIPCSMLENSLGPFPLFLQQVQSDTAQNYTIYYSIRG" +
@@ -216,43 +228,13 @@ def test_blacklisting(mock_objectid, mock_update, mock_find_one, mock_add):
 "SANGFTTQTVGASAQGVCGTVGSGIKNGGQETIEMVKGGHQTSESCRGAGHHHTLDSCRGGHTEVDNCRYTY" +
 "SEWHSFTQPRLGEKVYLCNQDENHKHAQDYVLTYNYEGRGSVAGSVGCCSERQEEDGLEFLDNLEPKFRTLA" +
 "EACMKR", '_id': report_id, 'position': position, 'mutant': mutant}
+        else:
+            return None
+    mock_find_one.side_effect = fake_find_one
 
     try:
         t.create_stills(('5ERP', 'A'), report_id, position, mutant)
-    except ServiceError:
-        pass
-
-    ok_(mock_add.called)
-
-
-@with_setup(setup, teardown)
-@patch('hope.tasks.blacklist_add_entry')
-@patch('hope.storage.storage.find_one')
-@patch('hope.storage.storage.update')
-@patch('bson.objectid.ObjectId.__init__')
-def test_blacklisting_2(mock_objectid, mock_update, mock_find_one, mock_add):
-
-    report_id = 'fake-id'
-    position = 30
-    mutant = 'R'
-
-    def fake_init(self):
-        pass
-    mock_objectid.side_effect = fake_init
-
-    def fake_update(a1, a2, a3):
-        pass
-    mock_update.side_effect = fake_update
-
-    mock_find_one.return_value = {'sequence': "PIVQNIQGQMVHQAISPRTLNAWVKV" +
-"VEEKAFSPEVIPMFSALSEGATPQDLNTMLNTVGGHQAAMQMLKETINEEAAEWDRVHPVHAGPIAPGQMRE" +
-"PRGSDIAGTTSTLQEQIGWMTNNPPIPVGEIYKRWIILGLNKIVRMYSPTSILDIRQGPKEPFRDYVDRFYK" +
-"TLRAEQASQEVKNWMTETLLVQNANPDCKTILKALGPAATLEEMMTAC",
-    '_id': report_id, 'position': position, 'mutant': mutant}
-
-    try:
-        t.create_movies(('3NTE', 'A'), report_id, position, mutant)
-    except ServiceError:
+    except RestartWorkflowError:
         pass
 
     ok_(mock_add.called)
@@ -276,3 +258,42 @@ def test_blast_swissprot_uniprot():
 
     ok_(result is not None)
 
+
+@with_setup(setup, teardown)
+@patch('hope.domain.imager.create_stills')
+@patch('hope.controllers.report.recreate_report')
+@patch('hope.storage.storage.find_one')
+def test_recreate_on_error_structure(mock_find_one,
+                                     mock_recreate_report,
+                                     mock_create_stills):
+
+    report_id = bson.objectid.ObjectId(b'this-is-fake')
+    task_id = 'fake-task-id'
+    position = 10
+    mutant = 'W'
+    report = {'_id': report_id,
+              'tasks': [{'id': task_id, 'name': 'create_stills'}],
+              'sequence': "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
+              'position': position,
+              'mutant': mutant}
+
+    mock_create_stills.side_effect = ServiceError("has more bonds than this chemical element can form")
+
+    def fake_find_one(collection, selection):
+        if collection == 'reports':
+            return report
+        else:
+            return None
+    mock_find_one.side_effect = fake_find_one
+
+    def do_nothing(*args, **kwargs):
+        pass
+    mock_recreate_report.side_effect = do_nothing
+
+    try:
+        t.create_stills(('1crn', 'pdb'), report_id, position, mutant)
+    except RestartWorkflowError as e:
+        t.task_failure_handler('fake-task-id', e)
+
+
+    ok_(mock_recreate_report.called_once_with(report))
