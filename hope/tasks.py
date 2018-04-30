@@ -657,12 +657,12 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
-    if len(stmo_sequence) <= 0:
+    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+    if len(stmo_sequences) <= 0:
         raise ValueError("empty sequence for {}".format(structure_model_data[0]))
 
-    aligned_position = get_aligned_position(user_sequence, stmo_sequence,
-                                            user_position)
+    chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
+                                                      user_position)
 
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
@@ -675,7 +675,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
               structure_model_data[0], aligned_position, mutant))
 
     try:
-        image_files = imager.create_stills(pdb_content, aligned_position,
+        image_files = imager.create_stills(pdb_content, chain_id, aligned_position,
                                            mutant_code)
     except ServiceError as e:
         if reports_problem_structure(e) and \
@@ -729,12 +729,12 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content)
-    if len(stmo_sequence) <= 0:
+    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+    if len(stmo_sequences) <= 0:
         raise ValueError("empty sequence for {}".format(structure_model_data[0]))
 
-    aligned_position = get_aligned_position(user_sequence, stmo_sequence,
-                                            user_position)
+    chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
+                                                      user_position)
 
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
@@ -749,7 +749,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
               structure_model_data[0], aligned_position, mutant))
 
     try:
-        image_files = imager.create_movies(pdb_content, aligned_position,
+        image_files = imager.create_movies(pdb_content, chain_id, aligned_position,
                                            mutant_code)
     except ServiceError as e:
         if reports_problem_structure(e) and \

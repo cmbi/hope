@@ -23,3 +23,9 @@ def test_get_sequence():
                   'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO' +
                   'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO' +
                   'OOOOOOOOOOOOOOOOOOOO')
+
+@with_setup(setup, teardown)
+def test_get_sequences():
+    pdb_data = whatif.call('DownloadPDB', '3POS')
+    sequences = PdbSequenceProvider.get_sequences(pdb_data)
+    eq_(len(sequences), 3)
