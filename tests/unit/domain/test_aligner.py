@@ -206,7 +206,9 @@ def test_get_aligned_pos(mock_emboss_needle):
                 "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
                 "VTDSCGTELLVL"
     position = 70
-    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    chain_id, aligned_position = get_aligned_position(sequence1,
+                                                      {'A': sequence2},
+                                                      position)
     eq_(aligned_position, 149)
 
 
@@ -232,7 +234,9 @@ def test_get_aligned_pos_lowercase(mock_emboss_needle):
                 "HSGALTWFRKRGSQQPQELVSEEGRIVQTQNGSVYTLTIQNIQYEDNGIYFCKQKCN" +\
                 "VTDSCGTELLVL"
     position = 70
-    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    chain_id, aligned_position = get_aligned_position(sequence1,
+                                                      {'A': sequence2},
+                                                      position)
     eq_(aligned_position, 149)
 
 
@@ -291,7 +295,9 @@ def test_get_aligned_pos_3M6O(mock_emboss_needle):
                 "SVKIDARDITGERFSISLSRLPARIFQHEYDHLEGVLFFDRMTDQVLDSIREELEAL" +\
                 "EKKYEEKTGLPSPERVEA"
     position = 100
-    aligned_position = get_aligned_position(sequence1, sequence2, position)
+    chain_id, aligned_position = get_aligned_position(sequence1,
+                                                      {'A': sequence2},
+                                                      position)
     eq_(aligned_position, 100)
 
 

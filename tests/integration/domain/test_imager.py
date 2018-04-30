@@ -28,7 +28,7 @@ def teardown():
 @with_setup(setup, teardown)
 def test_create_stills():
     pdb_content = whatif.call('DownloadPDB', '1crn')
-    image_files = imager.create_stills(pdb_content, 30, 'Pro')
+    image_files = imager.create_stills(pdb_content, 'A', 30, 'Pro')
     eq_(len(image_files), 5)
     for image_file in image_files:
         ok_(os.path.exists(image_file))
@@ -38,7 +38,7 @@ def test_create_stills():
 @with_setup(setup, teardown)
 def test_create_movies():
     pdb_content = whatif.call('DownloadPDB', '1crn')
-    movie_files = imager.create_movies(pdb_content, 30, 'Pro')
+    movie_files = imager.create_movies(pdb_content, 'A', 30, 'Pro')
     eq_(len(movie_files), 2)
     for movie_file in movie_files:
         ok_(os.path.exists(movie_file))
@@ -59,9 +59,9 @@ def test_get_yasara_pos():
               'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'+ \
               'OOOOOOOOOOOOOOOOOOOO'
     user_pos = 225
-    pdb_pos = aligner.get_aligned_position(user_seq, pdb_seq, user_pos)
+    pdb_pos = aligner.get_aligned_position(user_seq, {'A': pdb_seq}, user_pos)
     pdb_content = whatif.call('DownloadPDB', '1ig7')
-    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, pdb_pos)
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 'A', pdb_pos)
     eq_(chain, 'A')
     eq_(res_num, 154)
     eq_(insertion_code, '')
@@ -69,7 +69,7 @@ def test_get_yasara_pos():
 @with_setup(setup, teardown)
 def test_get_yasara_pos_off_by_one():
     pdb_content = whatif.call('DownloadPDB', '4aq3')
-    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 12)
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 'A', 12)
     eq_(chain, 'A')
     eq_(res_num, 20)
     eq_(insertion_code, '')

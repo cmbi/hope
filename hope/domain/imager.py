@@ -10,12 +10,12 @@ from hope.services.types import ServiceError
 _log = logging.getLogger(__name__)
 
 
-def create_stills(pdb_content, pdb_position, mutant_code):
+def create_stills(pdb_content, pdb_chain, pdb_position, mutant_code):
     _log.info("Creating stills")
 
     assert len(mutant_code) == 3
 
-    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, pdb_position)
+    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, pdb_chain, pdb_position)
 
     _log.info("Pos {} is yasara pos {}".format(pdb_position, res_num))
 
@@ -26,12 +26,12 @@ def create_stills(pdb_content, pdb_position, mutant_code):
     return image_files
 
 
-def create_movies(pdb_content, pdb_position, mutant_code):
+def create_movies(pdb_content, pdb_chain, pdb_position, mutant_code):
     _log.info("Creating movies")
 
     assert len(mutant_code) == 3
 
-    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, pdb_position)
+    chain, res_num, insertion_code = _get_yasara_pos(pdb_content, pdb_chain, pdb_position)
 
     script_filename = os.path.join(os.path.dirname(__file__), 'rt_movies.mcr')
     files = _create(script_filename, pdb_content, res_num, mutant_code, chain,
@@ -64,14 +64,18 @@ def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
     finally:
         os.remove(tmp_file.name)
 
-def _get_yasara_pos(pdb_content, pdb_position):
+def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
     atom_records = parse_atom_records(pdb_content)
     res_num = None
-    i = 0
+    chain_id = None
     for atom_record in atom_records:
+        if chain_id is None or atom_record['chain'] != chain_id:
+            i = 0
+        chain_id = atom_record['chain']
+
         if res_num is None or atom_record['res_num'] != res_num:
             i += 1
-            if i == pdb_position:
+            if atom_record['chain'] == pdb_chain and i == pdb_position:
                 ch = atom_record['chain']
                 rn = atom_record['res_num']
                 ic = atom_record['insertion_code']

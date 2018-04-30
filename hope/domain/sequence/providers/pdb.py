@@ -26,7 +26,7 @@ class PdbSequenceProvider(object):
         sequence = ""
         res_num = None
         for atom_record in atom_records:
-            if chain is not None and atom_record['chain'] == chain:
+            if chain is not None and atom_record['chain'] != chain:
                 continue
 
             if res_num is None or atom_record['res_num'] != res_num:
@@ -38,3 +38,32 @@ class PdbSequenceProvider(object):
                     sequence += AminoAcid.make_from_code(atom_record['res_name']).letter
             res_num = atom_record['res_num']
         return sequence
+
+    @staticmethod
+    def get_sequences(pdb_data):
+        """
+        Gets the sequences for all chains in the given PDB file data. Returns as a dict.
+        """
+
+        _log.info("Getting sequences from PDB file")
+        atom_records = parse_atom_records(pdb_data)
+        if len(atom_records) <= 0:
+            raise ValueError("no atom records found")
+
+        sequences = {}
+        res_num = None
+        for atom_record in atom_records:
+            if atom_record['chain'] not in sequences:
+                sequences[atom_record['chain']] = ""
+
+            if res_num is None or atom_record['res_num'] != res_num:
+                if atom_record['res_name'] in ['DA', 'DC', 'DG', 'DT']:
+                    sequences[atom_record['chain']] += atom_record['res_name'][1]
+                elif atom_record['res_name'] == 'HOH':
+                    sequences[atom_record['chain']] += 'O'
+                else:
+                    sequences[atom_record['chain']] += AminoAcid.make_from_code(atom_record['res_name']).letter
+            res_num = atom_record['res_num']
+
+        _log.debug("found sequences {}".format(sequences))
+        return sequences

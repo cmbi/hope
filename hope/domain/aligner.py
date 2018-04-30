@@ -217,24 +217,53 @@ def align_features(user_sequence, source_sequence, source_features):
     return aligned_features
 
 
-def get_aligned_position(user_sequence, source_sequence, user_position):
+def get_aligned_position(user_sequence, source_sequences, user_position):
     _log.info("Getting aligned position")
     _log.debug("User Sequence: " + user_sequence)
-    _log.debug("Source Sequence: " + source_sequence)
+    _log.debug("Source Sequences: " + str(source_sequences))
     _log.debug("User Position: " + str(user_position))
 
-    alignment = emboss_needle.run(user_sequence, source_sequence)
-    assert len(alignment['sequencea']) == len(alignment['sequenceb'])
-    _log.debug("User Sequence Alignment: {}".format(alignment['sequencea']))
-    _log.debug("Source Sequence Alignment: {}".format(alignment['sequenceb']))
+    best_chain_id = None
+    best_position = None
+    best_identity = 0.0
+    for chain_id in source_sequences:
 
-    # Create alignment lookup table
-    lt = _create_alignment_lookup(alignment['sequencea'],
-                                  alignment['sequenceb'])
-    for k, v in list(lt.items()):
-        if v.user_sequence_pos == user_position:
-            return k
-    return None
+        alignment = emboss_needle.run(user_sequence, source_sequences[chain_id])
+        assert len(alignment['sequencea']) == len(alignment['sequenceb'])
+        _log.debug("User Sequence Alignment: {}".format(alignment['sequencea']))
+        _log.debug("Source Sequence Alignment: {}".format(alignment['sequenceb']))
+
+        identity = _get_percentage_identity(alignment['sequencea'],
+                                            alignment['sequenceb'])
+        if identity > best_identity:
+
+            # Create alignment lookup table
+            lt = _create_alignment_lookup(alignment['sequencea'],
+                                          alignment['sequenceb'])
+            for k, v in list(lt.items()):
+                if v.user_sequence_pos == user_position:
+
+                    best_chain_id = chain_id
+                    best_position = k
+                    best_identity = identity
+                    break
+
+    return best_chain_id, best_position
+
+
+def _get_percentage_identity(user_alignment, source_alignment):
+    nid = 0
+    nalign = 0
+    for i in range(len(user_alignment)):
+        if user_alignment[i].isalpha() and source_alignment[i].isalpha():
+            nalign += 1
+            if user_alignment[i].upper() == source_alignment[i].upper():
+                nid += 1
+
+    if nalign > 0:
+        return (100.0 * nid) / nalign
+    else:
+        return 0.0
 
 
 def _create_alignment_lookup(user_alignment, source_alignment):
