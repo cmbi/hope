@@ -1,4 +1,4 @@
-from nose.tools import eq_, with_setup
+from nose.tools import ok_, eq_, with_setup
 
 from hope.settings import WHATIF_URL
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
@@ -29,3 +29,7 @@ def test_get_sequences():
     pdb_data = whatif.call('DownloadPDB', '3POS')
     sequences = PdbSequenceProvider.get_sequences(pdb_data)
     eq_(len(sequences), 3)
+
+    pdb_data = whatif.call('DownloadPDB', '2OTK')
+    sequences = PdbSequenceProvider.get_sequences(pdb_data)
+    ok_(len(sequences['F']) < 50)
