@@ -81,4 +81,5 @@ def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
                 ic = atom_record['insertion_code']
                 return (ch, int(rn), ic)
         res_num = atom_record['res_num']
-    return None
+
+    raise RuntimeError("chain {} position {} not found in model/structure".format(pdb_chain, pdb_position))
