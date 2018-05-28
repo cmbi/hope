@@ -56,7 +56,8 @@ class EmbossNeedleService(object):
             if status == 'FAILURE':
                 raise ServiceError("EmbossNeedle job '{}' failed".format(job_id))
             elif status == 'NOT_FOUND':
-                raise ServiceError("Job with id '{}' not found".format(job_id))
+                job_id = self._run(sequence_a, sequence_b, http_timeout)
+                _log.info("Job id: {}".format(job_id))
             elif status == 'FINISHED':
                 break
             else:
@@ -161,7 +162,8 @@ class EmbossWaterService(object):
             if status == 'FAILURE':
                 raise ServiceError("EmbossWater job '{}' failed".format(job_id))
             elif status == 'NOT_FOUND':
-                raise ServiceError("Job with id '{}' not found".format(job_id))
+                job_id = self._run(sequence_a, sequence_b, http_timeout)
+                _log.info("Job id: {}".format(job_id))
             elif status == 'FINISHED':
                 break
             else:
