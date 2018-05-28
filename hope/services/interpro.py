@@ -50,7 +50,8 @@ class InterproService(object):
 
                 raise ServiceError("Interpro job '{}' failed".format(job_id))
             elif status == 'NOT_FOUND':
-                raise ServiceError("Job with id '{}' not found".format(job_id))
+                job_id = self._run(sequence, http_timeout)
+                _log.info("Job id: {}".format(job_id))
             elif status == 'FINISHED':
                 break
             else:
