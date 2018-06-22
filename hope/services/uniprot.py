@@ -13,8 +13,9 @@ _log = logging.getLogger(__name__)
 
 class UniprotService(object):
 
-    def __init__(self, url=None):
+    def __init__(self, url=None, retry=1):
         self._url = url
+        self._retry = retry
 
     @property
     def url(self):
@@ -24,6 +25,14 @@ class UniprotService(object):
     def url(self, url):
         self._url = url
 
+    @property
+    def retry(self):
+        return self._retry
+
+    @retry.setter
+    def retry(self, retry):
+        self._retry = retry
+
     def get_dataset_entry(self, data_set, unique_id):
         if self._url is None:
             raise ServiceError("UniprotService hasn't been configured")
@@ -31,7 +40,14 @@ class UniprotService(object):
         _log.info("Getting '{}' entry for '{}' from uniprot".format(data_set,
                                                                     unique_id))
         url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
-        r = requests.get(url, stream=True)
+
+        retries = 0
+        while retries < self._retry:
+            try:
+                r = requests.get(url, stream=True)
+            except requests.exceptions.ConnectionError:
+                retries += 1
+
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
         else:
@@ -48,7 +64,14 @@ class UniprotService(object):
             raise ServiceError("UniprotService hasn't been configured")
 
         url = '/'.join([self._url, 'uniprot', unique_id])
-        r = requests.get(url, stream=True)
+
+        retries = 0
+        while retries < self._retry:
+            try:
+                r = requests.get(url, stream=True)
+            except requests.exceptions.ConnectionError:
+                retries += 1
+
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
         else:

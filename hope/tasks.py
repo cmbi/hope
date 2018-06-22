@@ -1,8 +1,7 @@
 import datetime
 import logging
 import traceback
-from requests.exceptions import (HTTPError,
-                                 ConnectionError as RequestConnectionError)
+from requests.exceptions import HTTPError
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
@@ -247,7 +246,7 @@ def blast_pdb(report_id, user_sequence, user_position):
 
 
 @celery_app.task(queue='hope_blast',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 50})
 def blast_swissprot_uniprot(report_id, user_sequence, user_position):
 
@@ -421,7 +420,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
 
 
 @celery_app.task(queue='hope_features',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 50})
 def get_uniprot_features(uniprot_blast_hit, report_id):
     _log.info("Getting uniprot features")
@@ -452,7 +451,7 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
 
 
 @celery_app.task(queue='hope_features',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 50})
 def get_reprof_features(uniprot_blast_hit, report_id):
     _log.info("Gettings reprof features")
@@ -482,7 +481,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
 
 
 @celery_app.task(queue='hope_pisa',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 5})
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
@@ -524,7 +523,7 @@ def get_interpro_features(report_id, user_sequence):
 
 
 @celery_app.task(queue='hope_features',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 50})
 def get_esp_features(uniprot_blast_hit, report_id):
     _log.info("Getting ESP features")
@@ -555,7 +554,7 @@ def get_esp_features(uniprot_blast_hit, report_id):
 
 
 @celery_app.task(queue='hope_features',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 5})
 def get_hssp_features(structure_model_data, report_id):
     _log.info("Getting HSSP features")
@@ -621,7 +620,7 @@ def get_hssp_features(structure_model_data, report_id):
 
 
 @celery_app.task(queue='hope_media',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 5})
 def create_stills(structure_model_data, report_id, user_position, mutant):
 
@@ -695,7 +694,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
 
 
 @celery_app.task(queue='hope_media',
-                 autoretry_for=(RecoverableServiceError, RequestConnectionError, HTTPError),
+                 autoretry_for=(RecoverableServiceError, HTTPError),
                  retry_kwargs={'max_retries': 5})
 def create_movies(structure_model_data, report_id, user_position, mutant):
     _log.info("Creating movies")

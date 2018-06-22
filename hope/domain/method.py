@@ -5,7 +5,7 @@ from functools import partial, reduce
 from copy import copy
 
 from hope.services.uniprot import uniprot
-from hope.services.rcsb import get_pdb_header
+from hope.services.rcsb import rcsb
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
 from hope.controllers.blacklist import blacklist_has_entry
@@ -241,7 +241,7 @@ def _has_allowed_method(blast_hit):
     try:
         _log.debug("lookup pdbfinder for {}".format(blast_hit['id']))
 
-        pdb_entry = get_pdb_header(blast_hit['id'])
+        pdb_entry = rcsb.get_pdb_header(blast_hit['id'])
 
         method = ''
         resolution = None

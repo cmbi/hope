@@ -101,6 +101,7 @@ def create_app(settings=None):
     from hope.services.pisa import pisa
     from hope.services.reprof import reprof
     from hope.services.uniprot import humsavar, uniprot
+    from hope.services.rcsb import rcsb
     from hope.services.whatif import whatif, pdb_downloader
     from hope.services.xssp import xssp
     from hope.services.yasara import yasara_script
@@ -127,6 +128,8 @@ def create_app(settings=None):
     pisa.url = app.config['PISA_URL']
     reprof.url = app.config['REPROF_URL']
     uniprot.url = app.config['UNIPROT_URL']
+    uniprot.retry = app.config['UNIPROT_RETRY']
+    rcsb.retry = app.config['RCSB_RETRY']
     whatif.url = app.config['WHATIF_URL']
     pdb_downloader.url = app.config['WHATIF_URL']
     xssp.url = app.config['XSSP_URL']

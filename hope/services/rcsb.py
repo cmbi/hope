@@ -3,11 +3,30 @@ import requests
 from hope.services.types import ServiceError
 
 
-def get_pdb_header(ac):
-    try:
-        r = requests.get('https://files.rcsb.org/header/{}.pdb'.format(ac))
-        r.raise_for_status()
-    except ConnectionError as e:
-        raise ServiceError(str(e))
+class RcsbService(object):
+    def __init__(self, retry=1):
+        self._retry = retry
 
-    return r.text
+    @property
+    def retry(self):
+        return self.retry
+
+    @retry.setter
+    def retry(self, retry):
+        self._retry = retry
+
+    def get_pdb_header(self, ac):
+
+        retries = 0
+        while retries < self._retry:
+            try:
+                r = requests.get('https://files.rcsb.org/header/{}.pdb'.format(ac))
+            except requests.exceptions.ConnectionError:
+                retries += 1
+
+        r.raise_for_status()
+
+        return r.text
+
+
+rcsb = RcsbService()
