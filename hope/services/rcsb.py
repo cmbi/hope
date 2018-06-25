@@ -9,7 +9,7 @@ class RcsbService(object):
 
     @property
     def retry(self):
-        return self.retry
+        return self._retry
 
     @retry.setter
     def retry(self, retry):
@@ -18,11 +18,14 @@ class RcsbService(object):
     def get_pdb_header(self, ac):
 
         retries = 0
-        while retries < self._retry:
+        while True:
             try:
                 r = requests.get('https://files.rcsb.org/header/{}.pdb'.format(ac))
             except requests.exceptions.ConnectionError:
-                retries += 1
+                if retries < self._retry:
+                    retries += 1
+                else:
+                    raise
 
         r.raise_for_status()
 

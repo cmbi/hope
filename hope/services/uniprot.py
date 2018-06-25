@@ -42,11 +42,14 @@ class UniprotService(object):
         url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
 
         retries = 0
-        while retries < self._retry:
+        while True:
             try:
                 r = requests.get(url, stream=True)
             except requests.exceptions.ConnectionError:
-                retries += 1
+                if retries < self._retry:
+                    retries += 1
+                else:
+                    raise
 
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
@@ -66,11 +69,14 @@ class UniprotService(object):
         url = '/'.join([self._url, 'uniprot', unique_id])
 
         retries = 0
-        while retries < self._retry:
+        while True:
             try:
                 r = requests.get(url, stream=True)
             except requests.exceptions.ConnectionError:
-                retries += 1
+                if retries < self._retry:
+                    retries += 1
+                else:
+                    raise
 
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
