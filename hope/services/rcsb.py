@@ -1,6 +1,6 @@
 import requests
 
-from hope.services.types import ServiceError
+from hope.services.helpers.retry import request_retrier
 
 
 class RcsbService(object):
@@ -17,15 +17,9 @@ class RcsbService(object):
 
     def get_pdb_header(self, ac):
 
-        retries = 0
-        while True:
-            try:
-                r = requests.get('https://files.rcsb.org/header/{}.pdb'.format(ac))
-            except requests.exceptions.ConnectionError:
-                if retries < self._retry:
-                    retries += 1
-                else:
-                    raise
+        url = "https://files.rcsb.org/header/{}.pdb".format(ac)
+
+        r = request_retrier.get(url)
 
         r.raise_for_status()
 

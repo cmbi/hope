@@ -95,6 +95,7 @@ def create_app(settings=None):
     from hope.services.esp import esp
     from hope.services.ebi import emboss_needle, emboss_water, go
     from hope.services.helpers.cache import cache_manager as cm
+    from hope.services.helpers.retry import request_retrier
     from hope.services.interpro import interpro
     from hope.services.kmad import kmad
     from hope.services.mrs import mrs_blast, mrs_search
@@ -112,6 +113,8 @@ def create_app(settings=None):
     cm.redis_db = app.config['CACHE_REDIS_DB']
     cm.expiration_time = app.config['CACHE_EXPIRATION_TIME']
     cm.lock_timeout = app.config['CACHE_LOCK_TIMEOUT']
+    request_retrier.interval = app.config['REQUEST_INTERVAL']
+    request_retrier.retries = app.config['REQUEST_RETRIES']
     emboss_needle.url = app.config['EMBOSSNEEDLE_URL']
     emboss_water.url = app.config['EMBOSSWATER_URL']
     esp.output_dir = app.config['ESP_OUTPUT_DIR']
@@ -128,8 +131,6 @@ def create_app(settings=None):
     pisa.url = app.config['PISA_URL']
     reprof.url = app.config['REPROF_URL']
     uniprot.url = app.config['UNIPROT_URL']
-    uniprot.retry = app.config['UNIPROT_RETRY']
-    rcsb.retry = app.config['RCSB_RETRY']
     whatif.url = app.config['WHATIF_URL']
     pdb_downloader.url = app.config['WHATIF_URL']
     xssp.url = app.config['XSSP_URL']

@@ -62,7 +62,7 @@ MRS_BLAST_URL = 'http://chelonium.cmbi.umcn.nl:18090/mrsws/blast/wsdl'
 MRS_SEARCH_URL = 'http://chelonium.cmbi.umcn.nl:18090/mrsws/search/wsdl'
 PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
 REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
-UNIPROT_URL = 'http://www.uniprot.org'
+UNIPROT_URL = 'https://www.uniprot.org'
 WHATIF_URL = 'http://chelonium.cmbi.umcn.nl:8087'
 XSSP_URL = 'http://www.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'http://chelonium.cmbi.umcn.nl:7000/api'
@@ -105,6 +105,6 @@ INTERPRO_JOB_TIMEOUT = 7200
 INTERPRO_HTTP_TIMEOUT = 90
 INTERPRO_POLL_INTERVAL = 10
 
-# Connection Retries
-UNIPROT_RETRY = 2
-RCSB_RETRY = 2
+# Http Connections
+REQUEST_RETRIES = 5
+REQUEST_INTERVAL = 1.0  # seconds

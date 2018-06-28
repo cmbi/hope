@@ -1,10 +1,10 @@
 import logging
 import os
 import re
-import requests
 import time
 from ftplib import FTP
 
+from hope.services.helpers.retry import request_retrier
 from hope.services.types import ServiceError, RecoverableServiceError
 
 
@@ -41,15 +41,7 @@ class UniprotService(object):
                                                                     unique_id))
         url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
 
-        retries = 0
-        while True:
-            try:
-                r = requests.get(url, stream=True)
-            except requests.exceptions.ConnectionError:
-                if retries < self._retry:
-                    retries += 1
-                else:
-                    raise
+        r = request_retrier.get(url)
 
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
@@ -66,22 +58,12 @@ class UniprotService(object):
         if self._url is None:
             raise ServiceError("UniprotService hasn't been configured")
 
-        url = '/'.join([self._url, 'uniprot', unique_id])
+        url = '/'.join([self._url, 'uniprot', '{}'.format(unique_id)])
 
-        retries = 0
-        while True:
-            try:
-                r = requests.get(url, stream=True)
-            except requests.exceptions.ConnectionError:
-                if retries < self._retry:
-                    retries += 1
-                else:
-                    raise
+        r = request_retrier.get(url)
 
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError(r.reason)
-        else:
-            r.raise_for_status()
 
         return "This entry is obsolete" in r.text
 
