@@ -44,7 +44,7 @@ class UniprotService(object):
         r = request_retrier.get(url)
 
         if r.status_code in [500, 502, 503]:
-            raise RecoverableServiceError(r.reason)
+            raise RecoverableServiceError("{} for {}".format(r.reason, url))
         else:
             r.raise_for_status()
 
@@ -63,7 +63,7 @@ class UniprotService(object):
         r = request_retrier.get(url)
 
         if r.status_code in [500, 502, 503]:
-            raise RecoverableServiceError(r.reason)
+            raise RecoverableServiceError("{} for {}".format(r.reason, url))
 
         return "This entry is obsolete" in r.text
 
