@@ -20,6 +20,9 @@ _log = logging.getLogger(__name__)
 bp = Blueprint('api', __name__, url_prefix='/api')
 
 
+P_PROTEIN_SEQUENCE = re.compile(r'^[ACDEFGHIKLMNOPQRSTUVWY]+$', re.IGNORECASE)
+
+
 @bp.route('/create/', methods=['POST'])
 def create():
     """
@@ -60,7 +63,7 @@ def create():
 
     if len(form.sequence.data) > 3000:
         return jsonify({'error': 'Input sequence too long'}), 400
-    elif not form.sequence.data.isalpha():
+    elif not P_PROTEIN_SEQUENCE.match(form.sequence.data):
         return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
 
