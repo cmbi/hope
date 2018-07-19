@@ -86,7 +86,7 @@ class PisaFeatureProvider(object):
                 pdb_position = int(pdb_ft_res['number'])
 
                 # A single AccessAndSymmetryInfo has 15 values. See
-                # http://wiws.cmbi.ru.nl/help" (entry:WSVJOP).
+                # http://wiws.cmbi.umcn.nl/help" (entry:WSVJOP).
                 pdb_values = pdb_ft['accsymvalues']
                 pisa_values = pisa_ft['accsymvalues']
 

@@ -37,7 +37,7 @@ CELERYBEAT_SCHEDULE = {
 
 # E-mail
 SMTP_HOSTNAME = "smtp.umcn.nl"
-NOTIFICATION_SENDER = "noreply@hope.cmbi.ru.nl"
+NOTIFICATION_SENDER = "noreply@hope.cmbi.umcn.nl"
 
 # Cache
 CACHE_REDIS_HOST = 'hope_redis_1'
@@ -57,7 +57,7 @@ GO_URL = 'http://www.ebi.ac.uk/ols/api'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
 INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
-KMAD_URL = 'http://www.cmbi.ru.nl/kmad/api'
+KMAD_URL = 'http://www.cmbi.umcn.nl/kmad/api'
 MRS_BLAST_URL = 'http://chelonium.cmbi.umcn.nl:18090/mrsws/blast/wsdl'
 MRS_SEARCH_URL = 'http://chelonium.cmbi.umcn.nl:18090/mrsws/search/wsdl'
 PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
@@ -69,7 +69,7 @@ YASARA_URL = 'http://chelonium.cmbi.umcn.nl:7000/api'
 HOMMOD_URL = 'http://chelonium.cmbi.umcn.nl:7001/api'
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
-HOPE_URL = 'http://www.cmbi.ru.nl/hope'
+HOPE_URL = 'http://www.cmbi.umcn.nl/hope'
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
