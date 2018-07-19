@@ -76,7 +76,7 @@ class EmbossNeedleService(object):
 
         url = '/'.join([self.url, 'run'])
         payload = {
-            'email': 'hope@cmbi.umcn.nl',
+            'email': 'hope@cmbi.ru.nl',
             'stype': 'protein',
             'asequence': sequence_a,
             'bsequence': sequence_b,
@@ -182,7 +182,7 @@ class EmbossWaterService(object):
 
         url = '/'.join([self.url, 'run'])
         payload = {
-            'email': 'hope@cmbi.umcn.nl',
+            'email': 'hope@cmbi.ru.nl',
             'stype': 'protein',
             'asequence': sequence_a,
             'bsequence': sequence_b,
