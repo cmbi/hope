@@ -200,7 +200,7 @@
 
     // Create a button for each amino acid except the one selected as the
     // wild type.
-    var wildtype = $('#wildtype_div > a.selected').text();
+    var wildtype = $('#wildtype_div a.selected').text();
     for (var aa in amino_acids) {
       var aa_name = amino_acids[aa];
       if (aa == wildtype) {

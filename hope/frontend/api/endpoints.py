@@ -66,6 +66,8 @@ def create():
     elif not P_PROTEIN_SEQUENCE.match(form.sequence.data):
         return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
+    if form.sequence.data[form.position.data - 1] == form.mutation.data:
+        return jsonify({'error': 'Wildtype and mutant must differ'}), 400
 
     client_ip = request.remote_addr
     if 'X-Forwarded-For' in request.headers:
