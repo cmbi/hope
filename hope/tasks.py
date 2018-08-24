@@ -307,7 +307,9 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     return best
 
 
-@celery_app.task(queue='hope_kmad')
+@celery_app.task(queue='hope_kmad',
+                 autoretry_for=(HTTPError, RequestsConnectionError),
+                 retry_kwargs={'max_retries': 5})
 def get_kmad_features(report_id, user_sequence, user_position, mutation):
 
     if user_position < 1 or user_position > len(user_sequence):
