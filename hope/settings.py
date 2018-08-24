@@ -16,6 +16,7 @@ CELERY_QUEUES = (
     Queue('hope_blast', default_exchange, routing_key='hope_blast'),
     Queue('hope_features', default_exchange, routing_key='hope_features'),
     Queue('hope_models', default_exchange, routing_key='hope_models'),
+    Queue('hope_kmad', default_exchange, routing_key='hope_kmad'),
     Queue('hope_interpro', default_exchange, routing_key='hope_interpro'),
     Queue('hope_pisa', default_exchange, routing_key='hope_pisa'),
     Queue('hope_media', default_exchange, routing_key='hope_media'),
@@ -81,7 +82,7 @@ ESP_OUTPUT_DIR = '/var/local/hope/esp'
 UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot'
 
 # Timeouts and Intervals (seconds)
-KMAD_JOB_TIMEOUT = 7200
+KMAD_JOB_TIMEOUT = 18000
 KMAD_HTTP_TIMEOUT = 90
 KMAD_POLL_INTERVAL = 10
 EMBOSS_NEEDLE_JOB_TIMEOUT = 1200
