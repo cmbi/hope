@@ -1,0 +1,4 @@
+
+
+class StructuralAlignmentError(Exception):
+    pass

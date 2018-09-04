@@ -127,6 +127,10 @@ def error(report_id):
             elif task['error'] == 'service_error':
                 return jsonify({'error': ('HOPE failed to create your report due to an external server error. ' +
                                           'We will contact these severs and try to solve the problem soon. Please come back to try again soon.')})
+            elif task['error'] == 'structure_alignment_error':
+                return jsonify({'error': ('HOPE failed to align your selected residue to a structure/model. ' +
+                                          'This means that we cannot provide any structural images of this mutation at this time. ' +
+                                          'The report is still available.')})
 
     return jsonify({'error': 'HOPE failed to create your report. The system administrator has been notified'})
 
