@@ -37,6 +37,7 @@ from hope.cleanup import cleanup_report_files
 from hope.services.types import (ServiceError, RecoverableServiceError,
                                  TimeoutError as HopeTimeoutError,
                                  RestartWorkflowError)
+from hope.domain.types import StructuralAlignmentError
 from hope.services.helpers.cache import cache_manager as cm
 
 from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
@@ -95,6 +96,9 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
                            HopeTimeoutError, HTTPError]:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "service_error"}})
+    elif type(exception) == AlignmentError:
+        storage.update('reports', {'tasks.id': task_id},
+                       {'$set': {'tasks.$.error': "structural_alignment_error"}})
     else:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "internal_error"}})
@@ -665,18 +669,21 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if len(stmo_sequences) <= 0:
         raise ValueError("empty sequence for {}".format(structure_model_data[0]))
 
+    _log.debug("get aligned position for {} {} {}"
+               .format(user_sequence, stmo_sequences, user_position))
+
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
-
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
-        raise ValueError("Position not found in model/structure")
+        raise AlignmentError("Residue {} was not aligned to model/structure {}"
+                             .format(user_position, structure_model_data[0]))
 
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
-    _log.info("Creating stills for '{}' at pos '{}' for mutant '{}'".format(
-              structure_model_data[0], aligned_position, mutant))
+    _log.info("Creating stills for '{} {}' at pos '{}' for mutant '{}'".format(
+              structure_model_data[0], chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_stills(pdb_content, chain_id, aligned_position,
@@ -739,18 +746,18 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
-
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
-        raise ValueError("Position not found in model/structure")
+        raise AlignmentError("Residue {} was not aligned to model/structure {}"
+                             .format(user_position, structure_model_data[0]))
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
-    _log.info("Creating movies for '{}' at pos '{}' for mutant '{}'".format(
-              structure_model_data[0], aligned_position, mutant))
+    _log.info("Creating movies for '{} {}' at pos '{}' for mutant '{}'".format(
+              structure_model_data[0], chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_movies(pdb_content, chain_id, aligned_position,
