@@ -321,7 +321,6 @@ def get_kmad_features(report_id, user_sequence, user_position, mutation):
 
     _log.info("Getting KMAD features")
     features = KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
-    features = []
 
     _log.info("Obtained {} features from KMAD".format(len(features)))
     if len(features) == 0:
