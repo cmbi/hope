@@ -31,10 +31,10 @@ class PdbSequenceProvider(object):
 
             if res_num is None or atom_record['res_num'] != res_num:
                 if atom_record['res_name'] in ['DA', 'DC', 'DG', 'DT']:
-                    sequence += atom_record['res_name'][1]
+                    continue
                 elif atom_record['res_name'] == 'HOH':
-                    sequence += 'O'
-                else:
+                    continue
+                else:  # amino acid assumed
                     sequence += AminoAcid.make_from_code(atom_record['res_name']).letter
             res_num = atom_record['res_num']
         return sequence
@@ -58,10 +58,10 @@ class PdbSequenceProvider(object):
 
             if res_num is None or atom_record['res_num'] != res_num:
                 if atom_record['res_name'] in ['DA', 'DC', 'DG', 'DT']:
-                    sequences[atom_record['chain']] += atom_record['res_name'][1]
+                    continue
                 elif atom_record['res_name'] == 'HOH':
-                    sequences[atom_record['chain']] += 'O'
-                else:
+                    continue
+                else:  # amino acid assumed
                     sequences[atom_record['chain']] += AminoAcid.make_from_code(atom_record['res_name']).letter
             res_num = atom_record['res_num']
 

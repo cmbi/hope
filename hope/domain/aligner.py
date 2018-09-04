@@ -227,9 +227,12 @@ def get_aligned_position(user_sequence, source_sequences, user_position):
     best_position = None
     best_identity = 0.0
     for chain_id in source_sequences:
+        if len(source_sequences[chain_id]) <= 0:
+            continue
 
         alignment = emboss_needle.run(user_sequence, source_sequences[chain_id])
         assert len(alignment['sequencea']) == len(alignment['sequenceb'])
+        _log.debug("source chain: {}".format(chain_id))
         _log.debug("User Sequence Alignment: {}".format(alignment['sequencea']))
         _log.debug("Source Sequence Alignment: {}".format(alignment['sequenceb']))
 

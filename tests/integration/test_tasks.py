@@ -12,6 +12,7 @@ from hope.factory import create_app, create_celery_app
 from hope.storage import storage
 from hope.controllers.report import create_report
 from hope.services.types import ServiceError, RestartWorkflowError
+from hope.domain.types import StructuralAlignmentError
 from hope.services.mrs import mrs_blast
 from hope.services.helpers.cache import cache_manager as cm
 from hope import settings
@@ -297,3 +298,30 @@ def test_recreate_on_error_structure(mock_find_one,
 
 
     ok_(mock_recreate_report.called_once_with(report))
+
+@with_setup(setup, teardown)
+@patch('hope.storage.storage.find_one')
+@patch('hope.storage.storage.update')
+def test_throws_alignment_error(mock_update, mock_find_one):
+    mock_update.return_value = None
+    mock_find_one.return_value = {
+        'sequence': "SPSNTDYPGPHSFDVSFQQSSTAKSATWTYSTELKKLYCQIAKTCPI" +
+                    "QIKVMTPPPQGAVIRAMPVYKKAEHVTEVVKRCPNHELSREFNEGQI" +
+                    "APPSHLIRVEGNSHAQYVEDPITGRQSVLVPYEPPQVGTEFTTVLYN" +
+                    "FMCNSSCVGGMNRRPILIIVTLETRDGQVLGRRCFEARICACPGRDR" +
+                    "KADEDSIMASPSNTDYPGPHSFDVSFQSATWTYSTELKKLYCQIAKT" +
+                    "CPIQIKVMTPPPQGAVIRAMPVYKKAEHVTEVVKRCPNHELSREFNE" +
+                    "GQIAPPSHLIRVEGNSHAQYVEDPITGRQSVLVPYEPPQVGTEFTTV" +
+                    "LYNFMCNSSCVGGMNRRPILIIVTLETRDGQVLGRRCFEARICACPG" +
+                    "RDRKADEDSIRKASPSNTDYPGPHSFDVSFQQSSTAKSATWTYSTEL" +
+                    "KKLYCQIAKTCPIQIKVMTPPPQGAVIRAMPVYKKAEHVTEVVKRCP" +
+                    "NHELSREFNEGQIAPPSHLIRVEGNSHAQYVEDPITGRQSVLVPYEP" +
+                    "PQVGTEFTTVLYNFMCNSSCVGGMNRRPILIIVTLETRDGQVLGRRC" +
+                    "FEARICACPGRDRKADEDSIMASPSNTDYPGPHSFDVSFQATWTYST" +
+                    "ELKKLYCQIAKTCPIQIKVMTPPPQGAVIRAMPVYKKAEHVTEVVKR" +
+                    "CPNHELSREFNEGQIAPPSHLIRVEGNSHAQYVEDPITGRQSVLVPY" +
+                    "EPPQVGTEFTTVLYNFMCNSSCVGGMNRRPILIIVTLETRDGQVLGR" +
+                    "RCFEARICACPGRDRKADEDSI"
+    }
+
+    t.create_stills(('3QYN',), bson.objectid.ObjectId(b'this-is-fake'), 208, 'A')
