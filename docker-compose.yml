@@ -93,6 +93,23 @@ services:
     extends:
       file: base.yml
       service: prd
+  celery-kmad:
+    build:
+      context: .
+      dockerfile: Dockerfile-celery
+    depends_on:
+      - rabbitmq
+      - redis
+    command: celery -A hope.application:celery worker -Ofair -Q hope_kmad -n hope_kmad.%n -c 30
+    volumes:
+      - /var/log/hope:/var/log/hope
+    volumes_from:
+        - data
+    environment:
+      - LOG_FILENAME=/var/log/hope/hope_celery_kmad.log
+    extends:
+      file: base.yml
+      service: prd
   celery-models:
     build:
       context: .

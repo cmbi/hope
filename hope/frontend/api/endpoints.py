@@ -20,6 +20,9 @@ _log = logging.getLogger(__name__)
 bp = Blueprint('api', __name__, url_prefix='/api')
 
 
+P_PROTEIN_SEQUENCE = re.compile(r'^[ACDEFGHIKLMNOPQRSTUVWY]+$', re.IGNORECASE)
+
+
 @bp.route('/create/', methods=['POST'])
 def create():
     """
@@ -62,9 +65,11 @@ def create():
         return jsonify({'error': 'Input sequence is too long. (max. 3000 AA)'}), 400
     elif len(form.sequence.data) < 25:
         return jsonify({'error': 'Input sequence is too short. (min. 25 AA)'}), 400
-    elif not form.sequence.data.isalpha():
+    elif not P_PROTEIN_SEQUENCE.match(form.sequence.data):
         return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
+    if form.sequence.data[form.position.data - 1] == form.mutation.data:
+        return jsonify({'error': 'Wildtype and mutant must differ'}), 400
 
     client_ip = request.remote_addr
     if 'X-Forwarded-For' in request.headers:
@@ -124,6 +129,10 @@ def error(report_id):
             elif task['error'] == 'service_error':
                 return jsonify({'error': ('HOPE failed to create your report due to an external server error. ' +
                                           'We will contact these severs and try to solve the problem soon. Please come back to try again soon.')})
+            elif task['error'] == 'structure_alignment_error':
+                return jsonify({'error': ('HOPE failed to align your selected residue to a structure/model. ' +
+                                          'This means that we cannot provide any structural images of this mutation at this time. ' +
+                                          'The report is still available.')})
 
     return jsonify({'error': 'HOPE failed to create your report. The system administrator has been notified'})
 
