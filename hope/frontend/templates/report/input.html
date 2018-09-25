@@ -192,7 +192,8 @@
     });
   }
 
-  var MAX_INPUT_SEQUENCE_LENGTH = 3000;
+  var MIN_INPUT_SEQUENCE_LENGTH = 25,
+      MAX_INPUT_SEQUENCE_LENGTH = 3000;
 
   function update_mutation_div() {
     // First clear the existing contents
@@ -318,7 +319,8 @@
       {
         $('#seq_next_btn').text("Next");
         $('#seq_warning').html("");
-        if ($('#sequence').val().length > MAX_INPUT_SEQUENCE_LENGTH)
+        if ($('#sequence').val().length > MAX_INPUT_SEQUENCE_LENGTH ||
+            $('#sequence').val().length < MIN_INPUT_SEQUENCE_LENGTH)
           $('#sequence').val("");
         else
         {
@@ -326,6 +328,12 @@
           $('#acc_wildtype').collapse('show');
           update_wildtype_div();
         }
+      }
+      else if ($('#sequence').val().length < MIN_INPUT_SEQUENCE_LENGTH)
+      {
+        $('#seq_warning').html("Your sequence is too short. The services that HOPE depends on require at least "
+                              + MIN_INPUT_SEQUENCE_LENGTH + " amino acid long sequences.");
+        $('#seq_next_btn').text("Retry");
       }
       else if ($('#sequence').val().length > MAX_INPUT_SEQUENCE_LENGTH)
       {
@@ -335,7 +343,7 @@
           "<a href=\"http://smart.embl-heidelberg.de/\" target=\"_blank\">here</a>" + 
           " and use the sequence of the domain for a new HOPE request." +
           " Alternatively, you could submit the 1000 amino-acid long part of the sequence, that surrounds your mutation."
-        )
+        );
         $('#seq_next_btn').text("Retry");
       }
       else  // button text is "Next"
