@@ -96,7 +96,7 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
                            HopeTimeoutError, HTTPError]:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "service_error"}})
-    elif type(exception) == AlignmentError:
+    elif type(exception) == StructuralAlignmentError:
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "structural_alignment_error"}})
     else:
@@ -676,7 +676,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
-        raise AlignmentError("Residue {} was not aligned to model/structure {}"
+        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
                              .format(user_position, structure_model_data[0]))
 
     mutant_code = AminoAcid.make_from_letter(mutant).code
@@ -748,7 +748,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
-        raise AlignmentError("Residue {} was not aligned to model/structure {}"
+        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
                              .format(user_position, structure_model_data[0]))
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
