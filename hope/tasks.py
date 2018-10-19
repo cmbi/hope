@@ -144,12 +144,16 @@ def task_postrun_handler(task_id, task, *args, **kwargs):
                       "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
                       .format(report_url))
 
+            storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+
         elif status in ["FAILURE", "REVOKED"]:
             mail.send("Report Failure",
                       celery_app.conf['NOTIFICATION_SENDER'],
                       report['notification_emails'],
                       "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
                       .format(report['_id']))
+
+            storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
 
 
 @setup_logging.connect
