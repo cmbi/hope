@@ -10,7 +10,6 @@ from hope.controllers.report import forget_structure_unless_user_submitted
 def setup():
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
-    storage.connect()
 
 
 def teardown():
