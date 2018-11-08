@@ -142,7 +142,6 @@ def create_app(settings=None):
     from hope.storage import storage
     storage.uri = app.config['MONGODB_URI']
     storage.db_name = app.config['MONGODB_DB_NAME']
-    storage.connect()
 
     # Register jinja2 filters
     from hope.frontend.filters import (beautify_docstring, set_q_value)
