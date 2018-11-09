@@ -24,6 +24,7 @@ CELERY_QUEUES = (
 CELERY_RESULT_BACKEND = 'redis://hope_redis_1/0'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
+CELERY_IGNORE_RESULT = False
 CELERYBEAT_SCHEDULE = {
     # Every day at midnight
     'remove_old_reports': {
