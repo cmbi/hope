@@ -9,6 +9,7 @@ class TestReport(object):
     def setup(self):
         storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
+        storage.connect()
 
     def teardown(self):
         storage.remove('reports')
@@ -114,6 +115,7 @@ class TestSequence(object):
     def setup(self):
         storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
+        storage.connect()
 
     def teardown(self):
         storage.remove('reports')
@@ -191,6 +193,7 @@ class TestResidue(object):
     def setup(self):
         storage.uri = 'mongodb://hope_mongo_1'
         storage.db_name = 'hope_test'
+        storage.connect()
 
     def teardown(self):
         storage.remove('reports')

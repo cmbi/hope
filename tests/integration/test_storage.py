@@ -9,6 +9,7 @@ def setup():
     from hope.settings import MONGODB_URI
     storage.uri = MONGODB_URI
     storage.db_name = 'test'
+    storage.connect()
 
 
 def teardown():

@@ -47,8 +47,21 @@ class Gateway(object):
 
 class Storage(object):
     def __init__(self, uri=None, db_name=None):
+        self._db = None
         self._db_name = db_name
+        self._client = None
         self._uri = uri
+
+        if self._uri is not None and self._db_name is not None:
+            self.connect()
+            assert self._db is not None
+
+    @property
+    def db(self):
+        if self._db is None:
+            self.connect()
+            assert self._db is not None
+        return self._db
 
     @property
     def db_name(self):
@@ -66,53 +79,69 @@ class Storage(object):
     def uri(self, uri):
         self._uri = uri
 
-    def get_db(self):
+    def connect(self):
         if self.uri is None or self._db_name is None:
             raise Exception("Storage hasn't been configured")
 
         _log.debug("Connecting to '{}'".format(self.uri))
-        client = MongoClient(self._uri)
-        assert client is not None
-        db = client[self._db_name]
-        assert db is not None
+        self._client = MongoClient(self._uri)
+        assert self._client is not None
+        self._db = self._client[self._db_name]
+        assert self._db is not None
 
         from hope.models import AminoAcidTransform
-        db.add_son_manipulator(AminoAcidTransform())
+        self.db.add_son_manipulator(AminoAcidTransform())
 
-        db['sequences'].create_index([('report_id', ASCENDING)])
-        db['features'].create_index([('sequence_id', ASCENDING)])
-
-        return db
+        self.db['sequences'].create_index([('report_id', ASCENDING)])
+        self.db['features'].create_index([('sequence_id', ASCENDING)])
 
     def insert(self, collection, documents):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         if len(documents) == 0:
             raise ValueError("Document list is empty. Nothing to insert.")
 
         _log.debug("Inserting {} documents into '{}'".format(len(documents),
                                                             collection))
-        return self.get_db()[collection].insert(documents)
+        return self._db[collection].insert(documents)
 
     def update(self, collection, selector, options, **kwargs):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         _log.debug("Updating document in '{}'".format(collection))
-        return self.get_db()[collection].update(selector, options, **kwargs)
+        return self._db[collection].update(selector, options, **kwargs)
 
     def remove(self, collection, spec_or_id=None):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         _log.debug("Removing documents from '{}'".format(collection))
-        return self.get_db()[collection].remove(spec_or_id)
+        return self._db[collection].remove(spec_or_id)
 
     def aggregate(self, collection, stages):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         _log.debug("Aggregating documents in '{}'".format(collection))
-        cursor = self.get_db()[collection].aggregate(stages)
+        cursor = self._db[collection].aggregate(stages)
         return [d for d in cursor]
 
     def find(self, collection, selector):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         _log.debug("Querying documents in '{}'".format(collection))
-        cursor = self.get_db()[collection].find(selector)
+        cursor = self._db[collection].find(selector)
         return [d for d in cursor]
 
     def find_one(self, collection, selector):
+        if self._db is None:
+            raise Exception("Not connected to storage. Did you call connect()?")
+
         _log.debug("Querying single document in '{}'".format(collection))
-        return self.get_db()[collection].find_one(selector)
+        return self._db[collection].find_one(selector)
 
 
 storage = Storage()

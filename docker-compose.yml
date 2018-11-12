@@ -194,6 +194,6 @@ services:
     volumes:
       - '/srv/hope/redis:/data'
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq
     ports:
       - "15672:15672"

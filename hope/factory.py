@@ -142,6 +142,7 @@ def create_app(settings=None):
     from hope.storage import storage
     storage.uri = app.config['MONGODB_URI']
     storage.db_name = app.config['MONGODB_DB_NAME']
+    storage.connect()
 
     # Register jinja2 filters
     from hope.frontend.filters import (beautify_docstring, set_q_value)
@@ -179,7 +180,7 @@ def create_celery_app(app):  # pragma: no cover
     app = app or create_app()
 
     celery = Celery(__name__,
-                    backend='amqp',
+                    backend=app.config['CELERY_RESULT_BACKEND'],
                     broker=app.config['CELERY_BROKER_URL'])
     celery.conf.update(app.config)
     TaskBase = celery.Task

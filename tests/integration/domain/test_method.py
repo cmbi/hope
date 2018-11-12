@@ -21,6 +21,7 @@ def setup():
     uniprot.url = UNIPROT_URL
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
+    storage.connect()
 
 
 def teardown():
