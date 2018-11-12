@@ -19,6 +19,7 @@ def setup():
     create_celery_app(flask_app)
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
+    storage.connect()
     cm.disable()
 
 

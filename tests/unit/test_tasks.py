@@ -20,6 +20,8 @@ def do_nothing(*args, **kwargs):
 @patch('hope.storage.storage')
 def setup(mock_storage):
 
+    mock_storage.connect.side_effect = do_nothing
+
     flask_app = create_app({'TESTING': True,
                             'CELERY_ALWAYS_EAGER': True})
     create_celery_app(flask_app)
