@@ -83,7 +83,7 @@ ESP_OUTPUT_DIR = '/var/local/hope/esp'
 UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot'
 
 # Timeouts and Intervals (seconds)
-KMAD_JOB_TIMEOUT = 18000
+KMAD_JOB_TIMEOUT = 86400  # one day
 KMAD_HTTP_TIMEOUT = 90
 KMAD_POLL_INTERVAL = 10
 EMBOSS_NEEDLE_JOB_TIMEOUT = 1200
