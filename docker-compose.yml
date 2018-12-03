@@ -100,7 +100,7 @@ services:
     depends_on:
       - rabbitmq
       - redis
-    command: celery -A hope.application:celery worker -Ofair -Q hope_kmad -n hope_kmad.%n -c 30
+    command: celery -A hope.application:celery worker -Ofair -Q hope_kmad -n hope_kmad.%n -c 10
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
