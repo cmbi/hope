@@ -18,6 +18,15 @@ testing, and deployment.
 Follow the instructions on the docker website to install docker for your
 system. docker-compose can be installed system-wide using pip.
 
+## Services that HOPE depends on
+
+The following services, you need to set up yourself locally for HOPE to work. Then set their URL in "hope/settings.py".
+
+* Hommod: https://github.com/cmbi/hommod
+* Kmad Web: https://github.com/cmbi/kmad-web
+* reprof restful service: https://github.com/cmbi/reprof-api
+* yascript restful service: https://github.com/cmbi/yascript
+
 ## Development
 
 Fork [the repository](https://github.com/cmbi/hope-flask) to your own account
