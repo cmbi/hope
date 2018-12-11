@@ -37,6 +37,9 @@ def create():
     :param mutant: The mutant amino acid letter.
     :return: The id of the report.
     """
+
+    return jsonify({'error': "Too many reports in queue"}), 500
+
     form = InputForm(csrf_enabled=False)
     form.position.data = request.form.get('position', None, type=int)
     form.mutation.data = request.form.get('mutant', None)

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="jumbotron">
+  <h1>Our Apologies!</h1>
+  <p>
+  Due to an extremely high load of request, HOPE is unavailable for new jobs. Thanks for your understanding, we will be back soon!
+  </p>
+  <span id="queued"></span>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+  function count_jobs()
+  {
+    $.get("{{ url_for('api.statistics') }}", function(data) {
+      var queued = data.statistics['STARTED'];
+      $("#queued").text("Currently in queue:\t" + queued + " reports");
+    });
+  }
+  count_jobs();
+</script>
+{% endblock %}

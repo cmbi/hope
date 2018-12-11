@@ -36,6 +36,8 @@ class InvalidReportIdError(Exception):
 
 @bp.route("/input/", methods=['GET', 'POST'])
 def input():
+    return render_template("dashboard/out_of_order.html")
+
     form = InputForm()
     if form.validate_on_submit():
         if form.uniprot_ac.data is not None:

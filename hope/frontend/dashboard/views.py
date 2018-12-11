@@ -12,7 +12,7 @@ bp = Blueprint('dashboard', __name__)
 
 @bp.route('/', methods=['GET'])
 def index():
-    return render_template('dashboard/index.html')
+    return render_template('dashboard/out_of_order.html')
 
 
 @bp.route('/about/', methods=['GET'])
