@@ -15,12 +15,14 @@ class GoTermProvider(object):
     def get_filtered_go_term(self, accession_code):
         _log.info("Getting filtered GO term for {}".format(accession_code))
 
-        obo_term = go.run('ontologies/GO/terms?obo_id=%s' % accession_code)
-        obo_term = obo_term['_embedded']['terms'][0]
+        root = go.run('ontologies/go/terms?obo_id=%s' % accession_code)
+
+        ols_terms = [term for term in root['_embedded']['terms'] if term['obo_id'] == accession_code]
+        ols_term = ols_terms[0]
 
         term = {}
         term['id'] = accession_code
-        term['name'] = obo_term['label']
+        term['name'] = ols_term['label']
         term['interesting_parents'] = []
 
         # Recursively set the term's parent
@@ -43,89 +45,33 @@ class GoTermProvider(object):
         _log.info("Getting direct parents for {}".format(accession_code))
 
         # When there are no parents, an obo_id of null is returned.
-        term_parents = go.run(
-                'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
-                % accession_code.replace(':', '_'))
-        if '_embedded' not in term_parents:
+        root = go.run('ontologies/go/parents?obo_id=%s&size=1000' % accession_code)
+        if '_embedded' not in root:
             return []
 
-        term_parents = set([term['obo_id'] for term in
-                            term_parents['_embedded']['terms']
-                            if term['obo_id'] is not None])
-        return list(term_parents)
+        term_parents = [term['obo_id'] for term in
+                        root['_embedded']['terms']
+                        if term['obo_id'] is not None]
+
+        return term_parents
 
     def _get_all_parents(self, accession_code):
         _log.info("Getting all parents for {}".format(accession_code))
 
-        result = set()
-        nipars_checked = set()
-        queue = [accession_code]
-        while len(queue) > 0:
-            next_accession_code = queue.pop()
-            _log.debug('Processing term {}'.format(next_accession_code))
+        root = go.run('ontologies/go/ancestors?obo_id=%s&size=1000' % accession_code)
+        if '_embedded' not in root:
+            return []
 
-            # When there are no parents, an obo_id of null is returned.
-            term_parents = go.run(
-                    'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
-                    % next_accession_code.replace(':', '_'))
-            if '_embedded' not in term_parents:
-                continue
-            term_parents = set([term['obo_id'] for term in
-                                term_parents['_embedded']['terms']
-                                if term['obo_id'] is not None])
+        term_parents = [term['obo_id'] for term in
+                        root['_embedded']['terms']
+                        if term['obo_id'] is not None]
 
-            # Add all parents to result
-            result |= term_parents
-
-            # Add all parents to the queue to see if they have parents.
-            #
-            # Only add parents that haven't yet been checked. This will speed
-            # things up a bit.
-            nipars = term_parents - self.interesting_parents
-            for nipar in nipars:
-                if nipar not in nipars_checked:
-                    queue.append(nipar)
-                    nipars_checked.add(nipar)
-        return list(result)
+        return term_parents
 
     def _get_interesting_parents(self, accession_code):
-        _log.info("Getting interesting parents for {}".format(accession_code))
+        term_parents = set(self._get_all_parents(accession_code))
 
-        result = set()
-        nipars_checked = set()
-        queue = [accession_code]
-        while len(queue) > 0:
-            next_accession_code = queue.pop()
-            _log.debug('Processing term {}'.format(next_accession_code))
-
-            # When there are no parents, an obo_id of null is returned.
-            term_parents = go.run(
-                    'ontologies/go/terms/http%%253A%%252F%%252Fpurl.obolibrary.org%%252Fobo%%252F%s/parents'
-                    % next_accession_code.replace(':', '_'))
-            if '_embedded' not in term_parents:
-                continue
-            term_parents = set([term['obo_id'] for term in
-                                term_parents['_embedded']['terms']
-                                if term['obo_id'] is not None])
-
-            # Add all interesting parents in the result to the return value.
-            # This is the set intersection of the interesting_parents with the
-            # term_parents.
-            ipars = self.interesting_parents & term_parents
-            result = result | ipars
-
-            # Add all non-interesting parents to the queue to see if they have
-            # interesting parents. This is the set difference of the
-            # term_parents with the interesting_parents.
-            #
-            # Only add parents that haven't yet been checked. This will speed
-            # things up a bit.
-            nipars = term_parents - self.interesting_parents
-            for nipar in nipars:
-                if nipar not in nipars_checked:
-                    queue.append(nipar)
-                    nipars_checked.add(nipar)
-        return list(result)
+        return list(term_parents & self.interesting_parents)
 
     def _load_interesting_parents(self):
         with open(os.path.join(os.path.dirname(__file__),
