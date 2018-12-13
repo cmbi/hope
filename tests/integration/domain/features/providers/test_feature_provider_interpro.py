@@ -27,7 +27,9 @@ def test_go_terms():
     "LNKIVRMYSPTSILDIRQGPKEPFRDYVDRFYKTLRAEQASQEVKNWMTETLLVQNANPDCKTILKALGP" +
     "AATLEEMMTACQGVGGPGHKARVLAEAMSQVTNSATIMMQRGNFRNQRKIVKCFNCGKEGHT")
 
-    for feature in InterproFeatureProvider.get_features(sequence):
+    features = InterproFeatureProvider.get_features(sequence)
+    ok_(len(features) > 0)
+    for feature in features:
         if feature['go_terms']:
             for go_term in feature['go_terms']:
                 ok_('name' in go_term)
