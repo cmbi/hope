@@ -19,7 +19,7 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_a
     # Validate position
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}"
-                         .format(user_position, user_sequence))
+                         .format(user_position, len(user_sequence)))
 
     if user_sequence.startswith('>'):
         user_sequence = parse_sequence(user_sequence)
