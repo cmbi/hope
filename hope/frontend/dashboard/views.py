@@ -32,7 +32,7 @@ def support():
         email = form.email.data
         body = form.body.data
         mail.send("Support Request", email,
-                  ["Coos.Baakman@radboudumc.nl",
+                  [current_app.config["ADMINISTRATOR_EMAIL"],
                    "Hanka.Venselaar@radboudumc.nl"],
                    body)
 
@@ -44,5 +44,5 @@ def support():
 @bp.errorhandler(Exception)
 def exception_error_handler(error):  # pragma: no cover
     import traceback
-    _log.error("Unhandled exception:\n{}".format(traceback.format_exc(error)))
+    _log.error("Unhandled exception:\n{}".format(traceback.format_exc()))
     return render_template('error.html', msg=error), 500

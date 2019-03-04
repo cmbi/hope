@@ -15,11 +15,12 @@ _log = logging.getLogger(__name__)
 
 
 class Job(object):
-    def __init__(self, user_sequence, user_position, mutant):
+    def __init__(self, report_id, user_sequence, user_position, mutant):
         if user_position < 1 or user_position > len(user_sequence) + 1:
             raise ValueError("Position {} outside sequence range 1-{}".format(
                 user_position, len(user_sequence) + 1))
 
+        self._report_id = report_id
         self._sequences = {}
         self._sequences['user'] = Sequence(None, 'user', user_sequence)
         self._user_position = user_position
@@ -48,6 +49,9 @@ class Job(object):
 
     def set_model(self, model):
         self._model = model
+
+    def get_id(self):
+        return self._report_id
 
     def get_structure(self):
         return self._structure
@@ -164,7 +168,7 @@ class JobFactory(object):
                              .format(user_position, len(user_sequence)))
 
         # Create job
-        job = Job(user_sequence, user_position, mutant)
+        job = Job(report.get_id(), user_sequence, user_position, mutant)
 
         # Add features
         user_sequence = report.get_sequence('user')
