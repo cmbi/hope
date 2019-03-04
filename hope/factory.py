@@ -136,7 +136,7 @@ def create_app(settings=None):
     xssp.url = app.config['XSSP_URL']
     yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     yasara_script.url = app.config['YASARA_URL']
-    mail.smtp_hostname = app.config['SMTP_HOSTNAME']
+    mail.smtp_hostname = os.environ["MAIL_SERVER"]
 
     # Database
     from hope.storage import storage

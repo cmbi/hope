@@ -38,8 +38,8 @@ CELERYBEAT_SCHEDULE = {
 }
 
 # E-mail
-SMTP_HOSTNAME = "smtp.umcn.nl"
 NOTIFICATION_SENDER = "noreply@hope.cmbi.umcn.nl"
+ADMINISTRATOR_EMAIL = "Coos.Baakman@radboudumc.nl"
 
 # Cache
 CACHE_REDIS_HOST = 'hope_redis_1'
