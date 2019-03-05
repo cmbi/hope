@@ -1,7 +1,6 @@
 import os
 from hope.report.elements import *
 from flask import current_app
-from hope.services.mail import mail
 
 
 class ImagesSectionFactory(object):
@@ -25,10 +24,6 @@ class ImagesSectionFactory(object):
             p = Paragraph()
             p.add(String("The images are missing for unknown reason. The administrator has been notified."))
             section.add(p)
-
-            mail.send("HOPE Error Notification", current_app.config['NOTIFICATION_SENDER'],
-                      [current_app.config["ADMINISTRATOR_EMAIL"]],
-                      "Images are missing in job {}".format(self._job.get_id()))
 
         if images:
             if 'overview.png' in images:
