@@ -22,7 +22,7 @@ class ImagesSectionFactory(object):
             section.add(p)
         else:
             p = Paragraph()
-            p.add(String("Error generating pictures."))
+            p.add(String("The images are missing for unknown reason. The administrator has been notified."))
             section.add(p)
 
         if images:

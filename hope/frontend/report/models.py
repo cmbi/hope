@@ -33,6 +33,9 @@ class Report(object):
     def wildtype(self):
         return self._wildtype
 
+    def get_id(self):
+        return self._report_id
+
     def get_sequence(self, source):
         _log.info("Getting '{}' sequence".format(source))
 

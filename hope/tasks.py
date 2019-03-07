@@ -39,6 +39,8 @@ from hope.services.types import (ServiceError, RecoverableServiceError,
                                  RestartWorkflowError)
 from hope.domain.types import StructuralAlignmentError
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.mail import mail
+from hope.controllers.image import get_image_info
 
 from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
 from hope.controllers.structure import reports_problem_structure
@@ -49,7 +51,6 @@ from hope.controllers.report import (recreate_report,
                                      forget_structure_unless_user_submitted)
 
 from hope.controllers.inspect import inspect
-from hope.services.mail import mail
 
 _log = logging.getLogger(__name__)
 
@@ -129,31 +130,57 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
 
 @task_postrun.connect
 def task_postrun_handler(task_id, task, *args, **kwargs):
+
+    _log.debug("running postrun handler")
+
     report = storage.find_one('reports', {'tasks.id': task_id})
 
-    if report is not None and 'notification_emails' in report:
+    if report is not None:
 
-        status = get_overal_status(get_status(report))
+        _log.debug("getting overal status")
 
-        if status == "SUCCESS":
-            report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
+        report_status = get_overal_status(get_status(report))
 
-            mail.send("Report Success",
-                      celery_app.conf['NOTIFICATION_SENDER'],
-                      report['notification_emails'],
-                      "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
-                      .format(report_url))
+        if report_status == 'SUCCESS':
 
-            storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+            _log.debug("getting image info")
 
-        elif status in ["FAILURE", "REVOKED"]:
-            mail.send("Report Failure",
-                      celery_app.conf['NOTIFICATION_SENDER'],
-                      report['notification_emails'],
-                      "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
-                      .format(report['_id']))
+            info = get_image_info(report)
 
-            storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+            _log.debug("got image info {}".format(info))
+
+            if info.has_missing_images():
+                _log.debug("sending image mail")
+
+                from hope.application import app as flask_app
+                try:
+                    mail.send("HOPE Error Notification", flask_app.config['NOTIFICATION_SENDER'],
+                              [flask_app.config["ADMINISTRATOR_EMAIL"]],
+                              "Images are missing in job {}\n{}".format(report['_id'], info.get_text()))
+                except:
+                    _log.error(traceback.format_exc())
+
+        if 'notification_emails' in report:
+
+            if report_status == "SUCCESS":
+                report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
+
+                mail.send("Report Success",
+                          celery_app.conf['NOTIFICATION_SENDER'],
+                          report['notification_emails'],
+                          "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
+                          .format(report_url))
+
+                storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+
+            elif report_status in ["FAILURE", "REVOKED"]:
+                mail.send("Report Failure",
+                          celery_app.conf['NOTIFICATION_SENDER'],
+                          report['notification_emails'],
+                          "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
+                          .format(report['_id']))
+
+                storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
 
 
 @setup_logging.connect
