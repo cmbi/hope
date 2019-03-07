@@ -1,13 +1,15 @@
+import json
 
 
 class ImageInfo:
     def __init__(self):
         self.stills = {}
         self.movies = {}
-        self.blast_result = None
-        self.structure_result = None
-        self.stills_result = None
-        self.movies_result = None
+        self.structure = None
+        self.model = None
+
+    def __repr__(self):
+        return "stills: {}, movies: {}, structure: {}, model: {}".format(self.stills, self.movies, self.structure, self.model)
 
     def has_missing_images(self):
         return len(self.stills) <= 0 or len(self.movies) <= 0 or \
@@ -30,12 +32,8 @@ class ImageInfo:
             else:
                 text += "{}: absent\n".format(still)
 
-        text += "blast result: {}\n".format(self.blast_result)
+        text += "structure: {}\n".format(json.dumps(self.structure))
 
-        text += "structure result: {}\n".format(self.structure_result)
-
-        text += "stills result: {}\n".format(self.stills_result)
-
-        text += "movies result: {}\n".format(self.movies_result)
+        text += "model: {}\n".format(json.dumps(self.model))
 
         return text
