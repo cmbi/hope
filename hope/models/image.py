@@ -12,8 +12,12 @@ class ImageInfo:
         return "stills: {}, movies: {}, structure: {}, model: {}".format(self.stills, self.movies, self.structure, self.model)
 
     def has_missing_images(self):
-        return len(self.stills) <= 0 or len(self.movies) <= 0 or \
-               False in self.stills.values() or False in self.movies.values()
+        has_no_images = len(self.stills) <= 0 or len(self.movies) <= 0 or \
+                        False in self.stills.values() or False in self.movies.values()
+
+        has_structure = self.structure is not None or self.model is not None
+
+        return has_structure and has_no_images
 
     def get_text(self):
         text = ""
