@@ -15,7 +15,7 @@ class ImageInfo:
         has_no_images = len(self.stills) <= 0 or len(self.movies) <= 0 or \
                         False in self.stills.values() or False in self.movies.values()
 
-        has_structure = self.structure is not None or self.model is not None
+        has_structure = self.structure is not None or self.model is not None and not 'error' in self.model
 
         return has_structure and has_no_images
 
