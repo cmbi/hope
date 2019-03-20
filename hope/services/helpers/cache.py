@@ -95,6 +95,13 @@ class CacheManager(object):
                 if not self._enabled:
                     return f(*args, **kwargs)
 
+                if self.lock_timeout is None:
+                    raise ServiceError("Lock timeout is not set")
+
+                if self.expiration_time is None:
+                    raise ServiceError("Expiration time is not set")
+
+
                 _log.debug("calling new_f")
 
                 r = self._get_redis()
