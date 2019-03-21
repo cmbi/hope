@@ -15,6 +15,8 @@ def get_image_info(report):
 
     info = ImageInfo()
 
+    info.mutant = report['mutant']
+
     if 'stills' in report:
         for still in report['stills']:
             info.stills[still] = os.path.isfile(still)
