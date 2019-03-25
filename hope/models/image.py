@@ -10,8 +10,8 @@ class ImageInfo:
         self.mutant = None
 
     def __repr__(self):
-        return "mutant: {}, stills: {}, movies: {}, structure: {}, model: {}"
-                .format(self.mutant, self.stills, self.movies, self.structure, self.model)
+        return ("mutant: {}, stills: {}, movies: {}, structure: {}, model: {}"
+                .format(self.mutant, self.stills, self.movies, self.structure, self.model))
 
     def has_missing_images(self):
 
