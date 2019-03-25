@@ -35,7 +35,7 @@ class Gateway(object):
             'sequences', {'source': source, 'report_id': ObjectId(report_id)})
 
         if sequence is None:
-            raise Exception("'{}' sequence with id {} not found".format(
+            raise Exception("'{}' sequence with report id {} not found".format(
                             source, report_id))
 
         # Set the sequence id on each feature
