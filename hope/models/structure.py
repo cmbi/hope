@@ -9,7 +9,7 @@ class StructureRepresentation:
     def __init__(self, chain):
         self.chain = chain
 
-    def get_id(self):
+    def get_blast_id(self):
         raise TypeError("Not implemented")
 
     def get_content(self):
@@ -27,11 +27,11 @@ class PdbStructureRepresentation(StructureRepresentation):
         self.pdbid = pdbid
         StructureRepresentation.__init__(self, chain)
 
-    def get_id(self):
+    def get_blast_id(self):
         return self.pdbid
 
     def get_content(self):
-        pdb_downloader.download(self.pdbid)
+        return pdb_downloader.download(self.pdbid)
 
     def get_source(self):
         return 'pdb'
@@ -50,7 +50,7 @@ class YasaraHomologyModelRepresentation(StructureRepresentation):
         self.whatif_id = whatif_id
         StructureRepresentation.__init__(self, chain)
 
-    def get_id(self):
+    def get_blast_id(self):
         return self.template_pdbid
 
     def get_content(self):

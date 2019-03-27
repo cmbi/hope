@@ -620,12 +620,12 @@ def get_hssp_features(structure_model_data, report_id):
     source_sequence = structure_model_data.get_sequence()
     if len(source_sequence) <= 0:
         raise ValueError("Empty sequence returned by whatif for {}"
-                         .format(structure_model_data.get_id()))
+                         .format(structure_model_data))
 
     if structure_model_data.get_source() == 'pdb':
         try:
             features = HsspFeatureProvider.get_features(
-                'pdb_id', 'hssp_stockholm', structure_model_data.get_id())
+                'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id())
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
@@ -721,8 +721,8 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         _log.error("error creating stills: {}".format(e))
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(structure_model_data.get_id()):
-            blacklist_add_entry(structure_model_data.get_id())
+                not blacklist_has_entry(structure_model_data.get_blast_id()):
+            blacklist_add_entry(structure_model_data.get_blast_id())
 
             _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data))
             forget_structure_unless_user_submitted(report_id)
@@ -796,8 +796,8 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     except ServiceError as e:
         _log.error("error creating movies: {}".format(e))
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(structure_model_data.get_id()):
-            blacklist_add_entry(structure_model_data.get_id())
+                not blacklist_has_entry(structure_model_data.get_blast_id()):
+            blacklist_add_entry(structure_model_data.get_blast_id())
 
             _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data))
             forget_structure_unless_user_submitted(report_id)
