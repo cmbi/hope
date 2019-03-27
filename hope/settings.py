@@ -46,7 +46,7 @@ CACHE_REDIS_HOST = 'hope_redis_1'
 CACHE_REDIS_PORT = 6379
 CACHE_REDIS_DB = 1
 CACHE_EXPIRATION_TIME = 60*60*24*30  # 30 days
-CACHE_LOCK_TIMEOUT = 60*60  # 1 hour
+CACHE_LOCK_TIMEOUT = 5  # 5 seconds
 
 # Database
 MONGODB_URI = 'mongodb://hope_mongo_1'

@@ -10,7 +10,7 @@ def blacklist_has_entry(entry_id):
     _log.debug("checking blacklist for {}".format(entry_id))
 
     entry = storage.find_one('blacklisted', {'pdbid': entry_id.lower()})
-    return entry is not None
+    return (entry is not None)
 
 
 def blacklist_add_entry(entry_id):
