@@ -51,6 +51,7 @@ from hope.controllers.report import (recreate_report,
                                      forget_structure_unless_user_submitted)
 
 from hope.controllers.inspect import inspect
+from hope.models.structure import PdbStructureRepresentation, YasaraHomologyModelRepresentation
 
 _log = logging.getLogger(__name__)
 
@@ -375,7 +376,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         pdb_blast_hit = pdb_blast_hit[0]
 
     if pdb_blast_hit is None:
-        return None, None
+        return None
 
     _log.info("Getting structure features with {} blast hit {}"
               .format(pdb_blast_hit['hit_type'], pdb_blast_hit['id']))
@@ -386,7 +387,11 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     # then get structure features.
     ac_code = pdb_blast_hit['id']
     source = 'pdb'
-    if pdb_blast_hit['hit_type'] == 'TEMPLATE':
+    structure_model_data = None
+    if pdb_blast_hit['hit_type'] == 'STRUCTURE':
+        structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
+
+    elif pdb_blast_hit['hit_type'] == 'TEMPLATE':
         # create model from template
         template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
 
@@ -410,13 +415,13 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
                 raise RestartWorkflowError(str(e))
 
             # Continue without a model.
-            return None, None
+            return None
 
         if model is None:
             storage.update('reports', { '_id': report_id }, {
                 '$set': { 'model': None }
             })
-            return None, None
+            return None
 
         # update report with model
         storage.update('reports', { '_id': report_id }, {
@@ -429,13 +434,15 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         cm.disable()
         ac_code = whatif.call("UploadPDB", model_content)
         cm.enable()
-        source = 'yasara'
+
+        structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'], model['file_path'], ac_code, pdb_blast_hit['sequenceId'])
+
         try:
-            Gateway.insert_sequence(ac_code, source, report_id)
+            Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id)
         except ServiceError as e:
             if 'Could not link file' in str(e):
                 cm.delete(whatif.call, "UploadPDB", model_content)
-                return None, None
+                return None
             else:
                 raise
     assert ac_code is not None
@@ -443,17 +450,17 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     features = WhatifFeatureProvider.get_features(ac_code)
     _log.info("Found {} features in whatif".format(len(features)))
     if len(features) == 0:
-        return None, None
+        return None
 
     source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, source, report_id)
+    Gateway.insert_features(features, structure_model_data.get_source(), report_id)
     aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
-    _log.debug("returning structure data {}, {}".format(ac_code, source))
-    return ac_code, source
+    _log.debug("returning structure {}".format(structure_model_data))
+    return structure_model_data
 
 
 @celery_app.task(queue='hope_features',
@@ -601,37 +608,30 @@ def get_hssp_features(structure_model_data, report_id):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data == (None, None):
+    if structure_model_data is None:
         return
 
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
     # Get the HSSP features using either the PDB id as input, or the model's
     # sequence.
-    if structure_model_data[1] == 'pdb':
-        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        structure = report['structure']
-        assert structure is not None
-        chain = structure['chain']
 
-        source_sequence = WhatifSequenceProvider.get_sequence(
-            structure_model_data[0], chain)
-        if len(source_sequence) <= 0:
-            raise ValueError("Empty sequence returned by whatif for {}-{}"
-                             .format(structure_model_data[0], chain))
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    source_sequence = structure_model_data.get_sequence()
+    if len(source_sequence) <= 0:
+        raise ValueError("Empty sequence returned by whatif for {}"
+                         .format(structure_model_data.get_id()))
+
+    if structure_model_data.get_source() == 'pdb':
         try:
             features = HsspFeatureProvider.get_features(
-                'pdb_id', 'hssp_stockholm', structure_model_data[0])
+                'pdb_id', 'hssp_stockholm', structure_model_data.get_id())
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
-    elif structure_model_data[1] == 'yasara':
 
-        source_sequence = WhatifSequenceProvider.get_sequence(structure_model_data[0])
-        if len(source_sequence) <= 0:
-            raise ValueError("Empty sequence returned by whatif for {}"
-                             .format(structure_model_data[0]))
+    elif structure_model_data.get_source() == 'yasara':
         try:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
@@ -641,7 +641,7 @@ def get_hssp_features(structure_model_data, report_id):
                                                         'hssp_stockholm',
                                                         source_sequence)
     else:
-        assert False, "Unexpected source '{}'".format(structure_model_data[1])
+        assert False, "Unexpected source '{}'".format(structure_model_data.get_source())
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0 or len(source_sequence) == 0:
@@ -651,7 +651,7 @@ def get_hssp_features(structure_model_data, report_id):
     user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     # Add features to database for source sequence
-    Gateway.insert_features(features, structure_model_data[1], report_id)
+    Gateway.insert_features(features, structure_model_data.get_source(), report_id)
     aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
@@ -670,14 +670,14 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data == (None, None):
+    if structure_model_data is None:
         return
 
     _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
 
-    pdb_content = pdb_downloader.download(structure_model_data[0])
+    pdb_content = structure_model_data.get_content()
     if len(pdb_content) <= 0:
-        raise ValueError("empty content downloaded for {}".format(structure_model_data[0]))
+        raise ValueError("empty content downloaded for {}".format(structure_model_data))
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -697,7 +697,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
 
     stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
     if len(stmo_sequences) <= 0:
-        raise ValueError("empty sequence for {}".format(structure_model_data[0]))
+        raise ValueError("empty sequence for {}".format(structure_model_data))
 
     _log.debug("get aligned position for {} {} {}"
                .format(user_sequence, stmo_sequences, user_position))
@@ -708,22 +708,23 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
         raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
-                             .format(user_position, structure_model_data[0]))
+                             .format(user_position, structure_model_data))
 
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating stills for '{} {}' at pos '{}' for mutant '{}'".format(
-              structure_model_data[0], chain_id, aligned_position, mutant))
+              structure_model_data, chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_stills(pdb_content, chain_id, aligned_position,
                                            mutant_code)
     except ServiceError as e:
+        _log.error("error creating stills: {}".format(e))
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(structure_model_data[0]):
-            blacklist_add_entry(structure_model_data[0])
+                not blacklist_has_entry(structure_model_data.get_id()):
+            blacklist_add_entry(structure_model_data.get_id())
 
-            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
+            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data))
             forget_structure_unless_user_submitted(report_id)
             raise RestartWorkflowError(str(e))
 
@@ -746,14 +747,14 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data == (None, None):
+    if structure_model_data is None:
         return
 
     _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
 
-    pdb_content = pdb_downloader.download(structure_model_data[0])
+    pdb_content = structure_model_data.get_content()
     if len(pdb_content) <= 0:
-        raise ValueError("empty content downloaded for {}".format(structure_model_data[0]))
+        raise ValueError("empty content downloaded for {}".format(structure_model_data))
 
     # The yasara macro script requires the chain, residue number and insertion
     # code to uniquely identify a residue in a PDB file. In order to get these
@@ -772,7 +773,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
 
     stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
     if len(stmo_sequences) <= 0:
-        raise ValueError("empty sequence for {}".format(structure_model_data[0]))
+        raise ValueError("empty sequence for {}".format(structure_model_data))
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
@@ -780,24 +781,25 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
         raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
-                             .format(user_position, structure_model_data[0]))
+                             .format(user_position, structure_model_data))
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating movies for '{} {}' at pos '{}' for mutant '{}'".format(
-              structure_model_data[0], chain_id, aligned_position, mutant))
+              structure_model_data, chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_movies(pdb_content, chain_id, aligned_position,
                                            mutant_code)
     except ServiceError as e:
+        _log.error("error creating movies: {}".format(e))
         if reports_problem_structure(e) and \
-                not blacklist_has_entry(structure_model_data[0]):
-            blacklist_add_entry(structure_model_data[0])
+                not blacklist_has_entry(structure_model_data.get_id()):
+            blacklist_add_entry(structure_model_data.get_id())
 
-            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data[0]))
+            _log.debug('recreating report {} after adding {} to blacklist'.format(report, structure_model_data))
             forget_structure_unless_user_submitted(report_id)
             raise RestartWorkflowError(str(e))
         raise e

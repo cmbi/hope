@@ -1,0 +1,67 @@
+from enum import Enum
+
+from hope.storage import storage
+from hope.services.whatif import pdb_downloader
+from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
+
+
+class StructureRepresentation:
+    def __init__(self, chain):
+        self.chain = chain
+
+    def get_id(self):
+        raise TypeError("Not implemented")
+
+    def get_content(self):
+        raise TypeError("Not implemented")
+
+    def get_source(self):
+        raise TypeError("Not implemented")
+
+    def get_sequence(self):
+        raise TypeError("Not implemented")
+
+
+class PdbStructureRepresentation(StructureRepresentation):
+    def __init__(self, pdbid, chain):
+        self.pdbid = pdbid
+        StructureRepresentation.__init__(self, chain)
+
+    def get_id(self):
+        return self.pdbid
+
+    def get_content(self):
+        pdb_downloader.download(self.pdbid)
+
+    def get_source(self):
+        return 'pdb'
+
+    def get_sequence(self):
+        return WhatifSequenceProvider.get_sequence(self.pdbid, self.chain)
+
+    def __repr__(self):
+        return self.pdbid
+
+
+class YasaraHomologyModelRepresentation(StructureRepresentation):
+    def __init__(self, template_pdbid, local_path, whatif_id, chain):
+        self.template_pdbid = template_pdbid
+        self.local_path = local_path
+        self.whatif_id = whatif_id
+        StructureRepresentation.__init__(self, chain)
+
+    def get_id(self):
+        return self.template_pdbid
+
+    def get_content(self):
+        with open(self.local_path, 'r') as f:
+            return f.read()
+
+    def get_source(self):
+        return 'yasara'
+
+    def get_sequence(self):
+        return WhatifSequenceProvider.get_sequence(self.whatif_id, self.chain)
+
+    def __repr__(self):
+        return self.local_path

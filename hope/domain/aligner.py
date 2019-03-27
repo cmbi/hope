@@ -243,6 +243,9 @@ def get_aligned_position(user_sequence, source_sequences, user_position):
             # Create alignment lookup table
             lt = _create_alignment_lookup(alignment['sequencea'],
                                           alignment['sequenceb'])
+
+            _log.debug("determing best")
+
             for k, v in list(lt.items()):
                 if v.user_sequence_pos == user_position:
 
@@ -251,6 +254,9 @@ def get_aligned_position(user_sequence, source_sequences, user_position):
                     best_identity = identity
                     break
 
+            _log.debug("determined best {} {} {}".format(best_chain_id, best_position, best_identity))
+
+    _log.debug("Returning aligned position {} {}".format(best_chain_id, best_position))
     return best_chain_id, best_position
 
 
@@ -314,6 +320,8 @@ def _create_alignment_lookup(user_alignment, source_alignment):
 
         if source_alignment[pos].isalpha():
             src_pos += 1
+
+    _log.debug("Finished alignment lookup table")
     return lt
 
 
