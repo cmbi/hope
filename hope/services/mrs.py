@@ -17,22 +17,31 @@ _log = logging.getLogger(__name__)
 
 
 class MrsBlastService(object):
-    def __init__(self, url=None):
-        self._url = url
+    def __init__(self, wsdl_url=None, endpoint_url=None):
+        self._wsdl_url = wsdl_url
+        self._endpoint_url = endpoint_url
 
     @property
-    def url(self):
-        return self._url
+    def wsdl_url(self):
+        return self._wsdl_url
 
-    @url.setter
-    def url(self, url):
-        self._url = url
+    @wsdl_url.setter
+    def wsdl_url(self, url):
+        self._wsdl_url = url
+
+    @property
+    def endpoint_url(self):
+        return self._endpoint_url
+
+    @endpoint_url.setter
+    def endpoint_url(self, url):
+        self._endpoint_url = url
 
     def blast(self, sequence, databank, timeout=MRS_BLAST_JOB_TIMEOUT, soap_timeout=MRS_BLAST_SOAP_TIMEOUT, poll=MRS_BLAST_POLL_INTERVAL):
         _log.info("Blasting '{}'".format(databank))
         _log.debug("Sequence: {}".format(sequence))
 
-        if self._url is None:
+        if self._wsdl_url is None or self._endpoint_url is None:
             raise ServiceError("MrsBlastService hasn't been configured")
 
         start_time = time.time()
@@ -59,47 +68,56 @@ class MrsBlastService(object):
         return blast_results
 
     def _blast(self, sequence, databank, soap_timeout):
-        job_id = soap.run(self._url, soap_timeout, "Blast", sequence, "blastp",
+        job_id = soap.run(self._wsdl_url, self._endpoint_url, soap_timeout, "Blast", sequence, "blastp",
                           databank, {'lowComplexityFilter': False})
         return job_id
 
     def _get_blast_status(self, job_id, soap_timeout):
-        status = soap.run(self._url, soap_timeout, "BlastJobStatus", job_id)
+        status = soap.run(self._wsdl_url, self._endpoint_url, soap_timeout, "BlastJobStatus", job_id)
         return status
 
     def _get_blast_result(self, job_id, soap_timeout):
-        results = soap.run(self._url, soap_timeout, "BlastJobResult", job_id)
+        results = soap.run(self._wsdl_url, self._endpoint_url, soap_timeout, "BlastJobResult", job_id)
         return results
 
     def _get_blast_error(self, job_id, soap_timeout):
-        error = soap.run(self._url, soap_timeout, "BlastJobError", job_id)
+        error = soap.run(self._wsdl_url, self._endpoint_url, soap_timeout, "BlastJobError", job_id)
         return error
 
 
 class MrsSearchService(object):
-    def __init__(self, url=None):
-        self._url = url
+    def __init__(self, wsdl_url=None, endpoint_url=None):
+        self._wsdl_url = wsdl_url
+        self._endpoint_url = endpoint_url
 
     @property
-    def url(self):
-        return self._url
+    def wsdl_url(self):
+        return self._wsdl_url
 
-    @url.setter
-    def url(self, url):
-        self._url = url
+    @wsdl_url.setter
+    def wsdl_url(self, url):
+        self._wsdl_url = url
+
+    @property
+    def endpoint_url(self):
+        return self._endpoint_url
+
+    @endpoint_url.setter
+    def endpoint_url(self, url):
+        self._endpoint_url = url
 
     @cm.cache()
     def call(self, method, *args, **kwargs):
         _log.info("Calling mrs search method '{}'".format(method))
 
-        if self._url is None:
+        if self._wsdl_url is None or self._endpoint_url is None:
             raise ServiceError("MrsSearchService hasn't been configured")
 
         if 'soap_timeout' not in kwargs:
             soap_timeout = MRS_SEARCH_SOAP_TIMEOUT
 
         try:
-            return soap.run(self._url, soap_timeout, method, *args)
+            return soap.run(self._wsdl_url, self._endpoint_url, soap_timeout, method, *args)
         except Exception as e:
             raise ServiceError(str(e)) from e
 
