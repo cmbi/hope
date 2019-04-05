@@ -352,7 +352,7 @@ def get_kmad_features(report_id, user_sequence, user_position, mutation):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     _log.info("Getting KMAD features")
-    features = KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
+    features = []#KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
 
     _log.info("Obtained {} features from KMAD".format(len(features)))
     if len(features) == 0:
