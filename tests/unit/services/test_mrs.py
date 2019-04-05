@@ -36,7 +36,7 @@ def test_mrs_blast(mock_soap_run):
                                    'id': '1CRN',
                                    'title': 'this is the title'}]]
 
-    mrs_blast_service = MrsBlastService("http://blast/wsdl")
+    mrs_blast_service = MrsBlastService("http://blast/wsdl", "http://blast")
     blast_result = mrs_blast_service.blast("AMELK", "pdb")
 
     eq_(len(blast_result), 1)
@@ -65,7 +65,7 @@ def test_mrs_blast_sleep(mock_sleep, mock_soap_run):
                                    'id': '1CRN',
                                    'title': 'this is the title'}]]
 
-    mrs_blast_service = MrsBlastService("http://blast/wsdl")
+    mrs_blast_service = MrsBlastService("http://blast/wsdl", "http://blast")
     blast_result = mrs_blast_service.blast("AMELK", "pdb")
 
     eq_(len(blast_result), 1)
@@ -78,5 +78,5 @@ def test_mrs_blast_sleep(mock_sleep, mock_soap_run):
 def test_mrs_blast_status_error(mock_soap_run):
     mock_soap_run.side_effect = ["12345", "error", "error message"]
 
-    mrs_blast_service = MrsBlastService("http://blast/wsdl")
+    mrs_blast_service = MrsBlastService("http://blast/wsdl", "http://blast")
     mrs_blast_service.blast("AMELK", "pdb")

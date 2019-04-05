@@ -12,12 +12,13 @@ __all__ = ['run']
 _log = logging.getLogger(__name__)
 
 
-def run(url, timeout, method, *args):
+def run(wsdl_url, endpoint_url, timeout, method, *args):
     transport = Transport(timeout=timeout)
-    client = Client(url, transport=transport)
+    client = Client(wsdl_url, transport=transport)
+    service = client.create_service(client.service._binding.name, endpoint_url)
 
-    _log.info("Running '{}' on url '{}' with arguments: {}".format(method, url, args))
-    response = getattr(client.service, method)(*args)
-    _log.info("Finished running '{}' on url '{}'".format(method, url))
+    _log.info("Running '{}' on url '{}' '{}' with arguments: {}".format(method, wsdl_url, endpoint_url, args))
+    response = getattr(service, method)(*args)
+    _log.info("Finished running '{}' on url '{}' '{}'".format(method, wsdl_url, endpoint_url))
 
     return serialize_object(response)
