@@ -38,7 +38,7 @@ class WhatifService(object):
             soap_timeout = WHATIF_SOAP_TIMEOUT
 
         try:
-            response = soap.run('{}/wsdl'.format(self.url), soap_timeout, method, *args)
+            response = soap.run('{}/wsdl'.format(self.url), self.url, soap_timeout, method, *args)
         except Exception as e:
             if 'WHAT IF is not ready, please resubmit' in str(e):
                 raise RecoverableServiceError(str(e))
