@@ -43,7 +43,7 @@ class WhatifService(object):
             if 'WHAT IF is not ready, please resubmit' in str(e):
                 raise RecoverableServiceError(str(e))
             else:
-                raise ServiceError(str(e))
+                raise ServiceError("{} for {} with args={} and kwargs={}".format(e, method, args, kwargs))
 
         return response
 
