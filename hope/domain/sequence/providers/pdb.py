@@ -18,8 +18,8 @@ class PdbSequenceProvider(object):
             if atom_record['chain'] not in residues:
                 residues[atom_record['chain']] = []
 
-            if len(residues[atom_record['chain']]) <= 0 or atom_record['res_num'] != residues[atom_record['chain']][-1]['res_num']:
-                residues[atom_record['chain']].append({'res_num': atom_record['res_num'],
+            if len(residues[atom_record['chain']]) <= 0 or atom_record['res_id'] != residues[atom_record['chain']][-1]['res_id']:
+                residues[atom_record['chain']].append({'res_id': atom_record['res_id'],
                                                        'res_name': atom_record['res_name'],
                                                        'atoms': []})
 

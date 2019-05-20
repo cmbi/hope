@@ -77,9 +77,13 @@ def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
             i += 1
             if atom_record['chain'] == pdb_chain and i == pdb_position:
                 ch = atom_record['chain']
-                rn = atom_record['res_num']
-                ic = atom_record['insertion_code']
+                rn = atom_record['res_id']
+                ic = ''
+
+                if rn[-1].isalpha():
+                    ic = rn[-1]
+                    rn = rn[:-1]
+
                 return (ch, int(rn), ic)
-        res_num = atom_record['res_num']
 
     raise RuntimeError("chain {} position {} not found in model/structure".format(pdb_chain, pdb_position))

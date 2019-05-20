@@ -32,13 +32,13 @@ def parse_atom_records(pdb_data):
                 (model_num is None or model_num == 1):
             res_name = line[17:20].strip()
             chain = line[21].strip()
-            res_num = line[22:27].strip()
+            res_id = line[22:27].strip()
             atom_name = line[12:16].strip()
 
             atom_records.append({
                 'atom_name': atom_name,
                 'chain': chain,
-                'res_num': res_num,
+                'res_id': res_id,
                 'res_name': res_name,
                 })
     return atom_records
