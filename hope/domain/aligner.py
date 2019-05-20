@@ -125,6 +125,7 @@ def align_features(user_sequence, source_sequence, source_features):
                     del new_feature['_id']
                 new_feature['position'] += offset
                 new_feature['source_position'] = feature['position']
+                _log.debug("aligned point feature {}".format(new_feature))
                 aligned_features.append(new_feature)
             else:
                 _log.debug("Point feature not mapped to user " +

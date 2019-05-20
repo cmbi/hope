@@ -1,8 +1,12 @@
+import logging
+
 import itertools
 
 from hope.domain import aligner
 from hope.report.elements import *
 
+
+_log = logging.getLogger(__name__)
 
 class ConservationSectionFactory(object):
     def __init__(self, job):
@@ -16,11 +20,19 @@ class ConservationSectionFactory(object):
         mut = self._job.mutant
 
         hssp_profs = self._job.find_features(pos, 'PROFILE_HSSP')
+
+        _log.debug("{} hssp profile features found at {}".format(len(hssp_profs), pos))
+
         hssp_prof_wt = None
         for f in hssp_profs:
+            _log.debug("profile feature source {} with {}".format(f.source, f.metadata))
+
             if f.metadata['mutant'] == wld.letter:
+                _log.debug("found profile mutant for {}".format(wld.letter))
                 hssp_prof_wt = f
                 break
+            else:
+                _log.debug("wilt-type {} didn't match profile mutant {}".format(wld.letter, f.metadata['mutant']))
 
         if hssp_prof_wt:
             hssp_prof_mt = None
@@ -31,13 +43,18 @@ class ConservationSectionFactory(object):
 
             p = Paragraph()
             if hssp_prof_wt.metadata['score'] == 100:
+                _log.debug("adding text for full conservation")
+
                 p.add(Text('conservation', 'conserved'))
 
                 if self._blosum62(wld.letter, mut.letter) > 0:
                     p.add(Text('conservation', 'conserved_mutantsimilar'))
                 else:
                     p.add(Text('conservation', 'conserved_mutantdifferent'))
+
             elif hssp_prof_wt.metadata['score'] > 75:
+                _log.debug("adding text for high conservation")
+
                 p.add(Text('conservation', 'veryconserved'))
 
                 if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 0:
@@ -46,7 +63,10 @@ class ConservationSectionFactory(object):
                     p.add(Text('conservation', 'veryconserved_similarmutantoccurs'))
                 else:
                     p.add(Text('conservation', 'veryconserved_mutantoccursnever'))
+
             elif hssp_prof_wt.metadata['score'] < 50:
+                _log.debug("adding text for not conserved")
+
                 p.add(Text('conservation', 'notconserved'))
 
                 if hssp_prof_mt and hssp_prof_mt.metadata['score'] > 50:
@@ -67,6 +87,8 @@ class ConservationSectionFactory(object):
                 else:
                     p.add(Text('conservation', 'notconserved_mutantoccursnever'))
             else:
+                _log.debug("adding text for medium conserved")
+
                 # Remaining case which handles wildtype between 0.5 and 0.75
                 # conservation scores.
                 p.add(Text('conservation', 'mediumconserved'))
@@ -80,6 +102,8 @@ class ConservationSectionFactory(object):
             section.add(p)
 
         if self._near_conserved_pos(90):
+            _log.debug("adding text for conserved neighbour")
+
             p = Paragraph()
             p.add(Text('conservation', 'conservedneighbour'))
             section.add(p)

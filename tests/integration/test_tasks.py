@@ -305,6 +305,7 @@ def test_recreate_on_error_structure(mock_find_one,
 
     ok_(mock_recreate_report.called_once_with(report))
 
+
 @with_setup(setup, teardown)
 @patch('hope.storage.storage.find_one')
 @patch('hope.storage.storage.update')

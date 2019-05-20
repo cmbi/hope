@@ -82,6 +82,8 @@ class HsspFeatureProvider(object):
                 skipped += 1
                 continue
 
+            _log.debug("ALIGNED: {}, SKIPPED: {}".format(num_aligned, skipped))
+
             pf = HsspFeatureProvider._make_profile_features(num_aligned,
                                                             match,
                                                             seq_pos - skipped)
@@ -131,6 +133,8 @@ class HsspFeatureProvider(object):
 
             # Amino acids in the order they appear in the file
             mutant = 'VLIMFWYGAPSTCHRKQEND'[pos]
+
+            _log.debug("make PROFILE_HSSP feature with position={}, score={}, mutant={}".format(hssp_position, score, mutant))
 
             # Create a new feature
             feature = make_point_feature('PROFILE_HSSP', 'hssp', hssp_position)
