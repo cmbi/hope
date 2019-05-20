@@ -617,12 +617,17 @@ def get_hssp_features(structure_model_data, report_id):
     # sequence.
 
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    source_sequence = structure_model_data.get_sequence()
-    if len(source_sequence) <= 0:
-        raise ValueError("Empty sequence returned by whatif for {}"
-                         .format(structure_model_data))
+
+    # Get sequences
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     if structure_model_data.get_source() == 'pdb':
+        source = 'pdb'
+        source_sequence = structure_model_data.get_sequence()
+        if len(source_sequence) <= 0:
+            raise ValueError("Empty sequence returned by whatif for {}"
+                             .format(structure_model_data))
+
         try:
             features = HsspFeatureProvider.get_features(
                 'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id())
@@ -632,14 +637,17 @@ def get_hssp_features(structure_model_data, report_id):
                                                         source_sequence)
 
     elif structure_model_data.get_source() == 'yasara':
+        source_sequence = user_sequence
+        source = 'user'
+
         try:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
-                                                        source_sequence)
+                                                        user_sequence)
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
-                                                        source_sequence)
+                                                        user_sequence)
     else:
         assert False, "Unexpected source '{}'".format(structure_model_data.get_source())
 
@@ -647,11 +655,8 @@ def get_hssp_features(structure_model_data, report_id):
     if len(features) == 0 or len(source_sequence) == 0:
         return
 
-    # Get sequences
-    user_sequence = UserSequenceProvider.get_sequence(report_id)
-
     # Add features to database for source sequence
-    Gateway.insert_features(features, structure_model_data.get_source(), report_id)
+    Gateway.insert_features(features, source, report_id)
     aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
 
