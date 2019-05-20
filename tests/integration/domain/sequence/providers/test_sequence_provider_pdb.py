@@ -18,11 +18,8 @@ def teardown():
 def test_get_sequence():
     pdb_data = whatif.call('DownloadPDB', '1IG7')
     sequence = PdbSequenceProvider.get_sequence(pdb_data)
-    eq_(sequence, 'CACTAATTGAAGGTCCTTCAATTAGTGACRKPRTPFTTAQLLALERKFRQKQYLS' +
-                  'IAERAEFSSSLSLTETQVKIWFQNRRAKAKRLOOOOOOOOOOOOOOOOOOOOOOO' +
-                  'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO' +
-                  'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO' +
-                  'OOOOOOOOOOOOOOOOOOOO')
+    eq_(sequence, "RKPRTPFTTAQLLALERKFRQKQYLSIAERAEFSSSLSLTETQVKIWFQNRRAKAKRL")
+
 
 @with_setup(setup, teardown)
 def test_get_sequences():
@@ -33,3 +30,8 @@ def test_get_sequences():
     pdb_data = whatif.call('DownloadPDB', '2OTK')
     sequences = PdbSequenceProvider.get_sequences(pdb_data)
     ok_(len(sequences['F']) < 50)
+
+    pdb_data = whatif.call('DownloadPDB', '4WVP')
+    sequences = PdbSequenceProvider.get_sequences(pdb_data)
+    eq_(sequences, {'E': "IVGGRRARPHAWPFMVSLQLRGGHFCGATLIAPNFVMSAAHCVANVNVRAVRVVLGAHNLSRREPTRQVFAVQRIFENGYDPVNLLNDIVILQLNGSATINANVQVAQLPAQGRRLGNGVQCLAMGWGLLGRNRGIASVLQELNVTVVTSLCRRSNVCTLVRGRQAGVCFGDSGSPLVCNGLIHGIASFVRGGCASGLYPDAFAPVAQFVNWIDSIIQ",
+                    'I': "XXX"})

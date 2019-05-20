@@ -9,6 +9,36 @@ _log = logging.getLogger(__name__)
 
 
 class PdbSequenceProvider(object):
+
+    @staticmethod
+    def _get_residues(atom_records):
+        residues = {}
+
+        for atom_record in atom_records:
+            if atom_record['chain'] not in residues:
+                residues[atom_record['chain']] = []
+
+            if len(residues[atom_record['chain']]) <= 0 or atom_record['res_id'] != residues[atom_record['chain']][-1]['res_id']:
+                residues[atom_record['chain']].append({'res_id': atom_record['res_id'],
+                                                       'res_name': atom_record['res_name'],
+                                                       'atoms': []})
+
+            residues[atom_record['chain']][-1]['atoms'].append(atom_record['atom_name'])
+
+        return residues
+
+    @staticmethod
+    def _is_nucleic_acid(residue):
+        return residue['res_name'] in ['DA', 'DC', 'DG', 'DT', 'A', 'C', 'G', 'U']
+
+    @staticmethod
+    def _is_water(residue):
+        return residue['res_name'] == 'HOH'
+
+    @staticmethod
+    def _has_backbone(residue):
+        return 'CA' in residue['atoms'] and 'N' in residue['atoms'] and 'C' in residue['atoms'] and 'O' in residue['atoms']
+
     @staticmethod
     def get_sequence(pdb_data, chain=None):
         """
@@ -24,19 +54,17 @@ class PdbSequenceProvider(object):
             raise ValueError("no atom records found")
 
         sequence = ""
-        res_num = None
-        for atom_record in atom_records:
-            if chain is not None and atom_record['chain'] != chain:
-                continue
 
-            if res_num is None or atom_record['res_num'] != res_num:
-                if atom_record['res_name'] in ['DA', 'DC', 'DG', 'DT']:
+        residues = PdbSequenceProvider._get_residues(atom_records)
+        for chain in residues:
+            for residue in residues[chain]:
+                if PdbSequenceProvider._is_nucleic_acid(residue):
                     continue
-                elif atom_record['res_name'] == 'HOH':
+                elif PdbSequenceProvider._is_water(residue):
                     continue
-                else:  # amino acid assumed
-                    sequence += AminoAcid.make_from_code(atom_record['res_name']).letter
-            res_num = atom_record['res_num']
+                elif PdbSequenceProvider._has_backbone(residue):  # amino acid assumed
+                    sequence += AminoAcid.make_from_code(residue['res_name']).letter
+
         return sequence
 
     @staticmethod
@@ -51,19 +79,18 @@ class PdbSequenceProvider(object):
             raise ValueError("no atom records found")
 
         sequences = {}
-        res_num = None
-        for atom_record in atom_records:
-            if atom_record['chain'] not in sequences:
-                sequences[atom_record['chain']] = ""
 
-            if res_num is None or atom_record['res_num'] != res_num:
-                if atom_record['res_name'] in ['DA', 'DC', 'DG', 'DT']:
+        residues = PdbSequenceProvider._get_residues(atom_records)
+        for chain in residues:
+            sequences[chain] = ""
+
+            for residue in residues[chain]:
+                if PdbSequenceProvider._is_nucleic_acid(residue):
                     continue
-                elif atom_record['res_name'] == 'HOH':
+                elif PdbSequenceProvider._is_water(residue):
                     continue
-                else:  # amino acid assumed
-                    sequences[atom_record['chain']] += AminoAcid.make_from_code(atom_record['res_name']).letter
-            res_num = atom_record['res_num']
+                elif PdbSequenceProvider._has_backbone(residue):  # amino acid assumed
+                    sequences[chain] += AminoAcid.make_from_code(residue['res_name']).letter
 
         _log.debug("found sequences {}".format(sequences))
         return sequences
