@@ -68,7 +68,7 @@ class InterproService(object):
         _log.debug("Sequence: '{}'".format(sequence))
 
         url = '/'.join([self.url, 'run'])
-        payload = {'email': 'hope@cmbi.ru.nl',
+        payload = {'email': 'hope@cmbi.umcn.nl',
                    'goterms': True,
                    'pathways': False,
                    'sequence': sequence}

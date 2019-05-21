@@ -1,6 +1,6 @@
 HOPE is an easy-to-use web service that analyses the structural effects of a
 point mutation in a protein sequence. HOPE is available online at
-[www.cmbi.umcn.nl/hope](http://www.cmbi.umcn.nl/hope).
+[https://www3.cmbi.umcn.nl/hope/](https://www3.cmbi.umcn.nl/hope/).
 
 # Installation
 
