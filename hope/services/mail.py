@@ -1,4 +1,5 @@
 from smtplib import SMTP
+from email.mime.text import MIMEText
 
 from hope.services.types import ServiceError
 
@@ -12,11 +13,13 @@ class MailService:
         if self.smtp_hostname is None:
             raise ServiceError("smtp hostname is not set")
 
-        message = ("From: {}\r\nTo: {}\r\nSubject: {}\r\n\r\n{}"
-                   .format(sender, ';'.join(recipients), subject, body))
+        message = MIMEText(body.encode('utf-8'), _charset='utf-8')
+        message['From'] = sender
+        message['To'] = ';'.join(recipients)
+        message['Subject'] = subject
 
         with SMTP(self.smtp_hostname) as smtp:
-            smtp.sendmail(sender, recipients, message)
+            smtp.sendmail(sender, recipients, message.as_string())
 
 
 mail = MailService()
