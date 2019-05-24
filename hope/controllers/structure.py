@@ -12,6 +12,9 @@ def reports_problem_structure(exception):
     if 'has more bonds than this chemical element can form' in msg:
         _log.debug("exception reports too many bonds")
         return True
+    elif 'has incorrect atom names or backbone bonds' in msg:
+        _log.debug("exception reports incorrect atom names or backbone bonds")
+        return True
     elif 'Backbone atoms are missing' in msg:
         _log.debug("exception reports missing backbone")
         return True
