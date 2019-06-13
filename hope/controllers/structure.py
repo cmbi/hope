@@ -39,6 +39,9 @@ def reports_problem_structure(exception):
     elif 'The template sequence in the alignment does not match the template object' in msg:
         _log.debug("exception reports strange residues")
         return True
+    elif 'Rebuilding the C-terminus is only possible if at least one oxygen atom is present, but currently both are missing at' in msg:
+        _log.debug("exception reports missing C-terminal oxygen")
+        return True
 
     _log.debug("exception reports nothing")
     return False
