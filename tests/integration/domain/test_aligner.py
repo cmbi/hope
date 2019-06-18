@@ -5,7 +5,7 @@ from hope.domain.aligner import get_aligned_position
 from hope.services.ebi import emboss_needle
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.whatif import pdb_downloader
-from hope.domain.sequence.providers import PdbSequenceProvider
+from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 
 
 def setup():
