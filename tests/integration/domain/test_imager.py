@@ -10,6 +10,8 @@ from hope.services.helpers.cache import cache_manager as cm
 from hope.services.yasara import yasara_script
 from hope.services.whatif import whatif
 from hope.services.ebi import emboss_needle
+from hope.domain.sequence.providers.pdb import PdbSequenceProvider
+from hope.domain.pdb import parse_atom_records
 
 
 def setup():
@@ -65,6 +67,35 @@ def test_get_yasara_pos():
     eq_(chain, 'A')
     eq_(res_num, 154)
     eq_(insertion_code, '')
+
+
+@with_setup(setup, teardown)
+def test_get_yasara_pos_5syt():
+    user_seq = "MGMWASLDALWEMPAEKRIFGAVLLFSWTVYLWETFLAQRQRRIYKTTTHVPPELGQIMDSETFEKSRLYQL" + \
+               "DKSTFSFWSGLYSETEGTLILLFGGIPYLWRLSGRFCGYAGFGPEYEITQSLVFLLLATLFSALTGLPWSLY" + \
+               "NTFVIEEKHGFNQQTLGFFMKDAIKKFVVTQCILLPVSSLLLYIIKIGGDYFFIYAWLFTLVVSLVLVTIYA" + \
+               "DYIAPLFDKFTPLPEGKLKEEIEVMAKSIDFPLTKVYVVEGSKRSSHSNAYFYGFFKNKRIVLFDTLLEEYS" + \
+               "VLNKDIQEDSGMEPRNEEEGNSEEIKAKVKNKKQGCKNEEVLAVLGHELGHWKLGHTVKNIIISQMNSFLCF" + \
+               "FLFAVLIGRKELFAAFGFYDSQPTLIGLLIIFQFIFSPYNEVLSFCLTVLSRRFEFQADAFAKKLGKAKDLY" + \
+               "SALIKLNKDNLGFPVSDWLFSMWHYSHPPLLERLQALKTMKQH"
+
+    pdb_content = whatif.call('DownloadPDB', '5syt')
+    pdb_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+    user_pos = 339
+    chain, pdb_pos = aligner.get_aligned_position(user_seq, pdb_sequences, user_pos)
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, chain, pdb_pos)
+
+    atom_records = parse_atom_records(pdb_content)
+    atom_record = None
+    res_id = str(res_num) + insertion_code
+    for record in atom_records:
+        if record['chain'] == chain and record['res_id'] == res_id:
+            atom_record = record
+            break
+
+    ok_(atom_record is not None)
+    eq_(atom_record['res_name'], "HIS")
+
 
 @with_setup(setup, teardown)
 def test_get_yasara_pos_off_by_one():

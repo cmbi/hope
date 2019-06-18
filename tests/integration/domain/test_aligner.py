@@ -1,18 +1,39 @@
-from nose.tools import with_setup
+from nose.tools import with_setup, eq_
 
 from hope import settings
 from hope.domain.aligner import get_aligned_position
 from hope.services.ebi import emboss_needle
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.whatif import pdb_downloader
+from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 
 
 def setup():
     emboss_needle.url = settings.EMBOSSNEEDLE_URL
+    pdb_downloader.url = settings.WHATIF_URL
     cm.disable()
 
 
 def end():
     cm.enable()
+
+
+@with_setup(setup, end)
+def test_align_O75844_5syt():
+
+    pdb_content = pdb_downloader.download("5syt")
+    pdb_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+
+    c, p = get_aligned_position(
+"MGMWASLDALWEMPAEKRIFGAVLLFSWTVYLWETFLAQRQRRIYKTTTHVPPELGQIMDSETFEKSRLYQL" +
+"DKSTFSFWSGLYSETEGTLILLFGGIPYLWRLSGRFCGYAGFGPEYEITQSLVFLLLATLFSALTGLPWSLY" +
+"NTFVIEEKHGFNQQTLGFFMKDAIKKFVVTQCILLPVSSLLLYIIKIGGDYFFIYAWLFTLVVSLVLVTIYA" +
+"DYIAPLFDKFTPLPEGKLKEEIEVMAKSIDFPLTKVYVVEGSKRSSHSNAYFYGFFKNKRIVLFDTLLEEYS" +
+"VLNKDIQEDSGMEPRNEEEGNSEEIKAKVKNKKQGCKNEEVLAVLGHELGHWKLGHTVKNIIISQMNSFLCF" +
+"FLFAVLIGRKELFAAFGFYDSQPTLIGLLIIFQFIFSPYNEVLSFCLTVLSRRFEFQADAFAKKLGKAKDLY" +
+"SALIKLNKDNLGFPVSDWLFSMWHYSHPPLLERLQALKTMKQH", pdb_sequences, 339)
+
+    eq_(pdb_sequences[c][p - 1], 'H')
 
 
 @with_setup(setup, end)
