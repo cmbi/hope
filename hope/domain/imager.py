@@ -66,15 +66,19 @@ def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
 
 def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
     atom_records = parse_atom_records(pdb_content)
-    res_num = None
+    rid = None
     chain_id = None
     for atom_record in atom_records:
         if chain_id is None or atom_record['chain'] != chain_id:
             i = 0
         chain_id = atom_record['chain']
 
-        if res_num is None or atom_record['res_num'] != res_num:
+        if rid is None or atom_record['res_id'] != rid:
+
             i += 1
+            rid = atom_record['res_id']
+            _log.debug("atom_record {} at {}".format(atom_record, i))
+
             if atom_record['chain'] == pdb_chain and i == pdb_position:
                 ch = atom_record['chain']
                 rn = atom_record['res_id']
