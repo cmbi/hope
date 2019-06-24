@@ -42,6 +42,9 @@ def reports_problem_structure(exception):
     elif 'Rebuilding the C-terminus is only possible if at least one oxygen atom is present, but currently both are missing at' in msg:
         _log.debug("exception reports missing C-terminal oxygen")
         return True
+    elif 'During modeling, yasara changed the chains' in msg:
+        _log.debug("exception reports changing chain order")
+        return True
 
     _log.debug("exception reports nothing")
     return False
