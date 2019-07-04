@@ -68,6 +68,8 @@ def select_best_swissprot(blast_hits, query_position):
     filtered_hits = list(
         filter(partial(_is_position_inside_alignment, query_position), blast_hits))
     filtered_hits = list(
+            filter(_has_sufficient_length, filtered_hits))
+    filtered_hits = list(
         filter(_is_existing_uniprot_entry, filtered_hits))
     if len(filtered_hits) == 0:
         return None
@@ -157,29 +159,15 @@ def _has_sufficient_length(blast_hit):
     Hssp accepts 25 AA or longer
     """
 
-    # Get data for each hit from pdb
-    try:
-        pdbf_entry = mrs_search.call(
-            'GetEntry', 'PDBFINDER', blast_hit['id'])
+    for hsp in blast_hit['hsps']:
+        nalign = 0
+        for i in range(len(hsp['queryAlignment'])):
+            if hsp['queryAlignment'][i].isalpha() and hsp['subjectAlignment'][i].isalpha():
+                nalign += 1
+        if nalign > 25:
+            return True
 
-        sequence = ''
-        for line in pdbf_entry.split('\n'):
-            if ':' in line:
-                i = line.find(':')
-                key = line[:i].strip()
-                value = line[i + 1:].strip()
-
-                if key == 'Sequence':
-                    sequence = value
-                    break
-
-        return len(sequence) >= 25
-
-    except Exception as e:
-        if "does not exist in databank PDBFINDER" in str(e):
-            return False
-        else:
-            raise
+    return False
 
 
 def _has_required_modeling_percentage(blast_hit):
