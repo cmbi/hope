@@ -272,6 +272,10 @@ def blast_pdb(report_id, user_sequence, user_position):
 
     _log.debug("chosen best pdb {}".format(best_pdb))
 
+    # Add best pdb hit to database
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'best_blast_pdb': best_pdb}})
+
     return best_pdb
 
 
@@ -328,7 +332,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # Add sequence to database
     Gateway.insert_sequence(best['id'], 'uniprot', report_id)
 
-    # Add best pdb hit to database
+    # Add best uniprot hit to database
     storage.update('reports', {'_id': report_id},
                    {'$set': {'best_blast_su': best}})
 
@@ -701,6 +705,16 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
+
+    if aligned_position is None and 'best_blast_pdb' in report and 'hsps' in report['best_blast_pdb']:
+        # we might be dealing with repeats, resort to the blast result:
+        hsp = report['best_blast_pdb']['hsps'][0]
+        offset = hsp['queryStart'] - 1
+        user_fragment = hsp['queryAlignment'].replace('-', '')
+        chain_id, aligned_position = get_aligned_position(user_fragment,
+                                                          stmo_sequences,
+                                                          user_position - offset)
+
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
@@ -774,6 +788,16 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
+
+    if aligned_position is None and 'best_blast_pdb' in report and 'hsps' in report['best_blast_pdb']:
+        # we might be dealing with repeats, resort to the blast result:
+        hsp = report['best_blast_pdb']['hsps'][0]
+        offset = hsp['queryStart'] - 1
+        user_fragment = hsp['queryAlignment'].replace('-', '')
+        chain_id, aligned_position = get_aligned_position(user_fragment,
+                                                          stmo_sequences,
+                                                          user_position - offset)
+
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
