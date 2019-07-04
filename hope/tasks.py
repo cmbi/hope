@@ -201,7 +201,7 @@ def setup_logging_handler(*args, **kwargs):
                  retry_kwargs={'max_retries': 5})
 def blast_pdb(report_id, user_sequence, user_position):
     """
-    Blast the pdbfinder2 with the given sequence and choose the the best hit from the
+    Blast the dssp with the given sequence and choose the the best hit from the
     results.
 
     :param user_sequence: The protein sequence to blast;
@@ -226,20 +226,12 @@ def blast_pdb(report_id, user_sequence, user_position):
         }
 
     _log.info("Blasting PDB")
-    try:
-        results = mrs_blast.blast(user_sequence, "pdbfinder2")
-    except Exception as e:
-        if "does not exist in databank pdbfinder2" in str(e):
-            _log.warn(str(e))
-            return None
-        _log.error("An exception occurred while pdb blasting for report {}:\n{}"
-                   .format(report_id, str(e)))
-        raise
+    results = mrs_blast.blast(user_sequence, "dssp")
 
     if 'hits' not in results:
         return None
 
-    _log.info("Found {} hits in pdbfinder2".format(len(results['hits'])))
+    _log.info("Found {} hits in dssp".format(len(results['hits'])))
 
     best_pdb = select_best_pdb(results['hits'], user_position)
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
