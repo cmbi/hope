@@ -39,14 +39,8 @@ def select_best_pdb(blast_hits, query_position):
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
             filter(_has_sufficient_length, filtered_hits))
-
-    # Use a blacklisted structure if it's the only structure available:
-    remaining_hits = list(
+    filtered_hits = list(
             filter(_not_in_blacklist, filtered_hits))
-    if len(remaining_hits) > 0:
-        filtered_hits = remaining_hits
-    else:
-        _log.debug("using blacklisted structures, because there's no other option")
 
     if len(filtered_hits) == 0:
         return None
