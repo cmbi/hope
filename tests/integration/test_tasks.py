@@ -366,3 +366,26 @@ def test_get_hssp_features(mock_get_sequence, mock_insert_features):
     mock_insert_features.side_effect = check_features
 
     t.get_hssp_features(representation, report_id)
+
+
+@with_setup(setup, teardown)
+@patch('hope.storage.Gateway.insert_features')
+def test_get_structure_features(mock_insert_features):
+    report_id = bson.objectid.ObjectId(b'not-a-report')
+
+    sequence = "MAVVAAAAGWLLRLRAAGAEGHWRRLPGAGLARGFLHPAATVEDAAQRRQVAHFTFQPDPEPREYGQTQKMNLFQSVTSALDNSLAKDPTAVIFGEDVAFGGVFRCTVGLRDKYGKDRVFNTPLCEQGIVGFGIGIAVTGATAIAEIQFADYIFPAFDQIVNEAAKYRYRSGDLFNCGSLTIRSPWGCVGHGALYHSQSPEAFFAHCPGIKVVIPRSPFQAKGLLLSCIEDKNPCIFFEPKILYRAAAEEVPIEPYNIPLSQAEVIQEGSDVTLVAWGTQVHVIREVASMAKEKLGVSCEVIDLRTIIPWDVDTICKSVIKTGRLLISHEAPLTGGFASEISSTVQEECFLNLEAPISRVCGYDTPFPHIFEPFYIPDKWKCYDALRKMINY"
+
+    repr_ = t.get_structure_features({'hit_type': 'STRUCTURE',
+                                      'sequenceId' : 'B',
+                                      'id': '2BFD'}, report_id, sequence, 187)
+
+    eq_(repr_.chain, 'B')
+
+
+@with_setup(setup, teardown)
+def test_blast_pdb_oxidoreductase():
+    result = t.blast_pdb("fake-id",
+                         "MAVVAAAAGWLLRLRAAGAEGHWRRLPGAGLARGFLHPAATVEDAAQRRQVAHFTFQPDPEPREYGQTQKMNLFQSVTSALDNSLAKDPTAVIFGEDVAFGGVFRCTVGLRDKYGKDRVFNTPLCEQGIVGFGIGIAVTGATAIAEIQFADYIFPAFDQIVNEAAKYRYRSGDLFNCGSLTIRSPWGCVGHGALYHSQSPEAFFAHCPGIKVVIPRSPFQAKGLLLSCIEDKNPCIFFEPKILYRAAAEEVPIEPYNIPLSQAEVIQEGSDVTLVAWGTQVHVIREVASMAKEKLGVSCEVIDLRTIIPWDVDTICKSVIKTGRLLISHEAPLTGGFASEISSTVQEECFLNLEAPISRVCGYDTPFPHIFEPFYIPDKWKCYDALRKMINY",
+                         187)
+    eq_(result['id'].upper(), '2BFD')
+    eq_(result['sequenceId'].upper(), 'B')

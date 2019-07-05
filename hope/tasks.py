@@ -219,7 +219,7 @@ def blast_pdb(report_id, user_sequence, user_position):
     if structure is not None:
         _log.debug("using user-submitted structure {} instead of blasting".format(structure['ac_code']))
 
-        Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id)
+        Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id, chain=structure['chain'])
         return {'id': structure['ac_code'],
                 'hit_type': 'STRUCTURE',
                 'sequenceId': structure['chain']
@@ -242,7 +242,7 @@ def blast_pdb(report_id, user_sequence, user_position):
         return None
 
     # Add sequence to database
-    Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id)
+    Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id, chain=best_pdb['sequenceId'])
 
     if best_pdb['hit_type'] == 'STRUCTURE':
         storage.update('reports', { '_id': report_id }, {
@@ -434,7 +434,8 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'], model['file_path'], ac_code, pdb_blast_hit['sequenceId'])
 
         try:
-            Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id)
+            Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id,
+                                    chain=structure_model_data.chain)
         except ServiceError as e:
             if 'Could not link file' in str(e):
                 cm.delete(whatif.call, "UploadPDB", model_content)
@@ -623,7 +624,8 @@ def get_hssp_features(structure_model_data, report_id):
 
         try:
             features = HsspFeatureProvider.get_features(
-                'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id())
+                'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id(),
+                chain=structure_model_data.chain)
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',

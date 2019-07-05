@@ -11,11 +11,11 @@ _log = logging.getLogger(__name__)
 
 class Gateway(object):
     @classmethod
-    def insert_sequence(cls, accession_code, source, report_id):
+    def insert_sequence(cls, accession_code, source, report_id, chain=None):
         from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
         from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
         if source == 'yasara' or source == 'pdb':
-            raw_sequence = WhatifSequenceProvider.get_sequence(accession_code)
+            raw_sequence = WhatifSequenceProvider.get_sequence(accession_code, chain)
         elif source == 'swissprot' or source == 'uniprot':
             raw_sequence = UniprotSequenceProvider.get_sequence(accession_code)
         else:

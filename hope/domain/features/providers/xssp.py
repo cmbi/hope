@@ -12,7 +12,8 @@ _log = logging.getLogger(__name__)
 
 class HsspFeatureProvider(object):
     RE_CHAINS = re.compile(r'#=GF CC DBREF\s+[1-9][A-Z0-9]{3}\s+([A-Z0-9])')
-    RE_ID = re.compile(r'#=GF\s+ID.*')
+    RE_ID = re.compile(r'#=GF\s+ID (.*)')
+    RE_SAME = re.compile(r'#=GF CC Chain (.+) is considered to be the same as (.+)')
     RE_NUM_ALIGNED = re.compile(r'#=GF\s+SQ\s+([0-9]+)')
     RE_RI = re.compile(r'#=GF\s+RI\s+(\d+)\s+(\d+)\s+([A-Z])\s+' +
                        r'([A-Z])  ([\s.\-+><\w\d]{9})\s+(\d+)\s+' +
@@ -20,19 +21,19 @@ class HsspFeatureProvider(object):
     RE_PR = re.compile(r'#=GF PR\s+(\d+)\s+(?:(\d+) [A-Z]|\s+)\s+\s+((\d+\s+){20})([\d]+).*')
 
     @staticmethod
-    def get_features(input_type, output_type, input_data):
+    def get_features(input_type, output_type, input_data, chain=None):
         assert input_data is not None
 
         _log.info("Getting features for '{}' from XSSP".format(input_type))
 
         hssp_data = xssp.create(input_type, output_type, input_data)
 
-        features = HsspFeatureProvider._parse(hssp_data)
+        features = HsspFeatureProvider._parse(hssp_data, chain)
 
         return features
 
     @staticmethod
-    def _parse(hssp_data):
+    def _parse(hssp_data, chain):
         assert hssp_data is not None and hssp_data != ''
 
         # Loop through the file to retrieve the list of chains, this should be
@@ -44,12 +45,7 @@ class HsspFeatureProvider(object):
 
         _log.debug("Found chains '{}' in HSSP file".format(pdb_chains))
 
-        # Only use the first chain in the file
-        lines = []
-        for line in hssp_data.splitlines():
-            if line == "//":
-                break
-            lines.append(line)
+        lines = HsspFeatureProvider._get_lines_for_chain(hssp_data, chain)
         hssp_data = '\n'.join(lines)
 
         m_aligned = re.search(HsspFeatureProvider.RE_NUM_ALIGNED, hssp_data)
@@ -91,6 +87,37 @@ class HsspFeatureProvider(object):
 
         assert None not in pr_features
         return pr_features
+
+    @staticmethod
+    def _get_lines_for_chain(hssp_data, chain):
+        current_chains = set([])
+        lines = []
+        if chain is not None:
+            for line in hssp_data.splitlines():
+                lines.append(line)
+
+                m = HsspFeatureProvider.RE_ID.match(line)
+                if m:
+                    id_ = m.group(1)
+                    if '/' in id_:
+                        chain_id = id_.split('/')[1]
+                        current_chains.add(chain_id)
+
+                m = HsspFeatureProvider.RE_SAME.match(line)
+                if m:
+                    chain_id1 = m.group(1)
+                    chain_ids = m.group(2).split(',')
+                    current_chains.add(chain_id1)
+                    current_chains |= chain_ids
+
+                if line.strip() == '//':
+                    if chain in current_chains:
+                        return lines
+
+                    current_chains = set([])
+                    lines = []
+        else:  # no chain
+            return hssp_data.splitlines()
 
     @staticmethod
     def _make_var_feature(num_aligned, match):
