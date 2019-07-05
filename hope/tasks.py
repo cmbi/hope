@@ -604,9 +604,6 @@ def get_hssp_features(structure_model_data, report_id):
     if isinstance(structure_model_data, list):
         structure_model_data = structure_model_data[0]
 
-    if structure_model_data is None:
-        return
-
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
     # Get the HSSP features using either the PDB id as input, or the model's
@@ -617,7 +614,7 @@ def get_hssp_features(structure_model_data, report_id):
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
 
-    if structure_model_data.get_source() == 'pdb':
+    if structure_model_data is not None and structure_model_data.get_source() == 'pdb':
         source = 'pdb'
         source_sequence = structure_model_data.get_sequence()
         if len(source_sequence) <= 0:
@@ -632,7 +629,7 @@ def get_hssp_features(structure_model_data, report_id):
                                                         'hssp_stockholm',
                                                         source_sequence)
 
-    elif structure_model_data.get_source() == 'yasara':
+    else:
         source_sequence = user_sequence
         source = 'user'
 
@@ -644,8 +641,6 @@ def get_hssp_features(structure_model_data, report_id):
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         user_sequence)
-    else:
-        assert False, "Unexpected source '{}'".format(structure_model_data.get_source())
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0 or len(source_sequence) == 0:
