@@ -11,6 +11,7 @@ from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
 from hope.controllers.report import create_report
+from hope.models.structure import PdbStructureRepresentation
 from hope.services.types import ServiceError, RestartWorkflowError
 from hope.domain.types import StructuralAlignmentError
 from hope.services.mrs import mrs_blast
@@ -31,7 +32,8 @@ def setup():
     storage.db_name = 'test'
     storage.uri = MONGODB_URI
     storage.connect()
-    mrs_blast.url = settings.MRS_BLAST_URL
+    mrs_blast.wsdl_url = settings.MRS_BLAST_WSDL_URL
+    mrs_blast.endpoint_url = settings.MRS_BLAST_ENDPOINT_URL
 
 
 def teardown():
@@ -42,8 +44,15 @@ def teardown():
 
 
 @with_setup(setup, teardown)
-def test_interpro():
-    t.get_interpro_features('5be194eccea51500095a764b',
+@patch('hope.storage.Gateway.insert_features')
+def test_interpro(mock_insert_features):
+    report_id = bson.objectid.ObjectId(b'not-a-report')
+
+    def check_features(features, source_id, report_id):
+        ok_(len(features) > 0)
+    mock_insert_features.side_effect = check_features
+
+    t.get_interpro_features(report_id,
                             "MELAALCRWGLLLALLPPGAASTQVCTGTDMKLRLPASPETHLDMLRHLYQGCQVVQGNLELTYLPTNASLSFLQDIQEVQGYVLIAHNQVRQVPLQRLRIVRGTQLFEDNYALAVLDNGDPLNNTTPVTGASPGGLRELQLRSLTEILKGGVLIQRNPQLCYQDTILWKDIFHKNNQLALTLIDTNRSRACHPCSPMCKGSRCWGESSEDCQSLTRTVCAGGCARCKGPLPTDCCHEQCAAGCTGPKHSDCLACLHFNHSGICELHCPALVTYNTDTFESMPNPEGRYTFGASCVTACPYNYLSTDVGSCTLVCPLHNQEVTAEDGTQRCEKCSKPCARVCYGLGMEHLREVRAVTSANIQEFAGCKKIFGSLAFLPESFDGDPASNTAPLQPEQLQVFETLEEITGYLYISAWPDSLPDLSVFQNLQVIRGRILHNGAYSLTLQGLGISWLGLRSLRELGSGLALIHHNTHLCFVHTVPWDQLFRNPHQALLHTANRPEDECVGEGLACHQLCARGHCWGPGPTQCVNCSQFLRGQECVEECRVLQGLPREYVNARHCLPCHPECQPQNGSVTCFGPEADQCVACAHYKDPPFCVARCPSGVKPDLSYMPIWKFPDEEGACQPCPINCTHSCVDLDDKGCPAEQRASPLTSIISAVVGILLVVVLGVVFGILIKRRQQKIRKYTMRRLLQETELVEPLTPSGAMPNQAQMRILKETELRKVKVLGSGAFGTVYKGIWIPDGENVKIPVAIKVLRENTSPKANKEILDEAYVMAGVGSPYVSRLLGICLTSTVQLVTQLMPYGCLLDHVRENRGRLGSQDLLNWCMQIAKGMSYLEDVRLVHRDLAARNVLVKSPNHVKITDFGLARLLDIDETEYHADGGKVPIKWMALESILRRRFTHQSDVWSYGVTVWELMTFGAKPYDGIPAREIPDLLEKGERLPQPPICTIDVYMIMVKCWMIDSECRPRFRELVSEFSRMARDPQRFVVIQNEDLGPASPLDSTFYRSLLEDDDMGDLVDAEEYLVPQQGFFCPDPAPGAGGMVHHRHRSSSTRSGGGDLTLGLEPSEEEAPRSPLAPSEGAGSDVFDGDLGMGAAKGLQSLPTHDPSPLQRYSEDPTVPLPSETDGYVAPLTCSPQPEYVNQPDVRPQPPSPREGPLPAARPAGATLERPKTLSPGKNGVVKDVFAFGGAVENPEYLTPQGGAAPQPHPPPAFSPAFDNLYYWDQDPPERGAPPSTFKGTPTAENPEYLGLDVPV")
 
 
@@ -54,7 +63,7 @@ def test_failure_handler(mock_tb):
     mock_tb.return_value = []
 
     task_id = 'this_is_a_test'
-    storage.insert('reports', {'tasks': [{'id': task_id}], 'workflow_id': None})
+    storage.insert('reports', {'tasks': [{'id': task_id, 'name': 'test'}], 'workflow_id': None})
 
     t.task_failure_handler(task_id, ServiceError('test'), traceback=None)
 
@@ -111,36 +120,32 @@ def test_blast_pdb_thrombospondin():
     ok_(result['id'].upper() != '1UX6')
 
 
-@patch('hope.tasks.mrs_blast.blast')
 @with_setup(setup, teardown)
-def test_blast_pdb_entry_not_in_pdbfinder2(mock_mrs_blast):
-    mock_mrs_blast.side_effect = Exception(
-        "Entry 1abc does not exist in databank pdbfinder2")
-    result = t.blast_pdb("fake-id", "fake-seq", 8)
-    eq_(result, None)
-
-
-@with_setup(setup, teardown)
-def test_tasks_no_blast_hit():
+@patch('hope.domain.sequence.providers.user.UserSequenceProvider.get_sequence')
+def test_tasks_no_blast_hit(mock_get_sequence):
     """
     Tests that tasks that use blast hits check correctly for None.
     """
-    result = t.get_structure_features([None], 'fake-id', 'fake-seq', 8)
-    eq_(result, (None, None))
+    report_id = bson.objectid.ObjectId(b'not-a-report')
+    sequence = 'fake-seq'
+    mock_get_sequence.return_value = sequence
 
-    result = t.get_uniprot_features([None], 'fake-id')
-    eq_(result, None)
-    result = t.get_reprof_features([None], 'fake-id')
-    eq_(result, None)
-    result = t.get_pisa_features([None], 'fake-id')
-    eq_(result, None)
-    result = t.get_esp_features([None], 'fake-id')
-    eq_(result, None)
-    result = t.get_hssp_features((None, None), 'fake-id')
+    result = t.get_structure_features([None], report_id, sequence, 8)
     eq_(result, None)
 
-    t.create_stills((None, None), 'fake-id', 10, 'P')
-    t.create_movies((None, None), 'fake-id', 10, 'P')
+    result = t.get_uniprot_features([None], report_id)
+    eq_(result, None)
+    result = t.get_reprof_features([None], report_id)
+    eq_(result, None)
+    result = t.get_pisa_features([None], report_id)
+    eq_(result, None)
+    result = t.get_esp_features([None], report_id)
+    eq_(result, None)
+    result = t.get_hssp_features(None, report_id)
+    eq_(result, None)
+
+    t.create_stills(None, report_id, 10, 'P')
+    t.create_movies(None, report_id, 10, 'P')
 
 
 @with_setup(setup, teardown)
@@ -239,8 +244,9 @@ def test_blacklisting(mock_create_stills,
             return None
     mock_find_one.side_effect = fake_find_one
 
+    representation = PdbStructureRepresentation('5ERP', 'A')
     try:
-        t.create_stills(('5ERP', 'A'), report_id, position, mutant)
+        t.create_stills(representation, report_id, position, mutant)
     except RestartWorkflowError:
         pass
 
@@ -297,8 +303,9 @@ def test_recreate_on_error_structure(mock_find_one,
         pass
     mock_recreate_report.side_effect = do_nothing
 
+    representation = PdbStructureRepresentation('1crn', 'A')
     try:
-        t.create_stills(('1crn', 'pdb'), report_id, position, mutant)
+        t.create_stills(representation, report_id, position, mutant)
     except RestartWorkflowError as e:
         t.task_failure_handler('fake-task-id', e)
 
@@ -331,4 +338,31 @@ def test_throws_alignment_error(mock_update, mock_find_one):
                     "RCFEARICACPGRDRKADEDSI"
     }
 
-    t.create_stills(('3QYN',), bson.objectid.ObjectId(b'this-is-fake'), 208, 'A')
+    representation = PdbStructureRepresentation('3QYN', 'A')
+
+    t.create_stills(representation, bson.objectid.ObjectId(b'this-is-fake'), 208, 'A')
+
+
+@with_setup(setup, teardown)
+@patch('hope.storage.Gateway.insert_features')
+@patch('hope.domain.sequence.providers.user.UserSequenceProvider.get_sequence')
+def test_get_hssp_features(mock_get_sequence, mock_insert_features):
+
+    sequence = "MAVVAAAAGWLLRLRAAGAEGHWRRLPGAGLARGFLHPAATVEDAAQRRQVAHFTFQPDPEPREYGQTQKMNLFQSVTSALDNSLAKDPTAVIFGEDVAFGGVFRCTVGLRDKYGKDRVFNTPLCEQGIVGFGIGIAVTGATAIAEIQFADYIFPAFDQIVNEAAKYRYRSGDLFNCGSLTIRSPWGCVGHGALYHSQSPEAFFAHCPGIKVVIPRSPFQAKGLLLSCIEDKNPCIFFEPKILYRAAAEEVPIEPYNIPLSQAEVIQEGSDVTLVAWGTQVHVIREVASMAKEKLGVSCEVIDLRTIIPWDVDTICKSVIKTGRLLISHEAPLTGGFASEISSTVQEECFLNLEAPISRVCGYDTPFPHIFEPFYIPDKWKCYDALRKMINY"
+    report_id = bson.objectid.ObjectId(b'not-a-report')
+    representation = PdbStructureRepresentation('2BFD', 'B')
+
+    def get_sequence(report_id):
+        return sequence
+    mock_get_sequence.side_effect = get_sequence
+
+    def check_features(features, source, report_id):
+        ok_(len(features) > 0)
+
+        if source == 'user':
+            ok_(any([f['type_'] == 'PROFILE_HSSP' and f['position'] == 187
+                     for f in features]))
+
+    mock_insert_features.side_effect = check_features
+
+    t.get_hssp_features(representation, report_id)
