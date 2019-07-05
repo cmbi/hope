@@ -1,16 +1,23 @@
+import logging
+
 from unittest.mock import call, mock_open, patch
+
+from bson.objectid import ObjectId
 
 from nose.tools import eq_, with_setup
 
 from hope.factory import create_app, create_celery_app
 
 from hope.services.helpers.cache import cache_manager as cm
-
+from hope.models.structure import PdbStructureRepresentation, YasaraHomologyModelRepresentation
 from hope.services.types import ServiceError
 
 from hope.services.whatif import whatif
 
 from hope.settings import WHATIF_URL
+
+
+_log = logging.getLogger(__name__)
 
 
 def do_nothing(*args, **kwargs):
@@ -109,13 +116,10 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
     from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
-    mock_gateway.insert_sequence.assert_called_with(
-        '1CRN', 'pdb', 'test-report-id')
-    mock_update.assert_called_with(
-        'reports',
-        { '_id': 'test-report-id' },
-        { '$set': { 'structure': { 'ac_code': '1CRN', 'chain': 'A' } } }
-    )
+    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id')
+
+    eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['id'].upper(), '1CRN')
+    eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['hit_type'].upper(), 'STRUCTURE')
 
 
 @patch('hope.tasks.storage.update')
@@ -160,24 +164,10 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
     from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
-    mock_gateway.insert_sequence.assert_called_with(
-        '1CRN', 'pdb', 'test-report-id')
-    mock_update.assert_called_with(
-        'reports', { '_id': 'test-report-id' }, {
-            '$set': {
-                'structure': None,
-                'model': {
-                    'file_path': None,
-                    'template': {
-                        'ac_code': '1CRN',
-                        'chain': 'A',
-                        'identity': 46,
-                        'required_identity': 43.75196979346077
-                    }
-                }
-            }
-        }
-    )
+    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id')
+
+    eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['id'].upper(), '1CRN')
+    eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['hit_type'].upper(), 'TEMPLATE')
 
 @patch('hope.tasks.storage.update')
 @patch('hope.storage.storage.find_one')
@@ -261,31 +251,26 @@ def test_blast_swissprot_uniprot_best_is_none(mock_find_one,
 
 
 @patch('hope.tasks.align_features')
-@patch('hope.tasks.Gateway')
-@patch('hope.tasks.storage')
-@patch('hope.tasks.ObjectId')
-@patch('hope.tasks.UserSequenceProvider')
-@patch('hope.tasks.WhatifSequenceProvider')
 @patch('hope.tasks.HsspFeatureProvider')
+@patch('hope.tasks.UserSequenceProvider.get_sequence')
 @with_setup(setup, teardown)
-def test_get_hssp_features(mock_hssp_fp, mock_whatif_sp, mock_user_sp,
-                           mock_object_id, mock_storage, mock_gateway,
+def test_get_hssp_features(mock_get_user_sequence, mock_hssp_fp,
                            mock_align_features):
-    mock_whatif_sp.get_sequence.return_value = 'fake-sequence'
-    mock_storage.find_one.return_value = {'structure': {'chain': 'A'}}
-
     from hope.tasks import get_hssp_features
-    get_hssp_features(('2RHW', 'pdb'), 'fake-report-id')
 
-    mock_whatif_sp.get_sequence.assert_called_with('2RHW', 'A')
+    report_id = ObjectId(b'not-a-report')
+
+    representation = PdbStructureRepresentation('2RHW', 'A')
+    get_hssp_features(representation, report_id)
+
     mock_hssp_fp.get_features.assert_called_with('pdb_id', 'hssp_stockholm', '2RHW')
 
-    mock_whatif_sp.reset_mock()
     mock_hssp_fp.reset_mock()
 
-    get_hssp_features(('fake-whatif-id', 'yasara'), 'fake-report-id')
+    mock_get_user_sequence.return_value = 'fake-sequence'
+    representation = YasaraHomologyModelRepresentation('2RHW', 'test-path', 'fake-whatif-id', 'A')
+    get_hssp_features(representation, report_id)
 
-    mock_whatif_sp.get_sequence.assert_called_with('fake-whatif-id')
     mock_hssp_fp.get_features.assert_called_with('sequence', 'hg_hssp', 'fake-sequence')
 
 
@@ -416,7 +401,7 @@ def test_get_structure_features_template_no_model(mock_modeler, mock_storage):
     from hope.tasks import get_structure_features
     result = get_structure_features(test_blast_hit, 'test-report-id',
                                     test_sequence, 39)
-    eq_(result, (None, None))
+    eq_(result, None)
     mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
     mock_storage.update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
@@ -479,7 +464,7 @@ def test_get_structure_features_templates_failed_model(mock_modeler, mock_storag
     from hope.tasks import get_structure_features
     result = get_structure_features(test_blast_hit, 'test-report-id',
                                     test_sequence, 39)
-    eq_(result, (None, None))
+    eq_(result, None)
     mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
     mock_storage.update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
@@ -493,10 +478,13 @@ def test_get_structure_features_templates_failed_model(mock_modeler, mock_storag
 @patch('hope.services.whatif.whatif.call')
 @patch('hope.tasks.modeler')
 @patch('hope.tasks.storage')
+@patch('hope.tasks.cm.delete')
 @with_setup(setup, teardown)
-def test_get_structure_features_unlinked_file(mock_storage,
+def test_get_structure_features_unlinked_file(mock_cache_delete,
+                                              mock_storage,
                                               mock_modeler,
                                               mock_whatif_call):
+
     mock_modeler.from_sequence.return_value = {
         'file_path': '/var/local/hope/hommod/12345.pdb',
         'metadata': {
@@ -654,7 +642,7 @@ def test_get_structure_features_template_created_model(mock_modeler,
         result = get_structure_features(test_blast_hit, 'test-report-id',
                                         test_sequence, 39)
 
-    eq_(result, (None, None))
+    eq_(result, None)
     mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
     mock_storage.update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
