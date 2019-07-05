@@ -4,14 +4,13 @@ from nose.tools import ok_
 from hope.controllers.image import get_image_info
 
 
-@patch('hope.storage.storage.find_one')
-@patch('bson.objectid.ObjectId.__init__')
-def test_get_image_info(mock_object_id, mock_find_one):
+def test_get_image_info():
 
-    mock_object_id.return_value = None
-    mock_find_one.return_value = {'tasks': [], 'images':['/path/no/exista'],
-                                                'movies': ['/complete/nonsense']}
+    report = {'stills':['/path/no/exista'],
+              'movies': ['/complete/nonsense'],
+              'mutant': 'X',
+              'structure': {'id': '1XXX', 'chain': 'A'}}
 
-    info = get_image_info('fake-id')
+    info = get_image_info(report)
 
     ok_(info.has_missing_images())
