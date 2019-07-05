@@ -3,6 +3,7 @@ from unittest.mock import patch, Mock
 import requests
 from nose.tools import eq_
 
+from hope.settings import HOMMOD_HTTP_TIMEOUT
 from hope.services.hommod import modeling_service
 
 
@@ -15,4 +16,4 @@ def test_download_file_404(mock_open, mock_get, mock_join):
     mock_get.return_value = mock
 
     mock_join.return_value = 'filename'
-    eq_(None, modeling_service._download_file('test_url'))
+    eq_(None, modeling_service._download_file('test_url', HOMMOD_HTTP_TIMEOUT))
