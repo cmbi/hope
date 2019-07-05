@@ -12,7 +12,7 @@ def test_make_section_has_active_site():
     Tests that the active site section is correct when the mutation is in an
     active site.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     user_sequence.add_feature(RangeFeature('ACT_SITE', 'uniprot', 4, 6))
 
@@ -33,7 +33,7 @@ def test_make_section_no_active_site():
     Tests that the active site section is correct when the mutation is not in
     an active site.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     user_sequence.add_feature(RangeFeature('ACT_SITE', 'uniprot', 1, 3))
 

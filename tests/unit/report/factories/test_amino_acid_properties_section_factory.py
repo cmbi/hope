@@ -14,7 +14,7 @@ def test_process_solvent_access_no_difference():
     Tests that the images section is correct when there is no difference
     between the widltype and mutant residue properties.
     """
-    job = Job('ABCDIFG', 5, 'L')
+    job = Job('fake-report-id', 'ABCDIFG', 5, 'L')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -33,7 +33,7 @@ def test_process_solvent_access_all_different_is_buried():
     Tests that the section is correct when all amino acid properties are
     different and the residue is buried.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 45
@@ -65,7 +65,7 @@ def test_process_solvent_access_all_different_is_buried_wildtype_neutral():
     Tests that the section is correct when all amino acid properties are
     different, the residue is buried and the wildtype charge is neutral.
     """
-    job = Job('ABCDAFG', 5, 'E')
+    job = Job('fake-report-id', 'ABCDAFG', 5, 'E')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 45
@@ -85,7 +85,7 @@ def test_process_solvent_access_all_different_is_buried_wildtype_neutral():
 
 
 def test_process_solvent_access_all_different_is_buried_wildtype_other_charge():
-    job = Job('ABCDEFG', 5, 'R')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'R')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 45
@@ -105,7 +105,7 @@ def test_process_solvent_access_all_different_is_buried_wildtype_other_charge():
 
 
 def test_process_solvent_access_all_different_not_buried():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 55
@@ -132,7 +132,7 @@ def test_process_solvent_access_all_different_not_buried():
 
 
 def test_process_solvent_access_all_different_not_buried_wiltype_neutral():
-    job = Job('ABCDAFG', 5, 'E')
+    job = Job('fake-report-id', 'ABCDAFG', 5, 'E')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 55
@@ -152,7 +152,7 @@ def test_process_solvent_access_all_different_not_buried_wiltype_neutral():
 
 
 def test_process_solvent_access_all_different_not_buried_other_charge():
-    job = Job('ABCDEFG', 5, 'R')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'R')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SOLVENT_ACCESS', 'reprof', 5, 6)
     p1.metadata['score'] = 55
@@ -172,7 +172,7 @@ def test_process_solvent_access_all_different_not_buried_other_charge():
 
 
 def test_process_no_solvent_mutant_neutral():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -187,7 +187,7 @@ def test_process_no_solvent_mutant_neutral():
 
 
 def test_process_no_solvent_wildtype_neutral():
-    job = Job('ABCDAFG', 5, 'E')
+    job = Job('fake-report-id', 'ABCDAFG', 5, 'E')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -202,7 +202,7 @@ def test_process_no_solvent_wildtype_neutral():
 
 
 def test_process_no_solvent_other_charge():
-    job = Job('ABCDEFG', 5, 'R')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'R')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -217,7 +217,7 @@ def test_process_no_solvent_other_charge():
 
 
 def test_process_torsion_angles_only_glycine():
-    job = Job('ABCDEFG', 7, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 7, 'P')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -232,7 +232,7 @@ def test_process_torsion_angles_only_glycine():
 
 
 def test_process_torsion_angles_only_proline():
-    job = Job('ABCDEFP', 7, 'G')
+    job = Job('fake-report-id', 'ABCDEFP', 7, 'G')
 
     factory = AminoAcidPropertiesSectionFactory(job)
     section = Section("Amino Acid Properties")
@@ -247,7 +247,7 @@ def test_process_torsion_angles_only_proline():
 
 
 def test_process_torsion_angles_regular_helix_wildtype_gylcine():
-    job = Job('ABCDEFG', 7, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 7, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PHI', 'whatif', 7)
     p1.metadata['score'] = 0

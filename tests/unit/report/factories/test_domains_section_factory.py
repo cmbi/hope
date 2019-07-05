@@ -14,7 +14,7 @@ def test_process_interpro_empty():
     """
     Tests that the section is empty when there are no interpro features.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
 
     factory = DomainsSectionFactory(job)
     section = Section('Domains')
@@ -30,7 +30,7 @@ def test_process_interpro_multiple_all_domains():
     Tests that the section is correct when there are multiple interpro features
     covering all special domains.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
     p1.metadata['ac_code'] = 'A12345'
@@ -74,7 +74,7 @@ def test_process_interpro_multiple_all_domains():
 
 
 def test_process_interpro_go_terms():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = RangeFeature('INTERPRO', 'uniprot', 4, 7)
     p1.metadata['note'] = 'empty'
@@ -112,7 +112,7 @@ def test_process_interpro_go_terms():
 
 
 def test_process_spatial_no_touched_domains_not_buried_solvents():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SPATIAL', 'uniprot', 5, 7)
     user_sequence.add_feature(p1)
@@ -132,7 +132,7 @@ def test_process_spatial_no_touched_domains_not_buried_solvents():
 
 
 def test_process_spatial_touched_domains():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SPATIAL', 'uniprot', 5, 7)
     user_sequence.add_feature(p1)

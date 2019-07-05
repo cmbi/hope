@@ -12,7 +12,7 @@ def test_make_section_mutant_bigger():
     Tests that the amino acids section is correct when the mutant is bigger
     than the wild type (Alanine mutates into Arginine).
     """
-    job = Job('ABCDEFG', 1, 'R')
+    job = Job('fake-report-id', 'ABCDEFG', 1, 'R')
 
     factory = AminoAcidSectionFactory(job)
     section = factory.make_section()
@@ -43,7 +43,7 @@ def test_make_section_non_standard_mutant():
     Tests that the amino acids section is correct when a non-standard mutant is
     used.
     """
-    job = Job('ABCDEFG', 1, 'U')
+    job = Job('fake-report-id', 'ABCDEFG', 1, 'U')
 
     factory = AminoAcidSectionFactory(job)
     section = factory.make_section()

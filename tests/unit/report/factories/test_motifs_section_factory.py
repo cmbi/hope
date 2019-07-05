@@ -8,7 +8,7 @@ from hope.report.renderers import TestRenderer
 
 
 def test_make_section():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('SLIM', 'kmad', 5)
     p1.metadata['name'] = 'N-glycosylation'

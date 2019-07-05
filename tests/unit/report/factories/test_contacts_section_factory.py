@@ -14,7 +14,7 @@ def test_process_metal_contacts_multiple():
     Tests that the section contains the correct output when processing multiple
     metal contacts on the mutated residue.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('METAL', 'uniprot', 5)
     p1.metadata['note'] = 'Copper 3'
@@ -45,7 +45,7 @@ def test_process_metal_contacts_only_neighbour():
     Tests that the section contains the correct output when processing a
     single neighbour contact.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('METAL', 'uniprot', 4)
     user_sequence.add_feature(p1)
@@ -65,7 +65,7 @@ def test_disulfide_bridges_one():
     Tests that the section contains the correct output when processing a
     single disulfide bridge.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('DISULFID', 'uniprot', 5, 6)
     user_sequence.add_feature(p1)
@@ -87,7 +87,7 @@ def test_disulfide_bridges_neighbour_only():
     Tests that the section contains the correct output when processing a
     single disulfide bridge on a neighbour.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('DISULFID', 'uniprot', 4, 6)
     user_sequence.add_feature(p1)
@@ -107,7 +107,7 @@ def test_process_ligand_contacts_multiple():
     Test that the section contains the correct output when processing
     multiple ligands.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('LIGAND', 'whatif', 5, 6)
     p1.metadata['note'] = 'TLA'
@@ -137,7 +137,7 @@ def test_process_ligand_contacts_neighbour_only():
     Test that the section contains the correct output when processing
     multiple ligands.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('LIGAND', 'whatif', 4, 6)
     user_sequence.add_feature(p1)
@@ -156,7 +156,7 @@ def test_process_hydrogen_bonds_none():
     """
     Tests that the section is empty when there are no hydrogen bonds.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
 
     factory = ContactsSectionFactory(job)
     section = Section("Contacts")
@@ -170,7 +170,7 @@ def test_process_hydrogen_bonds_multiple():
     """
     Tests that the section is correct when there are multiple hydrogen bonds.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     c1 = ContactFeature('HYDROGEN_BOND', 'whatif', 5, 6)
     c1.metadata['score'] = 3.5
@@ -201,7 +201,7 @@ def test_process_dna_interactions_neighbour_only():
     Test that the section contains the correct output when processing
     dna interactions on the neighbouring residues.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('DNA_BIND', 'whatif', 4, 6)
     user_sequence.add_feature(p1)
@@ -221,7 +221,7 @@ def test_process_bindings_sites_neighbour_only():
     Test that the section contains the correct output when processing
     bindings sites on the neighbouring residues.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('BINDING', 'whatif', 4, 6)
     user_sequence.add_feature(p1)
@@ -241,7 +241,7 @@ def test_process_salt_bridges_multiple():
     Test that the section contains the correct output when processing
     multiple salt bridges.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('SALT_BRIDGE', 'whatif', 5, 6)
     user_sequence.add_feature(p1)
@@ -270,7 +270,7 @@ def test_process_nucleotide_interactions_mutant():
     nucleotide interactions on the mutated residue.
     """
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('NP_BIND', 'whatif', 5, 7)
     p1.metadata['note'] = '{}'
@@ -291,7 +291,7 @@ def test_process_nucleotide_interactions_neighbour_only():
     Test that the section contains the correct output when processing
     nucleotide interactions on the neighbouring residues.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = ContactFeature('NP_BIND', 'whatif', 4, 6)
     user_sequence.add_feature(p1)

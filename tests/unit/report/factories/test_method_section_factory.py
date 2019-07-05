@@ -14,7 +14,7 @@ def test_make_section_no_structure():
     """
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     job.set_blast_hit('swissprot', su_blast_hit)
 
     factory = MethodSectionFactory(job)
@@ -36,7 +36,7 @@ def test_make_section_model_failed():
     """
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     job.set_structure(None)
     job.set_model({
         "file_path": None,
@@ -67,7 +67,7 @@ def test_make_section_model():
     """
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     job.set_structure(None)
     job.set_model({
         "file_path": "/var/local/hope/hommod/1234-5678-9012.pdb",
@@ -101,7 +101,7 @@ def test_make_section_model_low_identity():
     """
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     job.set_structure(None)
     job.set_model({
         "file_path": "/var/local/hope/hommod/1234-5678-9012.pdb",
@@ -131,7 +131,7 @@ def test_make_section_structure():
     """
     su_blast_hit = BlastHit('swissprot', 'Q59080_9BACL')
 
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     job.set_structure({ 'ac_code': '1crn' })
     job.set_model(None)
     job.set_blast_hit('swissprot', su_blast_hit)

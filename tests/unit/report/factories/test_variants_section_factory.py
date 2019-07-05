@@ -14,7 +14,7 @@ def test_make_section_sequence_variant_matches_mutant():
     Tests that the variants section is correct when there is a sequence
     variants that matches the mutant.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     variant = RangeFeature('SEQUENCE_VARIANT', 'uniprot', 4, 6)
     variant.metadata['variation'] = 'P'
@@ -43,7 +43,7 @@ def test_make_section_sequence_variant_matches_mutant():
 
 
 def test_process_conflicts_no_variation_conflict():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     variant = RangeFeature('SEQUENCE_CONFLICT', 'uniprot', 4, 6)
     variant.metadata['variation'] = 'P'

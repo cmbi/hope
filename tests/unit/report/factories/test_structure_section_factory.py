@@ -7,7 +7,7 @@ from hope.report.renderers import TestRenderer
 
 
 def test_process_active_site():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     user_sequence.add_feature(RangeFeature('ACT_SITE', 'uniprot', 2, 4))
 
@@ -25,7 +25,7 @@ def test_process_active_site():
 
 
 def test_process_transmembrane_domains():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     f1 = RangeFeature('TRANSMEM', 'uniprot', 2, 7)
     user_sequence.add_feature(f1)
@@ -41,7 +41,7 @@ def test_process_transmembrane_domains():
 
 
 def test_process_repeats():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     f1 = RangeFeature('REPEAT', 'uniprot', 2, 7)
     f1.metadata['note'] = 'Test Name'
@@ -59,7 +59,8 @@ def test_process_repeats():
 
 
 def test_helix_proline_mutation():
-    job = Job('GLFTAINLGLKKEPNVARVGSVAIKLCNLLKIAPPAV' +
+    job = Job('fake-report-id', 
+              'GLFTAINLGLKKEPNVARVGSVAIKLCNLLKIAPPAV' +
               'CQSIVHLFEDDMVEVWRRSVLSPSEACGLLLGSTCGH' +
               'WDIFSSWNIS', 44, 'P')
     user_sequence = job.get_sequence('user')

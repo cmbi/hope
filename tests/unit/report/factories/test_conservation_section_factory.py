@@ -9,7 +9,7 @@ from tests.unit.report.factories.helpers import ini
 
 
 def test_make_section_conserved():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 100
@@ -30,7 +30,7 @@ def test_make_section_conserved():
 
 
 def test_make_section_very_conserved_mutant_occurs():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 76
@@ -55,7 +55,7 @@ def test_make_section_very_conserved_mutant_occurs():
 
 
 def test_make_section_very_conserved_similar_mutant():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 76
@@ -84,7 +84,7 @@ def test_make_section_very_conserved_similar_mutant():
 
 
 def test_make_section_not_conserved():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 49
@@ -109,7 +109,7 @@ def test_make_section_not_conserved():
 
 
 def test_make_section_not_conserved_similar_mutant():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 49
@@ -138,7 +138,7 @@ def test_make_section_not_conserved_similar_mutant():
 
 
 def test_make_section_not_conserved_mutant_never():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 49
@@ -163,7 +163,7 @@ def test_make_section_not_conserved_mutant_never():
 
 
 def test_make_section_not_conserved_other_mutant_common():
-    job = Job('ABCDEFG', 5, 'R')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'R')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 49
@@ -189,7 +189,7 @@ def test_make_section_not_conserved_other_mutant_common():
 
 
 def test_make_section_near_conserved_position():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 4)
     p1.metadata['score'] = 91
@@ -209,7 +209,7 @@ def test_make_section_near_conserved_position():
 
 
 def test_make_section_medium_conserved_mutant_occurs():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 55
@@ -234,7 +234,7 @@ def test_make_section_medium_conserved_mutant_occurs():
 
 
 def test_make_section_medium_conserved_similar_mutant():
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PROFILE_HSSP', 'hssp', 5)
     p1.metadata['score'] = 55

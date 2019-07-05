@@ -8,7 +8,7 @@ from hope.report.renderers import TestRenderer
 
 
 def test_make_section_annotated_ptms():
-    job = Job('ABCDEFG', 5, 'S')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'S')
     user_sequence = job.get_sequence('user')
     p1 = PointFeature('PTM', 'kmad', 5)
     p1.metadata['name'] = 'N-glycosylation'

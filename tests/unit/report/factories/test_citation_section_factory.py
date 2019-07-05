@@ -11,7 +11,7 @@ def test_make_section():
     """
     Tests that the images section is correct when there are images to display.
     """
-    job = Job('ABCDEFG', 5, 'P')
+    job = Job('fake-report-id', 'ABCDEFG', 5, 'P')
 
     factory = CitationSectionFactory(job)
     section = factory.make_section()
