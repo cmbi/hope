@@ -1,6 +1,7 @@
 import logging
 import sys
 import traceback
+import os
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
                    request, send_from_directory, url_for)
@@ -152,8 +153,12 @@ def get_sequence():
 
 @bp.route('/yasara/<path:filename>/')
 def yasara_file(filename):
-    return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
-                               filename)
+    if os.path.isfile(os.path.join(current_app.config['YASARA_OUTPUT_DIR'],
+                                   filename)):         
+        return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
+                                   filename)
+    else:
+        abort(404)
 
 
 @bp.route('/notify/<report_id>/', methods=['POST'])
