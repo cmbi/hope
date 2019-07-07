@@ -108,7 +108,8 @@ class HsspFeatureProvider(object):
                     chain_id1 = m.group(1)
                     chain_ids = m.group(2).split(',')
                     current_chains.add(chain_id1)
-                    current_chains |= chain_ids
+                    for chain_id in chain_ids:
+                        current_chains.add(chain_id)
 
                 if line.strip() == '//':
                     if chain in current_chains:
