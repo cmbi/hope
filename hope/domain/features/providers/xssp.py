@@ -90,9 +90,9 @@ class HsspFeatureProvider(object):
 
     @staticmethod
     def _get_lines_for_chain(hssp_data, chain):
-        current_chains = set([])
-        lines = []
         if chain is not None:
+            current_chains = set([])
+            lines = []
             for line in hssp_data.splitlines():
                 lines.append(line)
 
@@ -111,12 +111,19 @@ class HsspFeatureProvider(object):
                     for chain_id in chain_ids:
                         current_chains.add(chain_id)
 
+                m = HsspFeatureProvider.RE_CHAINS.match(line)
+                if m:
+                    chain_id = m.group(1)
+                    current_chains.add(chain_id)
+
                 if line.strip() == '//':
                     if chain in current_chains:
                         return lines
 
                     current_chains = set([])
                     lines = []
+
+            raise ValueError("Chain not found: {}".format(chain))
         else:  # no chain
             return hssp_data.splitlines()
 
