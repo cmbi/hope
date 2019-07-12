@@ -1,30 +1,43 @@
 import os
+from tempfile import mkdtemp
+from shutil import rmtree
 
 from nose.tools import eq_, ok_, with_setup
 
 from hope.settings import (WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR,
-                           EMBOSSNEEDLE_URL)
+                           EMBOSSNEEDLE_URL, HOMMOD_URL)
 from hope.domain import aligner
-from hope.domain import imager
+from hope.domain import imager, modeler
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.yasara import yasara_script
 from hope.services.whatif import whatif
+from hope.services.hommod import modeling_service
 from hope.services.ebi import emboss_needle
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.domain.pdb import parse_atom_records
+from hope.controllers.structure import reports_problem_structure
+from hope.services.types import ServiceError
 
 
 def setup():
     emboss_needle.url = EMBOSSNEEDLE_URL
     whatif.url = WHATIF_URL
     yasara_script.url = YASARA_URL
-    yasara_script.output_dir = YASARA_OUTPUT_DIR
+    yasara_script.output_dir = mkdtemp()
+    modeling_service.url = HOMMOD_URL
+    modeling_service.output_dir = mkdtemp()
 
     cm.disable()
 
 
 def teardown():
     cm.enable()
+
+    if os.path.isdir(modeling_service.output_dir):
+        rmtree(modeling_service.output_dir)
+
+    if os.path.isdir(yasara_script.output_dir):
+        rmtree(yasara_script.output_dir)
 
 
 @with_setup(setup, teardown)
@@ -104,3 +117,18 @@ def test_get_yasara_pos_off_by_one():
     eq_(chain, 'A')
     eq_(res_num, 20)
     eq_(insertion_code, '')
+
+
+def test_create_images_mmcif():
+    with open("tests/integration/data/mmcif/7e7e9c2e-7afe-4d97-8a0d-2df1b5ab93ba.cif", 'r') as f:
+        model_content = f.read()
+
+    try:
+        image_files = imager.create_stills(model_content, 'A', 1, 'Leu')
+
+        eq_(len(image_files), 5)
+        for image_file in image_files:
+            ok_(os.path.exists(image_file))
+
+    except ServiceError as e:
+        ok_(reports_problem_structure(e))
