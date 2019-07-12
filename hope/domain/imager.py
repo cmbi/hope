@@ -2,7 +2,7 @@ import logging
 import os
 import tempfile
 
-from hope.domain.pdb import parse_atom_records
+from hope.domain import pdb, mmcif
 from hope.services.yasara import yasara_script
 from hope.services.types import ServiceError
 
@@ -65,7 +65,11 @@ def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
         os.remove(tmp_file.name)
 
 def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
-    atom_records = parse_atom_records(pdb_content)
+    if 'SEQRES ' in pdb_content:
+        atom_records = pdb.parse_atom_records(pdb_content)
+    else:
+        atom_records = mmcif.parse_atom_records(pdb_content)
+
     rid = None
     chain_id = None
     for atom_record in atom_records:
@@ -77,7 +81,6 @@ def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
 
             i += 1
             rid = atom_record['res_id']
-            _log.debug("atom_record {} at {}".format(atom_record, i))
 
             if atom_record['chain'] == pdb_chain and i == pdb_position:
                 ch = atom_record['chain']

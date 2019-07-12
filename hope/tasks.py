@@ -439,22 +439,21 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         except ServiceError as e:
             if 'Could not link file' in str(e):
                 cm.delete(whatif.call, "UploadPDB", model_content)
-                return None
+                return structure_model_data
             else:
                 raise
     assert ac_code is not None
 
     features = WhatifFeatureProvider.get_features(ac_code)
     _log.info("Found {} features in whatif".format(len(features)))
-    if len(features) == 0:
-        return None
 
-    source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
+    if len(features) > 0:
+        source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
-    # Add features to database for source sequence
-    Gateway.insert_features(features, structure_model_data.get_source(), report_id)
-    aligned_features = align_features(user_sequence, source_sequence, features)
-    Gateway.insert_features(aligned_features, 'user', report_id)
+        # Add features to database for source sequence
+        Gateway.insert_features(features, structure_model_data.get_source(), report_id)
+        aligned_features = align_features(user_sequence, source_sequence, features)
+        Gateway.insert_features(aligned_features, 'user', report_id)
 
     _log.debug("returning structure {}".format(structure_model_data))
     return structure_model_data
