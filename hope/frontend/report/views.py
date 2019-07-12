@@ -19,6 +19,7 @@ from hope.frontend.dashboard.forms import InputForm
 
 from hope.models.job import JobFactory
 from hope.report import Report, ReportGenerator
+from werkzeug.exceptions import NotFound
 
 
 _log = logging.getLogger(__name__)
@@ -189,6 +190,11 @@ def report_gone(error):
 @bp.errorhandler(InvalidReportIdError)
 def report_invalid_id(error):
     return render_template('report/invalid_id.html', msg=error), 400
+
+
+@bp.errorhandler(NotFound)
+def not_found(error):
+    return render_template('report/not_found.html', msg=error), 404
 
 
 @bp.errorhandler(Exception)
