@@ -439,7 +439,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         except ServiceError as e:
             if 'Could not link file' in str(e):
                 cm.delete(whatif.call, "UploadPDB", model_content)
-                return None
+                return structure_model_data
             else:
                 raise
     assert ac_code is not None
