@@ -1,6 +1,6 @@
 import logging
 
-from hope.domain.pdb import parse_atom_records
+from hope.domain import pdb, mmcif
 from hope.models import AminoAcid
 from hope.services.whatif import whatif
 
@@ -48,8 +48,12 @@ class PdbSequenceProvider(object):
         If chain is given, only the residues for that chain are returned,
         otherwise, all residues are returned.
         """
-        _log.info("Getting sequence from PDB file")
-        atom_records = parse_atom_records(pdb_data)
+
+        if 'SEQRES ' in pdb_data:
+            atom_records = pdb.parse_atom_records(pdb_data)
+        else:
+            atom_records = mmcif.parse_atom_records(pdb_data)
+
         if len(atom_records) <= 0:
             raise ValueError("no atom records found")
 
@@ -73,8 +77,11 @@ class PdbSequenceProvider(object):
         Gets the sequences for all chains in the given PDB file data. Returns as a dict.
         """
 
-        _log.info("Getting sequences from PDB file")
-        atom_records = parse_atom_records(pdb_data)
+        if 'SEQRES ' in pdb_data:
+            atom_records = pdb.parse_atom_records(pdb_data)
+        else:
+            atom_records = mmcif.parse_atom_records(pdb_data)
+
         if len(atom_records) <= 0:
             raise ValueError("no atom records found")
 
