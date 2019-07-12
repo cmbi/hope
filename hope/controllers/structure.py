@@ -48,6 +48,9 @@ def reports_problem_structure(exception):
     elif 'not found in the force field' in msg:
         _log.debug("exception reports missing force field parameters")
         return True
+    elif 'could not be parsed successfully' in msg:
+        _log.debug("exception reports syntax error")
+        return True
 
     _log.debug("exception reports nothing")
     return False
