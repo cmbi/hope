@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="panel panel-default">
+  <div class="panel-heading"><h3>Bad Request</h3></div>
+  <div class="panel-body">
+    <p>
+      Your browser (or proxy) sent a request that HOPE could not understand.
+      Details can be found below.
+    </p>
+    <span class="description">{{ msg }}</span>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{% endblock %}

@@ -3,7 +3,7 @@ import sys
 import traceback
 
 from flask import (abort, Blueprint, current_app, redirect, render_template,
-                   request, send_from_directory, url_for)
+                   request, send_from_directory, url_for, make_response)
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
 
@@ -19,7 +19,7 @@ from hope.frontend.dashboard.forms import InputForm
 
 from hope.models.job import JobFactory
 from hope.report import Report, ReportGenerator
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import NotFound, BadRequest
 
 
 _log = logging.getLogger(__name__)
@@ -144,7 +144,7 @@ def get_sequence():
     elif uniprot_id:
         sequence = UniprotSequenceProvider.get_sequence(uniprot_id)
     else:
-        abort(400)
+        abort(make_response("Invalid PDB id given", 400))
 
     sequence = ''.join([r for r in sequence if r != 'X'])
 
@@ -165,7 +165,7 @@ def notify(report_id):
     _log.debug("email address submitted: {}".format(email_address))
 
     if email_address is None or '@' not in email_address:
-        abort(400)
+        abort(make_response("Invalid e-mail addres given", 400))
 
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
 
@@ -195,6 +195,11 @@ def report_invalid_id(error):
 @bp.errorhandler(NotFound)
 def not_found(error):
     return render_template('report/not_found.html', msg=error), 404
+
+
+@bp.errorhandler(BadRequest)
+def bad_request(error):
+    return render_template('report/bad_request.html', msg=error), 400
 
 
 @bp.errorhandler(Exception)
