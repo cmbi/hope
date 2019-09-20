@@ -45,6 +45,9 @@ def reports_problem_structure(exception):
     elif 'During modeling, yasara changed the chains' in msg:
         _log.debug("exception reports changing chain order")
         return True
+    elif 'yasara generated a model that doesn\'t match the input alignment' in msg:
+        _log.debug("exception reports changing sequence")
+        return True
     elif 'not found in the force field' in msg:
         _log.debug("exception reports missing force field parameters")
         return True
