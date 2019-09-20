@@ -5,7 +5,7 @@ import time
 import requests
 
 from hope.services.helpers.cache import cache_manager as cm
-from hope.services.types import ServiceError, TimeoutError
+from hope.services.types import RecoverableServiceError, ServiceError, TimeoutError
 
 from hope.settings import (XSSP_JOB_TIMEOUT, XSSP_HTTP_TIMEOUT,
                            XSSP_POLL_INTERVAL)
@@ -65,7 +65,8 @@ class XsspService(object):
         url = '/'.join([self.url, 'create', input_type, output_type+'/'])
         payload = {'data': data}
         r = requests.post(url, data=payload, timeout=http_timeout)
-        r.raise_for_status()
+
+        self._filter_error(r)
 
         return json.loads(r.text)['id']
 
@@ -75,7 +76,8 @@ class XsspService(object):
 
         url = '/'.join([self.url, 'result', input_type, output_type, id_])
         r = requests.get(url, stream=True, timeout=http_timeout)
-        r.raise_for_status()
+
+        self._filter_error(r)
 
         return json.loads(r.text)['result']
 
@@ -85,13 +87,23 @@ class XsspService(object):
 
         url = '/'.join([self.url, 'status', input_type, output_type, id_])
         r = requests.get(url, timeout=http_timeout)
-        r.raise_for_status()
+
+        self._filter_error(r)
 
         r_text = json.loads(r.text)
         status = r_text['status']
         error_msg = r_text['message'] if 'message' in r_text else None
 
         return (status, error_msg)
+
+    def _filter_error(self, r):
+        try:
+            r.raise_for_status()
+        except requests.exceptions.HTTPError as e:
+            if 'Gateway Time-out' in str(e):
+                raise RecoverableServiceError(str(e))
+            else:
+                raise
 
 
 xssp = XsspService()
