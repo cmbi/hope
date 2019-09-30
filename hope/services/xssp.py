@@ -100,7 +100,7 @@ class XsspService(object):
         try:
             r.raise_for_status()
         except requests.exceptions.HTTPError as e:
-            if 'Gateway Time-out' in str(e):
+            if 'Gateway' in str(e):
                 raise RecoverableServiceError(str(e))
             else:
                 raise
