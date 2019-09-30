@@ -170,7 +170,7 @@ def get_model(report_id):
         _log.info("Report not found: {}".format(report_id))
         raise ReportGoneError()
 
-    if 'model' not in report or 'file_path' not in report['model']:
+    if 'model' not in report or report['model'] is None or 'file_path' not in report['model']:
         raise NoModelError()
 
     with open(report['model']['file_path'], 'r') as f:
