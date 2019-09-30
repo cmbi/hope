@@ -32,6 +32,9 @@ class MethodSectionFactory(object):
 
                 p1.add(Text('method', 'template'))
                 p1.add(PdbLink(model['template']['ac_code']))
+
+                p1.add(Text('method', 'link_model'))
+                p1.add(ModelLink(self._job.report_id))
             else:
                 p1.add(Text('method', 'no_structure_or_model'))
 

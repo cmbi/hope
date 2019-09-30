@@ -33,6 +33,10 @@ class Job(object):
         self._model = None
 
     @property
+    def report_id(self):
+        return self._report_id
+
+    @property
     def wildtype(self):
         return self._wildtype
 

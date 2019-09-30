@@ -10,3 +10,4 @@ from hope.report.elements.string import String
 from hope.report.elements.text import Text
 from hope.report.elements.table import Table, TableCell
 from hope.report.elements.carousel import Carousel, CarouselSlide
+from hope.report.elements.model_link import ModelLink

@@ -35,6 +35,10 @@ class InvalidReportIdError(Exception):
     pass
 
 
+class NoModelError(Exception):
+    pass
+
+
 @bp.route("/input/", methods=['GET', 'POST'])
 def input():
     form = InputForm()
@@ -151,6 +155,33 @@ def get_sequence():
     return sequence
 
 
+@bp.route('/get_model/<report_id>/', methods=['GET'])
+def get_model(report_id):
+    """
+    Gets the model of the given report id, if any.
+    """
+
+    try:
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    except InvalidId:
+        raise InvalidReportIdError()
+
+    if report is None:
+        _log.info("Report not found: {}".format(report_id))
+        raise ReportGoneError()
+
+    if 'model' not in report or 'file_path' not in report['model']:
+        raise NoModelError()
+
+    with open(report['model']['file_path'], 'r') as f:
+        response = make_response(f.read())
+
+    response.headers['Content-type'] = "chemical/x-pdb"
+    response.headers['Content-Disposition'] = "attachment; filename=%s.pdb" % report_id
+
+    return response
+
+
 @bp.route('/yasara/<path:filename>/')
 def yasara_file(filename):
     return send_from_directory(current_app.config['YASARA_OUTPUT_DIR'],
@@ -181,6 +212,11 @@ def notify(report_id):
                    {'$set': {'notification_emails': notification_emails}})
 
     return ''
+
+@bp.errorhandler(NoModelError)
+def report_gone(error):
+    return render_template('report/no_model.html', msg=error), 410
+
 
 @bp.errorhandler(ReportGoneError)
 def report_gone(error):
