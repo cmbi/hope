@@ -1,7 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+{% from "privacy.html" import privacy as privacy with context %}
 
+<html lang="en">
   <head>
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-151277132-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'UA-151277132-1');
+    </script>
+
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,6 +45,13 @@
 
     <link rel="stylesheet" type="text/css"
           href="http://cdn.jsdelivr.net/jquery.slick/1.3.6/slick.css"/>
+
+    <script type="text/javascript">
+      function setDisclaimer()
+      {
+        document.cookie = "disclaimer=true; expires=Thu, 18 Dec 2999 12:00:00 UTC; path=/";
+      }
+    </script>
   </head>
 
   <body>
@@ -89,7 +107,15 @@
       {% endif %}
     {% endwith %}
 
+    <div id="disclaimer" class="jumbotron" style="position:absolute;z-index:1000;display:none">
+      <h1>Disclaimer</h1>
+      {{ privacy() }}
+      <p>
+        <button class="btn btn-primary btn-lg" onclick="setDisclaimer(); $('#disclaimer').hide();">Accept</button>
+      </p>
+    </div>
     <div id="main-container" class="container">
+
       {% block content %}
       {% endblock %}
     </div>
@@ -115,6 +141,11 @@
     <script>
       $(document).ready(function() {
         $.material.init();
+
+        if (document.cookie.split(';').indexOf("disclaimer=true") == -1)
+        {
+          $("#disclaimer").show();
+        }
       });
     </script>
 

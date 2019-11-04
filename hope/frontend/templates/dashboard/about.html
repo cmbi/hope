@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "privacy.html" import privacy as privacy with context %}
 
 {% block content %}
 
@@ -56,6 +57,8 @@
       so, please provide a link to the HOPE server. If you want to get a flying
       start by getting access to the HOPE decision tree, feel free to contact us.
     </p>
+
+    {{ privacy() }}
   </div>
 </div>
 

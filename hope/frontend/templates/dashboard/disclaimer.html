@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "privacy.html" import privacy as privacy with context %}
+
+{% block content %}
+<div class="jumbotron">
+  {{ privacy() }}
+  <p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard.index') }}"
+       role="button">
+      Continue
+    </a>
+  </p>
+</div>
+{% endblock %}
+
+{% block js %}
+{% endblock %}
