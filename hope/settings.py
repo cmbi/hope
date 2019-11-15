@@ -40,6 +40,7 @@ CELERYBEAT_SCHEDULE = {
 # E-mail
 NOTIFICATION_SENDER = "noreply@hope.cmbi.umcn.nl"
 ADMINISTRATOR_EMAIL = "Coos.Baakman@radboudumc.nl"
+BLOCKED_SUPPORT_ADDRESSES = ["syttsgfgs@gmail.com"]
 
 # Cache
 CACHE_REDIS_HOST = 'hope_redis_1'

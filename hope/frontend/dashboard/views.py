@@ -31,12 +31,15 @@ def support():
     if form.validate_on_submit():
         email = form.email.data
         body = form.body.data
-        mail.send("Support Request", email,
-                  [current_app.config["ADMINISTRATOR_EMAIL"],
-                   "Hanka.Venselaar@radboudumc.nl"],
-                   body)
+        if email in current_app.config["BLOCKED_SUPPORT_ADDRESSES"]:
+            raise ValueError("The address {} is on the blocked list".format(email))
+        else:
+            mail.send("Support Request", email,
+                      [current_app.config["ADMINISTRATOR_EMAIL"],
+                       "Hanka.Venselaar@radboudumc.nl"],
+                       body)
 
-        return render_template('dashboard/support_sent.html')
+            return render_template('dashboard/support_sent.html')
 
     return render_template('dashboard/support.html', form=form)
 
