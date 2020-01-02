@@ -683,11 +683,6 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
 
-    expected_stills = ['overview.png', 'grey.png', 'zoom.png',
-                       'zoom2.png', 'zoom3.png']
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'stills': expected_stills}})
-
     user_sequence = report['sequence']
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
@@ -769,10 +764,6 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     # user position can be found in the pdb/model sequence. The pdb file is
     # then parsed to find the record corresponding to that number.
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-
-    expected_movies = ['turning.gif', 'morphing.gif']
-    storage.update('reports', {'_id': report_id},
-                              {'$set': {'movies': expected_movies}})
 
     user_sequence = report['sequence']
     if user_position < 1 or user_position > len(user_sequence):
