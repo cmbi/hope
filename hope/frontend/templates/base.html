@@ -142,7 +142,20 @@
       $(document).ready(function() {
         $.material.init();
 
-        if (document.cookie.split(';').indexOf("disclaimer=true") == -1)
+        var cookieHasDisclaimer = false;
+        var settings = document.cookie.split(';');
+        for (var i = 0; i < settings.length; i++)
+        {
+          if (settings[i].indexOf('=') == -1)
+            continue;
+
+          var key = settings[i].split('=')[0].trim();
+          var value = settings[i].split('=')[1].trim();
+          if (key == "disclaimer")
+            cookieHasDisclaimer = true;
+        }
+
+        if (!cookieHasDisclaimer)
         {
           $("#disclaimer").show();
         }
