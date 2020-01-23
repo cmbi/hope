@@ -12,6 +12,48 @@
   </div>
 </div>
 
+<div class="panel panel-default">
+  <div class="panel-body">
+    <h3>Example Usage in Python 3.6</h3>
+    {% set id = '5e299250fcfeefd2de3e74f4' %}
+
+    <p>
+      To submit a job to HOPE and recieve a job id:
+    </p>
+    <div class="code">
+&gt;&gt;&gt; import requests
+&gt;&gt;&gt; r = requests.post("{{ request.url_root }}{{ url_for('api.create') }}",
+  data={"uniprot_ac": "P07550", "position": 10, "mutant": "G"})
+&gt;&gt;&gt; print(r.json()["id"])
+
+  "{{ id }}"
+    </div>
+
+    <p>
+      To retrieve the statuses of the job's subtasks:
+    </p>
+    <div class="code">
+&gt;&gt;&gt; r = requests.get("{{ request.url_root }}{{ url_for('api.status', report_id=id) }}")
+&gt;&gt;&gt; statuses = r.json()["statuses"]
+&gt;&gt;&gt; for status in statuses:
+...   print(status)
+
+  {"name": "blast_pdb", "status": "SUCCESS"}
+  {"name": "blast_swissprot_uniprot", "status": "SUCCESS"}
+  {"name": "get_reprof_features", "status": "SUCCESS"}
+  {"name": "get_esp_features", "status": "RETRY"}
+  {"name": "get_interpro_features", "status": "SUCCESS"}
+  {"name": "get_pisa_features", "status": "SUCCESS"}
+  {"name": "get_kmad_features", "status": "SUCCESS"}
+  {"name": "get_structure_features", "status": "SUCCESS"}
+  {"name": "get_uniprot_features", "status": "SUCCESS"}
+  {"name": "get_hssp_features", "status": "SUCCESS"}
+  {"name": "create_stills", "status": "SUCCESS"}
+  {"name": "create_movies", "status": "SUCCESS"}
+    </div>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block js %}
