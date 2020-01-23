@@ -9,7 +9,7 @@ from hope.services.esp import esp
 from hope.services.helpers.cache import cache_manager as cm
 from hope.domain.features.providers.esp import _EspWorkerThread
 
-from hope.settings import ESP_OUTPUT_DIR, ESP_URL, MRS_SEARCH_URL
+from hope.settings import ESP_OUTPUT_DIR, ESP_URL, MRS_SEARCH_WSDL_URL, MRS_SEARCH_ENDPOINT_URL
 
 TMP_OUTPUT_DIR = tempfile.mkdtemp()
 
@@ -21,7 +21,8 @@ def setup():
 
     esp.output_dir = TMP_OUTPUT_DIR
     esp.url = ESP_URL
-    mrs_search.url = MRS_SEARCH_URL
+    mrs_search.wsdl_url = MRS_SEARCH_WSDL_URL
+    mrs_search.endpoint_url = MRS_SEARCH_ENDPOINT_URL
 
 
 def teardown():
