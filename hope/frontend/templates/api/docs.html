@@ -33,7 +33,7 @@
       To retrieve the statuses of the job's subtasks:
     </p>
     <div class="code">
-&gt;&gt;&gt; r = requests.get("{{ request.url_root }}{{ url_for('api.status', report_id=id) }}")
+&gt;&gt;&gt; r = requests.get("{{ request.host_url }}{{ url_for('api.status', report_id=id) }}")
 &gt;&gt;&gt; statuses = r.json()["statuses"]
 &gt;&gt;&gt; for status in statuses:
 ...   print(status)
