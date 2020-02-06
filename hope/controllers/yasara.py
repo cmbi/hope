@@ -12,5 +12,8 @@ def is_random_yasara_error(message):
 
     elif 'openbabel failed' in message:
         return True
+    
+    elif 'povray' in message:
+        return True
 
     return False
