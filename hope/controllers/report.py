@@ -187,8 +187,8 @@ def recreate_report(report):
                       {"name": "get_hssp_features", "id": None},
                       {"name": "create_stills", "id": None},
                       {"name": "create_movies", "id": None}],
-            'stills': ['overview.png', 'grey.png', 'zoom.png', 'zoom2.png', 'zoom3.png'],
-            'movies': ['turning.gif', 'morphing.gif'],
+            'stills': [],
+            'movies': [],
             'model': None}})
 
     # Remove existing sequences (excluding the user sequence) and features for
