@@ -11,6 +11,7 @@ from celery.signals import (setup_logging, task_failure, task_prerun,
 from hope.domain.method import (is_swissprot_good_enough,
                                 select_best_pdb, select_best_swissprot,
                                 select_best_uniprot,
+                                filter_by_id,
                                 select_best_swissprot_uniprot,
                                 calc_required_modeling_percentage,
                                 mrs_uniprot_id_to_ac)
@@ -216,7 +217,7 @@ def blast_pdb(report_id, user_sequence, user_position):
 
     # Was a structure already submitted with the sequence?
     structure = get_user_submitted_structure(report_id)
-    if structure is not None:
+    if structure is not None and structure['chain'] is not None:
         _log.debug("using user-submitted structure {} instead of blasting".format(structure['ac_code']))
 
         Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id, chain=structure['chain'])
@@ -231,9 +232,14 @@ def blast_pdb(report_id, user_sequence, user_position):
     if 'hits' not in results:
         return None
 
-    _log.info("Found {} hits in dssp".format(len(results['hits'])))
+    hits = results['hits']
 
-    best_pdb = select_best_pdb(results['hits'], user_position)
+    if structure is not None and structure['ac_code'] is not None:
+        hits = filter_by_id(hits, structure['ac_code'])
+
+    _log.info("Found {} hits in dssp".format(len(hits)))
+
+    best_pdb = select_best_pdb(hits, user_position)
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
     if best_pdb is None:
         storage.update('reports', { '_id': report_id }, {
@@ -301,8 +307,10 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     if 'hits' not in results:
         return None
 
-    _log.info("Found {} hits in swissprot".format(len(results)))
-    best_sprot = select_best_swissprot(results['hits'], user_position)
+    hits = results['hits']
+
+    _log.info("Found {} hits in swissprot".format(len(hits)))
+    best_sprot = select_best_swissprot(hits, user_position)
     _log.info("Best sprot is '{}'".format(best_sprot['id']
                                           if best_sprot else None))
 
@@ -314,8 +322,14 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(user_sequence, "uniprot")
-        _log.info("Found {} hits in uniprot".format(len(results)))
-        best_uniprot = select_best_uniprot(results['hits'], user_position)
+
+        if 'hits' not in results:
+            return None
+
+        hits = results['hits']
+
+        _log.info("Found {} hits in uniprot".format(len(hits)))
+        best_uniprot = select_best_uniprot(hits, user_position)
         _log.info("Best uniprot is '{}'".format(best_uniprot['id']
                                                 if best_uniprot else None))
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)

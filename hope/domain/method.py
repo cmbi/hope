@@ -21,6 +21,10 @@ __all__ = ['is_swissprot_good_enough',
 _log = logging.getLogger(__name__)
 
 
+def filter_by_id(hits, id_):
+    return list(filter(lambda hit: hit['id'].lower() == id_.lower(), hits))
+
+
 def select_best_pdb(blast_hits, query_position):
     _log.info("Selecting the best PDB for position {}".format(query_position))
 
