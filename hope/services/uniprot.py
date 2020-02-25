@@ -65,7 +65,7 @@ class UniprotService(object):
         if r.status_code in [500, 502, 503]:
             raise RecoverableServiceError("{} for {}".format(r.reason, url))
 
-        return "This entry is obsolete" in r.text
+        return "This entry is obsolete" in r.text or r.status_code in [404]
 
 
 class HumsavarService(object):

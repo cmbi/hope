@@ -455,6 +455,14 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         aligned_features = align_features(user_sequence, source_sequence, features)
         Gateway.insert_features(aligned_features, 'user', report_id)
 
+    if structure_model_data is not None:
+        expected_stills = ['overview.png', 'grey.png', 'zoom.png',
+                           'zoom2.png', 'zoom3.png']
+        expected_movies = ['turning.gif', 'morphing.gif']
+        storage.update('reports', {'_id': report_id},
+                                  {'$set': {'stills': expected_stills,
+                                            'movies': expected_movies}})
+
     _log.debug("returning structure {}".format(structure_model_data))
     return structure_model_data
 
