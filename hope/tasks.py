@@ -318,7 +318,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # service call.
     if is_swissprot_good_enough(best_sprot):
         best = best_sprot
-        best['id'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
+        best['ac'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(user_sequence, "uniprot")
@@ -335,9 +335,9 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
         if best is not None:
             if best_sprot is not None and best['id'] == best_sprot['id']:
-                best['id'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
+                best['ac'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
             elif best_uniprot is not None and best['id'] == best_uniprot['id']:
-                best['id'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
+                best['ac'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     if best is None:
@@ -526,7 +526,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['ac'])
 
     features = ReprofFeatureProvider.get_features(source_sequence)
     _log.info("Found {} features in reprof".format(len(features)))
@@ -599,8 +599,8 @@ def get_esp_features(uniprot_blast_hit, report_id):
         return
 
     source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
-    features = EspFeatureProvider.get_features(uniprot_blast_hit['id'])
+        uniprot_blast_hit['ac'])
+    features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
 
     _log.info("Found {} features in esp".format(len(features)))
     if len(features) == 0:

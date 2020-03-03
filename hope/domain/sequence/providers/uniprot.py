@@ -2,7 +2,8 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.services.uniprot import uniprot
+from hope.services.mrs import mrs_search
+from hope.services.types import ServiceError
 
 
 _log = logging.getLogger(__name__)
@@ -17,14 +18,21 @@ class UniprotSequenceProvider(object):
         A uniprot id can be either the entry name (e.g. CBL_HUMAN) or the
         accession code (e.g. P22681).
         """
-        uniprot_xml = uniprot.get_dataset_entry('uniprot', uniprot_id)
+        text = mrs_search.call('GetEntry', 'uniprot', uniprot_id)
+        lines = text.split('\n')
 
-        ns_map = {'u': 'http://uniprot.org/uniprot'}
-        root = ET.fromstring(uniprot_xml)
-        sequence_elem = root.find('u:entry/u:sequence', namespaces=ns_map)
+        i = 0
+        while not lines[i].startswith('SQ '):
+            if i >= len(lines):
+                raise ServiceError("No 'SQ' found in entry {}".format(uniprot_id))
+            i += 1
 
-        # The sequence can span multiple lines in the xml which results in
-        # whitespace characters in the output.
-        sequence = re.sub(r'\s+', '', sequence_elem.text)
+        f = i + 1
+        while not lines[f].startswith('//'):
+            if f >= len(lines):
+                raise ServiceError("No '//' found in sequence of entry {}".format(uniprot_id))
+            f += 1
+
+        sequence = re.sub(r'\s+', '', ''.join(lines[i + 1: f]))
 
         return sequence
