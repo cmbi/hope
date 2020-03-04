@@ -526,7 +526,7 @@ def get_reprof_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['ac'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
 
     features = ReprofFeatureProvider.get_features(source_sequence)
     _log.info("Found {} features in reprof".format(len(features)))
@@ -599,7 +599,7 @@ def get_esp_features(uniprot_blast_hit, report_id):
         return
 
     source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['ac'])
+        uniprot_blast_hit['id'])
     features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
 
     _log.info("Found {} features in esp".format(len(features)))
