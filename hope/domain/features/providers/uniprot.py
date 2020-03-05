@@ -105,8 +105,8 @@ class UniprotFeatureProvider(object):
                     if entry['type_of_variant'].upper() == 'DISEASE':
                         desc = entry['disease_name']
 
-                    feature = make_point_feature(
-                        'EXPASY_VARIANT', 'uniprot', pos)
+                    feature = make_range_feature(
+                        'EXPASY_VARIANT', 'uniprot', pos, pos)
                     feature['note'] = note
                     feature['variation'] = variation
                     feature['references'] = refs
