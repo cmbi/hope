@@ -14,7 +14,7 @@ from hope.domain.method import (is_swissprot_good_enough,
                                 filter_by_id,
                                 select_best_swissprot_uniprot,
                                 calc_required_modeling_percentage,
-                                mrs_uniprot_id_to_ac)
+                                get_uniprot_ac)
 from hope.domain import imager, modeler
 from hope.domain.aligner import align_features, get_aligned_position
 from hope.domain.features.providers.esp import EspFeatureProvider
@@ -299,7 +299,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         _log.debug("using user-submitted uniprot entry {} instead of blasting".format(uniprot_ac))
 
         Gateway.insert_sequence(uniprot_ac, 'uniprot', report_id)
-        return {'id': uniprot_ac}
+        return {'id': uniprot_ac, 'ac': get_uniprot_ac('uniprot', uniprot_ac)}
 
     _log.info("Blasting swissprot")
     results = mrs_blast.blast(user_sequence, "sprot")
@@ -318,7 +318,7 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
     # service call.
     if is_swissprot_good_enough(best_sprot):
         best = best_sprot
-        best['ac'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
+        best['ac'] = get_uniprot_ac('sprot', best_sprot['id'])
     else:
         _log.info("Blasting uniprot")
         results = mrs_blast.blast(user_sequence, "uniprot")
@@ -335,9 +335,9 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
         best = select_best_swissprot_uniprot(best_sprot, best_uniprot)
         if best is not None:
             if best_sprot is not None and best['id'] == best_sprot['id']:
-                best['ac'] = mrs_uniprot_id_to_ac('sprot', best_sprot['id'])
+                best['ac'] = get_uniprot_ac('sprot', best_sprot['id'])
             elif best_uniprot is not None and best['id'] == best_uniprot['id']:
-                best['ac'] = mrs_uniprot_id_to_ac('uniprot', best_uniprot['id'])
+                best['ac'] = get_uniprot_ac('uniprot', best_uniprot['id'])
 
     _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     if best is None:
