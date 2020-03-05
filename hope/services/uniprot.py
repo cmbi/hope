@@ -28,17 +28,21 @@ class UniprotService(object):
     def get_dataset_entry(self, data_set, unique_id):
         q = {   'operation': 'UNION', 'index': '', 'value': '',
                 'leafs': [
-                    {'operation': 'EQ', 'index': 'ac', 'value': unique_id},
-                    {'operation': 'EQ', 'index': 'id', 'value': unique_id}
+                    {'operation': 'EQ', 'index': 'ID', 'value': unique_id},
+                    {'operation': 'EQ', 'index': 'AC', 'value': unique_id}
                 ]
             }
 
         results = mrs_search.call('FindBoolean', data_set, q, 0, 1)
 
-        if len(results) <= 0 or len(results[0]['hits']) <= 0:
-            raise ServiceError("No search results for {} {}".format(data_set, unique_id))
+        id_ = None
+        for result in results:
+            for hit in result['hits']:
+                id_ = hit['id']
+                break
 
-        id_ = results[0]['hits'][0]['id']
+        if id_ is None:
+            raise ServiceError("No search results for {} {}".format(data_set, unique_id))
 
         return mrs_search.call('GetEntry', data_set, id_)
 
