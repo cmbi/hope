@@ -4,8 +4,7 @@ import xml.etree.ElementTree as ET
 
 from hope.domain.factory import make_contact_feature, make_range_feature, make_point_feature
 from hope.models import AminoAcid
-from hope.services.uniprot import humsavar
-from hope.services.mrs import mrs_search
+from hope.services.uniprot import humsavar, uniprot
 
 
 _log = logging.getLogger(__name__)
@@ -20,7 +19,7 @@ class UniprotFeatureProvider(object):
         _log.info("Getting features for '{}' from uniprot".format(ac_code))
         assert ac_code is not None
 
-        text = mrs_search.call("GetEntry", "uniprot", ac_code)
+        text = uniprot.get_dataset_entry("uniprot", ac_code)
         lines = text.split('\n')
 
         features = []

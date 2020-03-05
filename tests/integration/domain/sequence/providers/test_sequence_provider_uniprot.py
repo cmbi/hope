@@ -1,4 +1,4 @@
-from nose.tools import with_setup, ok_
+from nose.tools import with_setup, ok_, eq_
 
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.services.mrs import mrs_search
@@ -19,4 +19,11 @@ def teardown():
 def test_opsin():
     sequence = UniprotSequenceProvider.get_sequence('opsd_human')
     ok_(len(sequence) > 100)
+
+
+@with_setup(setup, teardown)
+def test_ac():
+    sequence1 = UniprotSequenceProvider.get_sequence('P01542')
+    sequence2 = UniprotSequenceProvider.get_sequence('CRAM_CRAAB')
+    eq_(sequence1, sequence2)
 

@@ -6,6 +6,7 @@ from ftplib import FTP
 
 from hope.services.helpers.retry import request_retrier
 from hope.services.types import ServiceError, RecoverableServiceError
+from hope.services.mrs import mrs_search
 
 
 _log = logging.getLogger(__name__)
@@ -13,17 +14,8 @@ _log = logging.getLogger(__name__)
 
 class UniprotService(object):
 
-    def __init__(self, url=None, retry=1):
-        self._url = url
+    def __init__(self, retry=1):
         self._retry = retry
-
-    @property
-    def url(self):
-        return self._url
-
-    @url.setter
-    def url(self, url):
-        self._url = url
 
     @property
     def retry(self):
@@ -34,38 +26,21 @@ class UniprotService(object):
         self._retry = retry
 
     def get_dataset_entry(self, data_set, unique_id):
-        if self._url is None:
-            raise ServiceError("UniprotService hasn't been configured")
+        q = {   'operation': 'UNION', 'index': '', 'value': '',
+                'leafs': [
+                    {'operation': 'EQ', 'index': 'ac', 'value': unique_id},
+                    {'operation': 'EQ', 'index': 'id', 'value': unique_id}
+                ]
+            }
 
-        _log.info("Getting '{}' entry for '{}' from uniprot".format(data_set,
-                                                                    unique_id))
-        url = '/'.join([self._url, data_set, '{}.xml'.format(unique_id)])
+        results = mrs_search.call('FindBoolean', data_set, q, 0, 1)
 
-        r = request_retrier.get(url)
+        if len(results) <= 0 or len(results[0]['hits']) <= 0:
+            raise ServiceError("No search results for {} {}".format(data_set, unique_id))
 
-        if r.status_code in [500, 502, 503]:
-            raise RecoverableServiceError("{} for {}".format(r.reason, url))
-        else:
-            r.raise_for_status()
+        id_ = results[0]['hits'][0]['id']
 
-        if 'application/xml' not in r.headers['content-type']:
-            raise RecoverableServiceError("uniprot did not return xml content")
-
-        return r.text
-
-
-    def is_obsolete(self, unique_id):
-        if self._url is None:
-            raise ServiceError("UniprotService hasn't been configured")
-
-        url = '/'.join([self._url, 'uniprot', '{}'.format(unique_id)])
-
-        r = request_retrier.get(url)
-
-        if r.status_code in [500, 502, 503]:
-            raise RecoverableServiceError("{} for {}".format(r.reason, url))
-
-        return "This entry is obsolete" in r.text or r.status_code in [404]
+        return mrs_search.call('GetEntry', data_set, id_)
 
 
 class HumsavarService(object):

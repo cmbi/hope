@@ -132,7 +132,6 @@ def create_app(settings=None):
     mrs_search.endpoint_url = app.config['MRS_SEARCH_ENDPOINT_URL']
     pisa.url = app.config['PISA_URL']
     reprof.url = app.config['REPROF_URL']
-    uniprot.url = app.config['UNIPROT_URL']
     whatif.url = app.config['WHATIF_URL']
     pdb_downloader.url = app.config['WHATIF_URL']
     xssp.url = app.config['XSSP_URL']

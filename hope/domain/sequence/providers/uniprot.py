@@ -2,7 +2,7 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 
-from hope.services.mrs import mrs_search
+from hope.services.uniprot import uniprot
 from hope.services.types import ServiceError
 
 
@@ -10,6 +10,7 @@ _log = logging.getLogger(__name__)
 
 
 class UniprotSequenceProvider(object):
+
     @staticmethod
     def get_sequence(uniprot_id):
         """
@@ -18,7 +19,7 @@ class UniprotSequenceProvider(object):
         A uniprot id can be either the entry name (e.g. CBL_HUMAN) or the
         accession code (e.g. P22681).
         """
-        text = mrs_search.call('GetEntry', 'uniprot', uniprot_id)
+        text = uniprot.get_dataset_entry('uniprot', uniprot_id)
         lines = text.split('\n')
 
         i = 0
