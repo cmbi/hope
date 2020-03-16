@@ -11,6 +11,8 @@ _log = logging.getLogger(__name__)
 
 
 VARP = re.compile(r"^([A-Z]) -> ([A-Z])")
+RANGEP = re.compile(r"^([0-9]+)\.\.([0-9]+)$")
+POINTP = re.compile(r"^([0-9]+)$")
 
 class UniprotFeatureProvider(object):
 
@@ -40,7 +42,9 @@ class UniprotFeatureProvider(object):
                             pi = content.find('=')
                             current_key = content[1: pi]
                             ft_attrib[current_key] = content[pi + 1:].strip()
-                        else:
+
+                        elif current_key is not None:
+
                             ft_attrib[current_key] += content.strip()
 
                         j += 1
@@ -55,20 +59,25 @@ class UniprotFeatureProvider(object):
 
     @staticmethod
     def _interpret_feature(type_str, pos_str, attributes):
-        _log.debug("Found {} feature".format(type_str))
+        _log.debug("Found {} feature at {}".format(type_str, pos_str))
 
         # Get Location
         #
         # The location is either a begin and end element, or a single
         # position element, with location as the parent.
-        if '..' in pos_str:
+        if RANGEP.match(pos_str):
+
             beg_str, end_str = pos_str.split('..')
             beg = int(beg_str)
             end = int(end_str)
             is_range_based = True
-        else:
+
+        elif POINTP.match(pos_str):
+
             pos = int(pos_str)
             is_range_based = False
+        else:
+            return None
 
         # Get optional values
         feature_id = attributes.get('id')
