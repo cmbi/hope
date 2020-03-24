@@ -8,10 +8,10 @@ RUN curl https://raw.githubusercontent.com/creationix/nvm/v0.32.0/install.sh | b
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app
 
-COPY bower.json /usr/src/app/
-COPY .bowerrc /usr/src/app/
-RUN . ~/.nvm/nvm.sh && nvm install v4.4.0 && \
-    npm install -g bower && bower install --allow-root
+COPY package.json /usr/src/app/
+RUN mkdir -p /usr/src/app/hope/frontend/static/
+RUN . ~/.nvm/nvm.sh && nvm install v6.17.1 && \
+    npm install && mv node_modules /usr/src/app/hope/frontend/static/libs
 
 COPY requirements.txt /usr/src/app/
 RUN pip install --no-cache-dir -r requirements.txt

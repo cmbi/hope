@@ -5,7 +5,7 @@
   <head>
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-152626679-1"></script>
-    <script>
+    <script type="text/javascript">
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
@@ -128,25 +128,31 @@
       {% endblock %}
     </div>
 
-    <script src="{{ url_for('static',
+    <script type="text/javascript"
+            src="{{ url_for('static',
                             filename='libs/jquery/dist/jquery.min.js') }}">
     </script>
-    <script src="{{ url_for('static',
+    <script type="text/javascript"
+            src="{{ url_for('static',
                             filename='libs/bootstrap/dist/js/bootstrap.min.js') }}">
     </script>
-    <script src="{{ url_for('static',
+    <script type="text/javascript"
+            src="{{ url_for('static',
                             filename='libs/bootstrap-tour/build/js/bootstrap-tour.js') }}">
     </script>
 
-    <script src="{{ url_for('static',
+    <script type="text/javascript"
+            src="{{ url_for('static',
                            filename='libs/bootstrap-material-design/dist/js/ripples.min.js') }}">
     </script>
-    <script src="{{ url_for('static',
+    <script type="text/javascript"
+            src="{{ url_for('static',
                            filename='libs/bootstrap-material-design/dist/js/material.min.js') }}">
     </script>
-    <script src="{{ url_for('static', filename='libs/slick.js/slick/slick.min.js') }}">
+    <script type="text/javascript"
+            src="{{ url_for('static', filename='libs/slick.js/slick/slick.min.js') }}">
     </script>
-    <script>
+    <script type="text/javascript">
       $(document).ready(function() {
         $.material.init();
 
