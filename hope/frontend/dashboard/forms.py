@@ -1,3 +1,5 @@
+import re
+
 from flask_wtf import FlaskForm
 from wtforms import validators
 from wtforms.fields import HiddenField, IntegerField, TextAreaField
@@ -15,4 +17,5 @@ class InputForm(FlaskForm):
 class SupportForm(FlaskForm):
     email = EmailField('Email',
                        [validators.DataRequired(), validators.Email()])
-    body = TextAreaField('Body')
+    body = TextAreaField('Body', [validators.DataRequired(),
+                                  validators.Regexp('^.*[A-Za-z].*$', flags=re.MULTILINE, message="Please fill in a text message here.")])
