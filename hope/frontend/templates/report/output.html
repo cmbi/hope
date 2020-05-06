@@ -30,29 +30,38 @@
       tags must be frequently updated, which is done in the following
       interval function.
      */
+    var hasAlertedImageError = false;
     var image_load_interval = setInterval(function(){
       var n_loading = 0;
       // Tags that need updating have been marked with a special class.
       $("div.hope-lazy-image").each(function(){
-
         /*
           The id given to this tag is actually the uri of the image it loads.
           Here, we test whether the image is already present or not.
          */
         var img = $(this).find(".generated");
+        var placeholder = $(this).find(".placeholder");
+
         var response = $.ajax({type: "GET", url: img.attr("src"),
-                               cache: false, async: false});
-        if (response.status == 404) {
-          // Image not found, assume still loading
-          n_loading ++;
-        }
-        else {
-          /*
-            Assume the image is ready
-            Fade the loading image, revealing the actual image
-           */
-          $(this).find(".placeholder").addClass("transparent");
-        }
+                               cache: false,
+	  success: function(data, text) {
+	    /*
+	      Assume the image is ready
+	      Fade the loading image, revealing the actual image
+	     */
+	    placeholder.remove();
+	  },
+	  error: function (request, status, error) {
+	    if (status == 404) {
+	      // Image not found, assume still loading
+	      n_loading ++;
+	    }
+	    else if (!hasAlertedImageError) {
+	      hasAlertedImageError = true;
+              alert("Error getting image status: " + request.responseText);
+	    }
+    	  }
+	});
       });
 
       // If no more images are being loaded, make the interval clear itself.
