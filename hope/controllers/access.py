@@ -7,6 +7,6 @@ def is_blocked_ip(ip_address):
     if not os.path.isfile(blocked_list_path):
         return False
 
-    with open("blocked_ips", "r") as f:
+    with open(blocked_list_path, "rt") as f:
         blocked_ips = f.read().split()
         return str(ip_address) in blocked_ips
