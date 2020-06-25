@@ -3,6 +3,11 @@ from hope.report.elements import *
 
 
 class ContactsSectionFactory(object):
+    _METALS_TRANSLATE = {
+            'Zinc 3': "Zinc",
+            'ZN': "Zinc"
+    }
+
     def __init__(self, job):
         self._job = job
 
@@ -20,6 +25,12 @@ class ContactsSectionFactory(object):
         section = self._process_lipid_contacts(section)
         section = self._process_multimer_contacts(section)
         return section
+
+    def _translate_metal_names(self, id_):
+        if id_ in ContactsSectionFactory._METALS_TRANSLATE:
+            return ContactsSectionFactory._METALS_TRANSLATE[id_]
+
+        return id_
 
     def _process_metal_contacts(self, section):
         pos = self._job.user_position
@@ -39,15 +50,16 @@ class ContactsSectionFactory(object):
                 p.add(Text('contacts', 'metal_neighbour'))
                 section.add(p)
         else:
+            metal_names_included = set([])
             for metal in metals:
                 p = Paragraph()
                 if metal.feature_type == 'CA_BIND':
                     note = 'Calcium'
                 elif metal.feature_type == 'CYSTEINE_METAL_CONTACT':
-                    note = metal.metadata['note']
+                    note = self._translate_metal_names(metal.metadata['note'])
                     p.add(Text('contacts', 'cysteine_metal', note))
                 elif metal.feature_type == 'METAL':
-                    note = metal.metadata['note']
+                    note = self._translate_metal_names(metal.metadata['note'])
                     if metal.source == 'whatif':
                         if metal.metadata['score'] > 0.24:
                             p.add(Text('contacts', 'metal_whatif'))
@@ -56,39 +68,42 @@ class ContactsSectionFactory(object):
                 else:
                     note = 'unspecified metal'
 
-                wld = self._job.wildtype
-                mut = self._job.mutant
+                if note not in metal_names_included:
+                    metal_names_included.add(note)
 
-                if wld.size != mut.size:
-                    if mut.size < wld.size:
-                        p.add(Text('amino_acid', 'smaller'))
-                    elif mut.size > wld.size:
-                        p.add(Text('amino_acid', 'bigger'))
-                    p.add(Text('contacts', 'metal_size_differs', note))
+                    wld = self._job.wildtype
+                    mut = self._job.mutant
 
-                if wld.charge != mut.charge:
-                    p.add(Text('contacts', 'charges_differ', note))
-                    p.add(Text('amino_acid', 'charge', wld.charge.name,
-                                     mut.charge.name))
-                    if wld.charge == Charge.NEGATIVE:
-                        if mut.charge == Charge.NEUTRAL:
-                            p.add(Text('contacts', 'lost_negative_charge',
-                                             note))
-                        else:
-                            p.add(Text('contacts', 'intro_positive_charge',
-                                             note))
-                    elif wld.charge == Charge.NEUTRAL:
-                        if mut.charge == Charge.NEGATIVE:
-                            p.add(Text('contacts', 'disturb_interaction',
-                                             note))
-                        else:
-                            p.add(Text('contacts', 'intro_positive_charge',
-                                             note))
-                    elif wld.charge == Charge.POSITIVE:
-                        p.add(Text('contacts', 'disturb_interaction', note))
+                    if wld.size != mut.size:
+                        if mut.size < wld.size:
+                            p.add(Text('amino_acid', 'smaller'))
+                        elif mut.size > wld.size:
+                            p.add(Text('amino_acid', 'bigger'))
+                        p.add(Text('contacts', 'metal_size_differs', note))
 
-                if wld == AminoAcid.CYSTEINE and 'iron' in note:
-                    p.add(Text('contacts', 'fes_disturbed'))
+                    if wld.charge != mut.charge:
+                        p.add(Text('contacts', 'charges_differ', note))
+                        p.add(Text('amino_acid', 'charge', wld.charge.name,
+                                         mut.charge.name))
+                        if wld.charge == Charge.NEGATIVE:
+                            if mut.charge == Charge.NEUTRAL:
+                                p.add(Text('contacts', 'lost_negative_charge',
+                                                 note))
+                            else:
+                                p.add(Text('contacts', 'intro_positive_charge',
+                                                 note))
+                        elif wld.charge == Charge.NEUTRAL:
+                            if mut.charge == Charge.NEGATIVE:
+                                p.add(Text('contacts', 'disturb_interaction',
+                                                 note))
+                            else:
+                                p.add(Text('contacts', 'intro_positive_charge',
+                                                 note))
+                        elif wld.charge == Charge.POSITIVE:
+                            p.add(Text('contacts', 'disturb_interaction', note))
+
+                    if wld == AminoAcid.CYSTEINE and 'iron' in note:
+                        p.add(Text('contacts', 'fes_disturbed'))
 
                 section.add(p)
 
