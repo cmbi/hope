@@ -8,7 +8,8 @@ from hope.services.types import ServiceError, TimeoutError, RecoverableServiceEr
 
 from hope.settings import (INTERPRO_JOB_TIMEOUT,
                            INTERPRO_HTTP_TIMEOUT,
-                           INTERPRO_POLL_INTERVAL)
+                           INTERPRO_POLL_INTERVAL,
+                           ADMINISTRATOR_EMAIL)
 
 _log = logging.getLogger(__name__)
 
@@ -68,7 +69,7 @@ class InterproService(object):
         _log.debug("Sequence: '{}'".format(sequence))
 
         url = '/'.join([self.url, 'run'])
-        payload = {'email': 'hope@cmbi.ru.nl',
+        payload = {'email': ADMINISTRATOR_EMAIL,
                    'goterms': True,
                    'pathways': False,
                    'sequence': sequence}

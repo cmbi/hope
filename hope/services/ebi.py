@@ -13,7 +13,7 @@ from hope.settings import (EMBOSS_NEEDLE_JOB_TIMEOUT,
                            EMBOSS_WATER_JOB_TIMEOUT,
                            EMBOSS_WATER_HTTP_TIMEOUT,
                            EMBOSS_WATER_POLL_INTERVAL,
-                           GO_HTTP_TIMEOUT)
+                           GO_HTTP_TIMEOUT, ADMINISTRATOR_EMAIL)
 
 __all__ = ['go', 'clustal_omega']
 
@@ -76,7 +76,7 @@ class EmbossNeedleService(object):
 
         url = '/'.join([self.url, 'run'])
         payload = {
-            'email': 'hope@cmbi.ru.nl',
+            'email': ADMINISTRATOR_EMAIL,
             'stype': 'protein',
             'asequence': sequence_a,
             'bsequence': sequence_b,
@@ -182,7 +182,7 @@ class EmbossWaterService(object):
 
         url = '/'.join([self.url, 'run'])
         payload = {
-            'email': 'hope@cmbi.umcn.nl',
+            'email': ADMINISTRATOR_EMAIL,
             'stype': 'protein',
             'asequence': sequence_a,
             'bsequence': sequence_b,
