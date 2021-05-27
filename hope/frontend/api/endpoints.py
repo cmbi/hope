@@ -65,6 +65,8 @@ def create():
         return jsonify({'error': 'Input sequence is too long. (max. 3000 AA)'}), 400
     elif len(form.sequence.data) < 25:
         return jsonify({'error': 'Input sequence is too short. (min. 25 AA)'}), 400
+    elif len(form.sequence.data) < form.position.data:
+        return jsonify({'error': 'Input sequence is shorter than the given mutation position'}), 400
     elif not P_PROTEIN_SEQUENCE.match(form.sequence.data):
         return jsonify({'error': 'Input sequence contains invalid characters'}), 400
 
