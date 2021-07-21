@@ -1,6 +1,6 @@
 import os
 
-from nose.tools import eq_
+from nose.tools import eq_, ok_
 
 from hope.domain.features.providers.xssp import HsspFeatureProvider
 
@@ -28,47 +28,61 @@ def test_parse():
         #=GF PR     1    47 B   0   0   0   0   0   0   0   0   2  97   2   0   0   0   0   0   0   0   0   0    61    0    0   0.167      5  0.93
         #=GF PR     2    48 B   0   1   0   0   0   0   0   0   0  36   2   0   0   0   6  11  42   0   1   1   168    0    0   1.364     45  0.28
         #=GF PR     3    49 B   1   8   1   1   4   0   0  24  44   5   1   5   2   0   1   0   1   0   1   0   168    0    0   1.750     58  0.21
+        //
         """
-    features = HsspFeatureProvider._parse(test_data)
+    features = HsspFeatureProvider._parse(test_data, chain=None)
     eq_(len(features), 25)
 
 
+def get_data_dir():
+    script_path = os.path.realpath(__file__)
+    dir_path = os.path.dirname(script_path)
+    while not dir_path.endswith("tests/unit"):
+        dir_path = os.path.dirname(dir_path)
+
+    return os.path.join(dir_path, "data")
+
+
 def test_parse_2rhw():
-    tests_dir = os.path.dirname(os.path.realpath(__file__))
-    test_data_path = os.path.join(tests_dir, 'data', '2rhw.hssp')
+    test_data_path = os.path.join(get_data_dir(), '2rhw.hssp')
     with open(test_data_path, 'r') as f:
         test_data = f.read()
-    features = HsspFeatureProvider._parse(test_data)
+    features = HsspFeatureProvider._parse(test_data, chain=None)
     eq_(len(features), 1336)
 
 
 def test_parse_p68091():
-    tests_dir = os.path.dirname(os.path.realpath(__file__))
-    test_data_path = os.path.join(tests_dir, 'data', 'p68091.hssp')
+    test_data_path = os.path.join(get_data_dir(), 'p68091.hssp')
     with open(test_data_path, 'r') as f:
         test_data = f.read()
-    features = HsspFeatureProvider._parse(test_data)
+    features = HsspFeatureProvider._parse(test_data, chain=None)
     eq_(len(features), 1084)
 
     features = [f for f in features if f['position'] == 281]
 
-    eq_(len(features), 5)
+    eq_(len(features), 4)
     eq_(features[0]['position'], 281)
     eq_(features[1]['position'], 281)
     eq_(features[2]['position'], 281)
     eq_(features[3]['position'], 281)
-    eq_(features[4]['position'], 281)
-    eq_(features[0]['score'], 1.0)
-    eq_(features[1]['score'], 1.0)
-    eq_(features[2]['score'], 96.0)
-    eq_(features[3]['score'], 2.0)
-    eq_(features[4]['score'], 1.0)
+    eq_(features[0]['score'], 71.0)
+    eq_(features[1]['score'], 2.0)
+    eq_(features[2]['score'], 1.0)
+    eq_(features[3]['score'], 24.0)
 
 
 def test_parse_p61764():
-    tests_dir = os.path.dirname(os.path.realpath(__file__))
-    test_data_path = os.path.join(tests_dir, 'data', 'p61764.hssp')
+    test_data_path = os.path.join(get_data_dir(), 'p61764.hssp')
     with open(test_data_path, 'r') as f:
         test_data = f.read()
-    features = HsspFeatureProvider._parse(test_data)
+    features = HsspFeatureProvider._parse(test_data, chain='A')
     eq_(len(features), 2392)
+
+
+def test_parse_1x8b():
+    test_data_path = os.path.join(get_data_dir(), '1x8b.hssp')
+    with open(test_data_path, 'r') as f:
+        test_data = f.read()
+    features = HsspFeatureProvider._parse(test_data, chain='A')
+    ok_(len(features) > 0)
+

@@ -18,7 +18,7 @@ class HsspFeatureProvider(object):
     RE_RI = re.compile(r'#=GF\s+RI\s+(\d+)\s+(\d+)\s+([A-Z])\s+' +
                        r'([A-Z])  ([\s.\-+><\w\d]{9})\s+(\d+)\s+' +
                        r'(\d+[A-Z]?)\s+(\d+)\s+(\d+)\s+(\d+)')
-    RE_PR = re.compile(r'#=GF PR\s+(\d+)\s+(?:(\d+) [A-Z]|\s+)\s+\s+((\d+\s+){20})([\d]+).*')
+    RE_PR = re.compile(r'#=GF PR\s+(\d+)\s+(\d+ [A-Z]|\s+)\s+\s+((\d+\s+){20})([\d]+).*')
 
     @staticmethod
     def get_features(input_type, output_type, input_data, chain=None):
@@ -115,6 +115,13 @@ class HsspFeatureProvider(object):
                 if m:
                     chain_id = m.group(1)
                     current_chains.add(chain_id)
+
+                m = HsspFeatureProvider.RE_PR.match(line)
+                if m:
+                    pdbno = m.group(2).strip()
+                    if len(pdbno) > 0:
+                        chain_id = m.group(2).split()[1]
+                        current_chains.add(chain_id)
 
                 if line.strip() == '//':
                     if chain in current_chains:
