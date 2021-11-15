@@ -125,7 +125,12 @@ class UniprotFeatureProvider(object):
                     feature['severity'] = entry['type_of_variant'].upper()
                     return feature
 
-        if is_range_based:
+        if type_str == "DISULFID" and is_range_based:
+
+            feature = make_contact_feature(type_str, 'uniprot', beg, end)
+
+        elif is_range_based:
+
             feature = make_range_feature(type_str, 'uniprot', beg, end)
         else:
             feature = make_point_feature(type_str, 'uniprot', pos)
