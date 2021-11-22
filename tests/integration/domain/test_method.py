@@ -234,6 +234,7 @@ YDKDYLSGELGDNLKMKIQVLLH""", "pdbfinder")
     ok_(best['hit_type'] != 'STRUCTURE')
 
 
+@with_setup(setup, teardown)
 def test_skip_5dn7():
     blast_result = mrs_blast.blast(
 """MAAAPSALLLLPPFPVLSTYRLQSRSRPSAPETDDSRVGGIMRGEKNYYFRGAAGDHGSCPTTTSPLASALL
@@ -267,3 +268,13 @@ TATAKLSKALFAQMGQNLLNQAASQPPHIKKSLEELLDMTILNEL""", "dssp")
     ok_(len(filtered_hits) > 0)
     best = select_best_pdb(filtered_hits, 368)
     ok_(best is not None)
+
+
+@with_setup(setup, teardown)
+def test_structure_for_lysc():
+    blast_result = mrs_blast.blast("MKALIVLGLVLLSVTVQGKVFERCELARTLKRLGMDGYRGISLANWMCLAKWESGYNTRATNYNAGDRSTDYGIFQINSRYWCNDGKTPGAVNACHLSCSALLQDNIADAVACAKRVVRDPQGIRAWVAWRNRCQNRDVRQYVQGCGV", "dssp")
+
+    best = select_best_pdb(blast_result['hits'], 54) 
+    ok_(best is not None)
+    ok_(best['hit_type'] != 'STRUCTURE')
+
