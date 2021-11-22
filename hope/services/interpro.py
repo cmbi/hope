@@ -49,7 +49,11 @@ class InterproService(object):
                     raise RecoverableServiceError("timeout connecting with interpro")
                 self._check_error(r.text)
 
-                raise ServiceError("Interpro job '{}' failed".format(job_id))
+                if InterproService._is_usable_output(r.text):
+                    # sometimes, interpro returns FAILURE, while it actually returns output
+                    return r.text
+
+                raise ServiceError("Interpro job '{}' failed: {}".format(job_id, r.text))
             elif status == 'NOT_FOUND':
                 job_id = self._run(sequence, http_timeout)
                 _log.info("Job id: {}".format(job_id))
@@ -122,6 +126,19 @@ class InterproService(object):
         if x.tag == 'error':
             desc = x.find('./description')
             raise ServiceError(desc.text)
+
+    @staticmethod
+    def _is_usable_output(response_text):
+        try:
+            x = ET.fromstring(response_text)
+
+        except ET.ParseError:
+            return False
+
+        _log.debug("x.tag is {}".format(x.tag))
+
+        return x.tag == "{http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5}protein-matches"
+
 
 
 interpro = InterproService()

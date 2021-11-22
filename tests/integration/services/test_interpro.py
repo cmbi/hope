@@ -19,3 +19,13 @@ def test_run():
     result = service.run("TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN")
 
     ok_("protein-matches" in result)
+
+
+@with_setup(setup, teardown)
+def test_run():
+    from hope.settings import INTERPRO_URL
+    service = InterproService(INTERPRO_URL)
+
+    result = service.run("MKALIVLGLVLLSVTVQGKVFERCELARTLKRLGMDGYRGISLANWMCLAKWESGYNTRATNYNAGDRSTDYGIFQINSRYWCNDGKTPGAVNACHLSCSALLQDNIADAVACAKRVVRDPQGIRAWVAWRNRCQNRDVRQYVQGCGV")
+
+    ok_("protein-matches" in result)
