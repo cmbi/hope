@@ -56,7 +56,7 @@
 	      // Image not found, assume still loading
 	      n_loading ++;
 	    }
-	    else if (!hasAlertedImageError) {
+	    else if (status != 200 && !hasAlertedImageError) {
 	      hasAlertedImageError = true;
               alert("Error getting image status: " + request.responseText);
 	    }
