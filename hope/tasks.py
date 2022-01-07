@@ -227,7 +227,7 @@ def blast_pdb(report_id, user_sequence, user_position):
         }
 
     _log.info("Blasting PDB")
-    results = mrs_blast.blast(user_sequence, "dssp")
+    results = mrs_blast.blast(user_sequence, "pdbfinder2")
 
     if 'hits' not in results:
         return None
