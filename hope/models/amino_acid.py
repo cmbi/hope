@@ -2,7 +2,7 @@ import logging
 from enum import Enum
 
 from bson.binary import Binary
-from pymongo.son_manipulator import SONManipulator
+from bson.codec_options import TypeCodec
 
 
 _log = logging.getLogger(__name__)
@@ -127,27 +127,34 @@ for aa in _AMINO_ACIDS:
     setattr(AminoAcid, aa.name.upper().replace(' ', '_'), aa)
 
 
-class AminoAcidTransform(SONManipulator):
+class AminoAcidTransform(TypeCodec):
     """
     Encoder and decoder for the AminoAcid type so it can be persisted to a
     mongodb document store.
     """
 
-    def transform_incoming(self, son, collection):
-        for (key, value) in list(son.items()):
-            if isinstance(value, AminoAcid):
-                son[key] = Binary(value.letter.encode(), 128)
-            elif isinstance(value, dict):
-                son[key] = self.transform_incoming(value, collection)
-        return son
+    python_type=AminoAcid
+    bson_type=Binary
 
-    def transform_outgoing(self, son, collection):
-        for (key, value) in list(son.items()):
-            if isinstance(value, Binary) and value.subtype == 128:
-                son[key] = AminoAcid.make_from_letter(value.decode())
+    def transform_python(self, doc):
+        for key, value in doc.items():
+            if isinstance(value, AminAcid):
+                doc[key] = Binary(value.letter.encode(), 128)
+
             elif isinstance(value, dict):
-                son[key] = self.transform_outgoing(value, collection)
-        return son
+                doc[key] = self.transform_python(value)
+
+        return doc
+
+    def transform_bson(self, value):
+        for key, value in doc.items():
+            if isinstance(value, Binary) and value.subtype == 128:
+                doc[key] = AminoAcid.make_from_letter(value.decode())
+
+            elif isinstance(value, dict):
+                doc[key] = self.transform_bson(value)
+
+        return doc
 
 
 assert len(_AMINO_ACIDS) == 23

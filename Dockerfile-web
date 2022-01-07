@@ -1,4 +1,4 @@
-FROM python:3.5
+FROM python:3.9
 
 # dependencies
 RUN apt-get install -y curl
@@ -10,8 +10,9 @@ WORKDIR /usr/src/app
 
 COPY bower.json /usr/src/app/
 COPY .bowerrc /usr/src/app/
-RUN . ~/.nvm/nvm.sh && nvm install v4.4.0 && \
+RUN . ~/.nvm/nvm.sh && nvm install v17.3.0 && \
     npm install -g bower && bower install --allow-root
+RUN . ~/.nvm/nvm.sh && npm install --prefix /usr/src/app/hope/frontend/static/libs mdbootstrap
 
 COPY requirements.txt /usr/src/app/
 RUN pip install --no-cache-dir -r requirements.txt

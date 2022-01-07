@@ -1,5 +1,6 @@
 import logging
 
+from bson.codec_options import TypeRegistry, CodecOptions, DEFAULT_CODEC_OPTIONS
 from bson.objectid import ObjectId
 from pymongo import MongoClient, ASCENDING
 
@@ -90,42 +91,37 @@ class Storage(object):
         assert self._db is not None
 
         from hope.models import AminoAcidTransform
-        self.db.add_son_manipulator(AminoAcidTransform())
+        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()]))
 
         self.db['sequences'].create_index([('report_id', ASCENDING)])
         self.db['features'].create_index([('sequence_id', ASCENDING)])
 
-    def insert(self, collection, documents):
+    def insert(self, collection, document):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        if len(documents) == 0:
-            raise ValueError("Document list is empty. Nothing to insert.")
-
-        _log.debug("Inserting {} documents into '{}'".format(len(documents),
-                                                            collection))
-        return self._db[collection].insert(documents)
+        return self._db.get_collection(collection, codec_options=self._codec_options).insert_one(document)
 
     def update(self, collection, selector, options, **kwargs):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Updating document in '{}'".format(collection))
-        return self._db[collection].update(selector, options, **kwargs)
+        return self._db.get_collection(collection, codec_options=self._codec_options).update(selector, options, **kwargs)
 
     def remove(self, collection, spec_or_id=None):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Removing documents from '{}'".format(collection))
-        return self._db[collection].remove(spec_or_id)
+        return self._db.get_collection(collection, codec_options=self._codec_options).remove(spec_or_id)
 
     def aggregate(self, collection, stages):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Aggregating documents in '{}'".format(collection))
-        cursor = self._db[collection].aggregate(stages)
+        cursor = self._db.get_collection(collection, codec_options=self._codec_options).aggregate(stages)
         return [d for d in cursor]
 
     def find(self, collection, selector):
@@ -133,7 +129,7 @@ class Storage(object):
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Querying documents in '{}'".format(collection))
-        cursor = self._db[collection].find(selector)
+        cursor = self._db.get_collection(collection, codec_options=self._codec_options).find(selector)
         return [d for d in cursor]
 
     def find_one(self, collection, selector):
@@ -141,7 +137,7 @@ class Storage(object):
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Querying single document in '{}'".format(collection))
-        return self._db[collection].find_one(selector)
+        return self._db.get_collection(collection, codec_options=self._codec_options).find_one(selector)
 
 
 storage = Storage()
