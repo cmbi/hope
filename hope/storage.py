@@ -1,6 +1,6 @@
 import logging
 
-from bson.codec_options import TypeRegistry, CodecOptions, DEFAULT_CODEC_OPTIONS
+from bson.codec_options import TypeRegistry, CodecOptions, DEFAULT_CODEC_OPTIONS, TypeCodec
 from bson.objectid import ObjectId
 from pymongo import MongoClient, ASCENDING
 
@@ -44,6 +44,10 @@ class Gateway(object):
             f.update({'sequence_id': sequence['_id']})
 
         return storage.insert('features', features)
+
+
+def fallback_encoder(value):
+    return value
 
 
 class Storage(object):
@@ -91,7 +95,7 @@ class Storage(object):
         assert self._db is not None
 
         from hope.models import AminoAcidTransform
-        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()]))
+        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()], fallback_encoder=fallback_encoder))
 
         self.db['sequences'].create_index([('report_id', ASCENDING)])
         self.db['features'].create_index([('sequence_id', ASCENDING)])
@@ -100,14 +104,15 @@ class Storage(object):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        return self._db.get_collection(collection, codec_options=self._codec_options).insert_one(document)
+        result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(document)
+        return result.inserted_id
 
-    def update(self, collection, selector, options, **kwargs):
+    def update(self, collection_name, selector, options, **kwargs):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.debug("Updating document in '{}'".format(collection))
-        return self._db.get_collection(collection, codec_options=self._codec_options).update(selector, options, **kwargs)
+        _log.debug("Updating document in '{}'".format(collection_name))
+        return self._db.get_collection(collection_name, codec_options=self._codec_options).update_one(selector, options, **kwargs)
 
     def remove(self, collection, spec_or_id=None):
         if self._db is None:
