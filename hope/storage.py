@@ -46,8 +46,8 @@ class Gateway(object):
         return storage.insert('features', features)
 
 
-def fallback_encoder(value):
-    return value
+def _is_many(value):
+    return type(value) == list
 
 
 class Storage(object):
@@ -95,17 +95,20 @@ class Storage(object):
         assert self._db is not None
 
         from hope.models import AminoAcidTransform
-        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()], fallback_encoder=fallback_encoder))
+        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()]))
 
         self.db['sequences'].create_index([('report_id', ASCENDING)])
         self.db['features'].create_index([('sequence_id', ASCENDING)])
 
-    def insert(self, collection, document):
+    def insert(self, collection, value):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(document)
-        return result.inserted_id
+        if _is_many(value):
+            return self._db.get_collection(collection, codec_options=self._codec_options).insert_many(value)
+        else:
+            result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(value)
+            return result.inserted_id
 
     def update(self, collection_name, selector, options, **kwargs):
         if self._db is None:
@@ -119,7 +122,11 @@ class Storage(object):
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Removing documents from '{}'".format(collection))
-        return self._db.get_collection(collection, codec_options=self._codec_options).remove(spec_or_id)
+        if _is_many(spec_or_id):
+            return self._db.get_collection(collection, codec_options=self._codec_options).delete_many(spec_or_id)
+
+        elif spec_or_id is not None:
+            return self._db.get_collection(collection, codec_options=self._codec_options).delete_one(spec_or_id)
 
     def aggregate(self, collection, stages):
         if self._db is None:
