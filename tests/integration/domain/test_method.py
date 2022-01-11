@@ -78,6 +78,15 @@ def test_select_best_pdb_1crn():
 
 
 @with_setup(setup, teardown)
+def test_select_best_pdb_101m():
+    blast_result = mrs_blast.blast("MVLSEGEWQLVLHVWAKVEADVAGHGQDILIRLFKSHPETLEKFDRVKHLKTEAEMKASEDLKKHGVTVLTALGAILKKKGHHEAELKPLAQSHATKHKIPIKYLEFISEAIIHVLHSRHPGNFGADAQGAMNKALELFRKDIAAKYKELGYQG",
+                                   "pdbfinder2")
+    best = select_best_pdb(blast_result['hits'], 20)
+    assert best is not None, "no best hit"
+    assert best['hit_type'] == 'STRUCTURE', "not a structure"
+
+
+@with_setup(setup, teardown)
 def test_select_no_structure():
     blast_result = mrs_blast.blast(
         "MAGNVKKSSGAGGGSGSGGSGSGGLIGLMKDAFQPHHHHHHHLSPHPPGTVDKKMVEKCWKLMDKVVR" +
