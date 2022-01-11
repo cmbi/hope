@@ -28,7 +28,6 @@ def setup():
 
 
 def teardown():
-    cm.enable()
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
@@ -37,10 +36,16 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_has_sufficient_length():
-    fake_blast_hit = {'id': '110S'}
+    fake_blast_hit = {'id': '110S',
+                      "hsps": [{"queryAlignment"  : "TTCCPIVARSNF",
+                                "subjectAlignment": "TTCCPIVARSNF"}]}
+
     eq_(_has_sufficient_length(fake_blast_hit), False)
 
-    fake_blast_hit = {'id': '1crn'}
+    fake_blast_hit = {'id': '1crn',
+                      "hsps": [{"queryAlignment"  : "TTCCPSIVARSNFNVCRLPGTSEAICATYTGCIIIPGATCPGDYAN",
+                                "subjectAlignment": "TTCCPSIVARSNFNVCRLPGTSEAICATYTGCIIIPGATCPGDYAN"}]}
+
     eq_(_has_sufficient_length(fake_blast_hit), True)
 
 
@@ -192,6 +197,7 @@ def test_skip_blacklisted(mock_blacklist_has_entry):
     ok_(best['id'].lower() !='2ks9')
 
 
+@with_setup(setup, teardown)
 def test_structure_identical():
     blast_result = mrs_blast.blast("""MRRGRLLEIALGFTVLLASYTSHGADANLEAGNVKE
 TRASRAKRRGGGGHDALKGPNVCGSRYNAYCCPGWKTLPGGNQCIVPICRHSCGDGFCSRPNMCTCPSGQIAPS
@@ -270,7 +276,7 @@ GRKMLFFMMCHPNFEKMLEKYVPSKDLPYIKDSVRNLQQKGLGEIPLDTPSAKGRRSHTGSVGNTRSSSVSR
 DAFNSAERAVTEVREVTRKSVPRNSLESAEYLKLITGLLNAKDFRDRINGIKQLLSDTENNQDLVVGNIVKI
 FDAFKSRLHDSNSKVNLVALETMHKMIPLLRDHLSPIINMLIPAIVDNNLNSKNPGIYAAATNVVQALSQHV
 DNYLLLQPFCTKAQFLNGKAKQDMTEKLADIVTELYQRKPHATEQKVLVVLWHLLGNMTNSGSLPGAGGNIR
-TATAKLSKALFAQMGQNLLNQAASQPPHIKKSLEELLDMTILNEL""", "dssp")
+TATAKLSKALFAQMGQNLLNQAASQPPHIKKSLEELLDMTILNEL""", "pdbfinder2")
 
     filtered_hits = [hit for hit in blast_result['hits'] if hit['id'].lower() == '5dn7']
 
