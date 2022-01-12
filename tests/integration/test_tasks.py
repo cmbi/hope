@@ -3,6 +3,7 @@ import logging
 from unittest.mock import patch
 import bson
 
+from uuid import uuid4
 from nose.tools import ok_, eq_, with_setup
 
 from hope import tasks as t
@@ -29,7 +30,7 @@ def setup():
                             'HSSP_ROOT': '/hssp/',
                             'HSSP_STO_ROOT': '/hssp3/'})
     create_celery_app(flask_app)
-    storage.db_name = 'test'
+    storage.db_name = 'test_{}'.format(uuid4().hex)
     storage.uri = MONGODB_URI
     storage.connect()
     mrs_blast.wsdl_url = settings.MRS_BLAST_WSDL_URL
