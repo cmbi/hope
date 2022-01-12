@@ -227,7 +227,7 @@ def blast_pdb(report_id, user_sequence, user_position):
         }
 
     _log.info("Blasting PDB")
-    results = mrs_blast.blast(user_sequence, "dssp")
+    results = mrs_blast.blast(user_sequence, "pdbfinder2")
 
     if 'hits' not in results:
         return None
@@ -856,11 +856,7 @@ def remove_old_reports():
             storage.remove('features', {'sequence_id': sequence['_id']})
         storage.remove('sequences', {'report_id': report['_id']})
 
-    storage.remove('reports', {
-        'created_on': {
-            '$lt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
-        }
-    })
+        storage.remove('reports', {'_id': report['_id']})
 
     _log.info("Removed {} old reports".format(len(reports)))
 
