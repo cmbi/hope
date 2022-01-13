@@ -116,7 +116,7 @@ def test_blast_pdb_hope_finds_structure(mock_select_best_pdb,
     from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
-    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id')
+    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id', chain="A")
 
     eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['id'].upper(), '1CRN')
     eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['hit_type'].upper(), 'STRUCTURE')
@@ -164,7 +164,7 @@ def test_blast_pdb_hope_finds_template(mock_select_best_pdb,
     from hope.tasks import blast_pdb
     blast_pdb('test-report-id', test_sequence, test_position)
 
-    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id')
+    mock_gateway.insert_sequence.assert_called_with('1CRN', 'pdb', 'test-report-id', chain="A")
 
     eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['id'].upper(), '1CRN')
     eq_(mock_update.call_args[0][2]['$set']['best_blast_pdb']['hit_type'].upper(), 'TEMPLATE')
@@ -263,7 +263,7 @@ def test_get_hssp_features(mock_get_user_sequence, mock_hssp_fp,
     representation = PdbStructureRepresentation('2RHW', 'A')
     get_hssp_features(representation, report_id)
 
-    mock_hssp_fp.get_features.assert_called_with('pdb_id', 'hssp_stockholm', '2RHW')
+    mock_hssp_fp.get_features.assert_called_with('pdb_id', 'hssp_stockholm', '2RHW' , chain='A')
 
     mock_hssp_fp.reset_mock()
 
@@ -619,6 +619,8 @@ def test_get_structure_features_template_created_model(mock_modeler,
                     "LRAHLEGLLGEPGRVNWAILFGKEVAGRISVIAPEPEHAKLELGTMLFK" + \
                     "PFWGSPANKEAKYLLLRHAFEVLRAERVQFKVDLRNERSQRALEALGAV" + \
                     "REGVLRKNRRLPDGAFRDDVVYSVLKEEWPGVKARLEARLYGASGNP"
+
+
     mock_modeler.from_sequence.return_value = {
         'file_path': '/var/local/hope/hommod/12345.pdb',
         'metadata': {
@@ -642,12 +644,13 @@ def test_get_structure_features_template_created_model(mock_modeler,
         result = get_structure_features(test_blast_hit, 'test-report-id',
                                         test_sequence, 39)
 
-    eq_(result, None)
+    assert result is not None, "no structure result"
+
     mock_modeler.from_sequence.assert_called_with(test_sequence, 39, '2Z0Z_A')
     mock_storage.update.assert_called_with(
         'reports', { '_id': 'test-report-id' }, {
-            '$set': {
-                'model.file_path': '/var/local/hope/hommod/12345.pdb'
-            }
-        }
+            '$set': {'stills': ['overview.png', 'grey.png', 'zoom.png', 'zoom2.png', 'zoom3.png'],
+                     'movies': ['turning.gif', 'morphing.gif']
+             }
+         }
     )
