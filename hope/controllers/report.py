@@ -13,9 +13,10 @@ _log = logging.getLogger(__name__)
 
 def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address):
     # Validate mutant
-    mutant = mutant.strip()
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant: \'{}\'".format(mutant))
+
+    mutant = mutant.strip()
 
     # Validate position
     if user_position < 1 or user_position > len(user_sequence):
