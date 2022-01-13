@@ -136,25 +136,19 @@ class AminoAcidTransform(TypeCodec):
     python_type=AminoAcid
     bson_type=Binary
 
-    def transform_python(self, doc):
-        for key, value in doc.items():
-            if isinstance(value, AminAcid):
-                doc[key] = Binary(value.letter.encode(), 128)
+    def transform_python(self, value):
 
-            elif isinstance(value, dict):
-                doc[key] = self.transform_python(value)
+        if isinstance(value, AminoAcid):
+            return Binary(value.letter.encode(), 128)
 
-        return doc
+        return value
 
     def transform_bson(self, value):
-        for key, value in doc.items():
-            if isinstance(value, Binary) and value.subtype == 128:
-                doc[key] = AminoAcid.make_from_letter(value.decode())
 
-            elif isinstance(value, dict):
-                doc[key] = self.transform_bson(value)
+        if isinstance(value, Binary) and value.subtype == 128:
+            return AminoAcid.make_from_letter(value.decode())
 
-        return doc
+        return value
 
 
 assert len(_AMINO_ACIDS) == 23

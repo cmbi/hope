@@ -635,6 +635,9 @@ def get_hssp_features(structure_model_data, report_id):
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
+    if len(user_sequence) < 25:
+        # This will not result in any hssp features
+        return
 
     if structure_model_data is not None and structure_model_data.get_source() == 'pdb':
         source = 'pdb'

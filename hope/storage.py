@@ -47,7 +47,7 @@ class Gateway(object):
 
 
 def _is_many(value):
-    return type(value) == list
+    return isinstance(value, list)
 
 
 class Storage(object):
@@ -105,7 +105,8 @@ class Storage(object):
             raise Exception("Not connected to storage. Did you call connect()?")
 
         if _is_many(value):
-            return self._db.get_collection(collection, codec_options=self._codec_options).insert_many(value)
+            result = self._db.get_collection(collection, codec_options=self._codec_options).insert_many(value)
+            return result.inserted_ids
         else:
             result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(value)
             return result.inserted_id

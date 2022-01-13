@@ -128,7 +128,7 @@ def test_tasks_no_blast_hit(mock_get_sequence):
     Tests that tasks that use blast hits check correctly for None.
     """
     report_id = bson.objectid.ObjectId(b'not-a-report')
-    sequence = 'fake-seq'
+    sequence = 'FAKESEQUENCE'
     mock_get_sequence.return_value = sequence
 
     result = t.get_structure_features([None], report_id, sequence, 8)

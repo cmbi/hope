@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from bson.objectid import ObjectId
 from nose.tools import eq_, ok_, with_setup
 
@@ -8,7 +10,7 @@ from hope.storage import Gateway, storage
 def setup():
     from hope.settings import MONGODB_URI
     storage.uri = MONGODB_URI
-    storage.db_name = 'test'
+    storage.db_name = 'test_{}'.format(uuid4())
     storage.connect()
 
 
@@ -36,6 +38,7 @@ def test_insert_multiple():
     ids = storage.insert('test_documents', [td1, td2])
     ok_(isinstance(ids, list))
     eq_(len(ids), 2)
+    ok_(isinstance(ids[0], ObjectId))
 
     matches = storage.find('test_documents', {'f1': 'v1'})
     eq_(len(matches), 1)
