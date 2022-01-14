@@ -5,7 +5,8 @@ from hope.domain.method import (select_best_pdb, select_best_swissprot,
                                 _is_position_inside_alignment,
                                 _pick_best_pdb_hit, _has_allowed_method,
                                 _has_sufficient_length,
-                                calc_percentage_identity)
+                                calc_percentage_identity,
+                                has_usable_backbone)
 from hope.settings import (MRS_BLAST_WSDL_URL, MRS_SEARCH_WSDL_URL,
                            MRS_BLAST_ENDPOINT_URL, MRS_SEARCH_ENDPOINT_URL,
                            MONGODB_URI, UNIPROT_URL)
@@ -32,6 +33,15 @@ def teardown():
     storage.remove('sequences', {})
     storage.remove('features', {})
     storage.remove('blacklisted', {})
+
+
+@with_setup(setup, teardown)
+def test_has_usable_backbone():
+    fake_blast_hit = {'id': '1ABN'}
+    assert not has_usable_backbone(fake_blast_hit), "has_usable_backbone: 1ABN is false positive"
+
+    fake_blast_hit = {'id': '1GZM'}
+    assert has_usable_backbone(fake_blast_hit), "has_usable_backbone: 1GZM is false negative"
 
 
 @with_setup(setup, teardown)
