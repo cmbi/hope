@@ -5,7 +5,8 @@ from hope.domain.method import (select_best_pdb, select_best_swissprot,
                                 _is_position_inside_alignment,
                                 _pick_best_pdb_hit, _has_allowed_method,
                                 _has_sufficient_length,
-                                calc_percentage_identity)
+                                calc_percentage_identity,
+                                has_usable_backbone)
 from hope.settings import (MRS_BLAST_WSDL_URL, MRS_SEARCH_WSDL_URL,
                            MRS_BLAST_ENDPOINT_URL, MRS_SEARCH_ENDPOINT_URL,
                            MONGODB_URI, UNIPROT_URL)
@@ -28,7 +29,6 @@ def setup():
 
 
 def teardown():
-    cm.enable()
     storage.remove('reports', {})
     storage.remove('sequences', {})
     storage.remove('features', {})
@@ -36,11 +36,23 @@ def teardown():
 
 
 @with_setup(setup, teardown)
+def test_has_usable_backbone():
+    assert not has_usable_backbone("1ABN"), "has_usable_backbone: 1ABN is false positive"
+    assert has_usable_backbone("1GZM"), "has_usable_backbone: 1GZM is false negative"
+
+
+@with_setup(setup, teardown)
 def test_has_sufficient_length():
-    fake_blast_hit = {'id': '110S'}
+    fake_blast_hit = {'id': '110S',
+                      "hsps": [{"queryAlignment"  : "TTCCPIVARSNF",
+                                "subjectAlignment": "TTCCPIVARSNF"}]}
+
     eq_(_has_sufficient_length(fake_blast_hit), False)
 
-    fake_blast_hit = {'id': '1crn'}
+    fake_blast_hit = {'id': '1crn',
+                      "hsps": [{"queryAlignment"  : "TTCCPSIVARSNFNVCRLPGTSEAICATYTGCIIIPGATCPGDYAN",
+                                "subjectAlignment": "TTCCPSIVARSNFNVCRLPGTSEAICATYTGCIIIPGATCPGDYAN"}]}
+
     eq_(_has_sufficient_length(fake_blast_hit), True)
 
 
@@ -75,6 +87,15 @@ def test_select_best_pdb_1crn():
         "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN", "pdb")
     best = select_best_pdb(blast_result['hits'], 10)
     ok_(best is not None)
+
+
+@with_setup(setup, teardown)
+def test_select_best_pdb_101m():
+    blast_result = mrs_blast.blast("MVLSEGEWQLVLHVWAKVEADVAGHGQDILIRLFKSHPETLEKFDRVKHLKTEAEMKASEDLKKHGVTVLTALGAILKKKGHHEAELKPLAQSHATKHKIPIKYLEFISEAIIHVLHSRHPGNFGADAQGAMNKALELFRKDIAAKYKELGYQG",
+                                   "pdbfinder2")
+    best = select_best_pdb(blast_result['hits'], 20)
+    assert best is not None, "no best hit"
+    assert best['hit_type'] == 'STRUCTURE', "not a structure"
 
 
 @with_setup(setup, teardown)
@@ -183,6 +204,7 @@ def test_skip_blacklisted(mock_blacklist_has_entry):
     ok_(best['id'].lower() !='2ks9')
 
 
+@with_setup(setup, teardown)
 def test_structure_identical():
     blast_result = mrs_blast.blast("""MRRGRLLEIALGFTVLLASYTSHGADANLEAGNVKE
 TRASRAKRRGGGGHDALKGPNVCGSRYNAYCCPGWKTLPGGNQCIVPICRHSCGDGFCSRPNMCTCPSGQIAPS
@@ -261,7 +283,7 @@ GRKMLFFMMCHPNFEKMLEKYVPSKDLPYIKDSVRNLQQKGLGEIPLDTPSAKGRRSHTGSVGNTRSSSVSR
 DAFNSAERAVTEVREVTRKSVPRNSLESAEYLKLITGLLNAKDFRDRINGIKQLLSDTENNQDLVVGNIVKI
 FDAFKSRLHDSNSKVNLVALETMHKMIPLLRDHLSPIINMLIPAIVDNNLNSKNPGIYAAATNVVQALSQHV
 DNYLLLQPFCTKAQFLNGKAKQDMTEKLADIVTELYQRKPHATEQKVLVVLWHLLGNMTNSGSLPGAGGNIR
-TATAKLSKALFAQMGQNLLNQAASQPPHIKKSLEELLDMTILNEL""", "dssp")
+TATAKLSKALFAQMGQNLLNQAASQPPHIKKSLEELLDMTILNEL""", "pdbfinder2")
 
     filtered_hits = [hit for hit in blast_result['hits'] if hit['id'].lower() == '5dn7']
 

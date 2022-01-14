@@ -1,7 +1,10 @@
 import logging
+from time import sleep
 
+from bson.codec_options import TypeRegistry, CodecOptions, DEFAULT_CODEC_OPTIONS, TypeCodec
 from bson.objectid import ObjectId
 from pymongo import MongoClient, ASCENDING
+from pymongo.errors import AutoReconnect
 
 from hope.domain.factory import make_sequence
 
@@ -43,6 +46,28 @@ class Gateway(object):
             f.update({'sequence_id': sequence['_id']})
 
         return storage.insert('features', features)
+
+
+def _is_many(value):
+    return isinstance(value, list)
+
+
+def wait_for_reconnect(method):
+    "workaround to the connection pool pausing"
+
+    def inner_reconnect(*args, **kwargs):
+
+        while True:
+            try:
+                return method(*args, **kwargs)
+
+            except AutoReconnect as e:
+
+                sleep(1.0)
+                _log.debug(f"reconnecting after {e} ..")
+                continue
+
+    return inner_reconnect
 
 
 class Storage(object):
@@ -90,58 +115,68 @@ class Storage(object):
         assert self._db is not None
 
         from hope.models import AminoAcidTransform
-        self.db.add_son_manipulator(AminoAcidTransform())
+        self._codec_options = CodecOptions(type_registry=TypeRegistry([AminoAcidTransform()]))
 
         self.db['sequences'].create_index([('report_id', ASCENDING)])
         self.db['features'].create_index([('sequence_id', ASCENDING)])
 
-    def insert(self, collection, documents):
+    @wait_for_reconnect
+    def insert(self, collection, value):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        if len(documents) == 0:
-            raise ValueError("Document list is empty. Nothing to insert.")
+        if _is_many(value):
+            result = self._db.get_collection(collection, codec_options=self._codec_options).insert_many(value)
+            return result.inserted_ids
+        else:
+            result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(value)
+            return result.inserted_id
 
-        _log.debug("Inserting {} documents into '{}'".format(len(documents),
-                                                            collection))
-        return self._db[collection].insert(documents)
-
-    def update(self, collection, selector, options, **kwargs):
+    @wait_for_reconnect
+    def update(self, collection_name, selector, options, **kwargs):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
-        _log.debug("Updating document in '{}'".format(collection))
-        return self._db[collection].update(selector, options, **kwargs)
+        _log.debug("Updating document in '{}'".format(collection_name))
+        return self._db.get_collection(collection_name, codec_options=self._codec_options).update_one(selector, options, **kwargs)
 
+    @wait_for_reconnect
     def remove(self, collection, spec_or_id=None):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Removing documents from '{}'".format(collection))
-        return self._db[collection].remove(spec_or_id)
+        if _is_many(spec_or_id):
+            return self._db.get_collection(collection, codec_options=self._codec_options).delete_many(spec_or_id)
 
+        elif spec_or_id is not None:
+            return self._db.get_collection(collection, codec_options=self._codec_options).delete_one(spec_or_id)
+
+    @wait_for_reconnect
     def aggregate(self, collection, stages):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Aggregating documents in '{}'".format(collection))
-        cursor = self._db[collection].aggregate(stages)
+        cursor = self._db.get_collection(collection, codec_options=self._codec_options).aggregate(stages)
         return [d for d in cursor]
 
+    @wait_for_reconnect
     def find(self, collection, selector):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Querying documents in '{}'".format(collection))
-        cursor = self._db[collection].find(selector)
+        cursor = self._db.get_collection(collection, codec_options=self._codec_options).find(selector)
         return [d for d in cursor]
 
+    @wait_for_reconnect
     def find_one(self, collection, selector):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
 
         _log.debug("Querying single document in '{}'".format(collection))
-        return self._db[collection].find_one(selector)
+        return self._db.get_collection(collection, codec_options=self._codec_options).find_one(selector)
 
 
 storage = Storage()

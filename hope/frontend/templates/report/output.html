@@ -43,25 +43,27 @@
         var placeholder = $(this).find(".placeholder");
 
         var response = $.ajax({type: "GET", url: img.attr("src"),
-                               cache: false,
-	  success: function(data, text) {
-	    /*
-	      Assume the image is ready
-	      Fade the loading image, revealing the actual image
-	     */
-	    placeholder.remove();
-	  },
-	  error: function (request, status, error) {
-	    if (status == 404) {
-	      // Image not found, assume still loading
-	      n_loading ++;
-	    }
-	    else if (status != 200 && !hasAlertedImageError) {
-	      hasAlertedImageError = true;
-              alert("Error getting image status: " + request.responseText);
-	    }
-    	  }
-	});
+                               cache: false})
+        .done(function(data, text) {
+	      /*
+	        Assume the image is ready
+	        Fade the loading image, revealing the actual image
+	       */
+	      placeholder.remove();
+	    })
+        .fail(function (request, _status, error) {
+	      if (_status == 404) {
+	        // Image not found, assume still loading
+	        n_loading ++;
+	      }
+          else if (error.indexOf("<html>") < 0)
+            return  // we got html response instead
+
+	      else if (!hasAlertedImageError) {
+	        hasAlertedImageError = true;
+            alert("Error getting image status: (" + _status + ")" + request.responseText);
+	      }
+    	})
       });
 
       // If no more images are being loaded, make the interval clear itself.

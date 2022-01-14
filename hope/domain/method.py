@@ -38,7 +38,7 @@ def select_best_pdb(blast_hits, query_position):
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
     filtered_hits = list(
-            filter(_has_usable_backbone, filtered_hits))
+            filter(has_usable_backbone, filtered_hits))
     filtered_hits = list(
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
@@ -188,21 +188,43 @@ def _has_required_modeling_percentage(blast_hit):
         return False
 
 
-def _has_usable_backbone(blast_hit):
+def has_usable_backbone(doc):
     """
     Check whether blast_hit has actual backbone atoms, not just C-alphas.
 
     This is determined by checking there's a dssp entry for it.
     """
 
+    # We can handle blast hit input as well as plain pdb_accession codes
+    if isinstance(doc, dict):
+        pdb_ac = doc['id']
+    else:
+        pdb_ac = doc
+
     # Get data for each hit from dssp
     try:
         dssp_entry = mrs_search.call(
-            'GetEntry', 'dssp', blast_hit['id'])
+            'GetEntry', 'dssp', pdb_ac)
 
-        _log.debug('got a dssp entry for {}'.format(blast_hit['id']))
+        _log.debug('got a dssp entry for {}'.format(pdb_ac))
 
-        return len(dssp_entry) > 0
+        if len(dssp_entry) == 0:
+            return False
+
+        # find header
+        header_index = None
+        lines = dssp_entry.strip().split('\n')
+        for index, line in enumerate(lines):
+            if line.startswith("  #  RESIDUE"):
+                header_index = index
+                break
+
+        if header_index is None:
+            return False
+
+        # if there are residues, they should be under the header
+        return len(lines[header_index + 1:]) > 0
+
     except Exception as e:
         if "does not exist in databank dssp" in str(e):
             return False

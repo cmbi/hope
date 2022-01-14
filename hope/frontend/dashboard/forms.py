@@ -2,8 +2,7 @@ import re
 
 from flask_wtf import FlaskForm
 from wtforms import validators
-from wtforms.fields import HiddenField, IntegerField, TextAreaField
-from wtforms.fields.html5 import EmailField
+from wtforms.fields import HiddenField, IntegerField, TextAreaField, EmailField
 from wtforms.widgets import HiddenInput
 from wtforms.validators import ValidationError
 

@@ -1,3 +1,7 @@
+import logging
+
+from uuid import uuid4
+
 from bson.objectid import ObjectId
 from nose.tools import eq_, ok_, with_setup
 
@@ -5,10 +9,13 @@ from hope.models import AminoAcid
 from hope.storage import Gateway, storage
 
 
+_log = logging.getLogger(__name__)
+
+
 def setup():
     from hope.settings import MONGODB_URI
     storage.uri = MONGODB_URI
-    storage.db_name = 'test'
+    storage.db_name = 'test_{}'.format(uuid4())
     storage.connect()
 
 
@@ -36,6 +43,7 @@ def test_insert_multiple():
     ids = storage.insert('test_documents', [td1, td2])
     ok_(isinstance(ids, list))
     eq_(len(ids), 2)
+    ok_(isinstance(ids[0], ObjectId))
 
     matches = storage.find('test_documents', {'f1': 'v1'})
     eq_(len(matches), 1)
@@ -105,3 +113,18 @@ def test_enum_transform():
     storage.insert('reports', {'aa': aa})
     d = storage.find_one('reports', {})
     eq_(d['aa'], aa)
+
+
+@with_setup(setup, teardown)
+def test_update():
+    task_id = "88f46297-41f8-436f-8c35-260fb77553b7"
+
+    report_id = storage.insert("reports", {"tasks": [{"name": "blast", "id": None}]})
+    storage.update("reports", {'_id': report_id, 'tasks.name': 'blast'},
+                   {'$set': {'tasks.$.id': task_id}})
+    report = storage.find_one("reports", {"_id": report_id})
+
+    _log.debug(f"report is now {report}")
+
+    task_id_value = report["tasks"][0]["id"]
+    assert task_id_value == task_id, f"task id is {task_id_value}"

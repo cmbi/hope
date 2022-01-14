@@ -108,81 +108,94 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
 
 @task_prerun.connect
 def task_prerun_handler(task_id, task, *args, **kwargs):
-    # Get the report id
-    report_id = None
-    for task_arg in kwargs['args']:
-        if isinstance(task_arg, ObjectId):
-            report_id = task_arg
 
-    report_filter = ReportFilter(report_id)
-    from hope.factory import sh, file_handler
-    sh.addFilter(report_filter)
-    file_handler.addFilter(report_filter)
-    formatter = logging.Formatter(
-        '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
-    sh.setFormatter(formatter)
-    file_handler.setFormatter(formatter)
+    try:
+        # Get the report id
+        report_id = None
+        for task_arg in kwargs['args']:
+            if isinstance(task_arg, ObjectId):
+                report_id = task_arg
 
-    # XXX: Put the task id in the database so the status can be retrieved later
-    # This is a workaround for a bug in celery. See report.py.
-    storage.update('reports',
-                   {'_id': report_id, 'tasks.name': task.name.split('.')[-1]},
-                   {'$set': {'tasks.$.id': task_id}})
+        report_filter = ReportFilter(report_id)
+        from hope.factory import sh, file_handler
+        sh.addFilter(report_filter)
+        file_handler.addFilter(report_filter)
+        formatter = logging.Formatter(
+            '%(asctime)s - %(processName)s - %(name)s - %(report_id)s - %(levelname)s - %(message)s')
+        sh.setFormatter(formatter)
+        file_handler.setFormatter(formatter)
+
+        task_name = task.name.split('.')[-1]
+
+        _log.debug(f"report {report_id} task {task_name} will get id {task_id}")
+
+        # XXX: Put the task id in the database so the status can be retrieved later
+        # This is a workaround for a bug in celery. See report.py.
+        storage.update('reports',
+                       {'_id': report_id, 'tasks.name': task_name},
+                       {'$set': {'tasks.$.id': task_id}})
+
+    except Exception as e:
+        task_failure_handler(task_id, e, *args, **kwargs)
 
 
 @task_postrun.connect
 def task_postrun_handler(task_id, task, *args, **kwargs):
 
-    _log.debug("running postrun handler")
+    try:
+        _log.debug("running postrun handler")
 
-    report = storage.find_one('reports', {'tasks.id': task_id})
+        report = storage.find_one('reports', {'tasks.id': task_id})
 
-    if report is not None:
+        if report is not None:
 
-        _log.debug("getting overal status")
+            _log.debug("getting overal status")
 
-        report_status = get_overal_status(get_status(report))
+            report_status = get_overal_status(get_status(report))
 
-        if report_status == 'SUCCESS':
+            if report_status == 'SUCCESS':
 
-            _log.debug("getting image info")
+                _log.debug("getting image info")
 
-            info = get_image_info(report)
+                info = get_image_info(report)
 
-            _log.debug("got image info {}".format(info))
+                _log.debug("got image info {}".format(info))
 
-            if info.has_missing_images():
-                _log.debug("sending image mail")
+                if info.has_missing_images():
+                    _log.debug("sending image mail")
 
-                from hope.application import app as flask_app
-                try:
-                    mail.send("HOPE Error Notification", flask_app.config['NOTIFICATION_SENDER'],
-                              [flask_app.config["ADMINISTRATOR_EMAIL"]],
-                              "Images are missing in job {}\n{}".format(report['_id'], info.get_text()))
-                except:
-                    _log.error(traceback.format_exc())
+                    from hope.application import app as flask_app
+                    try:
+                        mail.send("HOPE Error Notification", flask_app.config['NOTIFICATION_SENDER'],
+                                  [flask_app.config["ADMINISTRATOR_EMAIL"]],
+                                  "Images are missing in job {}\n{}".format(report['_id'], info.get_text()))
+                    except:
+                        _log.error(traceback.format_exc())
 
-        if 'notification_emails' in report:
+            if 'notification_emails' in report:
 
-            if report_status == "SUCCESS":
-                report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
+                if report_status == "SUCCESS":
+                    report_url = '/'.join([celery_app.conf['HOPE_URL'], 'report', str(report['_id']), ''])
 
-                mail.send("Report Success",
-                          celery_app.conf['NOTIFICATION_SENDER'],
-                          report['notification_emails'],
-                          "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
-                          .format(report_url))
+                    mail.send("Report Success",
+                              celery_app.conf['NOTIFICATION_SENDER'],
+                              report['notification_emails'],
+                              "Dear HOPE user,\nyour HOPE report is finished. You can see it at {}"
+                              .format(report_url))
 
-                storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+                    storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
 
-            elif report_status in ["FAILURE", "REVOKED"]:
-                mail.send("Report Failure",
-                          celery_app.conf['NOTIFICATION_SENDER'],
-                          report['notification_emails'],
-                          "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
-                          .format(report['_id']))
+                elif report_status in ["FAILURE", "REVOKED"]:
+                    mail.send("Report Failure",
+                              celery_app.conf['NOTIFICATION_SENDER'],
+                              report['notification_emails'],
+                              "Dear HOPE user,\nyour report with id {} has failed. We will try our best to solve this issue."
+                              .format(report['_id']))
 
-                storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+                    storage.update('reports', {'tasks.id': task_id}, {'$set': {'notification_emails': []}})
+
+    except Exception as e:
+        task_failure_handler(task_id, e, *args, **kwargs)
 
 
 @setup_logging.connect
@@ -635,6 +648,9 @@ def get_hssp_features(structure_model_data, report_id):
 
     # Get sequences
     user_sequence = UserSequenceProvider.get_sequence(report_id)
+    if len(user_sequence) < 25:
+        # This will not result in any hssp features
+        return
 
     if structure_model_data is not None and structure_model_data.get_source() == 'pdb':
         source = 'pdb'
@@ -856,11 +872,7 @@ def remove_old_reports():
             storage.remove('features', {'sequence_id': sequence['_id']})
         storage.remove('sequences', {'report_id': report['_id']})
 
-    storage.remove('reports', {
-        'created_on': {
-            '$lt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
-        }
-    })
+        storage.remove('reports', {'_id': report['_id']})
 
     _log.info("Removed {} old reports".format(len(reports)))
 

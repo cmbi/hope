@@ -18,6 +18,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
 
+    <link rel="shortcut icon" type="image/svg" href="{{ url_for('static', filename='favicon.svg') }}">
+
     <link rel="stylesheet"
           href="{{ url_for('static',
                            filename='libs/bootstrap/dist/css/bootstrap.min.css') }}">
@@ -29,10 +31,6 @@
     <link rel="stylesheet"
           href="{{ url_for('static',
                            filename='css/site.css') }}">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static',
-                           filename='libs/bootstrap-material-design/dist/css/ripples.min.css') }}">
 
     <link rel="stylesheet"
           href="{{ url_for('static',
@@ -142,19 +140,10 @@
     </script>
 
     <script type="text/javascript"
-            src="{{ url_for('static',
-                           filename='libs/bootstrap-material-design/dist/js/ripples.min.js') }}">
-    </script>
-    <script type="text/javascript"
-            src="{{ url_for('static',
-                           filename='libs/bootstrap-material-design/dist/js/material.min.js') }}">
-    </script>
-    <script type="text/javascript"
             src="{{ url_for('static', filename='libs/slick.js/slick/slick.min.js') }}">
     </script>
     <script type="text/javascript">
       $(document).ready(function() {
-        $.material.init();
 
         var cookieHasDisclaimer = false;
         var settings = document.cookie.split(';');

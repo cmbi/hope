@@ -53,27 +53,27 @@ MONGODB_URI = 'mongodb://hope_mongo_1'
 MONGODB_DB_NAME = 'hope'
 
 # Service URLs
-ESP_URL = 'http://evs.gs.washington.edu/evs_bulk_data/' +\
+ESP_URL = 'https://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
 GO_URL = 'https://www.ebi.ac.uk/ols/api'
 HUMSAVAR_URL = 'ftp.uniprot.org/pub/databases/uniprot/' +\
                'current_release/knowledgebase/complete/docs/humsavar.txt'
-INTERPRO_URL = 'http://www.ebi.ac.uk/Tools/services/rest/iprscan5'
+INTERPRO_URL = 'https://www.ebi.ac.uk/Tools/services/rest/iprscan5'
 KMAD_URL = 'https://www3.cmbi.umcn.nl/kmad/api'
 MRS_BLAST_WSDL_URL = 'https://mrs.cmbi.umcn.nl/mrsws/blast/wsdl'
 MRS_BLAST_ENDPOINT_URL = 'https://mrs.cmbi.umcn.nl/mrsws/blast'
 MRS_SEARCH_WSDL_URL = 'https://mrs.cmbi.umcn.nl/mrsws/search/wsdl'
 MRS_SEARCH_ENDPOINT_URL = 'https://mrs.cmbi.umcn.nl/mrsws/search'
-PISA_URL = 'http://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
-REPROF_URL = 'http://cmbi23.cmbi.umcn.nl:8014/api'
+PISA_URL = 'https://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
+REPROF_URL = 'https://www3.cmbi.umcn.nl/reprof/api'
 UNIPROT_URL = 'https://www.uniprot.org'
-WHATIF_URL = 'http://chelonium.cmbi.umcn.nl:8087'
+WHATIF_URL = 'https://wiws.cmbi.umcn.nl'
 XSSP_URL = 'https://www3.cmbi.umcn.nl/xssp/api'
-YASARA_URL = 'http://chelonium.cmbi.umcn.nl:7000/api'
-HOMMOD_URL = 'http://chelonium.cmbi.umcn.nl:7001/api'
+YASARA_URL = 'https://www3.cmbi.umcn.nl/yascript/api'
+HOMMOD_URL = 'https://www3.cmbi.umcn.nl/hommod/api'
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
-HOPE_URL = 'http://www.cmbi.umcn.nl/hope'
+HOPE_URL = 'https://www.cmbi.umcn.nl/hope'
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
