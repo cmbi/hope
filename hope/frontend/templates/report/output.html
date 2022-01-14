@@ -56,6 +56,9 @@
 	        // Image not found, assume still loading
 	        n_loading ++;
 	      }
+          else if (error.indexOf("<html>") < 0)
+            return  // we got html response instead
+
 	      else if (!hasAlertedImageError) {
 	        hasAlertedImageError = true;
             alert("Error getting image status: (" + _status + ")" + request.responseText);
