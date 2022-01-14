@@ -9,7 +9,8 @@ from bson.objectid import ObjectId
 
 from hope.storage import storage
 from hope.domain.method import (calc_percentage_identity,
-                                calc_required_modeling_percentage)
+                                calc_required_modeling_percentage,
+                                has_usable_backbone)
 from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.controllers.report import (create_report, recreate_report,
@@ -39,6 +40,10 @@ class NoModelError(Exception):
     pass
 
 
+class InputError(Exception):
+    pass
+
+
 @bp.route("/input/", methods=['GET', 'POST'])
 def input():
     form = InputForm()
@@ -47,8 +52,14 @@ def input():
             sequence = UniprotSequenceProvider.get_sequence(form.uniprot_ac.data)
             form.sequence.data = ''.join([r for r in sequence if r != 'X'])
             form.pdb_ac.data = None
+
         elif form.pdb_ac.data is not None:
-            sequence = WhatifSequenceProvider.get_sequence(form.pdb_ac.data)
+            pdb_ac = form.pdb_ac.data
+
+            if not has_usable_backbone(pdb_ac):
+                raise InputError(f"No usable backbone found in {pdb_ac}")
+
+            sequence = WhatifSequenceProvider.get_sequence(pdb_ac)
             form.sequence.data = ''.join([r for r in sequence if r != 'X'])
 
         client_ip = request.remote_addr

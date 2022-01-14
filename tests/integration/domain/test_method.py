@@ -37,11 +37,8 @@ def teardown():
 
 @with_setup(setup, teardown)
 def test_has_usable_backbone():
-    fake_blast_hit = {'id': '1ABN'}
-    assert not has_usable_backbone(fake_blast_hit), "has_usable_backbone: 1ABN is false positive"
-
-    fake_blast_hit = {'id': '1GZM'}
-    assert has_usable_backbone(fake_blast_hit), "has_usable_backbone: 1GZM is false negative"
+    assert not has_usable_backbone("1ABN"), "has_usable_backbone: 1ABN is false positive"
+    assert has_usable_backbone("1GZM"), "has_usable_backbone: 1GZM is false negative"
 
 
 @with_setup(setup, teardown)
