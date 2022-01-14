@@ -1,8 +1,10 @@
 import logging
+from time import sleep
 
 from bson.codec_options import TypeRegistry, CodecOptions, DEFAULT_CODEC_OPTIONS, TypeCodec
 from bson.objectid import ObjectId
 from pymongo import MongoClient, ASCENDING
+from pymongo.errors import AutoReconnect
 
 from hope.domain.factory import make_sequence
 
@@ -48,6 +50,24 @@ class Gateway(object):
 
 def _is_many(value):
     return isinstance(value, list)
+
+
+def wait_for_reconnect(method):
+    "workaround to the connection pool pausing"
+
+    def inner_reconnect(*args, **kwargs):
+
+        while True:
+            try:
+                return method(*args, **kwargs)
+
+            except AutoReconnect as e:
+
+                sleep(1.0)
+                _log.debug(f"reconnecting after {e} ..")
+                continue
+
+    return inner_reconnect
 
 
 class Storage(object):
@@ -100,6 +120,7 @@ class Storage(object):
         self.db['sequences'].create_index([('report_id', ASCENDING)])
         self.db['features'].create_index([('sequence_id', ASCENDING)])
 
+    @wait_for_reconnect
     def insert(self, collection, value):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
@@ -111,6 +132,7 @@ class Storage(object):
             result = self._db.get_collection(collection, codec_options=self._codec_options).insert_one(value)
             return result.inserted_id
 
+    @wait_for_reconnect
     def update(self, collection_name, selector, options, **kwargs):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
@@ -118,6 +140,7 @@ class Storage(object):
         _log.debug("Updating document in '{}'".format(collection_name))
         return self._db.get_collection(collection_name, codec_options=self._codec_options).update_one(selector, options, **kwargs)
 
+    @wait_for_reconnect
     def remove(self, collection, spec_or_id=None):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
@@ -129,6 +152,7 @@ class Storage(object):
         elif spec_or_id is not None:
             return self._db.get_collection(collection, codec_options=self._codec_options).delete_one(spec_or_id)
 
+    @wait_for_reconnect
     def aggregate(self, collection, stages):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
@@ -137,6 +161,7 @@ class Storage(object):
         cursor = self._db.get_collection(collection, codec_options=self._codec_options).aggregate(stages)
         return [d for d in cursor]
 
+    @wait_for_reconnect
     def find(self, collection, selector):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
@@ -145,6 +170,7 @@ class Storage(object):
         cursor = self._db.get_collection(collection, codec_options=self._codec_options).find(selector)
         return [d for d in cursor]
 
+    @wait_for_reconnect
     def find_one(self, collection, selector):
         if self._db is None:
             raise Exception("Not connected to storage. Did you call connect()?")
