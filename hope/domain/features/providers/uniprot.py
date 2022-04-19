@@ -10,7 +10,7 @@ from hope.services.uniprot import humsavar, uniprot
 _log = logging.getLogger(__name__)
 
 
-VARP = re.compile(r"^([A-Z]) ?-> ?([A-Z])")
+VARP = re.compile(r"^([A-Z]) ?-> ?([A-Z\,]+)")
 RANGEP = re.compile(r"^([0-9]+)\.\.([0-9]+)$")
 POINTP = re.compile(r"^([0-9]+)$")
 

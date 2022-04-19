@@ -46,7 +46,7 @@ def test_a4():
 
     for feature in features:
         _log.debug(f"feature {feature}")
-        if feature['type_'] == "MUTAGEN" and "position" in feature and feature['position'] == 108 and feature['variation'] == "A":
+        if feature['type_'] == "MUTAGEN" and "position" in feature and feature['position'] == 717 and feature['variation'] == "C,S":
             found = True
 
     assert found

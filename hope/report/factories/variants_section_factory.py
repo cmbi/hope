@@ -116,7 +116,7 @@ class VariantsSectionFactory(object):
         mutagens = self._job.find_features(pos, 'MUTAGEN')
         mutagen = None
         for f in mutagens:
-            if f.metadata['variation'] == mut.letter:
+            if f.metadata['variation'] == mut.letter or mut.letter in f.metadata['variation'].split(','):
                 mutagen = f
                 break
 
