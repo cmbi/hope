@@ -10,7 +10,7 @@ from hope.services.uniprot import humsavar, uniprot
 _log = logging.getLogger(__name__)
 
 
-VARP = re.compile(r"^([A-Z]) -> ([A-Z])")
+VARP = re.compile(r"^([A-Z]) ?-> ?([A-Z])")
 RANGEP = re.compile(r"^([0-9]+)\.\.([0-9]+)$")
 POINTP = re.compile(r"^([0-9]+)$")
 
@@ -124,6 +124,10 @@ class UniprotFeatureProvider(object):
                         entry['aa_change'][-3:])
                     feature['severity'] = entry['type_of_variant'].upper()
                     return feature
+
+        if type_str == "MUTAGEN":
+            if is_range_based:
+                return None  # multi-residue mutagens aren't interesting
 
         if type_str == "DISULFID" and is_range_based:
 

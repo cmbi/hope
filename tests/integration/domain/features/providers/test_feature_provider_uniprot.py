@@ -1,6 +1,7 @@
 import tempfile
 import os
 import shutil
+import logging
 
 from nose.tools import with_setup, ok_
 
@@ -9,6 +10,9 @@ from hope.services.helpers.cache import cache_manager as cache
 from hope.services.mrs import mrs_search
 from hope.services.uniprot import humsavar
 from hope import settings
+
+
+_log = logging.getLogger(__name__)
 
 
 def setup():
@@ -33,3 +37,16 @@ def test_opsin():
 def test_crambin():
     features = UniprotFeatureProvider.get_features("cram_craab")
     ok_(len(features) > 10)
+
+@with_setup(setup, teardown)
+def test_a4():
+    features = UniprotFeatureProvider.get_features("P05067")
+
+    found = False
+
+    for feature in features:
+        _log.debug(f"feature {feature}")
+        if feature['type_'] == "MUTAGEN" and "position" in feature and feature['position'] == 108 and feature['variation'] == "A":
+            found = True
+
+    assert found
