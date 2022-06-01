@@ -725,9 +725,10 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
-    if len(stmo_sequences) <= 0:
+    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content, chain=structure_model_data.chain)
+    if len(stmo_sequence) == 0:
         raise ValueError("empty sequence for {}".format(structure_model_data))
+    stmo_sequences = {structure_model_data.chain: stmo_sequence}
 
     _log.debug("get aligned position for {} {} {}"
                .format(user_sequence, stmo_sequences, user_position))
@@ -807,9 +808,10 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
-    if len(stmo_sequences) <= 0:
+    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content, chain=structure_model_data.chain)
+    if len(stmo_sequence) == 0:
         raise ValueError("empty sequence for {}".format(structure_model_data))
+    stmo_sequences = {structure_model_data.chain: stmo_sequence}
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)

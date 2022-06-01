@@ -60,8 +60,11 @@ class PdbSequenceProvider(object):
         sequence = ""
 
         residues = PdbSequenceProvider._get_residues(atom_records)
-        for chain in residues:
-            for residue in residues[chain]:
+        for chain_id in residues:
+            if chain is not None and chain_id != chain:
+                continue
+
+            for residue in residues[chain_id]:
                 if PdbSequenceProvider._is_nucleic_acid(residue):
                     continue
                 elif PdbSequenceProvider._is_water(residue):
