@@ -40,7 +40,7 @@ class PdbStructureRepresentation(StructureRepresentation):
         return WhatifSequenceProvider.get_sequence(self.pdbid, self.chain)
 
     def __repr__(self):
-        return self.pdbid
+        return f"{self.pdbid} chain {self.chain}"
 
 
 class YasaraHomologyModelRepresentation(StructureRepresentation):
@@ -64,4 +64,4 @@ class YasaraHomologyModelRepresentation(StructureRepresentation):
         return WhatifSequenceProvider.get_sequence(self.whatif_id, self.chain)
 
     def __repr__(self):
-        return self.local_path
+        return f"{self.local_path} chain {self.chain}"
