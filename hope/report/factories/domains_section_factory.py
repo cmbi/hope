@@ -154,8 +154,7 @@ class DomainsSectionFactory(object):
         for spatial in spatials:
             if spatial.pos_to:
                 domains = [f for f in interpros
-                           if spatial.pos_to >= f.pos_beg
-                           and spatial.pos_to <= f.pos_end]
+                           if spatial.pos_to >= f.pos_beg and spatial.pos_to <= f.pos_end]
 
         result = []
         for td in domains:
