@@ -1,5 +1,6 @@
 from hope.report.elements import *
 
+
 class VariantsSectionFactory(object):
     def __init__(self, job):
         self._job = job
@@ -42,7 +43,7 @@ class VariantsSectionFactory(object):
             p1 = Paragraph()
             p1.add(Text('variant', 'seq_var_matching'))
             if variant.metadata['feature_id']:
-                url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant.metadata['feature_id']
+                url = 'https://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + variant.metadata['feature_id']
                 p1.add(Text('variant', 'see_expasy'))
                 p1.add(Link(variant.metadata['feature_id'], url))
             if variant.metadata['note']:
@@ -84,7 +85,7 @@ class VariantsSectionFactory(object):
                 section.add(Text('variant', 'mutant_matches_variant',
                                  expasy.metadata['note']))
 
-            url = 'http://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + expasy.metadata['feature_id']
+            url = 'https://www.expasy.org/cgi-bin/variant_pages/get-sprot-variant.pl?' + expasy.metadata['feature_id']
             section.add(Text('variant', 'see_expasy'))
             section.add(Link(expasy.metadata['feature_id'], url))
 
@@ -145,7 +146,7 @@ class VariantsSectionFactory(object):
                     section.add(Text('variant', 'mutant_unmappable'))
 
                     if c.metadata['references']:
-                        url = 'http://dx.doi.org/' + c.metadata['references']
+                        url = 'https://dx.doi.org/' + c.metadata['references']
                         section.add(String('DOI:'))
                         section.add(Link(c.metadata['references'], url))
 
@@ -155,7 +156,7 @@ class VariantsSectionFactory(object):
             section.add(Text('variant', 'mutant_matches_conflict',
                              conflict.metadata['note']))
             if conflict.metadata['references']:
-                url = 'http://dx.doi.org/' + conflict.metadata['references']
+                url = 'https://dx.doi.org/' + conflict.metadata['references']
                 section.add(String('DOI:'))
                 section.add(Link(conflict.metadata['references'], url))
 
