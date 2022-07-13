@@ -297,7 +297,7 @@ class ContactsSectionFactory(object):
             if wld.different_to(mut):
                 p = Paragraph()
                 p.add(Text('contacts', 'bindingsite_aa_prop_differ',
-                           binding[0].metadata['note']))
+                           bindings[0].metadata['note']))
                 section.add(p)
 
         return section
@@ -323,7 +323,6 @@ class ContactsSectionFactory(object):
             p = Paragraph()
             p.add(Text('contacts', 'salt_bridge'))
             section.add(p)
-
 
         if len(salt_bridges) > 0:
             p = Paragraph()
