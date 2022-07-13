@@ -53,7 +53,7 @@ class WhatifFeatureProvider(object):
             pos_to = residue2['number']
 
             if pos_from == pos_to:
-                _log.warn("Cysteine bridge uses only one amino acid")
+                _log.warning("Cysteine bridge uses only one amino acid")
 
             if WhatifFeatureProvider._include_residue(residue1):
                 if WhatifFeatureProvider._include_residue(residue2):
@@ -109,7 +109,7 @@ class WhatifFeatureProvider(object):
         # Loop through the hydrogen bonds
         for hydrogen_bond in hydrogen_bonds:
             if len(hydrogen_bond['atom']) != 2:
-                _log.warn("Hydrogen bond doesn't contain two atoms")
+                _log.warning("Hydrogen bond doesn't contain two atoms")
                 continue
 
             # Fetch a list of atoms
@@ -273,7 +273,7 @@ class WhatifFeatureProvider(object):
                 # enough to be logged, but can be ignored.
                 continue
             else:
-                _log.warn("Unrecognised secondary structure type '{}' returned for {}"
+                _log.warning("Unrecognised secondary structure type '{}' returned for {}"
                           .format(group_rv[0], ac_code))
                 continue
             features.append(feature)
