@@ -2,7 +2,7 @@ from hope.report.elements import Link
 
 
 class SpLink(Link):
-    url_base = "http://www.uniprot.org/uniprot/"
+    url_base = "https://www.uniprot.org/uniprot/"
 
     def __init__(self, swissprot_id):
         url = SpLink.url_base + swissprot_id
