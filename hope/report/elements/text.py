@@ -4,8 +4,8 @@ from configparser import SafeConfigParser
 
 class Text(object):
     ini = SafeConfigParser()
-    path = 'hope/report/content_text.ini'
-    ini.readfp(codecs.open(path, 'r', 'utf8'))
+    path = "hope/report/content_text.ini"
+    ini.read_file(codecs.open(path, 'r', 'utf8'))
 
     def __init__(self, section, option, *args):
         self._section = section
