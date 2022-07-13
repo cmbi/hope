@@ -9,7 +9,8 @@ from celery.signals import (setup_logging, task_failure, task_prerun,
                             task_postrun)
 
 from hope.domain.method import (is_swissprot_good_enough,
-                                select_best_pdb, select_best_swissprot,
+                                select_best_pdb, select_best_of2_pdb,
+                                select_best_swissprot,
                                 select_best_uniprot,
                                 filter_by_id,
                                 select_best_swissprot_uniprot,
@@ -31,7 +32,8 @@ from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.log import ReportFilter
 from hope.models import AminoAcid
-from hope.services.mrs import mrs_blast
+from hope.services.mrs import mrs_blast, mrs_search
+from hope.services.rcsb import rcsb
 from hope.services.whatif import whatif, pdb_downloader
 from hope.storage import Gateway, storage
 from hope.cleanup import cleanup_report_files
@@ -52,7 +54,9 @@ from hope.controllers.report import (recreate_report,
                                      forget_structure_unless_user_submitted)
 
 from hope.controllers.inspect import inspect
-from hope.models.structure import PdbStructureRepresentation, YasaraHomologyModelRepresentation
+from hope.models.structure import (PdbStructureRepresentation,
+                                   YasaraHomologyModelRepresentation,
+                                   AFStructureRepresentation)
 
 _log = logging.getLogger(__name__)
 
@@ -68,7 +72,7 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
     if 'traceback' in kwargs:
         warning += '\n' + ''.join(traceback.format_tb(kwargs['traceback']))
 
-    _log.warn(warning)
+    _log.warning(warning)
 
     report = storage.find_one('reports', {'tasks.id': task_id})
 
@@ -106,9 +110,9 @@ def task_failure_handler(task_id, exception, *args, **kwargs):
         storage.update('reports', {'tasks.id': task_id},
                        {'$set': {'tasks.$.error': "internal_error"}})
 
+
 @task_prerun.connect
 def task_prerun_handler(task_id, task, *args, **kwargs):
-
     try:
         # Get the report id
         report_id = None
@@ -141,7 +145,6 @@ def task_prerun_handler(task_id, task, *args, **kwargs):
 
 @task_postrun.connect
 def task_postrun_handler(task_id, task, *args, **kwargs):
-
     try:
         _log.debug("running postrun handler")
 
@@ -215,9 +218,9 @@ def setup_logging_handler(*args, **kwargs):
                  retry_kwargs={'max_retries': 5})
 def blast_pdb(report_id, user_sequence, user_position):
     """
-    Blast the dssp with the given sequence and choose the the best hit from the
-    results.
-
+    Blast the dssp with the given sequence and choose the best hit from the
+    results
+    :param report_id: The id of the report;
     :param user_sequence: The protein sequence to blast;
     :param user_position: The position within sequence of the mutation;
     :return: A single blast hit that has been chosen as the best.
@@ -229,42 +232,104 @@ def blast_pdb(report_id, user_sequence, user_position):
     _log.debug("blast pdb for {} {}".format(user_sequence, user_position))
 
     # Was a structure already submitted with the sequence?
+    # Look in storage for old report, structure is pdb id?
     structure = get_user_submitted_structure(report_id)
+
+    # This step will be ignored when doing new jobs, is used for existing reports I think
     if structure is not None and structure['chain'] is not None:
         _log.debug("using user-submitted structure {} instead of blasting".format(structure['ac_code']))
+        _log.debug("this is everything that is in structure {}".format(structure))
 
-        Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id, chain=structure['chain'])
+        if "-F" in structure['id']:
+            Gateway.insert_sequence(structure['ac_code'], 'alphafold-human', report_id, chain=structure['chain'])
+
+        else:
+            Gateway.insert_sequence(structure['ac_code'], 'pdb', report_id, chain=structure['chain'])
+
         return {'id': structure['ac_code'],
                 'hit_type': 'STRUCTURE',
                 'sequenceId': structure['chain']
-        }
+                }
 
     _log.info("Blasting PDB")
-    results = mrs_blast.blast(user_sequence, "pdbfinder2")
 
-    if 'hits' not in results:
+    # Check if pdb gives any hits else check af database. To run AF database only,
+    # switch the comment from the results around.
+    # Do two separate database searches in PDB and alphafold-human
+    # results = mrs_blast.blast(user_sequence, "alphafold-human")
+    results = mrs_blast.blast(user_sequence, "pdbfinder2")
+    af_results = mrs_blast.blast(user_sequence, "alphafold-human")
+
+    # mrs should always return an ordered dict with the key 'hits'
+    if 'hits' not in (results or af_results):
         return None
 
+    # Make two hit lists
     hits = results['hits']
+    af_hits = af_results['hits']
 
+    # When there is already a structure, speed up the select best pdb process
     if structure is not None and structure['ac_code'] is not None:
         hits = filter_by_id(hits, structure['ac_code'])
+        af_hits = filter_by_id(af_hits, structure['ac_code'])
 
     _log.info("Found {} hits in dssp".format(len(hits)))
+    _log.info("Found {} hits in AF dssp".format(len(af_hits)))
 
-    best_pdb = select_best_pdb(hits, user_position)
+    # select_best_of2_pdb goes to method.py where it checks for usability of structure
+    # The decision tree is located in method.py, only one pdb hit will return.
+    best_pdb = select_best_of2_pdb(hits, af_hits, user_position)
+
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
     if best_pdb is None:
-        storage.update('reports', { '_id': report_id }, {
-            '$set': { 'structure': None, 'model': None }
+        storage.update('reports', {'_id': report_id}, {
+            '$set': {'structure': None, 'model': None}
         })
         return None
 
-    # Add sequence to database
-    Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id, chain=best_pdb['sequenceId'])
+    # Download pdb file from the correct database
+    # AlphaFold id's are made up of {"UniProt id" + "-Fx"} where x = ≥1
+    if "-F" in best_pdb['id']:
+        # Somehow the pdb file from mrs is formatted differently, and it will not work later on.
+        # So for now the line below is commented and does not work yet.
+        # pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
+        # For downloading the AF PDB from the website "AF-" has to be put in front of the id
+        pdb_file = rcsb.get_af_pdb_file("AF-{}".format(best_pdb['id']))
+    else:
+        pdb_file = rcsb.get_pdb_file(best_pdb['id'])
 
+    # just upload to WHATIF everytime for easy access later on, returns WHATIF id
+    cm.disable()
+    whatif_id = whatif.call('UploadPDB', pdb_file)
+    cm.enable()
+
+    # Add the WHATIF id to the report_id dict in storage
+    storage.update('reports', {'_id': report_id},
+                   {'$set': {'whatif_id': whatif_id,
+                             'alphafold_hit': False,
+                             'structure_id': best_pdb['id']}})
+
+    # best_pdb['id'] is the pdb id e.g. 6bkx or when it is an AF hit e.g. O75874-F1
+    if "-F" in best_pdb['id']:
+        # Add AF sequence to database
+        Gateway.insert_sequence(whatif_id, 'alphafold-human', report_id, chain=best_pdb['sequenceId'])
+
+        # Set alphafold hit to true in the report_id dict in storage
+        storage.update('reports', {'_id': report_id},
+                       {'$set': {'alphafold_hit': True}})
+
+        # This is how the WHATIF id is accessed for future use in the document.
+        # report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+        # test = report['whatif_id']
+        # _log.info(test)
+
+    else:
+        # Add sequence to database
+        Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id, chain=best_pdb['sequenceId'])
+
+    # This works for PDB and AF2
     if best_pdb['hit_type'] == 'STRUCTURE':
-        storage.update('reports', { '_id': report_id }, {
+        storage.update('reports', {'_id': report_id}, {
             '$set': {
                 'structure': {
                     'ac_code': best_pdb['id'],
@@ -274,7 +339,7 @@ def blast_pdb(report_id, user_sequence, user_position):
         })
     elif best_pdb['hit_type'] == 'TEMPLATE':
         required_identity = calc_required_modeling_percentage(best_pdb)
-        storage.update('reports', { '_id': report_id }, {
+        storage.update('reports', {'_id': report_id}, {
             '$set': {
                 'structure': None,
                 'model': {
@@ -302,11 +367,10 @@ def blast_pdb(report_id, user_sequence, user_position):
                  autoretry_for=(RecoverableServiceError, HTTPError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 50})
 def blast_swissprot_uniprot(report_id, user_sequence, user_position):
-
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    # Was a uniprot id submitted with the sequence?
+    # Was an uniprot id submitted with the sequence?
     uniprot_ac = get_user_submitted_uniprot_ac(report_id)
     if uniprot_ac is not None:
         _log.debug("using user-submitted uniprot entry {} instead of blasting".format(uniprot_ac))
@@ -370,12 +434,11 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
                  autoretry_for=(HTTPError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 5})
 def get_kmad_features(report_id, user_sequence, user_position, mutation):
-
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
     _log.info("Getting KMAD features")
-    features = []#KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
+    features = []  # KmadFeatureProvider.get_features(user_sequence, user_position, mutation)
 
     _log.info("Obtained {} features from KMAD".format(len(features)))
     if len(features) == 0:
@@ -389,7 +452,6 @@ def get_kmad_features(report_id, user_sequence, user_position, mutation):
                  autoretry_for=(RecoverableServiceError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 5})
 def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_position):
-
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
@@ -408,31 +470,52 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
 
     # If the pdb hit is a template, first build the model based on the template,
     # then get structure features.
-    ac_code = pdb_blast_hit['id']
-    source = 'pdb'
+
+    # pdb_blast_hit['id'] is the pdb id
+    # Made ac_code obsolete in this function, so now it is dynamic with the use of whatif code.
+    # Hommod does not like this because it uses pdb id as an optional input, so I disabled that for AF.
+
+    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+    whatif_code = report['whatif_id']
+    af_hit = report['alphafold_hit']
+
+    # sequenceId is the chain e.g. 'A'
     structure_model_data = None
-    if pdb_blast_hit['hit_type'] == 'STRUCTURE':
-        structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
+    if af_hit is True and pdb_blast_hit['hit_type'] == 'STRUCTURE':
+        structure_model_data = AFStructureRepresentation(whatif_code, pdb_blast_hit['sequenceId'])
+
+    elif af_hit is False and pdb_blast_hit['hit_type'] == 'STRUCTURE':
+        # structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
+        structure_model_data = PdbStructureRepresentation(whatif_code, pdb_blast_hit['sequenceId'])
 
     elif pdb_blast_hit['hit_type'] == 'TEMPLATE':
         # create model from template
-        template_id = "{}_{}".format(ac_code, pdb_blast_hit['sequenceId'])
+        # Hommod does not like random whatif id's, has to be pdb id or nothing.
+        template_id = None
+        if af_hit is True:
+            template_id = None
+        elif af_hit is False:
+            # template_id = "{}_{}".format(whatif_code, pdb_blast_hit['sequenceId'])
+            template_id = "{}_{}".format(pdb_blast_hit['id'], pdb_blast_hit['sequenceId'])
 
         try:
             model = modeler.from_sequence(user_sequence, user_position, template_id)
         except ServiceError as e:
-            storage.update('reports', { '_id': report_id }, {
-                '$set': { 'model.error': str(e) }
+            storage.update('reports', {'_id': report_id}, {
+                '$set': {'model.error': str(e)}
             })
 
             _log.debug("got error from modeler: " + str(e))
 
-            if reports_problem_structure(e) and \
-                    not blacklist_has_entry(ac_code):
+            # Maybe program so that pdb id's and AF id are blacklisted.
+            # On the other hand, AF models should all be ok
+            # if reports_problem_structure(e) and not blacklist_has_entry(ac_code):
+            if reports_problem_structure(e) and not blacklist_has_entry(pdb_blast_hit['id']):
+                _log.debug("{} is not yet in blacklist".format(pdb_blast_hit['id']))
+                # _log.debug("{} is not yet in blacklist".format(ac_code))
 
-                _log.debug("{} is not yet in blacklist".format(ac_code))
-
-                blacklist_add_entry(ac_code)
+                blacklist_add_entry(pdb_blast_hit['id'])
+                # blacklist_has_entry(ac_code)
 
                 forget_structure_unless_user_submitted(report_id)
                 raise RestartWorkflowError(str(e))
@@ -441,41 +524,52 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             return None
 
         if model is None:
-            storage.update('reports', { '_id': report_id }, {
-                '$set': { 'model': None }
+            storage.update('reports', {'_id': report_id}, {
+                '$set': {'model': None}
             })
             return None
 
         # update report with model
-        storage.update('reports', { '_id': report_id }, {
-            '$set': { 'model.file_path': model['file_path'] }
+        storage.update('reports', {'_id': report_id}, {
+            '$set': {'model.file_path': model['file_path']}
         })
 
         # upload model to whatif
         with open(model['file_path'], 'r') as f:
             model_content = f.read()
         cm.disable()
-        ac_code = whatif.call("UploadPDB", model_content)
+        whatif_code = whatif.call("UploadPDB", model_content)
+        # ac_code = whatif.call("UploadPDB", model_content)
         cm.enable()
 
-        structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'], model['file_path'], ac_code, pdb_blast_hit['sequenceId'])
-
+        structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'],
+                                                                 model['file_path'], whatif_code,
+                                                                 pdb_blast_hit['sequenceId'])
+        # structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'],
+        #                                                        model['file_path'], ac_code,
+        #                                                        pdb_blast_hit['sequenceId'])
         try:
-            Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id,
+            Gateway.insert_sequence(whatif_code, structure_model_data.get_source(), report_id,
                                     chain=structure_model_data.chain)
+            # Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id,
+            # chain=structure_model_data.chain)
         except ServiceError as e:
             if 'Could not link file' in str(e):
                 cm.delete(whatif.call, "UploadPDB", model_content)
                 return structure_model_data
             else:
                 raise
-    assert ac_code is not None
+    # assert ac_code is not None
+    assert whatif_code is not None
 
-    features = WhatifFeatureProvider.get_features(ac_code)
+    # features = WhatifFeatureProvider.get_features(ac_code)
+    features = WhatifFeatureProvider.get_features(whatif_code)
+
     _log.info("Found {} features in whatif".format(len(features)))
 
     if len(features) > 0:
-        source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
+        # source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
+        source_sequence = WhatifSequenceProvider.get_sequence(whatif_code)
 
         # Add features to database for source sequence
         Gateway.insert_features(features, structure_model_data.get_source(), report_id)
@@ -487,10 +581,10 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
                            'zoom2.png', 'zoom3.png']
         expected_movies = ['turning.gif', 'morphing.gif']
         storage.update('reports', {'_id': report_id},
-                                  {'$set': {'stills': expected_stills,
-                                            'movies': expected_movies}})
+                       {'$set': {'stills': expected_stills,
+                                 'movies': expected_movies}})
 
-    _log.debug("returning structure {}".format(structure_model_data))
+    # _log.debug("returning structure {}".format(structure_model_data))
     return structure_model_data
 
 
@@ -529,7 +623,7 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
                  autoretry_for=(RecoverableServiceError, HTTPError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 50})
 def get_reprof_features(uniprot_blast_hit, report_id):
-    _log.info("Gettings reprof features")
+    _log.info("Getting reprof features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -560,16 +654,28 @@ def get_reprof_features(uniprot_blast_hit, report_id):
                  retry_kwargs={'max_retries': 5})
 def get_pisa_features(pdb_blast_hit, report_id):
     _log.info("Getting pisa features")
-
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
     if isinstance(pdb_blast_hit, list):
         pdb_blast_hit = pdb_blast_hit[0]
 
     if pdb_blast_hit is None:
+        _log.info("Pisa will be skipped because blast_hit is None")
+        return
+    try:
+        report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+        if report['alphafold_hit'] is True:
+            _log.info("Pisa will not be able to find features with AlphaFold id")
+            return
+    # To catch the KeyError that raises because if the blast hit is None, the storage
+    # will not be updated with the alphafold_hit key. The error should not be able
+    # to generate as the code should already end before that with the previous if statement
+    except KeyError:
+        _log.info("Error with PISA...")
         return
 
     features = PisaFeatureProvider.get_features(pdb_blast_hit['id'])
+    # features = PisaFeatureProvider.get_features(whatif_code)
     _log.info("Found {} features in pisa".format(len(features)))
     if len(features) == 0:
         return
@@ -579,6 +685,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
     source_sequence = WhatifSequenceProvider.get_sequence(pdb_blast_hit['id'])
 
     # Add features to database for source sequence
+    # Gateway.insert_features(features, 'alphafold-human', report_id)
     Gateway.insert_features(features, 'pdb', report_id)
     aligned_features = align_features(user_sequence, source_sequence, features)
     Gateway.insert_features(aligned_features, 'user', report_id)
@@ -611,8 +718,7 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
     features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
 
     _log.info("Found {} features in esp".format(len(features)))
@@ -642,15 +748,13 @@ def get_hssp_features(structure_model_data, report_id):
     _log.info("Getting hssp features for '{}'".format(structure_model_data))
 
     # Get the HSSP features using either the PDB id as input, or the model's
-    # sequence.
+    # sequence. When the source is alphafold use the sequence.
 
-    report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-
-    # Get sequences
+    # Get sequence
     user_sequence = UserSequenceProvider.get_sequence(report_id)
-    if len(user_sequence) < 25:
-        # This will not result in any hssp features
-        return
+    # if len(user_sequence) < 25:
+    # This will not result in any hssp features
+    #   return
 
     if structure_model_data is not None and structure_model_data.get_source() == 'pdb':
         source = 'pdb'
@@ -658,10 +762,31 @@ def get_hssp_features(structure_model_data, report_id):
         if len(source_sequence) <= 0:
             raise ValueError("Empty sequence returned by whatif for {}"
                              .format(structure_model_data))
+        # try:
+        #     features = HsspFeatureProvider.get_features(
+        #         'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id(),
+        #         chain=structure_model_data.chain)
 
         try:
+            report = storage.find_one('reports', {'_id': ObjectId(report_id)})
+            pdb_id = report['structure_id']
             features = HsspFeatureProvider.get_features(
-                'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id(),
+                'pdb_id', 'hssp_stockholm', pdb_id,
+                chain=structure_model_data.chain)
+        except ServiceError:
+            features = HsspFeatureProvider.get_features('sequence',
+                                                        'hssp_stockholm',
+                                                        source_sequence)
+
+    elif structure_model_data is not None and structure_model_data.get_source() == 'alphafold-human':
+        source = 'alphafold-human'
+        source_sequence = structure_model_data.get_sequence()
+        if len(source_sequence) <= 0:
+            raise ValueError("Empty sequence returned by whatif for {}"
+                             .format(structure_model_data))
+        try:
+            features = HsspFeatureProvider.get_features(
+                'sequence', 'hssp_stockholm', source_sequence,
                 chain=structure_model_data.chain)
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
@@ -676,6 +801,7 @@ def get_hssp_features(structure_model_data, report_id):
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
                                                         user_sequence)
+            _log.info('testtest')
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
@@ -695,7 +821,6 @@ def get_hssp_features(structure_model_data, report_id):
                  autoretry_for=(RecoverableServiceError, HTTPError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 5})
 def create_stills(structure_model_data, report_id, user_position, mutant):
-
     _log.info("Creating stills")
 
     assert len(mutant) == 1
@@ -708,7 +833,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if structure_model_data is None:
         return
 
-    _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
+    _log.debug('downloading stills pdb content for structure {}'.format(structure_model_data))
 
     pdb_content = structure_model_data.get_content()
     if len(pdb_content) <= 0:
@@ -725,10 +850,9 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content, chain=structure_model_data.chain)
-    if len(stmo_sequence) == 0:
+    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+    if len(stmo_sequences) <= 0:
         raise ValueError("empty sequence for {}".format(structure_model_data))
-    stmo_sequences = {structure_model_data.chain: stmo_sequence}
 
     _log.debug("get aligned position for {} {} {}"
                .format(user_sequence, stmo_sequences, user_position))
@@ -754,7 +878,7 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating stills for '{} {}' at pos '{}' for mutant '{}'".format(
-              structure_model_data, chain_id, aligned_position, mutant))
+        structure_model_data, chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_stills(pdb_content, chain_id, aligned_position,
@@ -791,7 +915,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if structure_model_data is None:
         return
 
-    _log.debug('downloading pdb content for structure {}'.format(structure_model_data))
+    _log.debug('downloading movies pdb content for structure {}'.format(structure_model_data))
 
     pdb_content = structure_model_data.get_content()
     if len(pdb_content) <= 0:
@@ -808,10 +932,9 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
 
-    stmo_sequence = PdbSequenceProvider.get_sequence(pdb_content, chain=structure_model_data.chain)
-    if len(stmo_sequence) == 0:
+    stmo_sequences = PdbSequenceProvider.get_sequences(pdb_content)
+    if len(stmo_sequences) <= 0:
         raise ValueError("empty sequence for {}".format(structure_model_data))
-    stmo_sequences = {structure_model_data.chain: stmo_sequence}
 
     chain_id, aligned_position = get_aligned_position(user_sequence, stmo_sequences,
                                                       user_position)
@@ -836,7 +959,7 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
     _log.info("Creating movies for '{} {}' at pos '{}' for mutant '{}'".format(
-              structure_model_data, chain_id, aligned_position, mutant))
+        structure_model_data, chain_id, aligned_position, mutant))
 
     try:
         image_files = imager.create_movies(pdb_content, chain_id, aligned_position,
@@ -914,7 +1037,6 @@ def restart_stale_reports():
                         break
 
             if running_job is None:
-
                 _log.debug("recreating report {}, because of stale {}".format(report['_id'], task['name']))
 
                 recreate_report(report)
