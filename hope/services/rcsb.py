@@ -25,5 +25,26 @@ class RcsbService(object):
 
         return r.text
 
+    def get_pdb_file(self, ac):
+
+        url = "https://files.rcsb.org/view/{}.pdb".format(ac)
+
+        r = request_retrier.get(url)
+
+        r.raise_for_status()
+
+        return r.text
+
+    def get_af_pdb_file(self, ac):
+
+        # url might change to model_v3 if AF model v3 comes out
+        url = "https://alphafold.ebi.ac.uk/files/{}-model_v2.pdb".format(ac)
+
+        r = request_retrier.get(url)
+
+        r.raise_for_status()
+
+        return r.text
+
 
 rcsb = RcsbService()
