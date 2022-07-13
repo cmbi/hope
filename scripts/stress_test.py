@@ -19,7 +19,7 @@ def parse_sequence_from_fasta(fasta):
 
 def get_current_pdb_ids():
     print("Getting current pdb ids")
-    r = requests.get('http://www.rcsb.org/pdb/rest/getCurrent')
+    r = requests.get('https://www.rcsb.org/pdb/rest/getCurrent')
     r.raise_for_status()
 
     regex = re.compile(r'structureId="(.*)"')
