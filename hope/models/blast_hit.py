@@ -46,7 +46,8 @@ class BlastHit(object):
         aligned = len(self._hsps[0]['midline'])
         if aligned <= 11:
             return 100.0
-        elif aligned > 11 and aligned <= 450:
+        # elif aligned > 11 and aligned <= 450:
+        elif 11 < aligned <= 450:
             return 480 * pow(aligned, -0.32 * (1 + pow(math.e, -aligned / 1000)))
         else:
             return 19.5
