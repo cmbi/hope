@@ -16,6 +16,7 @@ class InterproFeatureProvider(object):
     def get_features(sequence):
         _log.info("Getting features for sequence from interpro")
 
+        # When making the link https the whole code crashes
         ns_map = {
             'p': 'http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5'
         }
