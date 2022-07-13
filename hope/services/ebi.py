@@ -15,7 +15,7 @@ from hope.settings import (EMBOSS_NEEDLE_JOB_TIMEOUT,
                            EMBOSS_WATER_POLL_INTERVAL,
                            GO_HTTP_TIMEOUT, ADMINISTRATOR_EMAIL)
 
-__all__ = ['go', 'clustal_omega']
+__all__ = ['go']
 
 _log = logging.getLogger(__name__)
 
@@ -38,9 +38,8 @@ class EmbossNeedleService(object):
         self._url = url
 
     @cm.cache()
-    def run(self, sequence_a, sequence_b, timeout=EMBOSS_NEEDLE_JOB_TIMEOUT,
-                                          http_timeout=EMBOSS_NEEDLE_HTTP_TIMEOUT,
-                                          poll=EMBOSS_NEEDLE_POLL_INTERVAL):
+    def run(self, sequence_a, sequence_b, timeout=EMBOSS_NEEDLE_JOB_TIMEOUT, http_timeout=EMBOSS_NEEDLE_HTTP_TIMEOUT,
+            poll=EMBOSS_NEEDLE_POLL_INTERVAL):
         _log.info("Calling EmbossNeedle service")
 
         if self._url is None:
@@ -146,9 +145,8 @@ class EmbossWaterService(object):
         self._url = url
 
     @cm.cache()
-    def run(self, sequence_a, sequence_b, timeout=EMBOSS_WATER_JOB_TIMEOUT,
-                                          http_timeout=EMBOSS_WATER_HTTP_TIMEOUT,
-                                          poll=EMBOSS_WATER_POLL_INTERVAL):
+    def run(self, sequence_a, sequence_b, timeout=EMBOSS_WATER_JOB_TIMEOUT, http_timeout=EMBOSS_WATER_HTTP_TIMEOUT,
+            poll=EMBOSS_WATER_POLL_INTERVAL):
         if self._url is None:
             raise ServiceError("EmbossWaterService hasn't been configured")
 
