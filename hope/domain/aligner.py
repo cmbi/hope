@@ -7,7 +7,7 @@ from hope.services.ebi import emboss_needle
 
 
 _log = logging.getLogger(__name__)
-
+logging.propagate = False
 
 _BLOSUM_ALIGNMENT_THRESHOLD = -2
 
@@ -178,7 +178,7 @@ def align_features(user_sequence, source_sequence, source_features):
                 tmp = feature['end']
                 feature['end'] = feature['beg']
                 feature['beg'] = tmp
-                _log.warn("Feature start and end are the wrong way around")
+                _log.warning("Feature start and end are the wrong way around")
 
             # Create a list of pairs where each pair denotes a valid range for a
             # feature.
