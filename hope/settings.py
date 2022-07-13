@@ -7,7 +7,7 @@ from kombu import Exchange, Queue
 default_exchange = Exchange('hope', type='direct')
 
 CELERY_TASK_SERIALIZER = 'pickle'
-CELERY_RESULT_SERIALIZER='pickle'
+CELERY_RESULT_SERIALIZER = 'pickle'
 CELERY_ACCEPT_CONTENT = ['pickle']
 CELERY_BROKER_URL = 'amqp://guest@hope_rabbitmq_1'
 CELERY_DEFAULT_EXCHANGE = 'default'
@@ -71,12 +71,12 @@ WHATIF_URL = 'https://wiws.cmbi.umcn.nl'
 XSSP_URL = 'https://www3.cmbi.umcn.nl/xssp/api'
 YASARA_URL = 'https://www3.cmbi.umcn.nl/yascript/api'
 HOMMOD_URL = 'https://www3.cmbi.umcn.nl/hommod/api'
-EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
-EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
+EMBOSSWATER_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_water'
+EMBOSSNEEDLE_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 HOPE_URL = 'https://www.cmbi.umcn.nl/hope'
 
 # Files
-#GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
+# GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
 
 # Service Paths
 YASARA_OUTPUT_DIR = '/var/local/hope/yasara'
