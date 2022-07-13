@@ -20,8 +20,8 @@
     <h3>Input</h3>
 
     <p>
-      HOPE is available at http://www.cmbi.umcn.nl/hope. The webserver allows the
-      user to submit a protein sequence (can be fasta or not) or an accesion code
+      HOPE is available at https://www.cmbi.umcn.nl/hope. The webserver allows the
+      user to submit a protein sequence (can be fasta or not) or an accession code
       of the protein of interest. In a next step the user can indicate the mutated
       residue with a simple mouseclick. In the final step the user can simply click
       on one of the other 19 amino acid types that will become the mutant residue.
@@ -32,11 +32,11 @@
     <p>
       The Basic Local Alignment Search Tool is a well-known bioinformatics method
       to compare sequences, described in 1990 by
-      <a href="http://www.ncbi.nlm.nih.gov/pubmed/2231712">Altschul et al.</a>.
+      <a href="https://www.ncbi.nlm.nih.gov/pubmed/2231712">Altschul et al.</a>.
       The BLAST algorithm is often used to search sequence databases for
       homologous sequences. HOPE uses BLAST to search with the submitted
-      sequence in both the <a href="http://www.uniprot.org/">UniProt database</a>
-      and the <a href="http://www.pdb.org">PDB</a>. The
+      sequence in both the <a href="https://www.uniprot.org/">UniProt database</a>
+      and the <a href="https://www.pdb.org">PDB</a>. The
       <a href="https://mrs.cmbi.umcn.nl/">MRS web service</a> is used to perform
       the BLAST search, where the low-complexity filter is switched off.
     </p>
@@ -47,7 +47,7 @@
         <dd>
           This BLAST search will result in the UniProt entry of the protein of
           interest. Every known protein has an UniProt entry identified with an
-          accesion code. We save this accesion code to be able to acces other
+          accession code. We save this accession code to be able to access other
           servers/services later in the process.
         <dt></dt>
         <dt>BLAST against PDB</dt>
@@ -58,10 +58,10 @@
           have found a solved 3D structure of the protein which can be either NMR
           or X-ray. This file can simply be downloaded and used for further
           analysis. Sometimes a sequence does not have a 100% identical match, this
-          means that no structure was soved for that protein. However, a homologous
+          means that no structure was solved for that protein. However, a homologous
           protein structure might be solved. When the amount of identity between
           the submitted sequence and PDB file exceeds the homology modelling
-          treshold HOPE will build a model. When a structure or modelling
+          threshold HOPE will build a model. When a structure or modelling
           template isn't available we have to rely on other sources of information.
         </dd>
       </dl>
@@ -71,7 +71,7 @@
 
     <p>
       The program <a href="http://www.yasara.org">Yasara</a>, developed by
-      <a href="http://www.ncbi.nlm.nih.gov/pubmed/11948792">E. Krieger</a> is used
+      <a href="https://www.ncbi.nlm.nih.gov/pubmed/11948792">E. Krieger</a> is used
       to build a homology model when possible. This program has an automatic
       modelling script that obtained very good results in the
       <a href="http://www.yasara.org/casp8.htm">CASP8 competition</a>.
@@ -84,21 +84,21 @@
     <p>
       The protein structure of interest (downloaded or build by Yasara) is
       analyzed by a series of WHAT IF webservices.
-      (<a href="http://www.ncbi.nlm.nih.gov/pubmed/2268628">Reference</a>.) These
-      services can for example calculate residue accesibility, secondary
+      (<a href="https://www.ncbi.nlm.nih.gov/pubmed/2268628">Reference</a>.) These
+      services can for example calculate residue accessibility, secondary
       structure, ligand contacts, metal contacts, ionic interactions, disfulide
-      bonds, hydrogenbonds, etc. This information is collected and stored in
+      bonds, hydrogen bonds, etc. This information is collected and stored in
       HOPE's database.
     </p>
 
     <h3>Information from UniProt</h3>
 
     <p>
-      We acces the UniProt XML-file of the protein of interest using the
-      accesion code as identifier. In this file we find the sequence features;
+      We access the UniProt XML-file of the protein of interest using the
+      accession code as identifier. In this file we find the sequence features;
       structural information that can be assigned to one or more residue(s). A
       detailed explanation of all these features can be found in the
-      <a href="http://www.uniprot.org/manual/sequence_annotation">
+      <a href="https://www.uniprot.org/manual/sequence_annotation">
         UniProt manual
       </a>. Every feature can be assigned to a certain location, some of the
       features have an interesting remark or not that is also stored in HOPE. A few
@@ -153,7 +153,7 @@
           Amino acid properties consisting of size, charge, hydrophobicity. These
           features are used to determine the effect of the mutation in the other
           branches of the three. Only when all parts of the three are used and
-          there is still no answer, the three will used the differences between the
+          there is still no answer, the three will use the differences between the
           amino acid types.
         </li>
       </ul>
@@ -171,8 +171,8 @@
       mutation, illustrated by figures (in case a structure is available) and
       animations. These figures are made using a
       <a href="http://www.yasara.org">Yasara</a>-macro and
-      <a href="http://www.povray.org/">PovRay</a> for rendering. Difficult keywords
-      in the report are linked to our own online <a href="http://wiki.cmbi.umcn.nl">
+      <a href="https://www.povray.org/">PovRay</a> for rendering. Difficult keywords
+      in the report are linked to our own online <a href="https://wiki.cmbi.umcn.nl">
       Wikipedia</a>.
     </p>
   </div>
