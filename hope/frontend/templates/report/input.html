@@ -84,10 +84,34 @@
           <div id="mutation_div">
           </div>
           <div class="btn-group pull-right">
+            <a id="mutation_prev_btn" href="#" class="btn btn-default">
+              Prev
+            </a>
+            <a id="mutation_next_btn" href="#" class="btn btn-primary disabled">
+              Next
+            </a>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <span id="mutant_description" class="description"></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">
+          Select Modeling Method
+        </h4>
+      </div>
+      <div id="acc_modeling_method" class="panel-collapse collapse">
+        <div class="panel-body">
+          <div id="modeling_method_div">
+          </div>
+          <div class="btn-group pull-right">
             <a id="form_restart_btn" href="#" class="btn btn-default">
               Restart
             </a>
-            <a id="mutation_prev_btn" href="#" class="btn btn-default">
+            <a id="modeling_method_prev_btn" href="#" class="btn btn-default">
               Prev
             </a>
             <button id="submit_btn" type="submit"
@@ -95,7 +119,7 @@
           </div>
         </div>
         <div class="panel-footer">
-          <span id="mutant_description" class="description"></span>
+          <span id="modeling_method_description" class="description"></span>
         </div>
       </div>
     </div>
@@ -228,10 +252,44 @@
                                       ", this residue will be mutated into a " + amino_acids[aa]);
         $('#mutation_div > div > a.selected').removeClass('selected');
         $(this).addClass('selected');
-        $('#submit_btn').removeClass('disabled');
+        $('#mutation_next_btn').removeClass('disabled');
         $('input#mutation').val($(this).find('span:first').text());
       });
     }
+  }
+
+  var modeling_method_descriptions = {
+    "original": "The original HOPE will use a PDB file when the corresponding protein structure has been solved experimentally. (95-100% match)<br/>" +
+                "Whenever this is not the case, HOPE will build a homology model using an existing template (between 30-95% match).<br/>" +
+                "This generally results in a protein structure prediction which can be used for further analysis.<br/>" +
+                "We estimate that HOPE uses information obtained from the 3D-structure in 60-70% of the cases.",
+
+    "alphafold": "We have created a 2nd HOPE instance that uses protein models created by AlphaFold-2 instead of template based homology models.<br/>" +
+                 "An experimentally solved structure (95-100% match) will still be preferred when available, but all other protein predictions will be obtained from the precalculated AF2 model database at EBI.<br/>" +
+                 "Reference: <a target=\"new\" href=\"https://www.nature.com/articles/s41586-021-03819-2\">Highly accurate protein structure prediction with AlphaFold | Nature</a>"
+  };
+
+  function update_modeling_method_div() {
+    // First clear the existing contents
+    $('#modeling_method_div').empty();
+
+    var select_html = '<select id="modeling_method_selection" onchange="update_method_description()">' +
+                      '  <option value="original" selected>Original</option>' +
+                      '  <option value="alphafold">AlphaFold 2</option>' +
+                      '</select>'
+
+    $('#modeling_method_div').append(select_html);
+
+    update_method_description();
+
+    $("#submit_btn").removeClass('disabled');
+  }
+
+  function update_method_description() {
+
+    var method_value = $("#modeling_method_selection").val();
+
+    $("#modeling_method_description").html(modeling_method_descriptions[method_value]);
   }
 
   $(document).ready(function() {
@@ -370,15 +428,28 @@
       $('#acc_mutation').collapse('hide');
     });
 
+    $('#mutation_next_btn').click(function() {
+      $('#acc_mutation').collapse('hide');
+      $('#acc_modeling_method').collapse('show');
+      update_modeling_method_div();
+    });
+
+    $('#modeling_method_prev_btn').click(function() {
+      $('#acc_mutation').collapse('show');
+      $('#acc_modeling_method').collapse('hide');
+    });
+
     $('#form_restart_btn').click(function() {
       document.getElementById("hope_form").reset();
 
       $('#submit_btn').addClass('disabled');
       $('#seq_next_btn').addClass('disabled');
       $('#wildtype_next_btn').addClass('disabled');
+      $('#mutation_next_btn').addClass('disabled');
 
       $('#acc_sequence').collapse('show');
       $('#acc_mutation').collapse('hide');
+      $('#acc_modeling_method').collapse('hide');
     });
   });
 </script>
