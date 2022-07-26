@@ -5,6 +5,11 @@ from hope.services.whatif import pdb_downloader
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 
 
+class ModelingMethod(Enum):
+    ORIGINAL = 1
+    ALPHAFOLD = 2
+
+
 class StructureRepresentation:
     def __init__(self, chain):
         self.chain = chain

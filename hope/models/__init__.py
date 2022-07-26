@@ -5,3 +5,4 @@ from hope.models.job import Job
 from hope.models.feature import ContactFeature, PointFeature, RangeFeature
 from hope.models.residue import Residue
 from hope.models.sequence import Sequence
+from hope.models.structure import ModelingMethod

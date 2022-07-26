@@ -7,11 +7,12 @@ from celery import chord, group
 from hope.domain.factory import make_report, make_sequence
 from hope.storage import storage
 from hope.domain.fasta import parse_sequence
+from hope.models.structure import ModelingMethod
 
 _log = logging.getLogger(__name__)
 
 
-def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address):
+def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, modeling_method, ip_address):
     # Validate mutant
     if not mutant or len(mutant) != 1 or mutant in ['B', 'J', 'Z']:
         raise ValueError("Invalid mutant: \'{}\'".format(mutant))
@@ -41,6 +42,7 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_a
         'sequence': user_sequence,
         'position': user_position,
         'mutant': mutant,
+        'modeling_method': modeling_method,
         'created_on': {
             '$gt': datetime.datetime.utcnow() - datetime.timedelta(days=30)
         }
@@ -61,7 +63,7 @@ def create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_a
             recreate_report(report)
         report_id = report['_id']
     else:
-        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, ip_address)
+        report_id = _create_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, modeling_method, ip_address)
     return report_id
 
 
@@ -121,6 +123,14 @@ def get_status(report):
 
         statuses.append(t_status)
     return statuses
+
+
+def get_modeling_method(report):
+    for value in ModelingMethod:
+        if value.name.upper() == report["modeling_method"].upper():
+            return value
+
+    raise ValueError("Unknown modeling method: " + report["modeling_method"])
 
 
 def get_overal_status(statuses):
@@ -207,6 +217,10 @@ def recreate_report(report):
     user_sequence = report['sequence']
     user_position = report['position']
     mutation = report['mutant']
+    if 'modeling_method' in report:
+        modeling_method = report['modeling_method']
+    else:
+        modeling_method = "original"
 
     _log.info(("Recreating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
@@ -217,7 +231,7 @@ def recreate_report(report):
 
     _revoke_tasks(report)
 
-    workflow = _get_workflow(report_id, user_sequence, user_position, mutation)
+    workflow = _get_workflow(report_id, user_sequence, user_position, mutation, modeling_method)
     result = workflow.delay()
 
     # Update the workflow id in the report
@@ -229,7 +243,7 @@ def recreate_report(report):
     return report_id
 
 
-def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac, ip_address):
+def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_ac, modeling_method, ip_address):
     _log.info(("Creating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(
                   user_sequence_str[:20] + "...", mutation,
@@ -237,14 +251,14 @@ def _create_report(user_sequence_str, user_position, mutation, pdb_ac, uniprot_a
 
     # Add the user sequence to the database and create a new report instance.
     report_id = storage.insert('reports', make_report(user_sequence_str, user_position,
-                                                      mutation, pdb_ac, uniprot_ac, ip_address))
+                                                      mutation, pdb_ac, uniprot_ac, modeling_method, ip_address))
     user_sequence = make_sequence(None, user_sequence_str, 'user')
     user_sequence['report_id'] = report_id
     storage.insert('sequences', user_sequence)
 
     _log.info("Report id is '{}'".format(report_id))
 
-    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation)
+    workflow = _get_workflow(report_id, user_sequence_str, user_position, mutation, modeling_method)
     result = workflow.delay()
 
     # Add the workflow id to the report
@@ -266,7 +280,7 @@ def _revoke_tasks(report):
                 async_result.revoke(terminate=True, signal='KILL')
 
 
-def _get_workflow(report_id, user_sequence, user_position, mutation):
+def _get_workflow(report_id, user_sequence, user_position, mutation, modeling_method):
     # Create the workflow to run tasks asyncronously.
     #
     # XXX: celery canvas is broken. The status of the workflow is always
@@ -281,7 +295,7 @@ def _get_workflow(report_id, user_sequence, user_position, mutation):
     from hope import tasks
     workflow = group(
         chord(
-            tasks.blast_pdb.s(report_id, user_sequence, user_position),
+            tasks.blast_pdb.s(report_id, user_sequence, user_position, modeling_method),
             group(
                 chord(
                     tasks.get_structure_features.s(report_id, user_sequence,

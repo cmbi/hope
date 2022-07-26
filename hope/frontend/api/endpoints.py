@@ -82,6 +82,7 @@ def create():
             report_id = create_report(form.sequence.data, form.position.data,
                                       form.mutation.data, form.pdb_ac.data,
                                       form.uniprot_ac.data,
+                                      form.modeling_method.data,
                                       client_ip)
         except ValueError as e:
             return jsonify(str(e))

@@ -29,6 +29,7 @@ def method():
 @bp.route('/support/', methods=['GET', 'POST'])
 def support():
     form = SupportForm()
+
     if form.validate_on_submit():
         client_ip = request.remote_addr
         if 'X-Forwarded-For' in request.headers:

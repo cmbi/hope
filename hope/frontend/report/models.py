@@ -21,6 +21,15 @@ class Report(object):
         self._wildtype = AminoAcid.make_from_letter(
             self._report['sequence'][self._user_position - 1])
 
+        if 'modeling_method' in self._report:
+            self._modeling_method = self._report['modeling_method']
+        else:
+            self._modeling_method = "original"
+
+    @property
+    def modeling_method(self):
+        return self._modeling_method
+
     @property
     def mutant(self):
         return self._mutant

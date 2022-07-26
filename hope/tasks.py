@@ -31,7 +31,7 @@ from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.log import ReportFilter
-from hope.models import AminoAcid
+from hope.models import AminoAcid, ModelingMethod
 from hope.services.mrs import mrs_blast, mrs_search
 from hope.services.rcsb import rcsb
 from hope.services.whatif import whatif, pdb_downloader
@@ -48,6 +48,7 @@ from hope.controllers.image import get_image_info
 from hope.controllers.blacklist import blacklist_add_entry, blacklist_has_entry
 from hope.controllers.structure import reports_problem_structure
 from hope.controllers.report import (recreate_report,
+                                     get_modeling_method,
                                      get_status, get_overal_status,
                                      get_user_submitted_uniprot_ac,
                                      get_user_submitted_structure,
@@ -216,7 +217,7 @@ def setup_logging_handler(*args, **kwargs):
 @celery_app.task(queue='hope_blast',
                  autoretry_for=(HTTPError, RequestsConnectionError),
                  retry_kwargs={'max_retries': 5})
-def blast_pdb(report_id, user_sequence, user_position):
+def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     """
     Blast the dssp with the given sequence and choose the best hit from the
     results
@@ -253,20 +254,25 @@ def blast_pdb(report_id, user_sequence, user_position):
 
     _log.info("Blasting PDB")
 
+    report = storage.find_one('reports', {"_id": report_id})
+    modeling_method = get_modeling_method(report)
+
     # Check if pdb gives any hits else check af database. To run AF database only,
     # switch the comment from the results around.
     # Do two separate database searches in PDB and alphafold-human
     # results = mrs_blast.blast(user_sequence, "alphafold-human")
     results = mrs_blast.blast(user_sequence, "pdbfinder2")
-    af_results = mrs_blast.blast(user_sequence, "alphafold-human")
+    if 'hits' in results:
+        hits = results['hits']
+    else:
+        hits = []
 
-    # mrs should always return an ordered dict with the key 'hits'
-    if 'hits' not in (results or af_results):
-        return None
-
-    # Make two hit lists
-    hits = results['hits']
-    af_hits = af_results['hits']
+    if modeling_method == ModelingMethod.ALPHAFOLD:
+        af_results = mrs_blast.blast(user_sequence, "alphafold-human")
+        if 'hits' in af_results:
+            af_hits = af_results['hits']
+    else:
+        af_hits = []
 
     # When there is already a structure, speed up the select best pdb process
     if structure is not None and structure['ac_code'] is not None:
@@ -274,11 +280,16 @@ def blast_pdb(report_id, user_sequence, user_position):
         af_hits = filter_by_id(af_hits, structure['ac_code'])
 
     _log.info("Found {} hits in dssp".format(len(hits)))
-    _log.info("Found {} hits in AF dssp".format(len(af_hits)))
+
+    if modeling_method == ModelingMethod.ALPHAFOLD:
+        _log.info("Found {} hits in AF dssp".format(len(af_hits)))
 
     # select_best_of2_pdb goes to method.py where it checks for usability of structure
     # The decision tree is located in method.py, only one pdb hit will return.
-    best_pdb = select_best_of2_pdb(hits, af_hits, user_position)
+    if modeling_method == ModelingMethod.ALPHAFOLD:
+        best_pdb = select_best_of2_pdb(hits, af_hits, user_position)
+    else:
+        best_pdb = select_best_pdb(hits, user_position)
 
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
     if best_pdb is None:
@@ -290,6 +301,7 @@ def blast_pdb(report_id, user_sequence, user_position):
     # Download pdb file from the correct database
     # AlphaFold id's are made up of {"UniProt id" + "-Fx"} where x = ≥1
     if "-F" in best_pdb['id']:
+
         # Somehow the pdb file from mrs is formatted differently, and it will not work later on.
         # So for now the line below is commented and does not work yet.
         # pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
@@ -298,34 +310,25 @@ def blast_pdb(report_id, user_sequence, user_position):
     else:
         pdb_file = rcsb.get_pdb_file(best_pdb['id'])
 
-    # just upload to WHATIF everytime for easy access later on, returns WHATIF id
-    cm.disable()
-    whatif_id = whatif.call('UploadPDB', pdb_file)
-    cm.enable()
-
-    # Add the WHATIF id to the report_id dict in storage
-    storage.update('reports', {'_id': report_id},
-                   {'$set': {'whatif_id': whatif_id,
-                             'alphafold_hit': False,
-                             'structure_id': best_pdb['id']}})
-
     # best_pdb['id'] is the pdb id e.g. 6bkx or when it is an AF hit e.g. O75874-F1
     if "-F" in best_pdb['id']:
+
+        whatif_id = whatif.call('UploadPDB', pdb_file)
+
         # Add AF sequence to database
         Gateway.insert_sequence(whatif_id, 'alphafold-human', report_id, chain=best_pdb['sequenceId'])
 
         # Set alphafold hit to true in the report_id dict in storage
         storage.update('reports', {'_id': report_id},
-                       {'$set': {'alphafold_hit': True}})
-
-        # This is how the WHATIF id is accessed for future use in the document.
-        # report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-        # test = report['whatif_id']
-        # _log.info(test)
-
+                       {'$set': {'alphafold_hit': True,
+                                 'whatif_id': whatif_id}})
     else:
         # Add sequence to database
         Gateway.insert_sequence(best_pdb['id'], 'pdb', report_id, chain=best_pdb['sequenceId'])
+
+        # Set alphafold hit to false in the report_id dict in storage
+        storage.update('reports', {'_id': report_id},
+                       {'$set': {'alphafold_hit': False}})
 
     # This works for PDB and AF2
     if best_pdb['hit_type'] == 'STRUCTURE':
@@ -476,17 +479,16 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     # Hommod does not like this because it uses pdb id as an optional input, so I disabled that for AF.
 
     report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-    whatif_code = report['whatif_id']
     af_hit = report['alphafold_hit']
 
     # sequenceId is the chain e.g. 'A'
     structure_model_data = None
     if af_hit is True and pdb_blast_hit['hit_type'] == 'STRUCTURE':
+        whatif_code = report['whatif_id']
         structure_model_data = AFStructureRepresentation(whatif_code, pdb_blast_hit['sequenceId'])
 
     elif af_hit is False and pdb_blast_hit['hit_type'] == 'STRUCTURE':
-        # structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
-        structure_model_data = PdbStructureRepresentation(whatif_code, pdb_blast_hit['sequenceId'])
+        structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
 
     elif pdb_blast_hit['hit_type'] == 'TEMPLATE':
         # create model from template

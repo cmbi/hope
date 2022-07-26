@@ -106,6 +106,10 @@
       <div id="acc_modeling_method" class="panel-collapse collapse">
         <div class="panel-body">
           <div id="modeling_method_div">
+            <select id="modeling_method" name="modeling_method" onchange="update_method_description()">
+              <option value="original" selected>Original</option>
+              <option value="alphafold">AlphaFold 2</option>
+            </select>
           </div>
           <div class="btn-group pull-right">
             <a id="form_restart_btn" href="#" class="btn btn-default">
@@ -270,16 +274,6 @@
   };
 
   function update_modeling_method_div() {
-    // First clear the existing contents
-    $('#modeling_method_div').empty();
-
-    var select_html = '<select id="modeling_method_selection" onchange="update_method_description()">' +
-                      '  <option value="original" selected>Original</option>' +
-                      '  <option value="alphafold">AlphaFold 2</option>' +
-                      '</select>'
-
-    $('#modeling_method_div').append(select_html);
-
     update_method_description();
 
     $("#submit_btn").removeClass('disabled');
@@ -287,7 +281,7 @@
 
   function update_method_description() {
 
-    var method_value = $("#modeling_method_selection").val();
+    var method_value = $("select[name=modeling_method]").val();
 
     $("#modeling_method_description").html(modeling_method_descriptions[method_value]);
   }
