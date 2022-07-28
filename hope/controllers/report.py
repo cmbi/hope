@@ -126,6 +126,9 @@ def get_status(report):
 
 
 def get_modeling_method(report):
+    if "modeling_method" not in report:
+        return ModelingMethod.ORIGINAL
+
     for value in ModelingMethod:
         if value.name.upper() == report["modeling_method"].upper():
             return value
