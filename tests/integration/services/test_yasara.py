@@ -48,12 +48,18 @@ def test_movies():
     script_path = "hope/domain/rt_movies.mcr"
     data_path = "tests/integration/data/pdb/62e34ee12ab3988ac92eed42.pdb"
 
-    result = yasara_script.run(script_path, data_path, 'fig=\'151THR_\'' +
-                                                       'resnum=\'151\'' +
-                                                       'target=\'THR\'' +
-                                                       'chain=\'A\'' +
-                                                       'inscode=\'\'' +
-                                                       'pdb=\'pdbfile.pdb\'')
+    fig_name = 'test_'
+
+    result = yasara_script.run(script_path, data_path, f"fig=\'{fig_name}\' " +
+                                                       'resnum=\'151\' ' +
+                                                       'target=\'THR\' ' +
+                                                       'chain=\'A\' ' +
+                                                       'inscode=\'\'')
 
     assert result is not None, "no result"
-    assert result != "", "empty result"
+    assert result != [], "empty result"
+
+    file_names = [os.path.basename(path) for path in result]
+
+    assert f"{fig_name}turning.gif" in file_names
+    assert f"{fig_name}morphing.gif" in file_names

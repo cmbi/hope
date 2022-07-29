@@ -123,6 +123,13 @@ class ScriptService(object):
                         raise RecoverableServiceError(content)
                     else:
                         raise ServiceError(content)
+
+        log_filepath = os.path.join(output_path, "yasara.log")
+        if log_filepath in extracted_files:
+            with open(log_filepath, 'rt') as f:
+                for line in f:
+                    _log.info(line)
+
         return extracted_files
 
 
