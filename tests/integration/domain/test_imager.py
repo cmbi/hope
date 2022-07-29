@@ -61,6 +61,18 @@ def test_create_movies():
 
 
 @with_setup(setup, teardown)
+def test_create_movies_model():
+    with open("tests/integration/data/pdb/62e34ee12ab3988ac92eed42.pdb", 'rt') as f:
+        pdb_content = f.read()
+
+    movie_files = imager.create_movies(pdb_content, 'A', 151, 'Thr')
+    eq_(len(movie_files), 2)
+    for movie_file in movie_files:
+        ok_(os.path.exists(movie_file))
+        os.remove(movie_file)
+
+
+@with_setup(setup, teardown)
 def test_get_yasara_pos():
     user_seq = 'MAPAADMTSLPLGVKVEDSAFGKPAGGGAGQAPSAAAATAAAMGADEEGAKPKVSPSLLP'+\
                'FSVEALMADHRKPGAKESALAPSEGVQAAGGSAQPLGVPPGSLGAPDAPSSPRPLGHFSV'+\
@@ -68,15 +80,11 @@ def test_get_yasara_pos():
                'TAQLLALERKFRQKQYLSIAERAEFSSSLSLTETQVKIWFQNRRAKAKRLQEAELEKLKM'+\
                'AAKPMLPPAAFGLSFPLGGPAAVAAAAGASLYGASGPFQRAALPVAPVGLYTAHVGYSMY'+\
                'HLT'
-    pdb_seq = 'CACTAATTGAAGGTCCTTCAATTAGTGACRKPRTPFTTAQLLALERKFRQKQYLS'+ \
-              'IAERAEFSSSLSLTETQVKIWFQNRRAKAKRLOOOOOOOOOOOOOOOOOOOOOOO'+ \
-              'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'+ \
-              'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'+ \
-              'OOOOOOOOOOOOOOOOOOOO'
+    pdb_seq = 'RKPRTPFTTAQLLALERKFRQKQYLSIAERAEFSSSLSLTETQVKIWFQNRRAKAKR'
     user_pos = 225
-    pdb_pos = aligner.get_aligned_position(user_seq, {'A': pdb_seq}, user_pos)
+    pdb_chain, pdb_pos = aligner.get_aligned_position(user_seq, {'A': pdb_seq}, user_pos)
     pdb_content = whatif.call('DownloadPDB', '1ig7')
-    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, 'A', pdb_pos)
+    chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, pdb_chain, pdb_pos)
     eq_(chain, 'A')
     eq_(res_num, 154)
     eq_(insertion_code, '')

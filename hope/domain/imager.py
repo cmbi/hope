@@ -93,4 +93,4 @@ def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
 
                 return (ch, int(rn), ic)
 
-    raise RuntimeError("chain {} position {} not found in model/structure".format(pdb_chain, pdb_position))
+    raise RuntimeError("chain {} {}th residue not found in model/structure".format(pdb_chain, pdb_position))
