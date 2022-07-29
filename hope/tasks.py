@@ -484,10 +484,11 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
     # sequenceId is the chain e.g. 'A'
     structure_model_data = None
     if af_hit is True and pdb_blast_hit['hit_type'] == 'STRUCTURE':
-        whatif_code = report['whatif_id']
-        structure_model_data = AFStructureRepresentation(whatif_code, pdb_blast_hit['sequenceId'])
+        ac_code = report['whatif_id']
+        structure_model_data = AFStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
 
     elif af_hit is False and pdb_blast_hit['hit_type'] == 'STRUCTURE':
+        ac_code = pdb_blast_hit['id']
         structure_model_data = PdbStructureRepresentation(ac_code, pdb_blast_hit['sequenceId'])
 
     elif pdb_blast_hit['hit_type'] == 'TEMPLATE':
@@ -497,7 +498,6 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         if af_hit is True:
             template_id = None
         elif af_hit is False:
-            # template_id = "{}_{}".format(whatif_code, pdb_blast_hit['sequenceId'])
             template_id = "{}_{}".format(pdb_blast_hit['id'], pdb_blast_hit['sequenceId'])
 
         try:
@@ -540,18 +540,18 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         with open(model['file_path'], 'r') as f:
             model_content = f.read()
         cm.disable()
-        whatif_code = whatif.call("UploadPDB", model_content)
+        ac_code = whatif.call("UploadPDB", model_content)
         # ac_code = whatif.call("UploadPDB", model_content)
         cm.enable()
 
         structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'],
-                                                                 model['file_path'], whatif_code,
+                                                                 model['file_path'], ac_code,
                                                                  pdb_blast_hit['sequenceId'])
         # structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'],
         #                                                        model['file_path'], ac_code,
         #                                                        pdb_blast_hit['sequenceId'])
         try:
-            Gateway.insert_sequence(whatif_code, structure_model_data.get_source(), report_id,
+            Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id,
                                     chain=structure_model_data.chain)
             # Gateway.insert_sequence(ac_code, structure_model_data.get_source(), report_id,
             # chain=structure_model_data.chain)
@@ -562,16 +562,15 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             else:
                 raise
     # assert ac_code is not None
-    assert whatif_code is not None
+    assert ac_code is not None
 
     # features = WhatifFeatureProvider.get_features(ac_code)
-    features = WhatifFeatureProvider.get_features(whatif_code)
+    features = WhatifFeatureProvider.get_features(ac_code)
 
     _log.info("Found {} features in whatif".format(len(features)))
 
     if len(features) > 0:
-        # source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
-        source_sequence = WhatifSequenceProvider.get_sequence(whatif_code)
+        source_sequence = WhatifSequenceProvider.get_sequence(ac_code)
 
         # Add features to database for source sequence
         Gateway.insert_features(features, structure_model_data.get_source(), report_id)
@@ -764,17 +763,11 @@ def get_hssp_features(structure_model_data, report_id):
         if len(source_sequence) <= 0:
             raise ValueError("Empty sequence returned by whatif for {}"
                              .format(structure_model_data))
-        # try:
-        #     features = HsspFeatureProvider.get_features(
-        #         'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id(),
-        #         chain=structure_model_data.chain)
-
         try:
-            report = storage.find_one('reports', {'_id': ObjectId(report_id)})
-            pdb_id = report['structure_id']
             features = HsspFeatureProvider.get_features(
-                'pdb_id', 'hssp_stockholm', pdb_id,
+                'pdb_id', 'hssp_stockholm', structure_model_data.get_blast_id(),
                 chain=structure_model_data.chain)
+
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
