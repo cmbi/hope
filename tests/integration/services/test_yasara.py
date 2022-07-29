@@ -42,3 +42,18 @@ def test_list():
     assert result is not None, "no result"
     assert result != "", "empty result"
 
+
+@with_setup(setup, teardown)
+def test_movies():
+    script_path = "hope/domain/rt_movies.mcr"
+    data_path = "tests/integration/data/pdb/62e34ee12ab3988ac92eed42.pdb"
+
+    result = yasara_script.run(script_path, data_path, 'fig=\'151THR_\'' +
+                                                       'resnum=\'151\'' +
+                                                       'target=\'THR\'' +
+                                                       'chain=\'A\'' +
+                                                       'inscode=\'\'' +
+                                                       'pdb=\'pdbfile.pdb\'')
+
+    assert result is not None, "no result"
+    assert result != "", "empty result"
