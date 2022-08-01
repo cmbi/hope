@@ -45,7 +45,7 @@ def test_cxa8_201():
     pos = 201
     mut = 'K'
 
-    report_id = create_report(sequence, pos, mut, '6MHY', None, '0.0.0.0')
+    report_id = create_report(sequence, pos, mut, '6MHY', None, None, '0.0.0.0')
 
     ok_(storage.find_one('reports', {'_id': report_id}) is not None)
 
