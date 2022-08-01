@@ -107,6 +107,7 @@ def create_app(settings=None):
     from hope.services.xssp import xssp
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
+    from hope.services.dbnsfp import dbnsfp
     from hope.services.mail import mail
     cm.redis_hostname = app.config['CACHE_REDIS_HOST']
     cm.redis_port = app.config['CACHE_REDIS_PORT']

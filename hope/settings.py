@@ -74,7 +74,7 @@ HOMMOD_URL = 'https://www3.cmbi.umcn.nl/hommod/api'
 EMBOSSWATER_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'http://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 HOPE_URL = 'https://www.cmbi.umcn.nl/hope'
-DBNSFP_PATH = "/mnt/extra/dbSNFP.hdf5"
+DBNSFP_PATH = "/data/dbNSFP.hdf5"
 
 # Files
 #GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'

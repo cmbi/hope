@@ -172,3 +172,29 @@ class VariantsSectionFactory(object):
         if u_residues:
             section.add(Text('variant', 'unsure', u_residues[0].metadata['note']))
         return section
+
+    def _process_revel_mutants(self, section):
+
+        pos = self._job.user_position
+        mut = self._job.mutant
+
+        features = self._job.find_features(pos, 'REVEL_SCORE')
+        for feature in features:
+            if feature['mutant'] == mut.letter:
+
+                score = feature['score']
+
+                if score < 0.45:
+                    section.add(Text('variant', 'low_revel', score))
+
+                elif score > 0.85:
+                    section.add(Text('variant', 'high_revel', score))
+                else:
+                    section.add(Text('variant', 'medium_revel', score))
+
+                section.add(Link("Link to REVEL website", "https://sites.google.com/site/revelgenomics/"))
+
+                break
+
+        return section
+
