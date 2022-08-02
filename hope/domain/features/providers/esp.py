@@ -34,9 +34,12 @@ class EspFeatureProvider(object):
         _log.info("Getting features for '{}' from ESP".format(uniprot_ac_code))
         assert uniprot_ac_code is not None
 
-        esp_filenames = esp.download()
-        parsed_esp_filename = EspFeatureProvider._parse_esp_files(esp_filenames)
+#        esp_filenames = esp.download()
+#        parsed_esp_filename = EspFeatureProvider._parse_esp_files(esp_filenames)
+        parsed_esp_filename = os.path.join(esp.output_dir, 'parsed_esp_data.txt')
         assert os.path.exists(parsed_esp_filename)
+
+        _log.debug(f"looking for {uniprot_ac_code} in {parsed_esp_filename}")
 
         with open(parsed_esp_filename, 'r') as f:
             lines = [l for l in f.readlines() if l.startswith(uniprot_ac_code)]

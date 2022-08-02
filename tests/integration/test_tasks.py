@@ -17,6 +17,7 @@ from hope.services.types import ServiceError, RestartWorkflowError
 from hope.domain.types import StructuralAlignmentError
 from hope.services.mrs import mrs_blast
 from hope.services.helpers.cache import cache_manager as cm
+from hope.services.esp import esp
 from hope import settings
 
 _log = logging.getLogger(__name__)
@@ -35,6 +36,8 @@ def setup():
     storage.connect()
     mrs_blast.wsdl_url = settings.MRS_BLAST_WSDL_URL
     mrs_blast.endpoint_url = settings.MRS_BLAST_ENDPOINT_URL
+    esp.output_dir = settings.ESP_OUTPUT_DIR
+    esp.url = settings.ESP_URL
 
 
 def teardown():
@@ -343,6 +346,42 @@ def test_throws_alignment_error(mock_update, mock_find_one):
 
     t.create_stills(representation, bson.objectid.ObjectId(b'this-is-fake'), 208, 'A')
 
+
+@with_setup(setup, teardown)
+@patch('hope.storage.Gateway.insert_features')
+@patch('hope.domain.sequence.providers.user.UserSequenceProvider.get_sequence')
+def test_get_esp_features(mock_get_sequence, mock_insert_features):
+
+    sequence = """
+MSVISILPLASKSCLYKSLMSSTHELKALCRPIATLGMCRRGKSVMASKSTSLTTAVSDD
+GVQRRIGDHHSNLWDDNFIQSLSSPYGASSYGERAERLIGEVKEIFNSLSRTDGELVSHV
+DDLLQHLSMVDNVERLGIDRHFQTEIKVSLDYVYSYWSEKGIGSGRDIVCTDLNTTALGF
+RILRLHGYTVFPDVFEHFKDQMGRIACSDNHTERQISSILNLFRASLIAFPGEKVMEEAE
+IFSATYLKEALQTIPVSSLSQEIQYVLQYRWHSNLPRLEARTYIDILQENTKNQMLDVNT
+KKVLELAKLEFNIFHSLQQNELKSVSRWWKESGFPDLNFIRHRHVEFYTLVSGIDMEPKH
+CTFRLSFVKMCHLITVLDDMYDTFGTIDELRLFTAAVKRWDPSTTECLPEYMKGVYTVLY
+ETVNEMAQEAQKSQGRDTLSYVRQALEAYIGAYHKEAEWISSGYLPTFDEYFENGKVSSG
+HRIATLQPTFMLDIPFPHHVLQEIDFPSKFNDFACSILRLRGDTRCYQADRARGEEASCI
+SCYMKDNPGSTQEDALNHINNMIEETIKKLNWELLKPDNNVPISSKKHAFDINRGLHHFY
+NYRDGYTVASNETKNLVIKTVLEPVPM
+""".replace("\n", "")
+
+    def get_sequence(report_id):
+        return sequence
+    mock_get_sequence.side_effect = get_sequence
+
+    def check_features(features, source, report_id):
+        ok_(len(features) > 0)
+
+    mock_insert_features.side_effect = check_features
+
+    blast_hit = {"id": "3CAR1_PICAB", "ac": "Q84SM8"}
+
+    report_id = bson.objectid.ObjectId(b'not-a-report')
+
+    t.get_esp_features(blast_hit, report_id)
+
+    assert mock_insert_features.called
 
 @with_setup(setup, teardown)
 @patch('hope.storage.Gateway.insert_features')

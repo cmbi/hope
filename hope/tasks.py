@@ -638,8 +638,12 @@ def get_esp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    source_sequence = UniprotSequenceProvider.get_sequence(
-        uniprot_blast_hit['id'])
+    _log.info("ESP: getting sequence for {}".format(uniprot_blast_hit['id']))
+
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+
+    _log.info("ESP: getting features for {}".format(uniprot_blast_hit['id']))
+
     features = EspFeatureProvider.get_features(uniprot_blast_hit['ac'])
 
     _log.info("Found {} features in esp".format(len(features)))
