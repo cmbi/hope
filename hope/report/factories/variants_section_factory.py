@@ -13,6 +13,7 @@ class VariantsSectionFactory(object):
         section = self._process_mutagens(section)
         section = self._process_conflicts(section)
         section = self._process_unsure_residues(section)
+        section = self._process_revel_mutants(section)
 
         return section
 
@@ -180,9 +181,9 @@ class VariantsSectionFactory(object):
 
         features = self._job.find_features(pos, 'REVEL_SCORE')
         for feature in features:
-            if feature['mutant'] == mut.letter:
+            if feature.metadata['mutant'] == mut.letter:
 
-                score = feature['score']
+                score = feature.metadata['score']
 
                 if score < 0.45:
                     section.add(Text('variant', 'low_revel', score))
