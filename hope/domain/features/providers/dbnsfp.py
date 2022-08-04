@@ -29,7 +29,7 @@ class DbnsfpFeatureProvider(object):
             revel_score = float(record['revel'])
             enst_id = record['ensemble_transcript_id']
 
-            feature = make_point_feature('REVEL_SCORE', 'uniprot', position)
+            feature = make_point_feature('REVEL_SCORE', 'dbnsfp', position)
             feature['note'] = str(enst_id)
             feature['score'] = revel_score
             feature['mutant'] = variant
