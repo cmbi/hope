@@ -14,9 +14,17 @@ class ImagesSectionFactory(object):
         images = self._job.get_images()
         movies = self._job.get_movies()
 
+        structure = self._job.get_structure()
+        model = self._job.get_model()
+
+        has_structure = structure is not None
+        has_model = (model is not None) and (model['file_path'] is not None) and os.path.isfile(model['file_path'])
+
         if images or movies:
             section.add(carousel)
-        elif self._job.get_structure() is None and self._job.get_model() is None:
+
+        elif not has_structure and not has_model:
+
             p = Paragraph()
             p.add(String("Due to a lack of structural information, HOPE cannot generate pictures."))
             section.add(p)
