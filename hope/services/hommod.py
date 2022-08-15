@@ -40,6 +40,13 @@ class ModelingService(object):
         if self._output_dir and not os.path.exists(self._output_dir):
             os.makedirs(self._output_dir, exist_ok=True)
 
+    def _raise_for_status_with_message(self, response: requests.Response):
+
+        if response.status_code == 400 and "error" in response.json():
+            raise ServiceError(response.json()["error"])
+
+        response.raise_for_status()
+
     def run(self, user_sequence, user_position, species_id, template_id=None,
             http_timeout=HOMMOD_HTTP_TIMEOUT, poll=HOMMOD_POLL_INTERVAL):
         _log.info("Calling hommod")
@@ -58,7 +65,7 @@ class ModelingService(object):
             'template_id': template_id
         }
         r = requests.post('{}/submit/'.format(self._url), data=payload, timeout=http_timeout)
-        r.raise_for_status()
+        self._raise_for_status_with_message(r)
         job_id = r.json()['jobid']
 
         _log.info("Checking status")
@@ -99,11 +106,14 @@ class ModelingService(object):
     def _download_file(self, url, http_timeout):
         _log.info("Downloading model file")
         local_filename = os.path.join(self._output_dir, url.split('/')[-1])
+
         r = requests.get(url, stream=True, timeout=http_timeout)
-        r.raise_for_status()
         if r.status_code == 404:
             _log.error("Model file not found for url {}".format(url))
             return
+
+        r.raise_for_status()
+
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=1024):
                 if chunk:
