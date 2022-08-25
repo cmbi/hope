@@ -1,4 +1,5 @@
 import logging
+import re
 
 from flask import Blueprint, current_app, render_template, request
 
@@ -33,7 +34,6 @@ def support():
     if form.validate_on_submit():
         email = form.email.data
         body = form.body.data
-        body += "\n\nThis request was submitted from {}".format(client_ip)
 
         mail.send("Support Request", email,
                   [current_app.config["ADMINISTRATOR_EMAIL"],

@@ -40,6 +40,13 @@
             <div id="form_submit_div" class="form-group pull-right">
                 <button type="submit" class="btn btn-success">Send</button>
             </div>
+            <div>
+              {% for field_name, errors in form.errors.items() %}
+                {% for error in errors %}
+                  <code class="red">{{ error }}</code>
+                {% endfor %}
+              {% endfor %}
+            </div>
         </form>
     </div>
 </div>
