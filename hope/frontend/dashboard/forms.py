@@ -33,6 +33,7 @@ JOBID_PATTERN = re.compile(r"^[0-9a-f]{24}$")
 UNIPROT_AC_PATTERN = re.compile(r"^[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}$")
 PDB_AC_PATTERN = re.compile(r"^[0-9][0-9a-zA-Z]{3}$")
 MUTANT_RESNUM_PATTERN = re.compile(r"^[0-9]{1,5}$")
+MUTANT_PATTERN = re.compile(r"^[ACDEFGHIKLMNOPQRSTUVWY]?[0-9]{1,5}[ACDEFGHIKLMNOPQRSTUVWY]$")
 SEQUENCE_PATTERN = re.compile(r"[ACDEFGHIKLMNOPQRSTUVWY]+")
 
 
@@ -60,6 +61,10 @@ class ContainsJobIdOrMutant:
 
             elif UNIPROT_AC_PATTERN.match(word) or PDB_AC_PATTERN.match(word):
                 has_ac = True
+
+            elif MUTANT_PATTERN.match(word):
+                has_resnum = True
+                has_aa = True
 
             elif MUTANT_RESNUM_PATTERN.match(word):
                 has_resnum = True
