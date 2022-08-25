@@ -31,23 +31,16 @@ def support():
     form = SupportForm()
 
     if form.validate_on_submit():
-        client_ip = request.remote_addr
-        if 'X-Forwarded-For' in request.headers:
-            client_ip = request.headers['X-Forwarded-For'].split(',')[0].strip()
-
         email = form.email.data
         body = form.body.data
-        if is_blocked_ip(client_ip):
-            raise ValueError("Your IP-address {} is on the blocked list".format(client_ip))
-        else:
-            body += "\n\nThis request was submitted from {}".format(client_ip)
+        body += "\n\nThis request was submitted from {}".format(client_ip)
 
-            mail.send("Support Request", email,
-                      [current_app.config["ADMINISTRATOR_EMAIL"],
-                       "Hanka.Venselaar@radboudumc.nl"],
-                       body)
+        mail.send("Support Request", email,
+                  [current_app.config["ADMINISTRATOR_EMAIL"],
+                   "Hanka.Venselaar@radboudumc.nl"],
+                   body)
 
-            return render_template('dashboard/support_sent.html')
+        return render_template('dashboard/support_sent.html')
 
     return render_template('dashboard/support.html', form=form)
 
