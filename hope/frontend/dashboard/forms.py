@@ -52,9 +52,7 @@ class ContainsJobIdOrMutant:
             if len(sequence) > 25:
                 has_sequence = True
 
-        has_resnum = False
         has_ac = False
-        has_aa = False
         for word in words:
             if JOBID_PATTERN.match(word):
                 return
@@ -62,17 +60,7 @@ class ContainsJobIdOrMutant:
             elif UNIPROT_AC_PATTERN.match(word) or PDB_AC_PATTERN.match(word):
                 has_ac = True
 
-            elif MUTANT_PATTERN.match(word):
-                has_resnum = True
-                has_aa = True
-
-            elif MUTANT_RESNUM_PATTERN.match(word):
-                has_resnum = True
-
-            elif SEQUENCE_PATTERN.match(word) and len(word) == 1:
-                has_aa = True
-
-        if (has_sequence or has_ac) and has_aa and has_resnum:
+        if has_sequence or has_ac:
             return
 
         raise ValidationError("Please submit a mutant or job identifier with your request.")
