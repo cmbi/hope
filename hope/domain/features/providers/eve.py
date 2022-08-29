@@ -25,7 +25,7 @@ class EveFeatureProvider:
 
         vcf_path = os.path.join(EveFeatureProvider.vcf_path, f"{id_}.vcf")
         if not os.path.isfile(vcf_path):
-            return
+            return []
 
         features = []
         with open(vcf_path, 'rt') as f:
