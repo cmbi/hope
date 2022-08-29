@@ -9,6 +9,7 @@ class VariantsSectionFactory(object):
         section = Section("Variants")
 
         section = self._process_sequence_vars(section)
+        section = self._process_eve(section)
         section = self._process_expasys(section)
         section = self._process_splices(section)
         section = self._process_mutagens(section)
@@ -52,6 +53,33 @@ class VariantsSectionFactory(object):
             if variant.pos_beg != variant.pos_end:
                 p1.add(Text('variant', 'larger_variant'))
             section.add(p1)
+
+        return section
+
+    def _process_eve(self, section):
+        pos = self._job.user_position
+        mut = self._job.mutant
+
+        features = self._job.find_features(pos, "EVE_VARIANT")
+        variant_feature = None
+        for feature in features:
+            if feature.metadata['mutant'] == mut.letter:
+                variant_feature = feature
+                break
+
+        if variant_feature is not None:
+            score = variant_feature.metadata['score']
+            if score < 0.2:
+                section.add(Text('variant', 'eve_benign', score))
+
+            elif score > 0.8:
+                section.add(Text('variant', 'eve_pathogenic', score))
+
+            else:
+                section.add(Text('variant', 'eve_score', score))
+
+            section.add(Text('variant', 'see_eve'))
+            section.add(Link(variant_feature.metadata['eve_id'], variant_feature.metadata['reference']))
 
         return section
 

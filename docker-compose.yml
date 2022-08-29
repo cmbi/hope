@@ -86,6 +86,7 @@ services:
     command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
     volumes:
       - /var/log/hope:/var/log/hope
+      - /mnt/chelonium/EVE:/data/eve
     volumes_from:
         - data
     environment:

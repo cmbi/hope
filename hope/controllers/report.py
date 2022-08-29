@@ -198,6 +198,7 @@ def recreate_report(report):
                       {"name": "get_kmad_features", "id": None},
                       {"name": "get_structure_features", "id": None},
                       {"name": "get_uniprot_features", "id": None},
+                      {"name": "get_eve_features", "id": None},
                       {"name": "get_hssp_features", "id": None},
                       {"name": "create_stills", "id": None},
                       {"name": "create_movies", "id": None}],
@@ -317,6 +318,7 @@ def _get_workflow(report_id, user_sequence, user_position, mutation, modeling_me
             group(
                 tasks.get_esp_features.s(report_id),
                 tasks.get_uniprot_features.s(report_id),
+                tasks.get_eve_features.s(report_id),
                 tasks.get_reprof_features.s(report_id)
             )
         ),

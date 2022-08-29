@@ -43,6 +43,7 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, modeli
             {"name": "get_kmad_features", "id": None},
             {"name": "get_structure_features", "id": None},
             {"name": "get_uniprot_features", "id": None},
+            {"name": "get_eve_features", "id": None},
             {"name": "get_hssp_features", "id": None},
             {"name": "create_stills", "id": None},
             {"name": "create_movies", "id": None}],

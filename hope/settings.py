@@ -83,6 +83,7 @@ YASARA_OUTPUT_DIR = '/var/local/hope/yasara'
 HOMMOD_OUTPUT_DIR = '/var/local/hope/hommod'
 ESP_OUTPUT_DIR = '/var/local/hope/esp'
 UNIPROT_OUTPUT_DIR = '/var/local/hope/uniprot'
+EVE_VCF_DIRECTORY = "/data/eve/vcf_files_missense_mutations"
 
 # Timeouts and Intervals (seconds)
 KMAD_JOB_TIMEOUT = 86400  # one day
