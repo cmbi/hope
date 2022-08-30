@@ -45,6 +45,10 @@ class WhatifService(object):
 
             elif "502 Bad Gateway" in str(e):
                 raise RecoverableServiceError(str(e))
+
+            elif "Error executing WHAT IF command" in str(e):
+                raise RecoverableServiceError(str(e))
+
             else:
                 raise ServiceError("{} for {} with args={} and kwargs={}".format(e, method, args, kwargs))
 
