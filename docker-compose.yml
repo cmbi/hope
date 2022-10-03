@@ -189,6 +189,12 @@ services:
     image: mongo
     volumes:
       - '/srv/hope/mongo:/data/db'
+  postgres:
+    image: postgres
+    environment:
+      - POSTGRES_PASSWORD='hope'
+    volumes:
+      - '/srv/hope/postgres:/var/lib/postgresql'
   redis:
     image: redis
     volumes:

@@ -14,6 +14,7 @@ class VariantsSectionFactory(object):
         section = self._process_mutagens(section)
         section = self._process_conflicts(section)
         section = self._process_unsure_residues(section)
+        section = self._process_metarnn_mutants(section)
 
         return section
 
@@ -172,4 +173,29 @@ class VariantsSectionFactory(object):
         u_residues = self._job.find_features(pos, 'UNSURE_RESIDUES')
         if u_residues:
             section.add(Text('variant', 'unsure', u_residues[0].metadata['note']))
+        return section
+
+    def _process_metarnn_mutants(self, section):
+
+        pos = self._job.user_position
+        mut = self._job.mutant
+
+        features = self._job.find_features(pos, 'METARNN_SCORE')
+        for feature in features:
+            if feature.metadata['mutant'] == mut.letter:
+
+                score = feature.metadata['score']
+
+                if score < 0.45:
+                    section.add(Text('variant', 'metarnn_low_revel', score))
+
+                elif score > 0.85:
+                    section.add(Text('variant', 'metarnn_high_revel', score))
+                else:
+                    section.add(Text('variant', 'metarnn_medium_revel', score))
+
+                section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
+
+                break
+
         return section

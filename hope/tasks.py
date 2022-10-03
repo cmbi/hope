@@ -30,6 +30,7 @@ from hope.domain.sequence.providers.uniprot import UniprotSequenceProvider
 from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
+from hope.domain.features.providers.dbnsfp import DbnsfpFeatureProvider
 from hope.log import ReportFilter
 from hope.models import AminoAcid, ModelingMethod
 from hope.services.mrs import mrs_blast, mrs_search
@@ -612,6 +613,32 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
         return
 
     # Get sequences
+    user_sequence = UserSequenceProvider.get_sequence(report_id)
+
+    # Add features to database for source sequence
+    Gateway.insert_features(features, 'uniprot', report_id)
+    aligned_features = align_features(user_sequence, source_sequence, features)
+    Gateway.insert_features(aligned_features, 'user', report_id)
+
+
+@celery_app.task(queue='hope_features')
+def get_dbnsfp_features(uniprot_blast_hit, report_id):
+    _log.info("Gettings dbnsfp features")
+
+    # workaround celery bug
+    # XXX: See: https://github.com/celery/celery/issues/2299
+    if isinstance(uniprot_blast_hit, list):
+        uniprot_blast_hit = uniprot_blast_hit[0]
+
+    if uniprot_blast_hit is None:
+        return
+
+    features = DbnsfpFeatureProvider.get_features(uniprot_blast_hit['id'])
+    if len(features) == 0:
+        return
+
+    # Get sequences
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
     user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     # Add features to database for source sequence

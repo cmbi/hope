@@ -52,6 +52,11 @@ CACHE_LOCK_TIMEOUT = 5  # 5 seconds
 MONGODB_URI = 'mongodb://hope_mongo_1'
 MONGODB_DB_NAME = 'hope'
 
+POSTGRES_HOST = 'hope_postgres_1'
+POSTGRES_USER = 'hope'
+POSTGRES_PW = 'pass'
+DBNSFP_DB_NAME = 'dbnsfp'
+
 # Service URLs
 ESP_URL = 'https://evs.gs.washington.edu/evs_bulk_data/' +\
           'ESP6500SI-V2-SSA137.GRCh38-liftover.snps_indels.vcf.tar.gz'
