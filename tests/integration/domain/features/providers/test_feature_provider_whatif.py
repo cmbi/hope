@@ -1,4 +1,4 @@
-from nose.tools import eq_, with_setup
+from nose.tools import ok_, eq_, with_setup
 
 from hope.settings import WHATIF_URL
 from hope.domain.features.providers.whatif import WhatifFeatureProvider
@@ -29,3 +29,9 @@ def test_get_solvent_accessibility():
 def test_get_cysteine_bridges():
     features = WhatifFeatureProvider._get_cysteine_bridges('1ejg')
     eq_(len(features), 3)
+
+
+@with_setup(setup, teardown)
+def test_all_features():
+    features = WhatifFeatureProvider.get_features('1crn')
+    ok_(len(features) > 0)
