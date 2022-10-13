@@ -1,13 +1,12 @@
 import logging
 import requests
 import re
+import io
 
 from hope.services.helpers import soap
 from hope.services.helpers.cache import cache_manager as cm
 from hope.services.types import (ServiceError,
                                  RecoverableServiceError)
-
-from hope.settings import WHATIF_SOAP_TIMEOUT
 
 
 __all__ = ['whatif']
@@ -28,31 +27,27 @@ class WhatifService(object):
         self._url = url
 
     @cm.cache()
-    def call(self, method, *args, **kwargs):
+    def upload_pdb(self, file_contents: str):
+        r = requests.post(f"{self.url}/upload_pdb/",
+                          files={'pdb': io.BytesIO(bytes(file_contents, encoding='ascii'))})
+        return r.text
+
+    @cm.cache()
+    def call(self, method, *args):
         _log.info("Calling whatif method '{}'".format(method))
 
         if self._url is None:
             raise ServiceError("WhatifService hasn't been configured")
 
-        if 'soap_timeout' not in kwargs:
-            soap_timeout = WHATIF_SOAP_TIMEOUT
+        url = f"{self.url}/{method}/"
+        for arg in args:
+            url += f"{arg}/"
 
-        try:
-            response = soap.run('{}/wsdl'.format(self.url), self.url, soap_timeout, method, *args)
-        except Exception as e:
-            if 'WHAT IF is not ready, please resubmit' in str(e):
-                raise RecoverableServiceError(str(e))
+        r = requests.get(url)
 
-            elif "502 Bad Gateway" in str(e):
-                raise RecoverableServiceError(str(e))
+        r.raise_for_status()
 
-            elif "Error executing WHAT IF command" in str(e):
-                raise RecoverableServiceError(str(e))
-
-            else:
-                raise ServiceError("{} for {} with args={} and kwargs={}".format(e, method, args, kwargs))
-
-        return response
+        return r.json()
 
 
 whatif = WhatifService()
@@ -75,14 +70,10 @@ class PdbDownloadService(object):
         return re.sub(self._rtag, '', content)
 
     def download(self, ac):
-        r = requests.get('{}/rest/DownloadPDB/id/{}/'.format(self.url, ac))
-        text = self._remove_tags(r.text)
-
-        if text.startswith('Could not load file '):
-            raise ServiceError(text)
+        r = requests.get(f"{self.url}/download_pdb/{ac}/")
 
         r.raise_for_status()
 
-        return text
+        return r.text
 
 pdb_downloader = PdbDownloadService()
