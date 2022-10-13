@@ -51,14 +51,14 @@ class PisaFeatureProvider(object):
 
         # Upload the annotated PDB to whatif and use whatif to get
         # accessibility and symetry features.
-        whatif_ac_code = whatif.call('UploadPDB', annotated_pdb)
-        acc_sym_fts_pdb = whatif.call('ShowAccessAndSymmetry', ac_code)
+        whatif_ac_code = whatif.call('upload_pdb', annotated_pdb)
+        acc_sym_fts_pdb = whatif.call('get_access_and_symmetry', ac_code)["infos"]
 
         try:
-            acc_sym_fts_pisa = whatif.call('ShowAccessAndSymmetry', whatif_ac_code)
+            acc_sym_fts_pisa = whatif.call('get_access_and_symmetry', whatif_ac_code)["infos"]
         except ServiceError as e:
             if 'Could not link file' in str(e):
-                cm.delete(whatif.call, 'UploadPDB', annotated_pdb)
+                cm.delete(whatif.call, 'upload_pdb', annotated_pdb)
                 return []
             else:
                 raise
@@ -87,8 +87,8 @@ class PisaFeatureProvider(object):
 
                 # A single AccessAndSymmetryInfo has 15 values. See
                 # http://wiws.cmbi.umcn.nl/help" (entry:WSVJOP).
-                pdb_values = pdb_ft['accsymvalues']
-                pisa_values = pisa_ft['accsymvalues']
+                pdb_values = pdb_ft['values']
+                pisa_values = pisa_ft['values']
 
                 # Structure only, contacts with neighbouring residues, chains
                 # only
