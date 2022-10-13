@@ -28,8 +28,17 @@ class WhatifService(object):
 
     @cm.cache()
     def upload_pdb(self, file_contents: str):
-        r = requests.post(f"{self.url}/upload_pdb/",
-                          files={'pdb': io.BytesIO(bytes(file_contents, encoding='ascii'))})
+
+        try:
+            r = requests.post(f"{self.url}/upload_pdb/",
+                              files={'pdb': io.BytesIO(bytes(file_contents, encoding='ascii'))})
+
+        except requests.exceptions.ConnectionResetError as e:
+
+            raise RecoverableServiceError(str(e))
+
+        r.raise_for_status()
+
         return r.text
 
     @cm.cache()
@@ -43,7 +52,12 @@ class WhatifService(object):
         for arg in args:
             url += f"{arg}/"
 
-        r = requests.get(url)
+        try:
+            r = requests.get(url)
+
+        except requests.exceptions.ConnectionResetError as e:
+
+            raise RecoverableServiceError(str(e))
 
         r.raise_for_status()
 
@@ -70,7 +84,13 @@ class PdbDownloadService(object):
         return re.sub(self._rtag, '', content)
 
     def download(self, ac):
-        r = requests.get(f"{self.url}/download_pdb/{ac}/")
+
+        try:
+            r = requests.get(f"{self.url}/download_pdb/{ac}/")
+
+        except requests.exceptions.ConnectionResetError as e:
+
+            raise RecoverableServiceError(str(e))
 
         r.raise_for_status()
 
