@@ -1,4 +1,5 @@
 import logging
+import io
 import xml.etree.ElementTree as ET
 from collections import namedtuple
 
@@ -51,14 +52,14 @@ class PisaFeatureProvider(object):
 
         # Upload the annotated PDB to whatif and use whatif to get
         # accessibility and symetry features.
-        whatif_ac_code = whatif.call('upload_pdb', annotated_pdb)
+        whatif_ac_code = whatif.upload_pdb(annotated_pdb)
         acc_sym_fts_pdb = whatif.call('get_access_and_symmetry', ac_code)["infos"]
 
         try:
             acc_sym_fts_pisa = whatif.call('get_access_and_symmetry', whatif_ac_code)["infos"]
         except ServiceError as e:
             if 'Could not link file' in str(e):
-                cm.delete(whatif.call, 'upload_pdb', annotated_pdb)
+                cm.delete(whatif.upload_pdb, annotated_pdb)
                 return []
             else:
                 raise
