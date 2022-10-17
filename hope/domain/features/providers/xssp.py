@@ -34,7 +34,10 @@ class HsspFeatureProvider(object):
 
     @staticmethod
     def _parse(hssp_data, chain):
-        assert hssp_data is not None and hssp_data != ''
+        assert hssp_data is not None
+
+        if hssp_data == "":
+            return []
 
         # Loop through the file to retrieve the list of chains, this should be
         # defined in the header so this shouldn't take to much time.

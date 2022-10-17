@@ -44,7 +44,10 @@ class XsspService(object):
             (status, error_msg) = self._status(input_type, output_type, job_id,
                                                http_timeout)
             if status == 'FAILURE':
-                raise ServiceError(error_msg)
+                if "No hits found" in error_msg:
+                    return ""
+                else:
+                    raise ServiceError(error_msg)
             elif status == 'SUCCESS':
                 break
             else:
