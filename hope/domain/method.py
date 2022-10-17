@@ -3,6 +3,7 @@ import math
 import re
 from functools import partial, reduce
 from copy import copy
+from typing import Dict
 
 from hope.services.uniprot import uniprot
 from hope.services.rcsb import rcsb
@@ -113,6 +114,8 @@ def select_best_af_pdb(blast_hits, query_position):
             filter(_has_sufficient_length, filtered_hits))
     filtered_hits = list(
             filter(_not_in_blacklist, filtered_hits))
+    filtered_hits = list(
+            filter(_af_model_exists, filtered_hits))
 
     # This function could be used in the future to check for if the mutation is in a high confidence location,
     # or something that looks like it. The function has to be built first though...
@@ -760,3 +763,6 @@ def _not_in_blacklist(blast_hit):
         return False
 
     return True
+
+def _af_model_exists(blast_hit: Dict):
+    return rcsb.af_pdb_file_exists(blast_hit['id'])
