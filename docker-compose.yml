@@ -35,6 +35,11 @@ services:
     environment:
       - ADMIN_USERNAME=${HOPE_USERNAME}
       - ADMIN_PWHASH=${HOPE_PWHASH}
+      - MAIL_SERVER=${HOPE_MAIL_SERVER}
+      - SECRET_KEY=${HOPE_SECRET_KEY}
+      - MAIL_SMTP_PORT=${HOPE_MAIL_PORT}
+      - MAIL_FROM=${HOPE_MAIL_FROM}
+      - MAIL_TO=${HOPE_MAIL_TO}
       - LOG_FILENAME=/var/log/hope/hope_web.log
     extends:
       file: base.yml
@@ -83,7 +88,7 @@ services:
       - rabbitmq
       - redis
       - mongo
-    command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n
+    command: celery -A hope.application:celery worker -Ofair -Q hope_features -n hope_features.%n -c 50
     volumes:
       - /var/log/hope:/var/log/hope
     volumes_from:
@@ -186,7 +191,7 @@ services:
     volumes:
       - /var/local/hope
   mongo:
-    image: mongo
+    image: mongo:4.2
     volumes:
       - '/srv/hope/mongo:/data/db'
   redis:
