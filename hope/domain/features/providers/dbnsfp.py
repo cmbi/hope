@@ -18,7 +18,12 @@ class DbnsfpFeatureProvider(object):
         features = []
 
         # META RNN
-        for aapos, aaalt, score in dbnsfp.get_metarnn_rows_for(uniprot_ac):
+        records = dbnsfp.get_metarnn_records_for(uniprot_ac)
+        for record in records:
+
+            aapos = record['aapos']
+            score = record['score']
+            aaalt = record['aaalt']
 
             feature = make_point_feature('METARNN_SCORE', 'dbnsfp', aapos)
             feature['score'] = score

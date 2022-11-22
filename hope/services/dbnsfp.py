@@ -1,64 +1,36 @@
 from typing import Optional
 
-import psycopg2
+from pymongo import MongoClient
+from pymongo.errors import AutoReconnect
 
 
 class DbNsfpClient:
-    def __init__(self,
-                 host: Optional[str] = None,
-                 database: Optional[str] = None,
-                 user: Optional[str] = None,
-                 password: Optional[str] = None):
+    def __init__(self, uri: Optional[str] = None, db_name: Optional[str] = None):
 
-        self._host = host
-        self._database = database
-        self._user = user
-        self._password = password
-
-        self._connection = None
-
-    def connect(self):
-        self._connection = psycopg2.connect(host=self._host,
-                                            database=self._database,
-                                            user=self._user,
-                                            password=self._password)
+        self._uri = uri
+        self._db_name = db_name
 
     @property
-    def host(self):
+    def uri(self):
         return self._host
 
-    @host.setter
-    def host(self, value):
-        self._host = value
+    @uri.setter
+    def uri(self, value):
+        self._uri = value
 
     @property
-    def database(self):
-        return self._database
+    def db_name(self):
+        return self._db_name
 
-    @database.setter
-    def database(self, value):
-        self._database = value
+    @db_name.setter
+    def db_name(self, value):
+        self._db_name = value
 
-    @property
-    def user(self):
-        return self._user
+    def get_metarnn_records_for(self, uniprot_ac: str):
+        connection = MongoClient(self._uri)
+        db = connection[self._db_name]
 
-    @user.setter
-    def user(self, value):
-        self._user = value
-
-    @property
-    def password(self):
-        return self._password
-
-    @password.setter
-    def password(self, value):
-        self._password = value
-
-    def get_metarnn_rows_for(self, uniprot_ac: str):
-        with self._connection.cursor() as cursor:
-            cursor.execute(f"select aapos, aaalt, score from metarnn where uniprot_ac='{uniprot_ac}';")
-            return cursor.fetchall()
+        return db["metarnn"].find({"uniprot_ac": uniprot_ac})
 
 
 dbnsfp = DbNsfpClient()

@@ -186,13 +186,7 @@ class VariantsSectionFactory(object):
 
                 score = feature.metadata['score']
 
-                if score < 0.45:
-                    section.add(Text('variant', 'metarnn_low_revel', score))
-
-                elif score > 0.85:
-                    section.add(Text('variant', 'metarnn_high_revel', score))
-                else:
-                    section.add(Text('variant', 'metarnn_medium_revel', score))
+                section.add(Text('variant', 'metarnn_score', score))
 
                 section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
 

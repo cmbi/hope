@@ -27,6 +27,7 @@ def create_indexed_database(mongo_uri: str):
     client = MongoClient(mongo_uri)
     db = client[DBNAME]
 
+    db[COLLECTIONNAME].create_index([("uniprot_ac", TEXT)])
     db[COLLECTIONNAME].create_index([("uniprot_ac", TEXT), ("aapos", TEXT), ("aaalt", TEXT)])
 
 

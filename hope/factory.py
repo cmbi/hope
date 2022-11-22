@@ -108,7 +108,6 @@ def create_app(settings=None):
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
     from hope.services.mail import mail
-    from hope.services.dbnsfp import dbnsfp
     cm.redis_hostname = app.config['CACHE_REDIS_HOST']
     cm.redis_port = app.config['CACHE_REDIS_PORT']
     cm.redis_db = app.config['CACHE_REDIS_DB']
@@ -139,17 +138,16 @@ def create_app(settings=None):
     yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     yasara_script.url = app.config['YASARA_URL']
     mail.smtp_hostname = os.environ["MAIL_SERVER"]
-    dbnsfp.host = app.config['POSTGRES_HOST']
-    dbnsfp.database = app.config['DBNSFP_DB_NAME']
-    dbnsfp.user = app.config['POSTGRES_USER']
-    dbnsfp.password = app.config['POSTGRES_PW']
-    dbnsfp.connect()
 
-    # Database
+    # Databases
     from hope.storage import storage
     storage.uri = app.config['MONGODB_URI']
     storage.db_name = app.config['MONGODB_DB_NAME']
     storage.connect()
+
+    from hope.services.dbnsfp import dbnsfp
+    dbnsfp.uri = app.config['MONGODB_URI']
+    dbnsfp.db_name = app.config['DBNSFP_DB_NAME']
 
     # Register jinja2 filters
     from hope.frontend.filters import (beautify_docstring, set_q_value)
