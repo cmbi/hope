@@ -314,7 +314,7 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     # best_pdb['id'] is the pdb id e.g. 6bkx or when it is an AF hit e.g. O75874-F1
     if "-F" in best_pdb['id']:
 
-        whatif_id = whatif.call('UploadPDB', pdb_file)
+        whatif_id = whatif.upload_pdb(pdb_file)
 
         # Add AF sequence to database
         Gateway.insert_sequence(whatif_id, 'alphafold-human', report_id, chain=best_pdb['sequenceId'])
@@ -541,8 +541,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
         with open(model['file_path'], 'r') as f:
             model_content = f.read()
         cm.disable()
-        ac_code = whatif.call("UploadPDB", model_content)
-        # ac_code = whatif.call("UploadPDB", model_content)
+        ac_code = whatif.upload_pdb(model_content)
         cm.enable()
 
         structure_model_data = YasaraHomologyModelRepresentation(pdb_blast_hit['id'],
@@ -558,7 +557,7 @@ def get_structure_features(pdb_blast_hit, report_id, user_sequence, user_positio
             # chain=structure_model_data.chain)
         except ServiceError as e:
             if 'Could not link file' in str(e):
-                cm.delete(whatif.call, "UploadPDB", model_content)
+                cm.delete(whatif.upload_pdb, model_content)
                 return structure_model_data
             else:
                 raise

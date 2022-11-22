@@ -2,7 +2,6 @@ from enum import Enum
 
 from hope.storage import storage
 from hope.services.whatif import pdb_downloader
-from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 
 
 class ModelingMethod(Enum):
@@ -42,6 +41,7 @@ class PdbStructureRepresentation(StructureRepresentation):
         return 'pdb'
 
     def get_sequence(self):
+        from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
         return WhatifSequenceProvider.get_sequence(self.pdbid, self.chain)
 
     def __repr__(self):
@@ -64,6 +64,7 @@ class AFStructureRepresentation(StructureRepresentation):
         return 'alphafold-human'
 
     def get_sequence(self):
+        from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
         return WhatifSequenceProvider.get_sequence(self.pdbid, self.chain)
 
     def __repr__(self):
@@ -88,6 +89,7 @@ class YasaraHomologyModelRepresentation(StructureRepresentation):
         return 'yasara'
 
     def get_sequence(self):
+        from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
         return WhatifSequenceProvider.get_sequence(self.whatif_id, self.chain)
 
     def __repr__(self):

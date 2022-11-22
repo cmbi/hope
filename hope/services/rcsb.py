@@ -37,8 +37,7 @@ class RcsbService(object):
 
     def get_af_pdb_file(self, ac):
 
-        # url might change to model_v3 if AF model v3 comes out
-        url = "https://alphafold.ebi.ac.uk/files/{}-model_v2.pdb".format(ac)
+        url = "https://alphafold.ebi.ac.uk/files/{}-model_v3.pdb".format(ac)
 
         r = request_retrier.get(url)
 
@@ -46,5 +45,19 @@ class RcsbService(object):
 
         return r.text
 
+    def af_pdb_file_exists(self, ac):
+
+        url = "https://alphafold.ebi.ac.uk/files/{}-model_v3.pdb".format(ac)
+
+        r = request_retrier.get(url)
+
+        if r.status_code == 404:
+            return False
+
+        elif r.status_code == 200:
+            return True
+
+        else:
+            r.raise_for_status()
 
 rcsb = RcsbService()
