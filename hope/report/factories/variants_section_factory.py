@@ -15,6 +15,7 @@ class VariantsSectionFactory(object):
         section = self._process_conflicts(section)
         section = self._process_unsure_residues(section)
         section = self._process_metarnn_mutants(section)
+        section = self._process_mutpred2_mutants(section)
 
         return section
 
@@ -191,5 +192,37 @@ class VariantsSectionFactory(object):
                 section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
 
                 break
+
+        return section
+
+    def _process_mutpred2_mutants(self, section):
+
+        pos = self._job.user_position
+        mut = self._job.mutant
+
+        annotated = False
+
+        score_features = self._job.find_features(pos, 'MUTPRED2_SCORE')
+        for feature in score_features:
+            if feature.metadata['mutant'] == mut.letter:
+                score = feature.metadata['score']
+
+                section.add(Text('variant', "mutpred2_score", score))
+                annotated = True
+                break  # only one score
+
+        mechanisms = self._job.find_features(pos, 'MUTPRED2_MECHANISM')
+        for mechanism in mechanisms:
+            if mechanism.metadata['mutant'] == mut.letter:
+                info = mechanism.metadata['info']
+
+                if len(info) > 0:
+                    p = Paragraph()
+                    p.add(String(f"MutPred2 predicts: {info}"))
+                    section.add(p)
+                    annotated = True
+
+        if annotated:
+            section.add(Link("Link to MutPred website", "http://mutpred.mutdb.org/about.html"))
 
         return section
