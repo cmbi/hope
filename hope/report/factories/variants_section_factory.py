@@ -215,10 +215,11 @@ class VariantsSectionFactory(object):
         for mechanism in mechanisms:
             if mechanism.metadata['mutant'] == mut.letter:
                 info = mechanism.metadata['info']
+                probability = mechanism.metadata['probability']
 
                 if len(info) > 0:
                     p = Paragraph()
-                    p.add(String(f"MutPred2 predicts: {info}"))
+                    p.add(String(f"MutPred2 predicts: {info} with p={probability}"))
                     section.add(p)
                     annotated = True
 
