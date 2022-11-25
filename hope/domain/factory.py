@@ -40,7 +40,6 @@ def make_report(user_sequence, user_position, mutant, pdb_ac, uniprot_ac, modeli
             {"name": "get_esp_features", "id": None},
             {"name": "get_interpro_features", "id": None},
             {"name": "get_pisa_features", "id": None},
-            {"name": "get_vep_features", "id": None},
             {"name": "get_structure_features", "id": None},
             {"name": "get_uniprot_features", "id": None},
             {"name": "get_dbnsfp_features", "id": None},

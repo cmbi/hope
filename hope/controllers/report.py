@@ -195,7 +195,6 @@ def recreate_report(report):
                       {"name": "get_esp_features", "id": None},
                       {"name": "get_interpro_features", "id": None},
                       {"name": "get_pisa_features", "id": None},
-                      {"name": "get_vep_features", "id": None},
                       {"name": "get_structure_features", "id": None},
                       {"name": "get_uniprot_features", "id": None},
                       {"name": "get_dbnsfp_features", "id": None},
@@ -322,7 +321,6 @@ def _get_workflow(report_id, user_sequence, user_position, mutation, modeling_me
                 tasks.get_dbnsfp_features.s(report_id)
             )
         ),
-        tasks.get_interpro_features.s(report_id, user_sequence),
-        tasks.get_vep_features.s(report_id, user_sequence, user_position, mutation)
+        tasks.get_interpro_features.s(report_id, user_sequence)
     )
     return workflow
