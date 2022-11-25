@@ -15,7 +15,6 @@ class VariantsSectionFactory(object):
         section = self._process_conflicts(section)
         section = self._process_unsure_residues(section)
         section = self._process_metarnn_mutants(section)
-        section = self._process_mutpred2_mutants(section)
 
         return section
 
@@ -192,6 +191,8 @@ class VariantsSectionFactory(object):
                 section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
 
                 break
+        else:
+            section.add(Text('variant', 'no_metarnn_score'))
 
         return section
 

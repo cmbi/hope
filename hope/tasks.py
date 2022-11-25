@@ -648,12 +648,12 @@ def get_dbnsfp_features(uniprot_blast_hit, report_id):
     if uniprot_blast_hit is None:
         return
 
-    features = DbnsfpFeatureProvider.get_features(uniprot_blast_hit['id'])
+    features = DbnsfpFeatureProvider.get_features(uniprot_blast_hit['ac'])
     if len(features) == 0:
         return
 
     # Get sequences
-    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['id'])
+    source_sequence = UniprotSequenceProvider.get_sequence(uniprot_blast_hit['ac'])
     user_sequence = UserSequenceProvider.get_sequence(report_id)
 
     # Add features to database for source sequence
