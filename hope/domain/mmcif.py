@@ -51,7 +51,7 @@ def parse_mmcif(data):
 
         if line.startswith('data_') or line.startswith('#'):
             if len(values) > 0 and len(values) < len(header):
-                raise ValueError("Too few values in {}, {} expected".format(values, header))
+                raise ValueError("{}: {}: too few values in {}".format(cat_id, header, values))
 
             inloop = False
             header = []
