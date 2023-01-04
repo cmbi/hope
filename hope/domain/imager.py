@@ -1,8 +1,11 @@
 import logging
 import os
 import tempfile
+from io import StringIO
 
-from hope.domain import pdb, mmcif
+from Bio.PDB.MMCIFParser import MMCIFParser
+from Bio.PDB.PDBParser import PDBParser
+
 from hope.services.yasara import yasara_script
 from hope.services.types import ServiceError
 
@@ -65,26 +68,36 @@ def _create(script_filename, pdb_content, res_num, mutant, chain, ins_code):
         os.remove(tmp_file.name)
 
 def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
-    if 'SEQRES ' in pdb_content:
-        atom_records = pdb.parse_atom_records(pdb_content)
+
+    if 'SEQRES ' in pdb_content or "REMARK " in pdb_content or "COMPND " in pdb_content:
+        structure = PDBParser().get_structure("struct", file=StringIO(pdb_content))
+
+    elif "data_" in pdb_data:
+        structure = MMCIFParser().get_structure("struct", filename=StringIO(pdb_content))
     else:
-        atom_records = mmcif.parse_atom_records(pdb_content)
+        raise ValueError("cannot determine the structure type, mmcif or pdb expected")
 
     rid = None
     chain_id = None
-    for atom_record in atom_records:
-        if chain_id is None or atom_record['chain'] != chain_id:
-            i = 0
-        chain_id = atom_record['chain']
+    for atom in structure.get_atoms():
+        residue = atom.parent
+        segid, resnum, inscode = residue.id
+        residue_id = f"{resnum}{inscode}"
 
-        if rid is None or atom_record['res_id'] != rid:
+        chain = residue.parent
+
+        if chain_id is None or chain.id != chain_id:
+            i = 0
+        chain_id = chain.id
+
+        if rid is None or residue_id != rid:
 
             i += 1
-            rid = atom_record['res_id']
+            rid = residue_id
 
-            if atom_record['chain'] == pdb_chain and i == pdb_position:
-                ch = atom_record['chain']
-                rn = atom_record['res_id']
+            if chain.id == pdb_chain and i == pdb_position:
+                ch = chain.id
+                rn = residue_id
                 ic = ''
 
                 if rn[-1].isalpha():
