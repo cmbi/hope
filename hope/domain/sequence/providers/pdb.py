@@ -80,10 +80,13 @@ class PdbSequenceProvider(object):
         Gets the sequences for all chains in the given PDB file data. Returns as a dict.
         """
 
-        if 'SEQRES ' in pdb_data:
+        if 'SEQRES ' in pdb_data or "REMARK " in pdb_data or "COMPND " in pdb_data:
             atom_records = pdb.parse_atom_records(pdb_data)
-        else:
+
+        elif "data_" in pdb_data:
             atom_records = mmcif.parse_atom_records(pdb_data)
+        else:
+            raise ValueError("cannot determine the structure type, mmcif or pdb expected")
 
         if len(atom_records) <= 0:
             raise ValueError("no atom records found")
