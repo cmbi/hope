@@ -23,7 +23,6 @@ pyinotify==0.9.6
 pymongo==4.0.1
 pymongoimport==1.5.6
 pytz==2021.3
-PyVCF==0.6.8
 redis==4.1.0
 requests==2.27.1
 requests-mock==1.9.3
