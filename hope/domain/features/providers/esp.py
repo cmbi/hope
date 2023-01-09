@@ -4,7 +4,7 @@ import re
 import time
 from threading import Thread
 
-import vcf
+from vcfparser import VcfParser
 
 from hope.domain.factory import make_point_feature
 from hope.services.esp import esp
@@ -98,8 +98,8 @@ class EspFeatureProvider(object):
 
         output = []
 
-        vcf_reader = vcf.Reader(filename=filename)
-        for record in vcf_reader:
+        vcf_reader = VcfParser(filename)
+        for record in vcf_reader.parse_records():
             _log.debug("Processing base '{}:{}'".format(record.CHROM,
                                                         record.POS))
 
