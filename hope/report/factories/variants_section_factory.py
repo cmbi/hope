@@ -191,8 +191,6 @@ class VariantsSectionFactory(object):
                 section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
 
                 break
-        else:
-            section.add(Text('variant', 'no_metarnn_score'))
 
         return section
 
