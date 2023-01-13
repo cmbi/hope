@@ -72,7 +72,7 @@ def _get_yasara_pos(pdb_content, pdb_chain, pdb_position):
     if 'SEQRES ' in pdb_content or "REMARK " in pdb_content or "COMPND " in pdb_content:
         structure = PDBParser().get_structure("struct", file=StringIO(pdb_content))
 
-    elif "data_" in pdb_data:
+    elif "data_" in pdb_content:
         structure = MMCIFParser().get_structure("struct", filename=StringIO(pdb_content))
     else:
         raise ValueError("cannot determine the structure type, mmcif or pdb expected")
