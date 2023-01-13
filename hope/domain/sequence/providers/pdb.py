@@ -1,6 +1,9 @@
 import logging
+from io import StringIO
 
-from hope.domain import pdb, mmcif
+from Bio.PDB.MMCIFParser import MMCIFParser
+from Bio.PDB.PDBParser import PDBParser
+
 from hope.models import AminoAcid
 from hope.services.whatif import whatif
 
@@ -11,19 +14,25 @@ _log = logging.getLogger(__name__)
 class PdbSequenceProvider(object):
 
     @staticmethod
-    def _get_residues(atom_records):
+    def _get_residues(atoms):
         residues = {}
 
-        for atom_record in atom_records:
-            if atom_record['chain'] not in residues:
-                residues[atom_record['chain']] = []
+        for atom in atoms:
+            residue = atom.parent
+            segid, resnum, inscode = residue.id
+            residue_id = f"{segid}{resnum}{inscode}"
 
-            if len(residues[atom_record['chain']]) <= 0 or atom_record['res_id'] != residues[atom_record['chain']][-1]['res_id']:
-                residues[atom_record['chain']].append({'res_id': atom_record['res_id'],
-                                                       'res_name': atom_record['res_name'],
-                                                       'atoms': []})
+            chain = residue.parent
 
-            residues[atom_record['chain']][-1]['atoms'].append(atom_record['atom_name'])
+            if chain.id not in residues:
+                residues[chain.id] = []
+
+            if len(residues[chain.id]) <= 0 or residue_id != residues[chain.id][-1]["res_id"]:
+                residues[chain.id].append({'res_id': residue_id,
+                                           'res_name': residue.resname,
+                                           'atoms': []})
+
+            residues[chain.id][-1]['atoms'].append(atom.name)
 
         return residues
 
@@ -49,17 +58,22 @@ class PdbSequenceProvider(object):
         otherwise, all residues are returned.
         """
 
-        if 'SEQRES ' in pdb_data:
-            atom_records = pdb.parse_atom_records(pdb_data)
-        else:
-            atom_records = mmcif.parse_atom_records(pdb_data)
+        if 'SEQRES ' in pdb_data or "REMARK " in pdb_data or "COMPND " in pdb_data:
+            structure = PDBParser().get_structure("struct", file=StringIO(pdb_data))
 
-        if len(atom_records) <= 0:
+        elif "data_" in pdb_data:
+            structure = MMCIFParser().get_structure("struct", filename=StringIO(pdb_data))
+        else:
+            raise ValueError("cannot determine the structure type, mmcif or pdb expected")
+
+        atoms = list(structure.get_atoms())
+
+        if len(atoms) <= 0:
             raise ValueError("no atom records found")
 
         sequence = ""
 
-        residues = PdbSequenceProvider._get_residues(atom_records)
+        residues = PdbSequenceProvider._get_residues(atoms)
         for chain_id in residues:
             if chain is not None and chain_id != chain:
                 continue
@@ -80,17 +94,22 @@ class PdbSequenceProvider(object):
         Gets the sequences for all chains in the given PDB file data. Returns as a dict.
         """
 
-        if 'SEQRES ' in pdb_data:
-            atom_records = pdb.parse_atom_records(pdb_data)
-        else:
-            atom_records = mmcif.parse_atom_records(pdb_data)
+        if 'SEQRES ' in pdb_data or "REMARK " in pdb_data or "COMPND " in pdb_data:
+            structure = PDBParser().get_structure("struct", file=StringIO(pdb_data))
 
-        if len(atom_records) <= 0:
+        elif "data_" in pdb_data:
+            structure = MMCIFParser().get_structure("struct", filename=StringIO(pdb_data))
+        else:
+            raise ValueError("cannot determine the structure type, mmcif or pdb expected")
+
+        atoms = list(structure.get_atoms())
+
+        if len(atoms) <= 0:
             raise ValueError("no atom records found")
 
         sequences = {}
 
-        residues = PdbSequenceProvider._get_residues(atom_records)
+        residues = PdbSequenceProvider._get_residues(atoms)
         for chain in residues:
             sequences[chain] = ""
 

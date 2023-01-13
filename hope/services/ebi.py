@@ -118,6 +118,9 @@ class EmbossNeedleService(object):
         return r.text
 
     def _check_error(self, response_text):
+        if ".params (No such file or directory)" in response_text:
+            raise RecoverableServiceError("server misses a params file")
+
         try:
             x = ET.fromstring(response_text)
         except ET.ParseError:

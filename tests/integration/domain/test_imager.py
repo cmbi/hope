@@ -1,8 +1,10 @@
 import os
 from tempfile import mkdtemp
 from shutil import rmtree
+from io import StringIO
 
 from nose.tools import eq_, ok_, with_setup
+from Bio.PDB.PDBParser import PDBParser
 
 from hope.settings import (WHATIF_URL, YASARA_URL, YASARA_OUTPUT_DIR,
                            EMBOSSNEEDLE_URL, HOMMOD_URL)
@@ -14,7 +16,6 @@ from hope.services.whatif import whatif
 from hope.services.hommod import modeling_service
 from hope.services.ebi import emboss_needle
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
-from hope.domain.pdb import parse_atom_records
 from hope.controllers.structure import reports_problem_structure
 from hope.services.types import ServiceError
 
@@ -106,16 +107,17 @@ def test_get_yasara_pos_5syt():
     chain, pdb_pos = aligner.get_aligned_position(user_seq, pdb_sequences, user_pos)
     chain, res_num, insertion_code = imager._get_yasara_pos(pdb_content, chain, pdb_pos)
 
-    atom_records = parse_atom_records(pdb_content)
-    atom_record = None
+    structure = PDBParser.ParsePDB("struct", StringIO(pdb_content))
+
+    atom = None
     res_id = str(res_num) + insertion_code
-    for record in atom_records:
-        if record['chain'] == chain and record['res_id'] == res_id:
+    for a in structure.get_atoms():
+        if a.chain == chain and (a.parent.id[1] + a.parent.id[2]) == res_id:
             atom_record = record
             break
 
-    ok_(atom_record is not None)
-    eq_(atom_record['res_name'], "HIS")
+    ok_(atom is not None)
+    eq_(atom.parent.resname, "HIS")
 
 
 @with_setup(setup, teardown)
