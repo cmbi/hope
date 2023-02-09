@@ -148,7 +148,6 @@ def select_best_pdb(blast_hits, query_position):
 
     # Give each hsp a separate blast hit for convenience:
     blast_hits = _split_by_hsp(blast_hits)
-
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
     filtered_hits = list(
@@ -534,24 +533,24 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         return pdb_hit1
 
     # Find the experimental method, length of the alignment, and resolution.
-    h1_is_xray = "Exp-Method   : X" in h1_pdbf_entry
-    h2_is_xray = "Exp-Method   : X" in h2_pdbf_entry
+    h1_has_resolution = "Exp-Method   : X" in h1_pdbf_entry or "Exp-Method   : EM" in h1_pdbf_entry
+    h2_has_resolution = "Exp-Method   : X" in h2_pdbf_entry or "Exp-Method   : EM" in h2_pdbf_entry
     h1_mid_len = len(pdb_hit1['hsps'][0]['midline'])
     h2_mid_len = len(pdb_hit2['hsps'][0]['midline'])
-    if h1_is_xray:
+    if h1_has_resolution:
         m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h1_pdbf_entry)
         if m:
-            h1_xray_res = float(m.group(1))
+            h1_res = float(m.group(1))
         else:
-            _log.debug("X-Ray resolution value not found for '{}'".format(
+            _log.debug("Resolution value not found for '{}'".format(
                 pdb_hit1['id']))
 
-    if h2_is_xray:
+    if h2_has_resolution:
         m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h2_pdbf_entry)
         if m:
-            h2_xray_res = float(m.group(1))
+            h2_res = float(m.group(1))
         else:
-            _log.debug("X-Ray resolution value not found for '{}'".format(
+            _log.debug("Resolution value not found for '{}'".format(
                 pdb_hit2['id']))
 
     # Decide which hit is "best"
@@ -573,29 +572,29 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
                 return pdb_hit2
 
             # In case both hits have equal length (or differ less than 40
-            # residues in length), go for the Xray structure instead of the
+            # residues in length), go for the X-ray/EM structure instead of the
             # NMR structure.
-            if h1_is_xray:
-                if h2_is_xray:
-                    # Go for the Xray structure with highest resolution (lower
+            if h1_has_resolution:
+                if h2_has_resolution:
+                    # Go for the X-ray/EM structure with highest resolution (lower
                     # value is better)
-                    if h1_xray_res == h2_xray_res:
+                    if h1_res == h2_res:
                         # They are the same, so pick alphabetically. This is
                         # done at the end.
                         pass
-                    if h1_xray_res > h2_xray_res:
+                    if h1_res > h2_res:
                         return pdb_hit2
-                    if h1_xray_res < h2_xray_res:
+                    if h1_res < h2_res:
                         return pdb_hit1
                 else:
-                    # one is Xray, two is not, return one
+                    # one is X-ray/EM, two is not, return one
                     return pdb_hit1
             else:
-                if h2_is_xray:
-                    # one is not an Xray structure but two is, return two
+                if h2_has_resolution:
+                    # one is not an X-ray/EM structure but two is, return two
                     return pdb_hit2
                 else:
-                    # Both are NMR, compare the hits on bitScore.
+                    # Both are not X-ray/EM, compare the hits on bitScore.
                     pdb_hit1_bs = pdb_hit1['hsps'][0]['bitScore']
                     pdb_hit2_bs = pdb_hit2['hsps'][0]['bitScore']
                     if pdb_hit1_bs == pdb_hit2_bs:
@@ -606,6 +605,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
                         return pdb_hit1
                     if pdb_hit1_bs < pdb_hit2_bs:
                         return pdb_hit2
+
     elif pdb_hit1['hit_type'] == 'TEMPLATE':
         if pdb_hit2['hit_type'] == 'STRUCTURE':
             # structure usually beats model, unless the model can be based on a
