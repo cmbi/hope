@@ -188,11 +188,14 @@ class VariantsSectionFactory(object):
 
                 section.add(Text('variant', 'metarnn_score', score))
 
-                section.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
+                p1 = Paragraph()
+                p2 = Paragraph()
+                section.add(p1)
+                section.add(p2)
+                p1.add(Link("Link to MetaRNN website", "http://www.liulab.science/metarnn.html"))
+                p2.add(Link("Link to dbNSFP website", "http://database.liulab.science/dbNSFP"))
 
                 break
-        else:
-            section.add(Text('variant', 'no_metarnn_score'))
 
         return section
 

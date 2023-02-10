@@ -98,8 +98,8 @@ class EspFeatureProvider(object):
 
         output = []
 
-        vcf_object = VcfParser(filename)
-        for record in vcf_object.parse_records():
+        vcf_reader = VcfParser(filename)
+        for record in vcf_reader.parse_records():
             _log.debug("Processing base '{}:{}'".format(record.CHROM,
                                                         record.POS))
 

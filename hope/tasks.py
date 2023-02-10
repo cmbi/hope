@@ -31,7 +31,6 @@ from hope.domain.sequence.providers.user import UserSequenceProvider
 from hope.domain.sequence.providers.whatif import WhatifSequenceProvider
 from hope.domain.sequence.providers.pdb import PdbSequenceProvider
 from hope.domain.features.providers.dbnsfp import DbnsfpFeatureProvider
-from hope.domain.features.providers.vep import VepFeatureProvider
 from hope.log import ReportFilter
 from hope.models import AminoAcid, ModelingMethod
 from hope.services.mrs import mrs_blast, mrs_search
@@ -433,21 +432,6 @@ def blast_swissprot_uniprot(report_id, user_sequence, user_position):
                    {'$set': {'best_blast_su': best}})
 
     return best
-
-
-@celery_app.task(queue='hope_features')
-def get_vep_features(report_id, user_sequence, user_position, mutation):
-    if user_position < 1 or user_position > len(user_sequence):
-        raise ValueError("position {} out of range 1-{}".format(user_position, len(user_sequence)))
-
-    _log.info("Gettings vep features")
-
-    features = VepFeatureProvider.get_features(user_sequence, user_position, mutation)
-    if len(features) == 0:
-        return
-
-    # Add features to database for source sequence
-    Gateway.insert_features(features, 'user', report_id)
 
 
 @celery_app.task(queue='hope_kmad',

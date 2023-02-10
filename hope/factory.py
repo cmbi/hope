@@ -108,7 +108,6 @@ def create_app(settings=None):
     from hope.services.yasara import yasara_script
     from hope.services.hommod import modeling_service
     from hope.services.mail import mail
-    from hope.services.vep import vep
     cm.redis_hostname = app.config['CACHE_REDIS_HOST']
     cm.redis_port = app.config['CACHE_REDIS_PORT']
     cm.redis_db = app.config['CACHE_REDIS_DB']
@@ -139,8 +138,6 @@ def create_app(settings=None):
     yasara_script.output_dir = app.config['YASARA_OUTPUT_DIR']
     yasara_script.url = app.config['YASARA_URL']
     mail.smtp_hostname = os.environ["MAIL_SERVER"]
-    vep.uri = app.config["VEP_URI"]
-    vep.timeout = app.config["VEP_TIMEOUT"]
 
     # Databases
     from hope.storage import storage
