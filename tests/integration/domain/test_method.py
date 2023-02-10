@@ -332,4 +332,4 @@ def test_structure_clock():
         best = select_best_pdb(blast_result['hits'], residue_number)
         ok_(best is not None)
         ok_(best['id'].upper() == "4F3L")
-        ok_(best['hit_type'] != 'STRUCTURE')
+        ok_(best['hit_type'] == 'STRUCTURE')
