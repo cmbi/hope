@@ -403,7 +403,7 @@ def _set_hit_type(blast_hit):
     :param blast_hit: The blast hit to set the hit type for.
     """
     alignment_query_length = len(blast_hit['hsps'][0]['queryAlignment'])
-    if alignment_query_length == blast_hit['hsps'][0]['identity']:
+    if blast_hit['hsps'][0]['identity'] >= (alignment_query_length * 0.97):
         blast_hit['hit_type'] = 'STRUCTURE'
     else:
         blast_hit['hit_type'] = 'TEMPLATE'
