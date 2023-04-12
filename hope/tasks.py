@@ -622,7 +622,6 @@ def get_uniprot_features(uniprot_blast_hit, report_id):
 
 @celery_app.task(queue='hope_features')
 def get_dbnsfp_features(uniprot_blast_hit, report_id):
-    _log.info("Gettings dbnsfp features")
 
     # workaround celery bug
     # XXX: See: https://github.com/celery/celery/issues/2299
@@ -631,6 +630,8 @@ def get_dbnsfp_features(uniprot_blast_hit, report_id):
 
     if uniprot_blast_hit is None:
         return
+
+    _log.info(f"getting dbnsfp features for {uniprot_blast_hit['ac']}")
 
     features = DbnsfpFeatureProvider.get_features(uniprot_blast_hit['ac'])
     if len(features) == 0:
