@@ -281,7 +281,7 @@ def _has_sufficient_length(blast_hit):
         for i in range(len(hsp['queryAlignment'])):
             if hsp['queryAlignment'][i].isalpha() and hsp['subjectAlignment'][i].isalpha():
                 nalign += 1
-        if nalign > 25:
+        if nalign > 100:
             return True
 
     return False
