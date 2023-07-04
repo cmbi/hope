@@ -18,7 +18,7 @@ class InterproFeatureProvider(object):
 
         # When making the link https the whole code crashes
         ns_map = {
-            'p': 'https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/schemas'
+            'p': 'http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5'
         }
         interpro_xml = interpro.run(sequence)
         if len(interpro_xml) <= 0:
