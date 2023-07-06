@@ -16,15 +16,17 @@ class InterproFeatureProvider(object):
     def get_features(sequence):
         _log.info("Getting features for sequence from interpro")
 
-        # When making the link https the whole code crashes
-        ns_map = {
-            'p': 'http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5'
-        }
         interpro_xml = interpro.run(sequence)
         if len(interpro_xml) <= 0:
             raise RecoverableServiceError("empty response")
 
         root = ET.fromstring(interpro_xml)
+
+        ns_map = {}
+        if "software/unix/" in interpro_xml:
+            ns_map["p"] = "https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/schemas"
+        else:
+            ns_map["p"] = "http://www.ebi.ac.uk/interpro/resources/schemas/interproscan5"
 
         # Create features
         features = []
