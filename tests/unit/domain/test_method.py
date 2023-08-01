@@ -6,7 +6,9 @@ from hope.domain.method import (_is_position_inside_alignment,
                                 _has_required_modeling_percentage,
                                 _set_hit_type,
                                 _pick_best_pdb_hit,
-                                _not_in_blacklist)
+                                _not_in_blacklist,
+                                select_best_af_pdb,
+                                select_best_of2_pdb)
 from hope.services.types import ServiceError
 
 
@@ -316,3 +318,36 @@ def test_skip_unaligned():
     }]
 
     ok_(not _is_position_inside_alignment(70, hits[0]))
+
+
+@patch("hope.domain.method._not_in_blacklist")
+def test_kcnj10(mock_blacklist):
+
+    mock_blacklist.return_value = True
+
+    af_hits = [
+        {
+            'id': 'P78508-F1',
+            'sequenceId': 'A',
+            'title': 'gnl|alphafold-human|P78508-F1|A alphafold v2.0 prediction for atp-sensitive inward rectifier potassium channel 10 (p78508) (01-JUL-21 ); atp-sensitive inward rectifier potassium channel 10;',
+            'hsps': [
+                {
+                    'score': 1936,
+                    'bitScore': 750.0,
+                    'expect': 0.0,
+                    'queryStart': 1,
+                    'subjectStart': 1,
+                    'identity': 379,
+                    'positive': 379,
+                    'gaps': 0,
+                    'subjectLength': 379,
+                    'queryAlignment': 'MTSVAKVYYSQTTQTESRPLMGPGIRRRRVLTKDGRSNVRMEHIADKRFLYLKDLWTTFIDMQWRYKLLLFSATFAGTWFLFGVVWYLVAVAHGDLLELDPPANHTPCVVQVHTLTGAFLFSLESQTTIGYGFRYISEECPLAIVLLIAQLVLTTILEIFITGTFLAKIARPKKRAETIRFSQHAVVASHNGKPCLMIRVANMRKSLLIGCQVTGKLLQTHQTKEGENIRLNQVNVTFQVDTASDSPFLILPLTFYHVVDETSPLKDLPLRSGEGDFELVLILSGTVESTSATCQVRTSYLPEEILWGYEFTPAISLSASGKYIADFSLFDQVVKVASPSGLRDSTVRYGDPEKLKLEESLREQAEKEGSALSVRISNV',
+                    'midline': 'MTSVAKVYYSQTTQTESRPLMGPGIRRRRVLTKDGRSNVRMEHIADKRFLYLKDLWTTFIDMQWRYKLLLFSATFAGTWFLFGVVWYLVAVAHGDLLELDPPANHTPCVVQVHTLTGAFLFSLESQTTIGYGFRYISEECPLAIVLLIAQLVLTTILEIFITGTFLAKIARPKKRAETIRFSQHAVVASHNGKPCLMIRVANMRKSLLIGCQVTGKLLQTHQTKEGENIRLNQVNVTFQVDTASDSPFLILPLTFYHVVDETSPLKDLPLRSGEGDFELVLILSGTVESTSATCQVRTSYLPEEILWGYEFTPAISLSASGKYIADFSLFDQVVKVASPSGLRDSTVRYGDPEKLKLEESLREQAEKEGSALSVRISNV',
+                    'subjectAlignment': 'MTSVAKVYYSQTTQTESRPLMGPGIRRRRVLTKDGRSNVRMEHIADKRFLYLKDLWTTFIDMQWRYKLLLFSATFAGTWFLFGVVWYLVAVAHGDLLELDPPANHTPCVVQVHTLTGAFLFSLESQTTIGYGFRYISEECPLAIVLLIAQLVLTTILEIFITGTFLAKIARPKKRAETIRFSQHAVVASHNGKPCLMIRVANMRKSLLIGCQVTGKLLQTHQTKEGENIRLNQVNVTFQVDTASDSPFLILPLTFYHVVDETSPLKDLPLRSGEGDFELVLILSGTVESTSATCQVRTSYLPEEILWGYEFTPAISLSASGKYIADFSLFDQVVKVASPSGLRDSTVRYGDPEKLKLEESLREQAEKEGSALSVRISNV',
+                },
+            ],
+        },
+    ]
+
+    best = select_best_af_pdb(af_hits, 140)
+    ok_(best is not None)

@@ -47,7 +47,7 @@ class RcsbService(object):
 
     def af_pdb_file_exists(self, ac):
 
-        url = "https://alphafold.ebi.ac.uk/files/{}-model_v3.pdb".format(ac)
+        url = "https://alphafold.ebi.ac.uk/files/AF-{}-model_v3.pdb".format(ac)
 
         r = request_retrier.get(url)
 

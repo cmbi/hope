@@ -138,3 +138,22 @@ def test_mrs_search_get_entry_3eqm():
     result = mrs_search_service.call("GetEntry", "pdbfinder2", "3EQM")
 
     ok_("ID           : 3EQM" in result)
+
+
+@with_setup(setup, teardown)
+def tests_mrs_blast_KCJ10():
+    from hope.settings import MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL
+    mrs_blast_service = MrsBlastService(MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL)
+
+    sequence = """MTSVAKVYYSQTTQTESRPLMGPGIRRRRVLTKDGRSNVRMEHIADKRFLYLKDLWTTFIDMQWRYKLLLFS
+ATFAGTWFLFGVVWYLVAVAHGDLLELDPPANHTPCVVQVHTLTGAFLFSLESQTTIGYGFRYISEECPLAI
+VLLIAQLVLTTILEIFITGTFLAKIARPKKRAETIRFSQHAVVASHNGKPCLMIRVANMRKSLLIGCQVTGK
+LLQTHQTKEGENIRLNQVNVTFQVDTASDSPFLILPLTFYHVVDETSPLKDLPLRSGEGDFELVLILSGTVE
+STSATCQVRTSYLPEEILWGYEFTPAISLSASGKYIADFSLFDQVVKVASPSGLRDSTVRYGDPEKLKLEES
+LREQAEKEGSALSVRISNV""".replace("\n", "")
+
+    blast_result = mrs_blast_service.blast(sequence, "alphafold-human")
+
+    ok_(len(blast_result) > 0)
+
+    ok_(blast_result['hits'][0]['hsps'][0]['midline'][139].isalpha())

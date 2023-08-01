@@ -266,6 +266,7 @@ def _is_position_inside_alignment(query_position, blast_hit):
                 if n == query_position:
                     return hsp['subjectAlignment'][i].isalpha()
 
+    _log.debug(f"{query_position} is not in the alignment of {blast_hit['id']}")
     return False
 
 
@@ -284,6 +285,7 @@ def _has_sufficient_length(blast_hit):
         if nalign > 100:
             return True
 
+    _log.debug(f"hit {blast_hit['id']} is not long enough")
     return False
 
 
@@ -765,4 +767,8 @@ def _not_in_blacklist(blast_hit):
     return True
 
 def _af_model_exists(blast_hit: Dict):
-    return rcsb.af_pdb_file_exists(blast_hit['id'])
+    if rcsb.af_pdb_file_exists(blast_hit['id']):
+        return True
+
+    _log.debug(f"{blast_hit['id']} alphafold model does not exist")
+    return False
