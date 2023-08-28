@@ -9,7 +9,7 @@ default_exchange = Exchange('hope', type='direct')
 CELERY_TASK_SERIALIZER = 'pickle'
 CELERY_RESULT_SERIALIZER = 'pickle'
 CELERY_ACCEPT_CONTENT = ['pickle']
-CELERY_BROKER_URL = 'amqp://guest@hope_rabbitmq_1'
+CELERY_BROKER_URL = 'amqp://guest@rabbitmq'
 CELERY_DEFAULT_EXCHANGE = 'default'
 CELERY_DEFAULT_QUEUE = 'hope_features'
 CELERY_QUEUES = (
@@ -21,7 +21,7 @@ CELERY_QUEUES = (
     Queue('hope_pisa', default_exchange, routing_key='hope_pisa'),
     Queue('hope_media', default_exchange, routing_key='hope_media'),
 )
-CELERY_RESULT_BACKEND = 'redis://hope_redis_1/0'
+CELERY_RESULT_BACKEND = 'redis://redis/0'
 CELERY_TASK_RESULT_EXPIRES = datetime.timedelta(days=31)
 CELERY_TRACK_STARTED = True
 CELERY_IGNORE_RESULT = False
@@ -38,18 +38,18 @@ CELERYBEAT_SCHEDULE = {
 }
 
 # E-mail
-NOTIFICATION_SENDER = "noreply@hope.cmbi.umcn.nl"
+NOTIFICATION_SENDER = "noreply@radboudumc.nl"
 ADMINISTRATOR_EMAIL = "Coos.Baakman@radboudumc.nl"
 
 # Cache
-CACHE_REDIS_HOST = 'hope_redis_1'
+CACHE_REDIS_HOST = 'redis'
 CACHE_REDIS_PORT = 6379
 CACHE_REDIS_DB = 1
 CACHE_EXPIRATION_TIME = 60*60*24*30  # 30 days
 CACHE_LOCK_TIMEOUT = 5  # 5 seconds
 
 # Database
-MONGODB_URI = 'mongodb://hope_mongo_1'
+MONGODB_URI = 'mongodb://mongo'
 MONGODB_DB_NAME = 'hope'
 
 DBNSFP_DB_NAME = 'dbnsfp'
@@ -67,12 +67,12 @@ MRS_BLAST_ENDPOINT_URL = 'https://mrs.cmbi.umcn.nl/mrsws/blast'
 MRS_SEARCH_WSDL_URL = 'https://mrs.cmbi.umcn.nl/mrsws/search/wsdl'
 MRS_SEARCH_ENDPOINT_URL = 'https://mrs.cmbi.umcn.nl/mrsws/search'
 PISA_URL = 'https://www.ebi.ac.uk/pdbe/pisa/cgi-bin'
-REPROF_URL = 'https://www3.cmbi.umcn.nl/reprof/api'
+REPROF_URL = 'https://www3.cmbi.umcn.nl/reprof/api/'
 UNIPROT_URL = 'https://www.uniprot.org'
-WHATIF_URL = 'https://wiws.cmbi.umcn.nl'
-XSSP_URL = 'https://www3.cmbi.umcn.nl/xssp/api'
-YASARA_URL = 'https://www3.cmbi.umcn.nl/yascript/api'
-HOMMOD_URL = 'https://www3.cmbi.umcn.nl/hommod/api'
+WHATIF_URL = 'http://cmbi23.cmbi.umcn.nl:8088/api'
+XSSP_URL = 'http://cmbi23.cmbi.umcn.nl:5002/api/'
+YASARA_URL = 'http://cmbi23.cmbi.umcn.nl:7000/api'
+HOMMOD_URL = 'http://cmbi23.cmbi.umcn.nl:7001/api'
 EMBOSSWATER_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
 HOPE_URL = 'https://www.cmbi.umcn.nl/hope'
@@ -102,6 +102,7 @@ MRS_BLAST_JOB_TIMEOUT = 10800  # three hours
 MRS_BLAST_SOAP_TIMEOUT = 90
 MRS_BLAST_POLL_INTERVAL = 10
 MRS_SEARCH_SOAP_TIMEOUT = 90
+HOMMOD_JOB_TIMEOUT = 86400  # one day
 HOMMOD_HTTP_TIMEOUT = 90
 HOMMOD_POLL_INTERVAL = 10
 XSSP_HTTP_TIMEOUT = 90

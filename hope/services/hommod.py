@@ -6,7 +6,7 @@ import time
 import requests
 
 from hope.services.types import ServiceError, RecoverableServiceError
-from hope.settings import HOMMOD_HTTP_TIMEOUT, HOMMOD_POLL_INTERVAL
+from hope.settings import HOMMOD_HTTP_TIMEOUT, HOMMOD_POLL_INTERVAL, HOMMOD_JOB_TIMEOUT
 from hope.controllers.yasara import is_random_yasara_error
 
 
@@ -69,7 +69,11 @@ class ModelingService(object):
         job_id = r.json()['jobid']
 
         _log.info("Checking status")
+        t0 = time.time()
         while True:
+            if (time.time() - t0) >= HOMMOD_JOB_TIMEOUT:
+                raise TimeoutError("hommod timed out")
+
             r = requests.get('{}/status/{}/'.format(self._url, job_id), timeout=http_timeout)
             if r.status_code == 200:
                 status = json.loads(r.text)['status']
