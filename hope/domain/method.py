@@ -384,7 +384,7 @@ def _has_allowed_method(blast_hit):
                    .format(blast_hit['id'], method, resolution))
 
         return method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
-            resolution is not None and resolution < 4.0
+            resolution is not None and resolution <= 4.0
     except Exception as e:
         if "Not Found for url" in str(e):
             return False
