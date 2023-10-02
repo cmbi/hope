@@ -799,10 +799,10 @@ def get_hssp_features(structure_model_data, report_id):
         except ServiceError:
             # for mkhssp, replace Selenocysteine by Cysteine and
             # Pyrrolysine by Lysine
-            hssp_sequence = source_sequence.replace("U", "S").replace("O", "K")
+            source_sequence = source_sequence.replace("U", "S").replace("O", "K")
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
-                                                        hssp_sequence)
+                                                        source_sequence)
 
     elif structure_model_data is not None and structure_model_data.get_source() == 'alphafold-human':
         source = 'alphafold-human'
@@ -815,23 +815,28 @@ def get_hssp_features(structure_model_data, report_id):
                 'sequence', 'hssp_stockholm', source_sequence,
                 chain=structure_model_data.chain)
         except ServiceError:
+            # for mkhssp, replace Selenocysteine by Cysteine and
+            # Pyrrolysine by Lysine
+            source_sequence = source_sequence.replace("U", "S").replace("O", "K")
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
 
     else:
-        source_sequence = user_sequence
+        # for mkhssp, replace Selenocysteine by Cysteine and
+        # Pyrrolysine by Lysine
+        source_sequence = user_sequence.replace("U", "S").replace("O", "K")
         source = 'user'
 
         try:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
-                                                        user_sequence)
+                                                        source_sequence)
             _log.info('testtest')
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
-                                                        user_sequence)
+                                                        source_sequence)
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0 or len(source_sequence) == 0:
