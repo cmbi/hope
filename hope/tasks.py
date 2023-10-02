@@ -797,9 +797,12 @@ def get_hssp_features(structure_model_data, report_id):
                 chain=structure_model_data.chain)
 
         except ServiceError:
+            # for mkhssp, replace Selenocysteine by Cysteine and
+            # Pyrrolysine by Lysine
+            hssp_sequence = source_sequence.replace("U", "S").replace("O", "K")
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
-                                                        source_sequence)
+                                                        hssp_sequence)
 
     elif structure_model_data is not None and structure_model_data.get_source() == 'alphafold-human':
         source = 'alphafold-human'
