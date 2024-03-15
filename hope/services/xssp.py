@@ -105,6 +105,8 @@ class XsspService(object):
         except requests.exceptions.HTTPError as e:
             if 'Gateway' in str(e):
                 raise RecoverableServiceError(str(e))
+            elif r.status_code == 400:
+                raise ServiceError(str(e))
             else:
                 raise
 
