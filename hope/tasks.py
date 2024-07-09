@@ -262,7 +262,7 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     # switch the comment from the results around.
     # Do two separate database searches in PDB and alphafold-human
     # results = mrs_blast.blast(user_sequence, "alphafold-human")
-    results = mrs_blast.blast(user_sequence, "pdbfinder2")
+    results = mrs_blast.blast(user_sequence, "pdbfinder")
     if 'hits' in results:
         hits = results['hits']
     else:
@@ -1061,11 +1061,12 @@ def restart_stale_reports():
                 continue
 
             running_job = None
-            for q in active:
-                for job in active[q]:
-                    if job['id'] == task['id']:
-                        running_job = job
-                        break
+            if active is not None:
+                for q in active:
+                    for job in active[q]:
+                        if job['id'] == task['id']:
+                            running_job = job
+                            break
 
             if running_job is None:
                 _log.debug("recreating report {}, because of stale {}".format(report['_id'], task['name']))
