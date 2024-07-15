@@ -61,8 +61,10 @@ def create():
     else:
         return jsonify({'error': 'Missing input sequence'}), 400
 
-    if len(form.sequence.data) > 3000:
-        return jsonify({'error': 'Input sequence is too long. (max. 3000 AA)'}), 400
+    from flask import current_app as app
+
+    if len(form.sequence.data) > app.config['MAX_INPUT_SEQUENCE_LENGTH']:
+        return jsonify({'error': f"Input sequence is too long. (max. {app.config['MAX_INPUT_SEQUENCE_LENGTH']} AA)"}), 400
     elif len(form.sequence.data) < 25:
         return jsonify({'error': 'Input sequence is too short. (min. 25 AA)'}), 400
     elif len(form.sequence.data) < form.position.data:

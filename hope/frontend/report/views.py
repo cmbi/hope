@@ -74,7 +74,7 @@ def input():
                                   client_ip)
 
         return redirect(url_for('report.progress', report_id=report_id))
-    return render_template("report/input.html", form=form)
+    return render_template("report/input.html", form=form, MAX_INPUT_SEQUENCE_LENGTH=current_app.config['MAX_INPUT_SEQUENCE_LENGTH'])
 
 
 @bp.route("/progress/<report_id>/", methods=['GET'])
