@@ -23,6 +23,9 @@ __all__ = ['is_swissprot_good_enough',
 _log = logging.getLogger(__name__)
 
 
+mrs_structure_databank = "pdbfinder"
+
+
 def filter_by_id(hits, id_):
     return list(filter(lambda hit: hit['id'].lower() == id_.lower(), hits))
 
@@ -154,8 +157,8 @@ def select_best_pdb(blast_hits, query_position):
             filter(partial(_is_position_inside_alignment, query_position), blast_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
-    filtered_hits = list(
-            filter(has_usable_backbone, filtered_hits))
+    #filtered_hits = list(
+    #        filter(has_usable_backbone, filtered_hits))
     filtered_hits = list(
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
@@ -510,21 +513,21 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
        'hit_type' not in pdb_hit2:
         raise ValueError("Both pdb hits must have a 'hit_type' value")
 
-    # Get data for each hit from pdbfinder2
+    # Get data for each hit
     try:
         h1_pdbf_entry = mrs_search.call(
-            'GetEntry', 'pdbfinder2', pdb_hit1['id'])
+            'GetEntry', mrs_structure_databank, pdb_hit1['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in str(e):
+        if f"does not exist in databank {mrs_structure_databank}" in str(e):
             h1_pdbf_entry = ""
         else:
             raise
 
     try:
         h2_pdbf_entry = mrs_search.call(
-            'GetEntry', 'pdbfinder2', pdb_hit2['id'])
+            'GetEntry', mrs_structure_databank, pdb_hit2['id'])
     except Exception as e:
-        if "does not exist in databank pdbfinder2" in str(e):
+        if f"does not exist in databank {mrs_structure_databank}" in str(e):
             h2_pdbf_entry = ""
         else:
             raise
