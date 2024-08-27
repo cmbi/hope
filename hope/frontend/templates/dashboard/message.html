@@ -1,0 +1,68 @@
+<html lang="en">
+  <head>
+    <link rel="shortcut icon" type="image/svg" href="{{ url_for('static', filename='favicon.svg') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='libs/bootstrap/dist/css/bootstrap.min.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='libs/bootstrap-tour/build/css/bootstrap-tour.min.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='css/site.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+                           filename='css/material-custom.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='libs/slick.js/slick/slick.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='libs/fontawesome/css/font-awesome.min.css') }}">
+
+    <title>HOPE is down</title>
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-default" role="navigation">
+      <div class="container">
+        <!-- Navbar header -->
+        <div class="navbar-header">
+          <a class="navbar-brand logo" href="{{ url_for('dashboard.index') }}">
+            <p>HOPE</p>
+          </a>
+        </div>
+
+        <ul class="nav navbar-nav navbar-right">
+          <li>
+            <a href="{{ url_for('dashboard.support') }}">
+              <i class="fa fa-support"> Support</i>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('dashboard.about') }}">
+              <i class="fa fa-question-circle"> About</i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div id="main-container" class="container">
+	<div class="jumbotron">
+	  <h1>HOPE is currently down</h1>
+	  <p>
+	    We are doing maintenance to our server. As a consequence, HOPE cannot
+	    process any requests right now.
+	    We expect to be back at: 2024-3-16
+	    Sorry for the inconvenience!
+	  </p>
+	</div>
+    </div>
+
+  </body>
+</html>
