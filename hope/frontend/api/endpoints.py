@@ -1,7 +1,9 @@
 import inspect
 import logging
 import re
+import os
 
+from flask import request
 from flask import Blueprint, render_template, request
 from flask.json import jsonify
 from bson.objectid import ObjectId
@@ -250,7 +252,7 @@ def api_doc():
         method = m.group(2)
         docstring = inspect.getdoc(f)
         docs[url] = (method, docstring)
-    return render_template('api/docs.html', docs=docs)
+    return render_template('api/docs.html', docs=docs, http_host=request.headers.get("HTTP_X_FORWARDED_SERVER", "https://www3.cmbi.umcn.nl"))
 
 
 def _parse_report_status(q):
