@@ -75,7 +75,7 @@ YASARA_URL = 'http://cmbi23.cmbi.umcn.nl:7000/api'
 HOMMOD_URL = 'http://cmbi23.cmbi.umcn.nl:7001/api'
 EMBOSSWATER_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_water'
 EMBOSSNEEDLE_URL = 'https://www.ebi.ac.uk/Tools/services/rest/emboss_needle'
-HOPE_URL = 'https://www.cmbi.umcn.nl/hope'
+HOPE_URL = 'https://www3.cmbi.umcn.nl/hope'
 
 # Files
 # GO_PARENTS_FILE = 'hope/domains/go_terms/providers/interestingGoParents.txt'
