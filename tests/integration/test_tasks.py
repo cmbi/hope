@@ -12,11 +12,12 @@ from hope.domain.factory import make_report, make_sequence
 from hope.factory import create_app, create_celery_app
 from hope.storage import storage
 from hope.controllers.report import create_report
-from hope.models.structure import PdbStructureRepresentation
+from hope.models.structure import PdbStructureRepresentation, ModelingMethod
 from hope.services.types import ServiceError, RestartWorkflowError
 from hope.domain.types import StructuralAlignmentError
 from hope.services.mrs import mrs_blast
 from hope.services.helpers.cache import cache_manager as cm
+from hope.controllers.blacklist import blacklist_has_entry
 from hope import settings
 
 _log = logging.getLogger(__name__)
@@ -390,3 +391,21 @@ def test_blast_pdb_oxidoreductase():
                          187)
     eq_(result['id'].upper(), '2BFD')
     eq_(result['sequenceId'].upper(), 'B')
+
+@with_setup(setup, teardown)
+def test_blast_pdb_lipid_transport():
+
+    storage.insert("blacklisted", {"pdbid": "7rsc"})
+    storage.insert("blacklisted", {"pdbid": "7rse"})
+
+    ok_(blacklist_has_entry("7RSC"))
+
+    result = t.blast_pdb("fake-id",
+                """MKVLWAALLVTFLAGCQAKVEQAVETEPEPELRQQTEWQSGQRWELALGRFWDYLRWVQT
+LSEQVQEELLSSQVTQELRALMDETMKELKAYKSELEEQLTPVAEETRARLSKELQAAQA
+RLGADMEDVCGRLVQYRGEVQAMLGQSTEELRVRLASHLRKLRKRLLRDADDLQKRLAVY
+QAGAREGAERGLSAIRERLGPLVEQGRVRAATVGSLAGQPLQERAQAWGERLRARMEEMG
+SRTRDRLDEVKEQVAEVRAKLEEQAQQIRLQAEAFQARLKSWFEPLVEDMQRQWAGLVEK
+VQAAVGTSAAPVPSDNH""", 176, modeling_method=ModelingMethod.ALPHAFOLD)
+
+    ok_(len(result['id']) > 0)

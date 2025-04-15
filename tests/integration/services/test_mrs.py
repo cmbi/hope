@@ -157,3 +157,19 @@ LREQAEKEGSALSVRISNV""".replace("\n", "")
     ok_(len(blast_result) > 0)
 
     ok_(blast_result['hits'][0]['hsps'][0]['midline'][139].isalpha())
+
+@with_setup(setup, teardown)
+def test_mrs_blast_lipid_transport():
+    from hope.settings import MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL
+    mrs_blast_service = MrsBlastService(MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL)
+
+    sequence = """MKVLWAALLVTFLAGCQAKVEQAVETEPEPELRQQTEWQSGQRWELALGRFWDYLRWVQT
+LSEQVQEELLSSQVTQELRALMDETMKELKAYKSELEEQLTPVAEETRARLSKELQAAQA
+RLGADMEDVCGRLVQYRGEVQAMLGQSTEELRVRLASHLRKLRKRLLRDADDLQKRLAVY
+QAGAREGAERGLSAIRERLGPLVEQGRVRAATVGSLAGQPLQERAQAWGERLRARMEEMG
+SRTRDRLDEVKEQVAEVRAKLEEQAQQIRLQAEAFQARLKSWFEPLVEDMQRQWAGLVEK
+VQAAVGTSAAPVPSDNH"""
+
+    blast_result = mrs_blast_service.blast(sequence, "pdbfinder")
+
+    ok_(len(blast_result) > 0)
