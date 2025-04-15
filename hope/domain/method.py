@@ -5,6 +5,7 @@ from functools import partial, reduce
 from copy import copy
 from typing import Dict
 
+from hope.models import ModelingMethod
 from hope.services.uniprot import uniprot
 from hope.services.rcsb import rcsb
 from hope.services.mrs import mrs_search
@@ -85,24 +86,19 @@ def select_best_of2_pdb(hits, af_hits, user_position):
     """
     # if the error tree is not nice, this does the same
     if best_pdb['hit_type'] == 'STRUCTURE':
-        _log.info("hallo1pdb")
         return best_pdb
     elif best_pdb['hit_type'] == 'TEMPLATE' and best_af_pdb['hit_type'] == 'STRUCTURE':
-        _log.info("hallo2af")
         return best_af_pdb
     elif best_pdb['hit_type'] == 'TEMPLATE' and best_af_pdb['hit_type'] == 'TEMPLATE':
         # Structure usually beats model, unless the model can be based on a
         # highly identical template (over 90%)
         if calc_percentage_identity(best_pdb) >= 98 > calc_percentage_identity(best_af_pdb):
-            _log.info("hallo3pdb")
             return best_pdb
-        _log.info("hallo4af")
         return best_af_pdb
     """
 
 
 def select_best_af_pdb(blast_hits, query_position):
-    _log.info("Selecting the best AF-PDB for position {}".format(query_position))
 
     # Give each hsp a separate blast hit for convenience:
     blast_hits = _split_by_hsp(blast_hits)
@@ -110,13 +106,13 @@ def select_best_af_pdb(blast_hits, query_position):
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
     filtered_hits = list(
-            filter(partial(_is_position_inside_alignment, query_position), blast_hits))
+            filter(_not_in_blacklist, blast_hits))
+    filtered_hits = list(
+            filter(partial(_is_position_inside_alignment, query_position), filtered_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
     filtered_hits = list(
             filter(_has_sufficient_length, filtered_hits))
-    filtered_hits = list(
-            filter(_not_in_blacklist, filtered_hits))
     filtered_hits = list(
             filter(_af_model_exists, filtered_hits))
 
@@ -142,19 +138,19 @@ def select_best_af_pdb(blast_hits, query_position):
     # Check if structure is unstable
     # best['unstable'] = is_structure_unstable(best['id'])
     best['unstable'] = False
-    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
     return best
 
 
 def select_best_pdb(blast_hits, query_position):
-    _log.info("Selecting the best PDB for position {}".format(query_position))
 
     # Give each hsp a separate blast hit for convenience:
     blast_hits = _split_by_hsp(blast_hits)
     # Filter hits that are outside the alignment and don't have the required
     # modeling percentage.
     filtered_hits = list(
-            filter(partial(_is_position_inside_alignment, query_position), blast_hits))
+            filter(_not_in_blacklist, blast_hits))
+    filtered_hits = list(
+            filter(partial(_is_position_inside_alignment, query_position), filtered_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
     #filtered_hits = list(
@@ -163,8 +159,6 @@ def select_best_pdb(blast_hits, query_position):
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
             filter(_has_sufficient_length, filtered_hits))
-    filtered_hits = list(
-            filter(_not_in_blacklist, filtered_hits))
 
     if len(filtered_hits) == 0:
         return None
@@ -181,12 +175,10 @@ def select_best_pdb(blast_hits, query_position):
     # Check if structure is unstable
     # best['unstable'] = is_structure_unstable(best['id'])
     best['unstable'] = False
-    _log.info("Best PDB is '{}'".format(best['id'] if best else None))
     return best
 
 
 def select_best_swissprot(blast_hits, query_position):
-    _log.info("Selecting the best swissprot")
 
     # Filter hits that are outside the alignment
     filtered_hits = list(
@@ -198,12 +190,10 @@ def select_best_swissprot(blast_hits, query_position):
 
     # Select best
     best = reduce(_pick_best_sprot_uniprot_hit, filtered_hits, None)
-    _log.info("Best sprot is '{}'".format(best['id'] if best else None))
     return best
 
 
 def select_best_uniprot(blast_hits, query_position):
-    _log.info("Selecting the best uniprot")
 
     # Filter hits that are outside the alignment
     filtered_hits = list(
@@ -213,17 +203,12 @@ def select_best_uniprot(blast_hits, query_position):
 
     # Select best
     best = reduce(_pick_best_sprot_uniprot_hit, filtered_hits, None)
-    _log.info("Best uniprot is '{}'".format(best['id'] if best else None))
     return best
 
 
 def select_best_swissprot_uniprot(sprot_hit, uniprot_hit):
-    _log.info(("Selecting the best between sprot hit '{}' and uniprot " +
-              "hit '{}'").format(sprot_hit, uniprot_hit))
-
     # Select best
     best = reduce(_pick_best_sprot_uniprot_hit, [sprot_hit, uniprot_hit], None)
-    _log.info("Best sprot/uniprot is '{}'".format(best['id'] if best else None))
     return best
 
 
@@ -253,12 +238,6 @@ def _is_position_inside_alignment(query_position, blast_hit):
     alignment_subject_length = len(hsp['subjectAlignment'].replace('-', '')) - 1
     alignment_subject_end = alignment_subject_start + alignment_subject_length
 
-    _log.debug("testing whether postion {} is inside alignment\n{} {} {}\n{} {} {}"
-               .format(query_position, alignment_query_start,
-                       hsp['queryAlignment'], alignment_query_end,
-                       alignment_subject_start, hsp['subjectAlignment'],
-                       alignment_subject_end))
-
     # if query_position >= alignment_query_start and query_position <= alignment_query_end:
     if alignment_query_start <= query_position <= alignment_query_end:
         # Check that there's no gap:
@@ -269,7 +248,6 @@ def _is_position_inside_alignment(query_position, blast_hit):
                 if n == query_position:
                     return hsp['subjectAlignment'][i].isalpha()
 
-    _log.debug(f"{query_position} is not in the alignment of {blast_hit['id']}")
     return False
 
 
@@ -288,7 +266,6 @@ def _has_sufficient_length(blast_hit):
         if nalign > 100:
             return True
 
-    _log.debug(f"hit {blast_hit['id']} is not long enough")
     return False
 
 
@@ -303,10 +280,8 @@ def _has_required_modeling_percentage(blast_hit):
     pct_identity = calc_percentage_identity(blast_hit)
     required_modeling_pct = calc_required_modeling_percentage(blast_hit)
     if pct_identity >= (required_modeling_pct - 5):
-        _log.debug("{} has the required modeling percentage".format(blast_hit['id']))
         return True
     else:
-        _log.debug("{} does not have the required modeling percentage".format(blast_hit['id']))
         return False
 
 
@@ -327,8 +302,6 @@ def has_usable_backbone(doc):
     try:
         dssp_entry = mrs_search.call(
             'GetEntry', 'dssp', pdb_ac)
-
-        _log.debug('got a dssp entry for {}'.format(pdb_ac))
 
         if len(dssp_entry) == 0:
             return False
@@ -365,9 +338,8 @@ def _has_allowed_method(blast_hit):
 
     # Get data for each hit from pdb
     try:
-        _log.debug("lookup pdb for {}".format(blast_hit['id']))
-
-        pdb_entry = rcsb.get_pdb_header(blast_hit['id'])
+        #pdb_entry = rcsb.get_pdb_header(blast_hit['id'])
+        pdb_entry = mrs_search.call("GetEntry", "pdb", blast_hit['id'])
 
         method = ''
         resolution = None
@@ -382,9 +354,6 @@ def _has_allowed_method(blast_hit):
                         resolution = float(rs)
                     except Exception as e:
                         _log.warning("Cannot convert resolution from {}: {}".format(line, str(e)))
-
-        _log.debug("{} has method {} and resolution {}"
-                   .format(blast_hit['id'], method, resolution))
 
         return method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
             resolution is not None and resolution <= 4.0
@@ -415,10 +384,6 @@ def _set_hit_type(blast_hit):
 
 
 def _pick_best_af_pdb_hit(pdb_hit1, pdb_hit2):
-    _log.debug("Picking best pdb_hit between '{}' and '{}'".format(
-        pdb_hit1['id'] if pdb_hit1 else None,
-        pdb_hit2['id'] if pdb_hit2 else None))
-
     if pdb_hit1 is None:
         return pdb_hit2
     elif pdb_hit2 is None:
@@ -500,10 +465,6 @@ def _pick_best_af_pdb_hit(pdb_hit1, pdb_hit2):
 
 
 def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
-    _log.debug("Picking best pdb_hit between '{}' and '{}'".format(
-        pdb_hit1['id'] if pdb_hit1 else None,
-        pdb_hit2['id'] if pdb_hit2 else None))
-
     if pdb_hit1 is None:
         return pdb_hit2
     elif pdb_hit2 is None:
@@ -546,17 +507,11 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
         m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h1_pdbf_entry)
         if m:
             h1_res = float(m.group(1))
-        else:
-            _log.debug("Resolution value not found for '{}'".format(
-                pdb_hit1['id']))
 
     if h2_has_resolution:
         m = re.search(r"\s+Resolution\s+:\s+(\d+\.?\d+)", h2_pdbf_entry)
         if m:
             h2_res = float(m.group(1))
-        else:
-            _log.debug("Resolution value not found for '{}'".format(
-                pdb_hit2['id']))
 
     # Decide which hit is "best"
     if pdb_hit1['hit_type'] == 'STRUCTURE':
@@ -681,10 +636,6 @@ def _pdbf_is_later(h1_pdbf_entry, h2_pdbf_entry):
 
 
 def _pick_best_sprot_uniprot_hit(hit1, hit2):
-    _log.debug("Picking best sprot/uniprot hit between '{}' and '{}'".format(
-        hit1['id'] if hit1 else None,
-        hit2['id'] if hit2 else None))
-
     if hit1 is None:
         return hit2
     elif hit2 is None:
@@ -764,7 +715,6 @@ def _split_by_hsp(blast_hits):
 
 def _not_in_blacklist(blast_hit):
     if blacklist_has_entry(blast_hit['id']):
-        _log.debug('{} is blacklisted, filtering out'.format(blast_hit['id']))
         return False
 
     return True
@@ -773,5 +723,4 @@ def _af_model_exists(blast_hit: Dict):
     if rcsb.af_pdb_file_exists(blast_hit['id']):
         return True
 
-    _log.debug(f"{blast_hit['id']} alphafold model does not exist")
     return False
