@@ -303,13 +303,12 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     # AlphaFold id's are made up of {"UniProt id" + "-Fx"} where x = ≥1
     if "-F" in best_pdb['id']:
 
-        # Somehow the pdb file from mrs is formatted differently, and it will not work later on.
-        # So for now the line below is commented and does not work yet.
-        # pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
         # For downloading the AF PDB from the website "AF-" has to be put in front of the id
-        pdb_file = rcsb.get_af_pdb_file("AF-{}".format(best_pdb['id']))
+        #pdb_file = rcsb.get_af_pdb_file("AF-{}".format(best_pdb['id']))
+        pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
     else:
-        pdb_file = rcsb.get_pdb_file(best_pdb['id'])
+        pdb_file = mrs_search.call("GetEntry", "pdb", best_pdb['id'])
+        #pdb_file = rcsb.get_pdb_file(best_pdb['id'])
 
     # best_pdb['id'] is the pdb id e.g. 6bkx or when it is an AF hit e.g. O75874-F1
     if "-F" in best_pdb['id']:
@@ -837,6 +836,8 @@ def get_hssp_features(structure_model_data, report_id):
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',
                                                         source_sequence)
+        except HopeTimeoutError:
+            features = []
 
     _log.info("Found {} features in hssp".format(len(features)))
     if len(features) == 0 or len(source_sequence) == 0:
