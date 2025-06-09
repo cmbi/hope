@@ -145,6 +145,8 @@ def get_overal_status(statuses):
     else:
         if any([s == "FAILURE" for s in status_values]):
             return "FAILURE"
+        elif any([s == "RETRY" for s in status_values]):
+            return "STARTED"
         elif any([s == "REVOKED" for s in status_values]):
             # XXX: Sometimes a job fails an the status of the enclosed
             #      tasks are either PENDING or REVOKED; no tasks is set to
@@ -158,7 +160,7 @@ def get_overal_status(statuses):
         elif any([s == "SUCCESS" for s in status_values]):
             return "STARTED"
         else:
-            raise ValueError("Unexpected report status")
+            raise ValueError(f"Unexpected report status: {status_values}")
 
 
 def report_showable(statuses):
