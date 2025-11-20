@@ -17,11 +17,9 @@ class PdbLink(Link):
 class AFPdbLink(Link):
     url_base = "https://alphafold.ebi.ac.uk/entry/"
 
-    def __init__(self, pdb_id):
-        # pdb_id = 12345-F1, so really is af ID. For the link to work -F(x) needs to go
-        af_id = pdb_id.split("-")
-        url = AFPdbLink.url_base + af_id[0]
-        super(self.__class__, self).__init__(pdb_id, url)
+    def __init__(self, af_id):
+        url = AFPdbLink.url_base + af_id
+        super(self.__class__, self).__init__(af_id, url)
 
     def render(self, renderer):
         # Doesn't require a concrete renderer method in the renderer
@@ -37,8 +35,8 @@ class CheckLink(object):
         url_base = "https://alphafold.ebi.ac.uk/api/prediction/"
 
         # pdb_id = 12345-F1. For the link to work -F(x) needs to go
-        af_id = ac_code.split("-")
-        url = url_base + af_id[0]
+        #af_id = ac_code.split("-")
+        url = url_base + ac_code
 
         r = requests.get(url, timeout=5)
         if r.status_code != 404:
