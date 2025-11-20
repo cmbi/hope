@@ -218,15 +218,18 @@ def setup_logging_handler(*args, **kwargs):
 @celery_app.task(queue='hope_blast',
                  autoretry_for=(RecoverableServiceError,),
                  retry_kwargs={'max_retries': 5})
-def blast_pdb(report_id, user_sequence, user_position, modeling_method):
+def blast_pdb(report_id: str, user_sequence: str, user_position: int, modeling_method: ModelingMethod):
     """
     Blast the dssp with the given sequence and choose the best hit from the
     results
     :param report_id: The id of the report;
     :param user_sequence: The protein sequence to blast;
     :param user_position: The position within sequence of the mutation;
+    :param modeling_method: what method to use for homology modeling
     :return: A single blast hit that has been chosen as the best.
     """
+
+    _log.info(f"blast pdb task with {user_sequence} {user_position} and modeling method {modeling_method}")
 
     if user_position < 1 or user_position > len(user_sequence):
         raise ValueError("user_position {} out of range 1-{}".format(user_position, len(user_sequence)))
@@ -255,8 +258,9 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
 
     _log.info("Blasting PDB")
 
-    report = storage.find_one('reports', {"_id": report_id})
-    modeling_method = get_modeling_method(report)
+    if modeling_method is None:
+        report = storage.find_one('reports', {"_id": report_id})
+        modeling_method = get_modeling_method(report)
 
     # Check if pdb gives any hits else check af database. To run AF database only,
     # switch the comment from the results around.
@@ -285,11 +289,18 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     if modeling_method == ModelingMethod.ALPHAFOLD:
         _log.info("Found {} hits in AF dssp".format(len(af_hits)))
 
+    _log.info(f"checking whether {modeling_method} == {ModelingMethod.ALPHAFOLD} : {modeling_method == ModelingMethod.ALPHAFOLD}")
+
     # select_best_of2_pdb goes to method.py where it checks for usability of structure
     # The decision tree is located in method.py, only one pdb hit will return.
     if modeling_method == ModelingMethod.ALPHAFOLD:
+
+        _log.info(f"selecting best of {len(hits)} PDB and {len(af_hits)} ALPHAFOLD for position {user_position}")
+
         best_pdb = select_best_of2_pdb(hits, af_hits, user_position)
     else:
+        _log.info(f"selecting best of {len(hits)} PDB for position {user_position}")
+
         best_pdb = select_best_pdb(hits, user_position)
 
     _log.info("Best PDB is '{}'".format(best_pdb['id'] if best_pdb else None))
@@ -304,8 +315,8 @@ def blast_pdb(report_id, user_sequence, user_position, modeling_method):
     if "-F" in best_pdb['id']:
 
         # For downloading the AF PDB from the website "AF-" has to be put in front of the id
-        #pdb_file = rcsb.get_af_pdb_file("AF-{}".format(best_pdb['id']))
-        pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
+        pdb_file = rcsb.get_af_pdb_file(best_pdb['id'])
+        #pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
     else:
         pdb_file = mrs_search.call("GetEntry", "pdb", best_pdb['id'])
         #pdb_file = rcsb.get_pdb_file(best_pdb['id'])
@@ -831,7 +842,6 @@ def get_hssp_features(structure_model_data, report_id):
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hg_hssp',
                                                         source_sequence)
-            _log.info('testtest')
         except ServiceError:
             features = HsspFeatureProvider.get_features('sequence',
                                                         'hssp_stockholm',

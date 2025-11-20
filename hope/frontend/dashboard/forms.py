@@ -19,7 +19,7 @@ class InputForm(FlaskForm):
     mutation = HiddenField()
     pdb_ac = HiddenField(filters=[lambda x: x or None])
     uniprot_ac = HiddenField(filters=[lambda x: x or None])
-    modeling_method = SelectField(choices=[value.name.lower() for value in ModelingMethod])
+    modeling_method = SelectField(choices=[(value.name.lower(), value) for value in ModelingMethod])
 
     def validate_mutation(form, field):
         try:

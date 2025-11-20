@@ -2,6 +2,8 @@ FROM python:3.9
 
 ENV C_FORCE_ROOT true
 
+RUN pip install --upgrade pip
+
 # hope
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app

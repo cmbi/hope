@@ -1,6 +1,10 @@
+import logging
 import requests
 
 from hope.services.helpers.retry import request_retrier
+
+
+_log = logging.getLogger(__name__)
 
 
 class RcsbService(object):
@@ -37,7 +41,7 @@ class RcsbService(object):
 
     def get_af_pdb_file(self, ac):
 
-        url = "https://alphafold.ebi.ac.uk/files/{}-model_v3.pdb".format(ac)
+        url = "https://alphafold.ebi.ac.uk/files/{}-model_v6.pdb".format(ac)
 
         r = request_retrier.get(url)
 
@@ -47,7 +51,7 @@ class RcsbService(object):
 
     def af_pdb_file_exists(self, ac):
 
-        url = "https://alphafold.ebi.ac.uk/files/AF-{}-model_v3.pdb".format(ac)
+        url = "https://alphafold.ebi.ac.uk/files/{}-model_v6.pdb".format(ac)
 
         r = request_retrier.get(url)
 

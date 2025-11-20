@@ -222,10 +222,7 @@ def recreate_report(report):
     user_sequence = report['sequence']
     user_position = report['position']
     mutation = report['mutant']
-    if 'modeling_method' in report:
-        modeling_method = report['modeling_method']
-    else:
-        modeling_method = "original"
+    modeling_method = get_modeling_method(report)
 
     _log.info(("Recreating report for sequence '{}' with mutation " +
               "'{}' for wildtype '{}' at position '{}'").format(

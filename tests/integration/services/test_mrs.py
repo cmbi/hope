@@ -173,3 +173,20 @@ VQAAVGTSAAPVPSDNH"""
     blast_result = mrs_blast_service.blast(sequence, "pdbfinder")
 
     ok_(len(blast_result) > 0)
+
+
+@with_setup(setup, teardown)
+def test_mrs_blast_alphafold_lfa3():
+    from hope.settings import MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL
+    mrs_blast_service = MrsBlastService(MRS_BLAST_WSDL_URL, MRS_BLAST_ENDPOINT_URL)
+
+    sequence = """MVAGSDAGRALGVLSVVCLLHCFGFISCFSQQIYGVVYGNVTFHVPSNVPLKEVLWKKQKDKVAELENSEFR
+AFSSFKNRVYLDTVSGSLTIYNLTSSDEDEYEMESPNITDTMKFFLYVLESLPSPTLTCALTNGSIEVQCMI
+PEHYNSHRGLIMYSWDCPMEQCKRNSTSIYFKMENDLPQKIQCTLSNPLFNTTSSIILTTCIPSSGHSRHRY
+ALIPIPLAVITTCIVLYMNGILKCDRKPDRTNSN"""
+
+    blast_result = mrs_blast_service.blast(sequence, "alphafold-human")
+
+    ok_(len(blast_result) > 0)
+
+    ok_(blast_result['hits'][0]['hsps'][0]['midline'][2].isalpha())

@@ -333,3 +333,12 @@ def test_structure_clock():
         ok_(best is not None)
         ok_(best['id'].upper() == "4F3L")
         ok_(best['hit_type'] == 'STRUCTURE')
+
+
+@with_setup(setup, teardown)
+def test_structure_lshr():
+    blast_result = mrs_blast.blast("MGRPSLALRLLLALLLPPPAPLLRALRPAPCPEPCSCPPDGALRCPGPRAGLSRLSLTYLPIKVIPSQAFRGLNEVIKIEISQSDSLEKIEANAFDNLLNLSEILIQNTKNLVYIEAGAFTNLPQLKYLSICNTGIRKLPDVTKIFSSEFNFILEICDNLHITTVPGNAFQGMNNESITLKLYGNGFEEIQSHAFNGTTLISLELKENARLEKMHNDAFRGATGPSILDISSTKLQALPS", "pdbfinder")
+
+    best = select_best_pdb(blast_result['hits'], 165)
+    ok_(best is not None)
+    ok_(best['hit_type'] == 'STRUCTURE')
