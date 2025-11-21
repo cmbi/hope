@@ -37,6 +37,7 @@ def create():
     :param pdb_ac: The optional pdb accession code.
     :param position: The position of the mutation in the sequence.
     :param mutant: The mutant amino acid letter.
+    :param modeling_method: 'original' or 'alphafold'
     :return: The id of the report.
     """
     form = InputForm(csrf_enabled=False)
