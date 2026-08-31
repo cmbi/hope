@@ -150,6 +150,8 @@ def select_best_pdb(blast_hits, query_position):
     filtered_hits = list(
             filter(_not_in_blacklist, blast_hits))
     filtered_hits = list(
+            filter(_pdb_is_not_too_large, filtered_hits))
+    filtered_hits = list(
             filter(partial(_is_position_inside_alignment, query_position), filtered_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
@@ -283,6 +285,21 @@ def _has_required_modeling_percentage(blast_hit):
         return True
     else:
         return False
+
+
+def _pdb_is_not_too_large(blast_hit):
+
+    # Get data for each hit from pdb
+    try:
+        pdbfinder_entry = mrs_search.call("GetEntry", "pdbfinder", blast_hit['id'])
+
+        return len(pdbfinder_entry) < 10000
+
+    except Exception as e:
+        if "Not Found for url" in str(e):
+            return False
+        else:
+            raise
 
 
 def has_usable_backbone(doc):
@@ -606,7 +623,7 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
     # or chains are compared (for example: 1u19)
     if pdb_hit1['id'] > pdb_hit2['id']:
         return pdb_hit2
-    else:
+    elif 'sequenceId' in pdb_hit1 and 'sequenceId' in pdb_hit2:
         if pdb_hit1['sequenceId'] > pdb_hit2['sequenceId']:
             return pdb_hit2
         else:
