@@ -291,12 +291,12 @@ def _pdb_is_not_too_large(blast_hit):
 
     # Get data for each hit from pdb
     try:
-        pdbfinder_entry = mrs_search.call("GetEntry", "pdbfinder", blast_hit['id'])
+        pdb_entry = mrs_search.call("GetEntry", "pdb", blast_hit['id'])
 
-        return len(pdbfinder_entry) < 10000
+        return len(pdb_entry) < 1000000
 
     except Exception as e:
-        if "Not Found for url" in str(e):
+        if "Invalid XML content received (xmlSAX2Characters: huge text node" in str(e):
             return False
         else:
             raise
