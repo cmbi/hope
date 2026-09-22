@@ -250,6 +250,7 @@ def _is_position_inside_alignment(query_position, blast_hit):
                 if n == query_position:
                     return hsp['subjectAlignment'][i].isalpha()
 
+    _log.debug(f"{blast_hit['id']}: {query_position} is not aligned")
     return False
 
 
@@ -265,9 +266,10 @@ def _has_sufficient_length(blast_hit):
         for i in range(len(hsp['queryAlignment'])):
             if hsp['queryAlignment'][i].isalpha() and hsp['subjectAlignment'][i].isalpha():
                 nalign += 1
-        if nalign > 100:
+        if nalign >= 25:
             return True
 
+    _log.debug(f"{blast_hit['id']}: {nalign} AA is too short")
     return False
 
 
@@ -284,6 +286,7 @@ def _has_required_modeling_percentage(blast_hit):
     if pct_identity >= (required_modeling_pct - 5):
         return True
     else:
+        _log.debug(f"{blast_hit['id']}: percentage {pct_identity} is too low")
         return False
 
 
@@ -370,11 +373,14 @@ def _has_allowed_method(blast_hit):
                         rs = line.split()[3]
                         resolution = float(rs)
                     except Exception as e:
-                        _log.warning("Cannot convert resolution from {}: {}".format(line, str(e)))
+                        _log.warning("{}: cannot convert resolution from {}: {}".format(blast_hit['id'], line, str(e)))
 
+        _log.debug(f"{blast_hit['id']}: method is {method}")
         return method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
             resolution is not None and resolution <= 4.0
+
     except Exception as e:
+        _log.exception(f"for {blast_hit['id']}")
         if "Not Found for url" in str(e):
             return False
         else:
@@ -732,6 +738,7 @@ def _split_by_hsp(blast_hits):
 
 def _not_in_blacklist(blast_hit):
     if blacklist_has_entry(blast_hit['id']):
+        _log.debug(f"{blast_hit['id']} is blacklisted")
         return False
 
     return True

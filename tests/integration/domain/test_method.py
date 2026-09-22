@@ -342,3 +342,20 @@ def test_structure_lshr():
     best = select_best_pdb(blast_result['hits'], 165)
     ok_(best is not None)
     ok_(best['hit_type'] == 'STRUCTURE')
+    
+@with_setup(setup, teardown)
+def test_structure_nubp1():
+    blast_result = mrs_blast.blast("MEEVPHDCPGADSAQAGRGASCQGCPNQRLCASGAGATPDTAIEEIKEKMKTVKHKILVLSGKGGVGKSTFSAHLAHGLAEDENTQIALLDIDICGPSIPKIMGLEGEQYVEDNLGVMSVGFLLSSPDDAVIWRGPKKNGMIKQFLRDVDWGEVDYLIVDTPPGTSDEHLSVVRYLATAHIDGAVIITTPQEVSLQDVRKEINFCRKVKLPIIGVVENMSGFICPKCKKESQIFPPTTGGAELMCQDLEVPLLGRVPLDPLIGKNCDKGQSFFIDAPDSPATLAYRSIIQRIQEFCNLHQSKEENLISS",
+                                   "pdbfinder")
+
+    best = select_best_pdb(blast_result['hits'], 57)
+    ok_(best is not None)
+
+
+@with_setup(setup, teardown)
+def test_structure_crambin():
+    blast_result = mrs_blast.blast("TTCCPSIVARSNFNVCRLPGTPEALCATYTGCIIIPGATCPGDYAN", "pdbfinder")
+
+    best = select_best_pdb(blast_result['hits'], 20)
+    ok_(best is not None)
+
