@@ -4,6 +4,10 @@ import re
 from functools import partial, reduce
 from copy import copy
 from typing import Dict
+from tempfile import gettempdir
+import os
+
+from Bio.PDB.MMCIF2Dict import MMCIF2Dict
 
 from hope.models import ModelingMethod
 from hope.services.uniprot import uniprot
@@ -22,6 +26,9 @@ __all__ = ['is_swissprot_good_enough',
            'select_best_swissprot_uniprot']
 
 _log = logging.getLogger(__name__)
+
+
+tmp_directory_path = gettempdir()
 
 
 mrs_structure_databank = "pdbfinder"
@@ -294,7 +301,7 @@ def _pdb_is_not_too_large(blast_hit):
 
     # Get data for each hit from pdb
     try:
-        pdb_entry = mrs_search.call("GetEntry", "pdb", blast_hit['id'])
+        pdb_entry = mrs_search.call("GetEntry", "mmcif", blast_hit['id'])
 
         return len(pdb_entry) < 1000000
 
@@ -356,28 +363,37 @@ def _has_allowed_method(blast_hit):
     This information can be found in the header of the pdb file.
     """
 
+    pdbid = blast_hit['id']
+
     # Get data for each hit from pdb
+    tmp_path = os.path.join(tmp_directory_path, f"{pdbid}.cif")
     try:
-        #pdb_entry = rcsb.get_pdb_header(blast_hit['id'])
-        pdb_entry = mrs_search.call("GetEntry", "pdb", blast_hit['id'])
+        mmcif_entry = mrs_search.call("GetEntry", "mmcif", pdbid)
 
-        method = ''
-        resolution = None
-        for line in pdb_entry.split('\n'):
-            if line.startswith('EXPDTA '):
-                method = line[7:].strip()
+        with open(tmp_path, 'wt') as tmp_file:
+            tmp_file.write(mmcif_entry)
 
-            elif line.startswith('REMARK ') and ' RESOLUTION. ' in line:
-                if not line.strip().endswith('NOT APPLICABLE.'):
-                    try:
-                        rs = line.split()[3]
-                        resolution = float(rs)
-                    except Exception as e:
-                        _log.warning("{}: cannot convert resolution from {}: {}".format(blast_hit['id'], line, str(e)))
+        info = MMCIF2Dict(tmp_path)
 
-        _log.debug(f"{blast_hit['id']}: method is {method}")
-        return method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
-            resolution is not None and resolution <= 4.0
+        methods = info.get("_exptl.method", None)
+        resolutions = info.get("_refine.ls_d_res_high", None)
+
+        if methods is None or resolutions is None:
+            return False
+
+        for i, method in enumerate(methods):
+            if resolutions[i] == '.':
+                continue
+
+            resolution = float(resolutions[i])
+
+            _log.debug(f"{pdbid}: method is {method} with resolution {resolution}")
+            if method in ['X-RAY DIFFRACTION', 'ELECTRON MICROSCOPY'] and \
+               resolution is not None and resolution <= 4.0:
+
+                return True
+
+        return False
 
     except Exception as e:
         _log.exception(f"for {blast_hit['id']}")
@@ -385,6 +401,9 @@ def _has_allowed_method(blast_hit):
             return False
         else:
             raise
+    finally:
+        if os.path.isfile(tmp_path):
+            os.remove(tmp_path)
 
 
 def _set_hit_type(blast_hit):
