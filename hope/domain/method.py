@@ -648,7 +648,9 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
     # or chains are compared (for example: 1u19)
     if pdb_hit1['id'] > pdb_hit2['id']:
         return pdb_hit2
-    elif 'sequenceId' in pdb_hit1 and 'sequenceId' in pdb_hit2:
+    elif 'sequenceId' in pdb_hit1 and 'sequenceId' in pdb_hit2 and \
+            pdb_hit1["sequenceId"] is not None and pdb_hit2["sequenceId"] is not None:
+
         if pdb_hit1['sequenceId'] > pdb_hit2['sequenceId']:
             return pdb_hit2
         else:
