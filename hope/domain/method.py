@@ -5,6 +5,7 @@ from functools import partial, reduce
 from copy import copy
 from typing import Dict
 from tempfile import gettempdir
+from uuid import uuid4
 import os
 
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
@@ -15,6 +16,7 @@ from hope.services.rcsb import rcsb
 from hope.services.mrs import mrs_search
 from hope.domain.stability_checker import is_structure_unstable
 from hope.controllers.blacklist import blacklist_has_entry
+from hope.services.types import ServiceError
 
 
 __all__ = ['is_swissprot_good_enough',
@@ -162,8 +164,8 @@ def select_best_pdb(blast_hits, query_position):
             filter(partial(_is_position_inside_alignment, query_position), filtered_hits))
     filtered_hits = list(
             filter(_has_required_modeling_percentage, filtered_hits))
-    #filtered_hits = list(
-    #        filter(has_usable_backbone, filtered_hits))
+    filtered_hits = list(
+            filter(_exists_as_pdb_file, filtered_hits))
     filtered_hits = list(
             filter(_has_allowed_method, filtered_hits))
     filtered_hits = list(
@@ -181,9 +183,12 @@ def select_best_pdb(blast_hits, query_position):
     else:
         # Select best
         best = reduce(_pick_best_pdb_hit, filtered_hits, None)
-    # Check if structure is unstable
-    # best['unstable'] = is_structure_unstable(best['id'])
-    best['unstable'] = False
+
+    if best is not None:
+        # Check if structure is unstable
+        # best['unstable'] = is_structure_unstable(best['id'])
+        best['unstable'] = False
+
     return best
 
 
@@ -297,6 +302,20 @@ def _has_required_modeling_percentage(blast_hit):
         return False
 
 
+def _exists_as_pdb_file(blast_hit):
+
+    try:
+        pdb_entry = mrs_search.call("GetEntry", "pdb", blast_hit['id'])
+
+        return True
+
+    except ServiceError as e:
+        if " does not exist " in str(e):
+            return False
+        else:
+            raise
+
+
 def _pdb_is_not_too_large(blast_hit):
 
     # Get data for each hit from pdb
@@ -366,7 +385,7 @@ def _has_allowed_method(blast_hit):
     pdbid = blast_hit['id']
 
     # Get data for each hit from pdb
-    tmp_path = os.path.join(tmp_directory_path, f"{pdbid}.cif")
+    tmp_path = os.path.join(tmp_directory_path, f"{uuid4().hex}_{pdbid}.cif")
     try:
         mmcif_entry = mrs_search.call("GetEntry", "mmcif", pdbid)
 
