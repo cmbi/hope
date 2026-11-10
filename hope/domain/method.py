@@ -525,6 +525,16 @@ def _pick_best_af_pdb_hit(pdb_hit1, pdb_hit2):
             return pdb_hit1
 
 
+def _count_alpha(s: str) -> int:
+
+    n = 0
+    for i in range(len(s)):
+        if s[i].isalpha():
+            n += 1
+
+    return n
+
+
 def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
     if pdb_hit1 is None:
         return pdb_hit2
@@ -656,6 +666,16 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
             if h1_mid_len < h2_mid_len:
                 return pdb_hit2
 
+    # base decision on alignment
+    if 'sequenceId' in pdb_hit1 and 'sequenceId' in pdb_hit2 and \
+            pdb_hit1["sequenceId"] is not None and pdb_hit2["sequenceId"] is not None:
+
+        if pdb_hit1['sequenceId'] > pdb_hit2['sequenceId']:
+            return pdb_hit1
+
+        elif _count_alpha(h1_mid_len) > _count_alpha(h2_mid_len):
+            return pdb_hit1
+
     # If no other differences, base the decision on the date:
     if _pdbf_is_later(h1_pdbf_entry, h2_pdbf_entry):
         return pdb_hit1
@@ -667,14 +687,6 @@ def _pick_best_pdb_hit(pdb_hit1, pdb_hit2):
     # or chains are compared (for example: 1u19)
     if pdb_hit1['id'] > pdb_hit2['id']:
         return pdb_hit2
-    elif 'sequenceId' in pdb_hit1 and 'sequenceId' in pdb_hit2 and \
-            pdb_hit1["sequenceId"] is not None and pdb_hit2["sequenceId"] is not None:
-
-        if pdb_hit1['sequenceId'] > pdb_hit2['sequenceId']:
-            return pdb_hit2
-        else:
-            # The hits are identical in every way. Just pick the first.
-            return pdb_hit1
 
 
 def _pdbf_is_later(h1_pdbf_entry, h2_pdbf_entry):
