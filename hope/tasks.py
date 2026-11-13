@@ -2,6 +2,7 @@ import datetime
 import logging
 import traceback
 from requests.exceptions import HTTPError, ConnectionError as RequestsConnectionError
+from urllib3.exceptions import ReadTimeoutError
 
 from bson.objectid import ObjectId
 from celery import current_app as celery_app
@@ -220,7 +221,7 @@ def setup_logging_handler(*args, **kwargs):
                  retry_kwargs={'max_retries': 5})
 def blast_pdb(report_id: str, user_sequence: str, user_position: int, modeling_method: ModelingMethod):
     """
-    Blast the dssp with the given sequence and choose the best hit from the
+    Blast the pdbfinder with the given sequence and choose the best hit from the
     results
     :param report_id: The id of the report;
     :param user_sequence: The protein sequence to blast;
@@ -284,10 +285,10 @@ def blast_pdb(report_id: str, user_sequence: str, user_position: int, modeling_m
         hits = filter_by_id(hits, structure['ac_code'])
         af_hits = filter_by_id(af_hits, structure['ac_code'])
 
-    _log.info("Found {} hits in dssp".format(len(hits)))
+    _log.info("Found {} hits in pdbfinder".format(len(hits)))
 
     if modeling_method == ModelingMethod.ALPHAFOLD:
-        _log.info("Found {} hits in AF dssp".format(len(af_hits)))
+        _log.info("Found {} hits in AF pdbfinder".format(len(af_hits)))
 
     _log.info(f"checking whether {modeling_method} == {ModelingMethod.ALPHAFOLD} : {modeling_method == ModelingMethod.ALPHAFOLD}")
 
@@ -317,9 +318,6 @@ def blast_pdb(report_id: str, user_sequence: str, user_position: int, modeling_m
         # For downloading the AF PDB from the website "AF-" has to be put in front of the id
         pdb_file = rcsb.get_af_pdb_file(best_pdb['id'])
         #pdb_file = mrs_search.call("GetEntry", "alphafold-human", best_pdb['id'])
-    else:
-        pdb_file = mrs_search.call("GetEntry", "pdb", best_pdb['id'])
-        #pdb_file = rcsb.get_pdb_file(best_pdb['id'])
 
     # best_pdb['id'] is the pdb id e.g. 6bkx or when it is an AF hit e.g. O75874-F1
     if "-F" in best_pdb['id']:
@@ -730,7 +728,7 @@ def get_pisa_features(pdb_blast_hit, report_id):
     Gateway.insert_features(aligned_features, 'user', report_id)
 
 
-@celery_app.task(queue='hope_interpro')
+@celery_app.task(queue='hope_interpro', autoretry_for=(ReadTimeoutError,))
 def get_interpro_features(report_id, user_sequence):
     _log.info("Getting interpro features")
 
@@ -914,8 +912,8 @@ def create_stills(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping image creation.")
-        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
-                                       .format(user_position, structure_model_data))
+        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}\n{}\n{}"
+                                       .format(user_position, structure_model_data, user_sequence, stmo_sequences))
 
     mutant_code = AminoAcid.make_from_letter(mutant).code
 
@@ -993,8 +991,8 @@ def create_movies(structure_model_data, report_id, user_position, mutant):
     if aligned_position is None:
         _log.info("Position not found in model/structure." +
                   "Skipping movie creation.")
-        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}"
-                                       .format(user_position, structure_model_data))
+        raise StructuralAlignmentError("Residue {} was not aligned to model/structure {}\n{}\n{}"
+                                       .format(user_position, structure_model_data, user_sequence, stmo_sequences))
 
     # pdb_start_pos = pdb.get_pdb_residue_start_position(pdb_content)
     # adjusted_position = aligned_position - (pdb_start_pos - 1)
