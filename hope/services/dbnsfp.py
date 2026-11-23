@@ -1,4 +1,6 @@
-from typing import Optional
+from typing import Optional, Any
+
+from hope.services.helpers.cache import cache_manager as cm
 
 from pymongo import MongoClient
 from pymongo.errors import AutoReconnect
@@ -26,11 +28,12 @@ class DbNsfpClient:
     def db_name(self, value):
         self._db_name = value
 
-    def get_metarnn_records_for(self, uniprot_ac: str):
+    @cm.cache()
+    def get_metarnn_records_for(self, uniprot_ac: str) -> list[dict[str, Any]]:
         connection = MongoClient(self._uri)
         db = connection[self._db_name]
 
-        return db["metarnn"].find({"uniprot_ac": uniprot_ac})
+        return [dict(r) for r in db["metarnn"].find({"uniprot_ac": uniprot_ac})]
 
 
 dbnsfp = DbNsfpClient()
