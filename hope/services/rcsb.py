@@ -1,3 +1,4 @@
+from time import sleep
 import logging
 import requests
 
@@ -60,6 +61,12 @@ class RcsbService(object):
 
         elif r.status_code == 200:
             return True
+
+        elif r.status_code == 429:  # too many requests
+
+            sleep(10)
+
+            return self.af_pdb_file_exists(ac)
 
         else:
             r.raise_for_status()
